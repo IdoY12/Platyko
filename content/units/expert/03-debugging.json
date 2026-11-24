@@ -110,43 +110,43 @@
   "sources": [
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice",
-      "retrievedAt": "2026-11-16",
+      "retrievedAt": "2026-11-24",
       "sha256": "ffb801d3747e1ec50a5f79bfa8f14149461725e78c737c5577c965d1d88c6df0"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch",
-      "retrievedAt": "2026-11-16",
-      "sha256": "3b5eb96e87b38462b813db533102618706c6561ce532ab16e4a2ce80f8090497"
+      "retrievedAt": "2026-11-24",
+      "sha256": "12dc7a20595a0952932ff77135ddebab744be7d5884fe101116d9be81d335380"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await",
-      "retrievedAt": "2026-11-16",
-      "sha256": "1e1d0c5980a7e42979a5a0d85b2a86715439dfc79f730e1403a5ece019bf3a7f"
+      "retrievedAt": "2026-11-24",
+      "sha256": "e27a35d09fc028294131c37521626a951a74fa84034bc35b3df7207c4dbdad4d"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/catch",
-      "retrievedAt": "2026-11-16",
+      "retrievedAt": "2026-11-24",
       "sha256": "19d84358b27f9406d2d4ce0beec3623cc0bf49c3b31afde94106a3239f929c5f"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
-      "retrievedAt": "2026-11-16",
-      "sha256": "f855c7e94df74174f68b186558c5b4019b59544bee251e4b3d6512bd9994c1b2"
+      "retrievedAt": "2026-11-24",
+      "sha256": "dae80c7e694e8b166947010e6712be44d7378cf4cba276256e325dfb08109c48"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort",
-      "retrievedAt": "2026-11-16",
+      "retrievedAt": "2026-11-24",
       "sha256": "de117a0890a33a86fafc6c86d8619639f834b7b70cd13585cfa86d8c476dec0b"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
-      "retrievedAt": "2026-11-16",
-      "sha256": "d0bb1e15cd9bc4a284b58a621c9d981a4667f1f5180dc58b975b8e23957a28ce"
+      "retrievedAt": "2026-11-24",
+      "sha256": "9ad55b67902b235b045b221bdec91d2c2ddea9314d971fd0b2894ea0f4a142e7"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax",
-      "retrievedAt": "2026-11-16",
-      "sha256": "2fd98bfc1984170f119a9b7224e3113395f519ab395da872a9984032c9fe78d2"
+      "retrievedAt": "2026-11-24",
+      "sha256": "4656f6aeffe469182153a0e9cbed05f014cf15b9f268ffc8c5b19c35018d6c52"
     }
   ],
   "lessons": [
@@ -338,8 +338,8 @@
       "explanation": "slice(start, end) copies from start up to, but not including, end, so the number of items is end minus start. A negative start counts back from the end of the array.",
       "hints": [
         "Count the items in the first printed array.",
-        "Both numbers of slice are positions in the array, and the two are not treated alike.",
-        "The length of a slice is end minus start."
+        "The topic is how slice reads its two arguments.",
+        "Line 2 asks for indexes 1 to 3. Check which of those indexes the first printed array contains."
       ],
       "reference": {
         "title": "Array.prototype.slice()",
@@ -348,7 +348,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.debugging.off-by-one-and-boundaries.fix-01",
@@ -1143,9 +1143,9 @@
       },
       "explanation": "Keep the jobs in a queue. Take the first job, count one more step for it and record name plus step number. If it has steps left, put it at the back, so the jobs take turns.",
       "hints": [
-        "Keep the jobs in a line and take them from the front.",
+        "Test one job with three steps, then two jobs with different step counts.",
         "Each turn gives one job one step, and then that job waits behind the others.",
-        "A loop that runs while jobs remain can handle one step per turn; decide where a job goes after its step."
+        "Keep the jobs in a line and take them from the front. A loop that runs while jobs remain can handle one step per turn; decide where a job goes after its step."
       ],
       "reference": {
         "title": "await",
@@ -1154,7 +1154,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "exp.debugging.reading-a-stack-of-calls.predict-01",
