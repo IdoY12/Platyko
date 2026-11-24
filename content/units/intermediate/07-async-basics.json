@@ -360,8 +360,8 @@
       "explanation": "setTimeout only schedules the callback. The current code runs to its end first, so reach summit prints before rest, even though the delay is 0.",
       "hints": [
         "Compare the order of the lines with the order of the output.",
-        "A timer hands its callback over to be run later; it does not call it.",
-        "Check each statement against the output: does the call on line 2 pause line 5, and does a delay of 0 make the callback a direct call?"
+        "The topic is how setTimeout schedules its callback.",
+        "Check whether line 5 has to wait for the call on line 2."
       ],
       "reference": {
         "title": "Event loop",
@@ -371,7 +371,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.callbacks-and-timers.trace-01",
@@ -491,7 +491,7 @@
       "hints": [
         "Look at what setTimeout expects as its first argument.",
         "A callback is a function that is handed over, not a function that has already been called.",
-        "Check each chip: is it a function, and does calling it run the printing line?"
+        "Check which chips are not functions at all."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -501,7 +501,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.callbacks-and-timers.fix-01",
@@ -545,7 +545,7 @@
       "hints": [
         "Look at what stands before the comma on line 4.",
         "A function name and a call to that function are different values.",
-        "Only line 4 changes; ask what setTimeout receives as its first argument there."
+        "Check the order of the two arguments to setTimeout in each option."
       ],
       "reference": {
         "title": "Callback function",
@@ -555,7 +555,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.async-basics.callbacks-and-timers.write-01",
@@ -772,8 +772,8 @@
       "explanation": "catch is like then for rejections and also returns a promise. Its handler returns waitlist without throwing, so that promise is fulfilled with waitlist and the last then prints it.",
       "hints": [
         "Follow the value from the first line to the last.",
-        "The state of a chain after a link depends on what that link's handler does.",
-        "What does the catch handler return, and who receives it?"
+        "The topic is what a promise chain does after catch.",
+        "Line 3 is a then attached after catch; a statement that ends the chain at catch cannot fit that code."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -783,7 +783,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.async-basics.promise-basics.trace-01",
@@ -933,7 +933,7 @@
       "hints": [
         "Follow what the first handler gives to the second.",
         "What one handler passes to the next link is what its function gives back.",
-        "For each option, check what the second handler receives as total."
+        "Line 6 is the only place that should print; check which option prints elsewhere."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -943,7 +943,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.async-basics.promise-basics.write-01",
@@ -1202,8 +1202,8 @@
       "explanation": "Calling pack runs it until the first await, which prints packing. Then pack pauses and control returns to the caller, so truck waiting prints. The rest of pack runs afterwards.",
       "hints": [
         "Find which line runs right after pack() returns control.",
-        "A pause has a scope: it affects some code and not other code.",
-        "Count what prints before and after the await line."
+        "The topic is what await does to the code around it.",
+        "Ask whether an await can stop lines outside pack, such as line 7."
       ],
       "reference": {
         "title": "await",
@@ -1213,7 +1213,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:MID:21"
       ]
@@ -1396,7 +1396,7 @@
       "hints": [
         "Look at what loadPrice() gives back on line 5.",
         "An async function returns a promise, and the value is inside it.",
-        "For each option, ask what price holds on line 6: a number, a promise, undefined or a function."
+        "Check which options actually call loadPrice."
       ],
       "reference": {
         "title": "await",
@@ -1406,7 +1406,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:MID:23"
       ]
@@ -1656,8 +1656,8 @@
       "explanation": "A rejected promise makes await throw inside try. The line after it is skipped, catch prints failed, and finally always runs last, so closed prints. The output is failed then closed.",
       "hints": [
         "Follow the try block line by line until something goes wrong.",
-        "await turns a rejection into a thrown error at that line.",
-        "Decide which of the three blocks run, and in what order."
+        "The topic is try, catch and finally around an await.",
+        "Check whether line 4 can still run once line 3 has rejected."
       ],
       "reference": {
         "title": "try...catch",
@@ -1667,7 +1667,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.async-basics.async-error-handling.trace-01",
@@ -1821,7 +1821,7 @@
       "hints": [
         "Look at line 6: what does the call give back, and what happens to it before the try block ends?",
         "try/catch only sees errors thrown while the try block is running.",
-        "For each option, check whether checkSoil really runs and whether a rejection is thrown while the function is still inside try."
+        "Check which options actually call checkSoil."
       ],
       "reference": {
         "title": "try...catch",
@@ -1831,7 +1831,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.async-basics.async-error-handling.write-01",

@@ -325,8 +325,8 @@
       "explanation": "An array pattern gives each name the element at the same position, starting from index 0. silver is the second name, so it receives board[1]. The names themselves play no role in the match.",
       "hints": [
         "Compare the names on line 2 with the elements of board.",
-        "An array pattern has no property names to match. Think about what else can decide the match.",
-        "Count how many names come before silver in the pattern."
+        "The topic is how array destructuring decides which element a name receives.",
+        "Look at the brackets on line 2: they are square, not curly."
       ],
       "reference": {
         "title": "Destructuring assignment",
@@ -336,7 +336,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:MID:13"
       ]
@@ -450,7 +450,7 @@
       "hints": [
         "Look at the property names on line 1.",
         "In { name: variable } the left side is the property to read and the right side is the new variable.",
-        "Check the value stored under each property and pick the one that is a distance."
+        "Only a name that exists as a property on line 1 can be read, so check which chips are not properties of hike."
       ],
       "reference": {
         "title": "Destructuring assignment",
@@ -460,7 +460,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:MID:18"
       ]
@@ -504,7 +504,7 @@
       "hints": [
         "Compare the brackets on line 2 with the value on its right.",
         "Destructuring has two pattern kinds: one matches by property name and the other by position. Think about which one suits an array.",
-        "The program must print north first, so first must receive the element at index 0, and the right side must be the whole array."
+        "The right side of line 2 is already the value to unpack, so look at the left side."
       ],
       "reference": {
         "title": "Destructuring assignment",
@@ -514,7 +514,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.objects-in-depth.destructuring.write-01",
@@ -876,9 +876,9 @@
       },
       "explanation": "Spread copies properties in order, so a key that appears in both objects takes its value from the later spread. Line 3 spreads saved first and base last, so the default 5 overwrites the saved 8.",
       "hints": [
-        "Look at the order of the two spreads on line 3.",
+        "Look at line 3, where opts gets its volume.",
         "When two spread objects share a key, the one written later wins.",
-        "Decide which of base and saved must come later for volume to end up as 8."
+        "The result must stay an object with a volume property, so check what kind of value each choice builds."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -888,7 +888,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.objects-in-depth.spread-and-rest.write-01",
@@ -1271,7 +1271,7 @@
       "hints": [
         "Ask how many objects exist after line 2.",
         "Assigning an object to another name shares it instead of copying it.",
-        "Changing let or const does not create a second object. Check whether the right side of line 2 can ever be anything but hall."
+        "Changing the word before preview on line 2 changes how the name can be reassigned, not what it points at."
       ],
       "reference": {
         "title": "Working with objects",
@@ -1281,7 +1281,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "int.objects-in-depth.reference-vs-value.write-01",
@@ -1500,8 +1500,8 @@
       "explanation": "Spread copies each top-level property. For sides that value is a reference to an array, so draft.sides and menu.sides lead to one array. The push on line 4 therefore changes both, and menu.sides has length 2.",
       "hints": [
         "Look at lines 2 and 3: what does sides hold in menu and in draft?",
-        "A spread copies each property value; for an array, the value is a reference.",
-        "Ask whether the copy on line 3 made a second sides array or only a second reference to one array."
+        "The topic is copying an object with spread.",
+        "Line 3 writes braces around the spread, so draft starts as a new object."
       ],
       "reference": {
         "title": "Shallow copy",
@@ -1511,7 +1511,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.objects-in-depth.shallow-copy.trace-01",
@@ -1657,7 +1657,7 @@
       "hints": [
         "Look at which array line 3 changes.",
         "A shallow copy shares nested arrays, so push reaches the original.",
-        "The fix keeps the new item but must not touch the array bag holds."
+        "Line 4 reads bag.food, so the new item must not be added through bag."
       ],
       "reference": {
         "title": "Shallow copy",
@@ -1667,7 +1667,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.objects-in-depth.shallow-copy.write-01",

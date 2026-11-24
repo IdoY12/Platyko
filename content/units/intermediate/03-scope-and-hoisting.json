@@ -336,8 +336,8 @@
       "explanation": "let and const are block scoped. label belongs to the loop body, so line 5 asks for a name that does not exist in that scope and throws a ReferenceError.",
       "hints": [
         "Compare where label is declared with where it is read.",
-        "let and const variables end at the closing brace of their block.",
-        "Ask whether line 5 is inside or outside the braces of the loop."
+        "The topic is block scope.",
+        "Line 3 gives label a real value, so if it were visible after the loop it could not be undefined."
       ],
       "reference": {
         "title": "Block statement",
@@ -347,7 +347,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.scope-and-hoisting.block-scope.trace-01",
@@ -760,8 +760,8 @@
       "explanation": "var is function scoped. ribbon lives only while wrap runs, and code outside the function cannot see it, so line 5 throws a ReferenceError.",
       "hints": [
         "Compare where ribbon is declared with where line 5 reads it.",
-        "A var belongs to the function that contains it.",
-        "Ask whether line 5 is inside wrap."
+        "The topic is var and function scope.",
+        "Line 2 gives ribbon a value before wrap ends, so if ribbon survived it would not be undefined."
       ],
       "reference": {
         "title": "var",
@@ -771,7 +771,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.trace-01",
@@ -922,7 +922,7 @@
       "hints": [
         "Line 6 reads width. Where is width visible?",
         "A var inside a function cannot be read outside it. The function can return a value instead.",
-        "Line 6 needs a name that is visible outside measure."
+        "A bare width outside measure is not a variable there, so any line that reads width on its own fails."
       ],
       "reference": {
         "title": "var",
@@ -932,7 +932,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.write-01",
@@ -1125,8 +1125,8 @@
       "explanation": "Hoisting sets up the var name at the top of its scope with the value undefined. The assignment stays on its own line, so line 1 prints undefined and line 3 prints 5.",
       "hints": [
         "Compare the two printed values.",
-        "Think about what the name holds before the line with = has run.",
-        "Ask what value riders has before line 2 has run."
+        "The topic is hoisting.",
+        "Lines 1 and 3 print different things, so the 5 cannot already be there when line 1 runs."
       ],
       "reference": {
         "title": "Hoisting",
@@ -1136,7 +1136,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "int.scope-and-hoisting.hoisting.trace-01",
@@ -1244,7 +1244,7 @@
       "hints": [
         "Line 1 reads boxes before line 2 runs.",
         "Only one kind of declaration can be read early without an error.",
-        "Compare what each of the three keywords does when read before its line."
+        "A const must hold a value from its first moment, so reading it before its line fails."
       ],
       "reference": {
         "title": "var",
@@ -1254,7 +1254,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.scope-and-hoisting.hoisting.fix-01",
@@ -1499,8 +1499,8 @@
       "explanation": "The temporal dead zone lasts in time until the declaration line runs. peek is written above the let, but it is called after it, so cap is already 7.",
       "hints": [
         "Compare the order lines are written with the order they run.",
-        "The dead zone is a period of execution, not a position in the file.",
-        "Ask whether line 2 has run when peek runs."
+        "The topic is the temporal dead zone of let.",
+        "peek is only written on line 1; it is called on line 3, not on line 1."
       ],
       "reference": {
         "title": "let",
@@ -1510,7 +1510,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "int.scope-and-hoisting.temporal-dead-zone.trace-01",
@@ -1658,7 +1658,7 @@
       "hints": [
         "Line 3 declares a score while also reading score.",
         "The new variable cannot be read until its declaration has finished.",
-        "Decide whether line 3 should create a score or reuse the one from line 1."
+        "A different keyword on line 3 still creates a new variable that reads itself."
       ],
       "reference": {
         "title": "ReferenceError: cannot access before initialization",
@@ -1668,7 +1668,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.scope-and-hoisting.temporal-dead-zone.write-01",

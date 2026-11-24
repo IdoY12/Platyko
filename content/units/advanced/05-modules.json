@@ -337,8 +337,8 @@
       "explanation": "A module's own names live in its scope. The returned object is the only way out. open keeps access to pin by closure, while pin at the top level is not defined, so typeof says undefined.",
       "hints": [
         "Compare the two printed lines: one uses the returned function, one names code directly.",
-        "Scope decides who can name a variable. A closure keeps its surroundings even after the outer function ends.",
-        "Which name is returned, and which name is only used inside?"
+        "The topic is scope and closures.",
+        "open is defined inside the same function as pin, so pin is in its scope."
       ],
       "reference": {
         "title": "JavaScript modules",
@@ -348,7 +348,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "adv.modules.module-scope.fill-01",
@@ -403,7 +403,7 @@
       "hints": [
         "Look at the name used after trails on the last line.",
         "The returned object lists what the module shares.",
-        "Each chip adds one property to the returned object. Line 7 calls a function through trails, so check which chips give a property a function as its value."
+        "Line 5 sits inside an object literal: a name followed by empty brackets would need a body there."
       ],
       "reference": {
         "title": "export",
@@ -413,7 +413,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.modules.module-scope.fix-01",
@@ -463,7 +463,7 @@
       "hints": [
         "Look at when line 5 runs compared to line 8.",
         "A property holds the value it got when the object was created.",
-        "Replace the property with something that runs each time it is read."
+        "Check which replacement still stores a plain number when the object is built, as line 5 does."
       ],
       "reference": {
         "title": "getter",
@@ -473,7 +473,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.modules.module-scope.write-01",
@@ -708,8 +708,8 @@
       "explanation": "A default export is one value, and the importing side chooses its name. Here tag and makeLabel are two names for the same function, so the comparison is true. Named exports are matched by name.",
       "hints": [
         "Look at what the last two lines print.",
-        "Compare how a named export and a default export get matched to the name an importer uses.",
-        "Which statement stays true even if tag were called anything else?"
+        "The topic is named and default exports.",
+        "Line 4 copies a reference to the same function, so no second function exists."
       ],
       "reference": {
         "title": "export",
@@ -719,7 +719,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "adv.modules.exports-and-imports.parsons-01",
@@ -1083,7 +1083,7 @@
       "explanation": "Lazy loading defers a module until it is first needed. The first getMap call runs the body once and stores the result. The second call finds the stored map and returns it without running the body again.",
       "hints": [
         "Read the order of the printed lines against the order of the calls.",
-        "Lazy means later, at first use. A loaded module is kept, not rebuilt.",
+        "The topic is lazy loading and module caching.",
         "How many times can line 4 run when line 3 checks for a stored map?"
       ],
       "reference": {
@@ -1093,7 +1093,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:SENIOR:15"
       ]
@@ -1153,7 +1153,7 @@
       "hints": [
         "Look at which call comes first and which comes last.",
         "One module, one shared state: every name for it sees the same count.",
-        "porch must refer to the module itself, not to something else."
+        "Line 6 runs before line 7: check which chip would change the count before hallway.press() does."
       ],
       "reference": {
         "title": "JavaScript modules",
@@ -1163,7 +1163,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.modules.module-singletons.fix-01",
@@ -1209,7 +1209,7 @@
       "hints": [
         "Compare how line 2 and line 3 get their object.",
         "Importing a module gives you the shared object, not a copy of it.",
-        "Line 3 builds a new object; line 2 does not."
+        "One replacement keeps only a number taken on line 3, and a number does not follow later changes."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -1219,7 +1219,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.modules.module-singletons.write-01",
@@ -1446,9 +1446,9 @@
       },
       "explanation": "In a cycle one module must run before the other. That is harmless as long as the code only reads the other name later, from inside a function. The arrows here run after both objects exist.",
       "hints": [
-        "Check what line 1 does with the name even when it runs.",
-        "Reading a name inside a function delays the read until the function is called.",
-        "Which statement stays true for these four lines and explains the output?"
+        "Look at how line 1 and line 2 refer to each other.",
+        "The topic is circular references and when a name is read.",
+        "Line 1 uses even only inside an arrow function, which does not run until line 3."
       ],
       "reference": {
         "title": "Hoisting",
@@ -1458,7 +1458,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "adv.modules.dependency-direction.parsons-01",
@@ -1557,7 +1557,7 @@
       "hints": [
         "Compare the line where fare is used with the line where it is created.",
         "How a name is declared decides whether it holds its value before its own line runs.",
-        "For each replacement, ask what the name fare holds at the moment line 2 runs."
+        "A name declared with let cannot be read at all before its own line has run."
       ],
       "reference": {
         "title": "function declaration",
@@ -1567,7 +1567,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.modules.dependency-direction.write-01",

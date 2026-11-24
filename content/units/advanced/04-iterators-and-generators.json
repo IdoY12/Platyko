@@ -324,8 +324,8 @@
       "explanation": "Two elements exist, so a and b carry them with done: false. The third request finds none left, which c reports with done: true. That is why c.done prints true.",
       "hints": [
         "Compare the three results a, b and c.",
-        "Every call answers with a small object, not with a bare element.",
-        "Ask on which call the iterator runs out of elements."
+        "The topic is what next() returns on each call.",
+        "The array has two elements, so the second call still has one to hand over."
       ],
       "reference": {
         "title": "Iteration protocols",
@@ -335,7 +335,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "adv.iterators-and-generators.iteration-protocol.fill-01",
@@ -393,8 +393,8 @@
       "explanation": "The end of an iterator is signalled by done, never by the value: 0 and undefined can be real values. Looping while !s.done adds every value and stops after the last.",
       "hints": [
         "Compare what each chip tests on line 5.",
-        "An iterator reports its end with the done property, not with the value.",
-        "Line 5 must stay true while the iterator reports more results; compare whether each chip reads done or value."
+        "The loop must keep running while the iterator still has something to hand over.",
+        "Right after line 4 the iterator has just given its first element, so it is not finished yet."
       ],
       "reference": {
         "title": "Iteration protocols",
@@ -403,7 +403,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "adv.iterators-and-generators.iteration-protocol.fix-01",
@@ -721,8 +721,8 @@
       "explanation": "The iterable and the iterator are one object, and n lives outside both. After the first spread n is 4, so the second spread's first next() call already has done: true. Returning a new iterator each time avoids this.",
       "hints": [
         "Compare what [Symbol.iterator] returns with what it could return.",
-        "Spread asks the object for an iterator, then calls next() on that iterator until done is true.",
-        "Ask where n is when the second spread begins."
+        "The topic is how spread gets an iterator from an object.",
+        "Nothing in the code stops an object from being spread twice; line 11 does it."
       ],
       "reference": {
         "title": "Symbol.iterator",
@@ -731,7 +731,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "adv.iterators-and-generators.custom-iterables.fill-01",
@@ -793,7 +793,7 @@
       "hints": [
         "Work out n on each call to next() and what done must be.",
         "done: true means there is nothing more to give.",
-        "Write the condition out for n = 1, 2 and 3 and compare it with each chip."
+        "The second call must still give a value, so done must be false when n is 2."
       ],
       "reference": {
         "title": "Iteration protocols",
@@ -802,7 +802,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.iterators-and-generators.custom-iterables.fix-01",
@@ -848,8 +848,8 @@
       "explanation": "for...of calls the method stored under the key Symbol.iterator. A method named iterator is only an ordinary property, so the object is not iterable. The computed key makes it the protocol method.",
       "hints": [
         "Compare the name of the method on line 3 with what a loop looks for.",
-        "Loops find the iterator method under a well-known symbol key.",
-        "Look for the replacement whose key is written in square brackets and names the protocol."
+        "A for...of loop looks the iterator method up under one special built-in key.",
+        "A key written as a plain string, even inside brackets, is not a symbol."
       ],
       "reference": {
         "title": "Symbol.iterator",
@@ -858,7 +858,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.iterators-and-generators.custom-iterables.write-01",
@@ -1103,8 +1103,8 @@
       "explanation": "return finishes the generator. Its value is delivered once, in a result with done: true. Spread and for...of stop at done: true without collecting that value, so only yielded values appear.",
       "hints": [
         "Compare the two logged lines.",
-        "A result with done: true marks the end and is not collected by loops.",
-        "Check which of the two keywords is used for 'am' and which for 'closed'."
+        "The topic is how return differs from yield in a generator.",
+        "Line 7 prints what the second next() returns, and every next() returns the same kind of value."
       ],
       "reference": {
         "title": "Generator.prototype.next()",
@@ -1114,7 +1114,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "adv.iterators-and-generators.generator-functions.fill-01",
@@ -1222,7 +1222,7 @@
       "hints": [
         "Compare what line 6 loops over with what pages returns.",
         "A generator function must be called to produce an iterable generator.",
-        "Compare what line 6 names after of with what a call to pages produces."
+        "The loop prints each label up to total, so total needs a value."
       ],
       "reference": {
         "title": "for...of",
@@ -1232,7 +1232,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.iterators-and-generators.generator-functions.write-01",
@@ -1464,8 +1464,8 @@
       "explanation": "A generator is lazy: each next() runs the body only up to the next yield. Here one call prints cut 1 and hands out 1, then the generator waits. The endless loop never gets to run on its own.",
       "hints": [
         "Look at where the generator pauses inside the loop.",
-        "Lazy means work happens only when a value is requested.",
-        "Count the calls to next(); each call goes around the loop once."
+        "The topic is when a generator body runs.",
+        "Line 8 calls next() once, so the loop body cannot run three times."
       ],
       "reference": {
         "title": "Iterators and generators",
@@ -1475,7 +1475,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "adv.iterators-and-generators.lazy-sequences.parsons-01",
@@ -1565,7 +1565,7 @@
       "hints": [
         "Find the line that tries to collect values from the generator.",
         "Spread asks for values until done is true, and an endless generator never reports done.",
-        "Check each option: is the value it gives the pattern an iterable generator object, and does every method it calls exist on one?"
+        "A generator object has no slice method."
       ],
       "reference": {
         "title": "Generator",
@@ -1575,7 +1575,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.iterators-and-generators.lazy-sequences.write-01",

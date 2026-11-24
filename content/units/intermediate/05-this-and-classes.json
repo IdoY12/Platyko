@@ -357,8 +357,8 @@
       "explanation": "A regular function gets its this when it is called. kai.hi() uses kai, and mia.hi() uses mia, even though both calls run the same function.",
       "hints": [
         "Compare the two calls on line 7.",
-        "A regular function works out its this at one particular moment.",
-        "Check what line 6 changes, and whether each statement still fits both calls on line 7."
+        "The topic is how a method gets its this.",
+        "Line 6 copies hi onto mia; check what the call mia.hi() on line 7 reads."
       ],
       "reference": {
         "title": "this",
@@ -368,7 +368,7 @@
       "duelEligible": true,
       "timeLimitSec": 41,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.this-and-classes.this-in-methods.trace-01",
@@ -544,7 +544,7 @@
       "hints": [
         "Line 5 uses two names. Are they variables?",
         "A method does not see its object's properties as variables.",
-        "Check each option twice: is every name on the line reachable, and does the subtraction give the number the prompt asks for?"
+        "Check each option for a name written with nothing before it."
       ],
       "reference": {
         "title": "Method definitions",
@@ -554,7 +554,7 @@
       "duelEligible": true,
       "timeLimitSec": 44,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.this-and-classes.this-in-methods.write-01",
@@ -755,7 +755,7 @@
       "hints": [
         "Look at this.name on line 4, inside the arrow.",
         "An arrow function and a regular function get their this in different ways.",
-        "Check each statement against the card: where does it say an arrow function gets this?"
+        "Check whether this inside an arrow body can ever be the arrow function itself."
       ],
       "reference": {
         "title": "Arrow function expressions",
@@ -764,7 +764,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.trace-01",
@@ -932,7 +932,7 @@
       "hints": [
         "Line 8 calls pour with nothing before the dot.",
         "A method copied into a variable loses the object it came from.",
-        "For each option, check what pour holds on line 7 (a function or something else) and which object this is when pour() runs."
+        "pour() on line 8 needs a function; check what pour holds on line 7 in each option."
       ],
       "reference": {
         "title": "Function.prototype.bind()",
@@ -942,7 +942,7 @@
       "duelEligible": true,
       "timeLimitSec": 44,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.write-01",
@@ -1142,7 +1142,7 @@
       "explanation": "new creates an empty object that uses the class, runs the constructor with this set to that object, and returns it. The printed object shows the field the constructor set.",
       "hints": [
         "Look at what line 8 prints.",
-        "A class is a description; something has to build the object from it.",
+        "The topic is how an object comes from a class.",
         "Check where each statement says the field is stored: on the class or on the object that line 6 creates."
       ],
       "reference": {
@@ -1153,7 +1153,7 @@
       "duelEligible": true,
       "timeLimitSec": 44,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:MID:4"
       ]
@@ -1279,7 +1279,7 @@
       "hints": [
         "Look at the right side of line 6.",
         "The new value is the current value plus one.",
-        "The method runs on one instance; ask which chip reads that instance's field."
+        "The method runs on the object line 9 creates; check which chip reads the class instead of that object."
       ],
       "reference": {
         "title": "Classes",
@@ -1288,7 +1288,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:MID:8"
       ]
@@ -1335,8 +1335,8 @@
       "explanation": "A class cannot be called like a plain function. The new operator makes the instance and passes 14 to the constructor.",
       "hints": [
         "Line 6 creates the ticket.",
-        "Classes are used to make instances with a special keyword.",
-        "Check each option for the keyword's position and for whether 14 still reaches the constructor."
+        "Calling a class like a plain function does not build an instance.",
+        "Check which options hand 14 to the class on line 6."
       ],
       "reference": {
         "title": "new operator",
@@ -1346,7 +1346,7 @@
       "duelEligible": true,
       "timeLimitSec": 41,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.this-and-classes.class-basics.write-01",
@@ -1563,7 +1563,7 @@
       "explanation": "static methods are called on the class, as in Pair.twin(3). Instances do not inherit them, so typeof p.twin is undefined.",
       "hints": [
         "Compare line 7, which calls twin on Pair, with line 9.",
-        "Where a method is stored decides what can call it.",
+        "The topic is static methods.",
         "Check what typeof reports for the method on p."
       ],
       "reference": {
@@ -1573,7 +1573,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.this-and-classes.class-inheritance.trace-01",
@@ -1735,7 +1735,7 @@
       "hints": [
         "Line 8 uses this inside the Bike constructor.",
         "A subclass constructor has a step it must complete before this is available.",
-        "For each option, ask whether it can run at that point and whether it gets 2 stored on the new object."
+        "Check each option for a class being called as a plain function."
       ],
       "reference": {
         "title": "super",
@@ -1744,7 +1744,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.this-and-classes.class-inheritance.write-01",

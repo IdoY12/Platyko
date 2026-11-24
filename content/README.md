@@ -148,8 +148,11 @@ How to count. A **second idea** is one the learner must get right for the answer
   but not state the result, the chip or line to use, or the text of an option. Hints 1 and 2
   read together must not give the answer either. In a `CONCEPT_MCQ` the options are rules, so
   hint 2 names the topic only and hint 3 points at the part of the code that decides between
-  them; neither paraphrases an option. In a `FIX_BUG` or `FILL_BLANK`, no hint names the keyword
-  or value the fix uses.
+  them in a way that rules out one option (the count rule below applies to every format);
+  neither paraphrases an option. In a `FIX_BUG` or `FILL_BLANK`, no hint names the keyword
+  or value the fix uses. Hint 3 rules out exactly one wrong choice: of three options, two remain
+  possible after it (for a `FILL_BLANK` blank, at least two chips stay possible), so the learner
+  still decides.
 - **Taught means on a card or in an earlier unit.** Every operator, built-in method or rule an
   item needs is the item's own concept, a declared prerequisite, the subject of an earlier unit,
   or stated on the concept card of its lesson or an earlier lesson of the unit. A hint or an

@@ -331,8 +331,8 @@
       "explanation": "Symbol.toPrimitive is called with the hint. Unary plus passes number and + with a number passes default, so both get the stored 40. A template literal passes string, so the method returns T.",
       "hints": [
         "Look at the three operations and what each one asks of tank.",
-        "Each operation tells the object which kind of primitive it wants.",
-        "Line 4 is the only branch that returns something other than this.l; ask which line can reach it."
+        "The topic is how an object becomes a primitive.",
+        "Line 4 is the only branch that returns something other than this.l; check whether all three lines can reach it."
       ],
       "reference": {
         "title": "Symbol.toPrimitive",
@@ -341,7 +341,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 9
     },
     {
       "id": "exp.type-coercion-and-edge-cases.to-primitive-conversion.fix-01",
@@ -392,7 +392,7 @@
       "hints": [
         "Check what line 6 returns when + converts a crate.",
         "valueOf decides the primitive a crate becomes in +.",
-        "Ask which kind of primitive makes + add the two crates instead of joining them."
+        "One replacement hands back the crate itself, which is not a primitive."
       ],
       "reference": {
         "title": "Object.prototype.valueOf()",
@@ -401,7 +401,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.type-coercion-and-edge-cases.to-primitive-conversion.write-01",
@@ -609,7 +609,7 @@
       "hints": [
         "Compare the last line with the first two.",
         "The steps of == depend on the types of both sides.",
-        "Look at what both sides are on the last line."
+        "Line 3 prints true for an object against the number 8, which text forms could not match."
       ],
       "reference": {
         "title": "Loose equality (==)",
@@ -619,7 +619,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "exp.type-coercion-and-edge-cases.abstract-equality-algorithm.fix-01",
@@ -665,8 +665,8 @@
       "explanation": "Line 5: s == false converts false to 0, so it matches 0 but never null or undefined. s == null is true for exactly null and undefined, which is what missing means here.",
       "hints": [
         "Check which of the four marks line 5 counts.",
-        "null is loosely equal only to undefined, not to false.",
-        "Line 5 must treat null and undefined alike but leave 0 and 5 out; decide which operator and value do that."
+        "The missing values follow their own rule under ==.",
+        "A truthiness test treats the score 0 like a missing score."
       ],
       "reference": {
         "title": "Equality comparisons and sameness",
@@ -676,7 +676,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.type-coercion-and-edge-cases.abstract-equality-algorithm.fill-01",
@@ -740,7 +740,7 @@
       "hints": [
         "Line 2 compares an array with a primitive; line 3 compares null.",
         "An array becomes a text and then == compares with the other side.",
-        "The first blank is a primitive that equals the array's value after conversion; null has one partner."
+        "null is not loosely equal to zero."
       ],
       "reference": {
         "title": "Loose equality (==)",
@@ -750,7 +750,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.type-coercion-and-edge-cases.numeric-edge-cases.predict-01",
@@ -848,7 +848,7 @@
       "explanation": "=== treats -0 and 0 as equal. Object.is compares the sign too, and dividing by -0 gives -Infinity.",
       "hints": [
         "Look at lines 2 and 4 together.",
-        "A number can be zero and still carry a sign.",
+        "The topic is negative zero and how it is compared.",
         "Line 4 divides by drift: ask what 1 divided by zero gives for each sign of zero."
       ],
       "reference": {
@@ -859,7 +859,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "exp.type-coercion-and-edge-cases.numeric-edge-cases.fix-01",
@@ -905,7 +905,7 @@
       "hints": [
         "Print total to see what line 4 is really comparing.",
         "Decimal fractions are rounded in binary, so sums can be a hair off.",
-        "Line 4 asks whether the two numbers are identical; decide what the test should allow for instead."
+        "Both sides on line 4 are numbers, so changing === to == compares them the same way."
       ],
       "reference": {
         "title": "Number",
@@ -915,7 +915,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.type-coercion-and-edge-cases.numeric-edge-cases.write-01",
@@ -1098,7 +1098,7 @@
       "hints": [
         "Find which + runs first.",
         "The topic is how + chooses between joining and adding.",
-        "Compare the types of the two values the + inside the brackets sees with those of the outer +."
+        "The + inside the brackets has a number on each side."
       ],
       "reference": {
         "title": "Addition (+)",
@@ -1108,7 +1108,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 10,
+      "version": 11,
       "legacyKeys": [
         "duel:1"
       ]
@@ -1155,7 +1155,7 @@
       "hints": [
         "Look at what line 4 compares.",
         "Two texts are compared as text; a number comparison needs numbers.",
-        "Line 4 compares n and hi: check whether each is text or a number at that moment."
+        "Line 4 compares the values themselves; how many characters a bay has says little about which is larger."
       ],
       "reference": {
         "title": "Greater than (>)",
@@ -1165,7 +1165,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "duel:2"
       ]
@@ -1223,7 +1223,7 @@
       "hints": [
         "Look at what the comparison function must return.",
         "The card lists operators that turn text into numbers; the comparison function needs a number back.",
-        "The result must be negative when a belongs first; test each chip with a = \"10\" and b = \"8\"."
+        "One chip returns the same number for every pair, so it cannot sort."
       ],
       "reference": {
         "title": "Array.prototype.sort()",
@@ -1233,7 +1233,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     }
   ]
 }

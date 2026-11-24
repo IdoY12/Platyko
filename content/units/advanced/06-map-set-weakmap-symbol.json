@@ -319,7 +319,7 @@
       "hints": [
         "Look at what is passed to get on lines 3 and 4.",
         "A Map finds an entry by checking the key you pass against the keys it stored, so what counts as the same key decides the result.",
-        "Ask whether line 4 passes the stored object or a fresh one."
+        "Line 4 passes a fresh object with the same contents as card. A Map does not turn keys into text."
       ],
       "reference": {
         "title": "Keyed collections",
@@ -329,7 +329,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.map-set-weakmap-symbol.map-collection.fill-01",
@@ -389,7 +389,7 @@
       "explanation": "set on an existing key updates it in place, so plum stays first. A for...of loop over the Map itself yields [key, value] pairs in insertion order.",
       "hints": [
         "Line 3 changes an existing entry; line 4 chooses what to loop over.",
-        "Two Map behaviours decide this: what setting an existing key does, and what a loop over a Map receives.",
+        "Two Map behaviours decide this: how an existing entry is changed, and what a loop over a Map receives.",
         "Blank 1 must replace a value that is already stored. Blank 2 must hand the loop one [key, value] pair per entry, which the brackets on line 4 unpack."
       ],
       "reference": {
@@ -400,7 +400,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "adv.map-set-weakmap-symbol.map-collection.fix-01",
@@ -444,7 +444,7 @@
       "hints": [
         "Compare line 3 with the way line 2 stores a value.",
         "A Map keeps entries with its own methods, not with property syntax.",
-        "Line 2 shows how an entry is stored; line 3 needs the Map's own way of doing the same."
+        "One replacement reads an entry instead of storing one."
       ],
       "reference": {
         "title": "Map.prototype.get()",
@@ -454,7 +454,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.map-set-weakmap-symbol.map-collection.write-01",
@@ -678,8 +678,8 @@
       "explanation": "=== says NaN is not equal to NaN, but a Set uses a sameness test where NaN equals NaN. The two NaN entries collapse into one, leaving NaN and 5.",
       "hints": [
         "Compare the result of line 2 with the size on line 3.",
-        "A Set does not decide sameness with ===.",
-        "Ask how many different values remain if NaN matches NaN."
+        "The topic is how a Set decides that two values are the same.",
+        "A Set holds each value at most once, so a repeated value is not stored twice."
       ],
       "reference": {
         "title": "Set",
@@ -689,7 +689,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "adv.map-set-weakmap-symbol.set-collection.fill-01",
@@ -748,7 +748,7 @@
       "hints": [
         "Line 2 builds an array from a collection.",
         "Of the chips, only one builds a collection that holds each value once from a plain list of values.",
-        "The spread result is an array, not a Set. Which property does an array use to report how many entries it holds?"
+        "unique on line 4 is the array made by the spread, not the collection itself."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -758,7 +758,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:MID:16"
       ]
@@ -803,7 +803,7 @@
       "hints": [
         "Look at the property read on line 4.",
         "Arrays use length; Sets use another name.",
-        "Read a property of vips itself, not of a wrapper around it. One of the two other names offered does not exist on a Set."
+        "Read a property of vips itself, not of an array wrapped around it."
       ],
       "reference": {
         "title": "Set",
@@ -813,7 +813,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.map-set-weakmap-symbol.set-collection.write-01",
@@ -1038,8 +1038,8 @@
       "explanation": "A WeakMap does not expose its entries: no size, no keys, no loop. You can only call get, set, has and delete with a key you already hold.",
       "hints": [
         "Compare the two lines printed.",
-        "A WeakMap hides its contents so that entries can be cleaned up.",
-        "Ask which operations a WeakMap offers without a key in hand."
+        "The topic is what a WeakMap lets you ask.",
+        "Line 4 prints true, so the entry is still stored when line 5 runs."
       ],
       "reference": {
         "title": "WeakMap",
@@ -1049,7 +1049,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.map-set-weakmap-symbol.weak-collections.parsons-01",
@@ -1142,8 +1142,8 @@
       "explanation": "crate.id is a string, and a WeakMap rejects strings as keys. Use the crate object itself as the key, then the same object finds the note.",
       "hints": [
         "Look at the type of the first argument on line 3.",
-        "WeakMap keys must be objects, and lookups need the same object.",
-        "Compare the first argument of line 3 with the argument of get on line 4."
+        "WeakMap keys must be objects, never plain values.",
+        "A key built only from the string id, even inside an array, is not the crate that line 4 looks up."
       ],
       "reference": {
         "title": "WeakMap.prototype.set()",
@@ -1153,7 +1153,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.map-set-weakmap-symbol.weak-collections.write-01",
@@ -1342,7 +1342,7 @@
       "hints": [
         "Compare what line 4 lists with what line 5 reads.",
         "The topic is how a property stored under a symbol is treated by key listings and by reads.",
-        "Reading with the symbol and listing keys are two different operations; compare lines 4 and 5."
+        "Line 5 reads card with secret in hand, and secret is an ordinary variable in this program."
       ],
       "reference": {
         "title": "Object.getOwnPropertySymbols()",
@@ -1352,7 +1352,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "adv.map-set-weakmap-symbol.symbol-keys.fill-01",
@@ -1406,7 +1406,7 @@
       "hints": [
         "Compare line 1 with line 2: what must make a and b the same symbol?",
         "A registry returns the same symbol for the same text.",
-        "The first blank creates or finds a shared symbol; the second reads its text."
+        "One chip is a built-in symbol, not something you can call."
       ],
       "reference": {
         "title": "Symbol.for()",
@@ -1416,7 +1416,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.map-set-weakmap-symbol.symbol-keys.fix-01",

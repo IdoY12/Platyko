@@ -443,8 +443,8 @@
       "explanation": "querySelectorAll returns a NodeList. It has a length and forEach, but it is not an array, so array methods such as map are missing. Convert it with Array.from first.",
       "hints": [
         "Look at the second and third printed lines.",
-        "A NodeList looks like an array but is a different kind of object.",
-        "One printed word says a method exists, the other says it does not."
+        "The topic is what a selector query returns.",
+        "Line 4 prints the type of items.map; check what a real array would print there."
       ],
       "reference": {
         "title": "NodeList",
@@ -454,7 +454,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.dom-and-events.dom-tree-and-selection.trace-01",
@@ -665,8 +665,8 @@
       "explanation": "lastElementChild gives the final element inside trains. children alone is a collection, children[1] is the second train, and index 3 does not exist.",
       "hints": [
         "Look at line 3: it must produce one element.",
-        "An element's children are reached by property, by position or by first and last.",
-        "Count the trains in the tree: which chips name a position that exists, and which of those is the last?"
+        "An element offers several ways to reach its children.",
+        "Check which chips cannot hand line 4 a single element."
       ],
       "reference": {
         "title": "Element: lastElementChild property",
@@ -676,7 +676,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.dom-and-events.dom-tree-and-selection.parsons-01",
@@ -853,8 +853,8 @@
       "explanation": "getElementById takes the bare id. The # belongs to selectors such as querySelector('#trains'). With the # included no element is found and the call returns null.",
       "hints": [
         "Look at the argument on line 2.",
-        "getElementById and querySelector read their arguments differently.",
-        "For each replacement, check whether the method exists and what its argument means: an id or a selector."
+        "Some lookups take a bare name and others take selector text.",
+        "Check which replacement names a method that does not exist."
       ],
       "reference": {
         "title": "Document: getElementById() method",
@@ -863,7 +863,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.dom-and-events.dom-updates.predict-01",
@@ -1038,8 +1038,8 @@
       "explanation": "Assigning to textContent replaces everything inside the element, child elements included. The two li elements are gone, so children.length drops to 0.",
       "hints": [
         "Compare the two printed lengths.",
-        "Assigning to a property overwrites what it held before.",
-        "The first and the last printed numbers differ. Check which statements allow the count of children to change."
+        "The topic is how assigning to textContent changes an element.",
+        "textContent holds the text of an element and everything inside it."
       ],
       "reference": {
         "title": "Node: textContent property",
@@ -1049,7 +1049,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.dom-and-events.dom-updates.trace-01",
@@ -1247,7 +1247,7 @@
       "hints": [
         "Look at the two blanks, on lines 1 and 5.",
         "A created element does not exist in the page until you add it to a parent.",
-        "Check each chip against the card: is it a method it names, and does it leave row inside steps?"
+        "Line 6 prints a count that grows by one; check which chip takes something away instead."
       ],
       "reference": {
         "title": "Document: createElement() method",
@@ -1256,7 +1256,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.dom-and-events.dom-updates.parsons-01",
@@ -1419,7 +1419,7 @@
       "hints": [
         "Look at the string passed on line 3.",
         "A selector and a class name are written in different forms.",
-        "For each replacement, check which class name it creates and compare it with the name on line 5."
+        "In a selector, a hash starts an id, not a class."
       ],
       "reference": {
         "title": "DOMTokenList: add() method",
@@ -1428,7 +1428,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.dom-and-events.event-listeners.predict-01",
@@ -1571,8 +1571,8 @@
       "explanation": "hi() calls the function on the spot, so hi prints before clicking. The listener receives its return value, undefined, which is not a function, so the click does nothing.",
       "hints": [
         "Notice where hi sits in the printed output.",
-        "Parentheses call a function. A listener needs the function itself.",
-        "Compare where hi appears in the output with where the click happens."
+        "The topic is what is passed to addEventListener.",
+        "Compare hi() with hi, which line 3 defines, on line 4."
       ],
       "reference": {
         "title": "EventTarget: addEventListener() method",
@@ -1581,7 +1581,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.dom-and-events.event-listeners.trace-01",
@@ -1749,7 +1749,7 @@
       "hints": [
         "Look at line 6: it names a method and an event type.",
         "A listener is registered with a method that takes an event type and a function.",
-        "Line 7 triggers the event; the second blank names that event as text."
+        "The event type is written as text in quotes, so a bare word cannot go there."
       ],
       "reference": {
         "title": "EventTarget: addEventListener() method",
@@ -1758,7 +1758,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.dom-and-events.event-listeners.parsons-01",
@@ -1909,8 +1909,8 @@
       "explanation": "Event types are written without the on prefix: click, not onclick. The prefix belongs to the old property form. A listener for onclick never matches a click.",
       "hints": [
         "Look at the first argument on line 6.",
-        "The event type names the event itself, in lower case.",
-        "Line 7 triggers the event; line 6 must use that event's name."
+        "A listener is registered under the event's own name, not under the name of a handler property.",
+        "Event types are case sensitive, and the built-in ones are lower case."
       ],
       "reference": {
         "title": "EventTarget: addEventListener() method",
@@ -1919,7 +1919,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.dom-and-events.event-propagation.predict-01",
@@ -2144,8 +2144,8 @@
       "explanation": "The click on the new li bubbles up to ul, where the listener sits. One listener on a parent therefore covers children added later. This is event delegation.",
       "hints": [
         "Find which element has the listener and which one is clicked.",
-        "Think about which elements can hear a click, and when each received its listener.",
-        "The output is ok: check which statements still allow a click on the new item to reach the listener."
+        "The topic is how a click travels through the page.",
+        "Line 7 makes li a child of ul before line 8 clicks it."
       ],
       "reference": {
         "title": "Event bubbling",
@@ -2154,7 +2154,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.dom-and-events.event-propagation.trace-01",
@@ -2402,7 +2402,7 @@
       "hints": [
         "Look at the condition on line 4 and at which element e.target is for each of the three clicks.",
         "Different element methods answer about the element itself, its contents or its ancestors.",
-        "Check each chip: does it accept selector text, and does it answer about the target itself or about what is inside it?"
+        "includes belongs to strings and arrays, not to elements."
       ],
       "reference": {
         "title": "Element: matches() method",
@@ -2411,7 +2411,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.dom-and-events.event-propagation.parsons-01",
@@ -2765,7 +2765,7 @@
       "hints": [
         "Look at line 4 and ask which element it reads.",
         "Two elements are involved in a bubbling event: where it started and where it is being heard.",
-        "For each option, check whether it prints an element's id at all and whether that element is the list."
+        "Check which option reads nothing from an element."
       ],
       "reference": {
         "title": "Event: currentTarget property",
@@ -2774,7 +2774,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     }
   ]
 }

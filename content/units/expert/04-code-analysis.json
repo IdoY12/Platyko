@@ -332,8 +332,8 @@
       "explanation": "Set lookups and inserts take roughly constant time, so each id costs a fixed amount of work and the total grows in step with the list. Cost follows the input read, not the output.",
       "hints": [
         "Think about what one has call has to do.",
-        "Work is counted by how often the busiest line runs, and one lookup can cost more or less depending on the structure used.",
-        "Compare the work per id when the list has 5 ids and when it has 500."
+        "The topic is how the work grows with the number of ids.",
+        "Lines 5 and 6 run for every id, whether or not it is a duplicate."
       ],
       "reference": {
         "title": "Set.prototype.has()",
@@ -343,7 +343,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.code-analysis.complexity-analysis.fix-01",
@@ -665,8 +665,8 @@
       "explanation": "A refactor must give the same output for every input, including 0 and undefined. old keeps only truthy values, so 0 is dropped and it counts 2. ok rejects only undefined, so it counts 3. The two are not equivalent.",
       "hints": [
         "Run both tests by hand on each value of ps, one at a time.",
-        "A refactor must give the same output for the same input, edge cases included.",
-        "For each value of ps, ask whether each test keeps it, and look for a value where the two tests disagree."
+        "The topic is keeping behaviour the same while code is rewritten.",
+        "Check whether ps still holds three values when line 5 runs."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -675,7 +675,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8,
+      "version": 9,
       "legacyKeys": [
         "exercise:SENIOR:2"
       ]
@@ -724,7 +724,7 @@
       "hints": [
         "Run the filter on the log whose km is 0.",
         "Truthiness and presence are different questions.",
-        "The test must keep a km of 0 and drop the log that has no km at all."
+        "Run the test on the empty log: does it still leave that log out?"
       ],
       "reference": {
         "title": "in operator",
@@ -734,7 +734,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.code-analysis.refactoring-equivalence.fill-01",
@@ -794,7 +794,7 @@
       "hints": [
         "Check what each chip does when pct is 0.",
         "Operators that give a default differ in which values they treat as missing.",
-        "Test each chip with row(), row(0) and row(20) in turn."
+        "Line 5 passes different percents, so the blank has to depend on pct."
       ],
       "reference": {
         "title": "Nullish coalescing operator (??)",
@@ -804,7 +804,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.code-analysis.reading-unfamiliar-code.predict-01",
@@ -909,7 +909,7 @@
       "hints": [
         "Start with line 2: what does priceOf return for a key that is not in cost?",
         "Evaluate the innermost call first: priceOf, then map, then reduce.",
-        "Where would the price of pie be written so that no function changes?"
+        "Line 5 is all of bill: check whether it contains any branch."
       ],
       "reference": {
         "title": "Property accessors",
@@ -918,7 +918,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7,
+      "version": 8,
       "legacyKeys": [
         "exercise:SENIOR:6"
       ]
@@ -969,7 +969,7 @@
       "hints": [
         "Evaluate line 5 from the inside out: how many times is mk called?",
         "A closure keeps the variables of the call that created it.",
-        "Count how many times mk runs on line 5 in each replacement."
+        "Changing the number mk receives does not change how many counters exist."
       ],
       "reference": {
         "title": "Closures",
@@ -979,7 +979,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.code-analysis.reading-unfamiliar-code.write-01",
@@ -1228,8 +1228,8 @@
       "explanation": "list and orders are the same array, and sort reorders an array in place. That is a hidden side effect: the caller sees different data after the call. A pure sum would sort a copy or just add the two numbers.",
       "hints": [
         "Compare the array printed on the last line with the one on line 1.",
-        "A pure function leaves everything outside itself unchanged.",
-        "Check each line inside sum for what it does to list, then compare list with orders."
+        "The topic is what a function may do to data its caller owns.",
+        "No line after line 1 assigns a new array to orders."
       ],
       "reference": {
         "title": "Array.prototype.sort()",
@@ -1239,7 +1239,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:SENIOR:5"
       ]
@@ -1286,7 +1286,7 @@
       "hints": [
         "Which object is the first argument of Object.assign?",
         "Object.assign changes its first argument and returns it.",
-        "Compare the options: which argument comes first, and which source wins when two share a key?"
+        "When two sources share a key, the later one wins."
       ],
       "reference": {
         "title": "Object.assign()",
@@ -1296,7 +1296,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.code-analysis.side-effects-and-purity.fill-01",
@@ -1356,7 +1356,7 @@
       "hints": [
         "Check which chips write to the original object.",
         "A pure function only reads its inputs.",
-        "Check each chip for a write to s, and for the way it uses n."
+        "The new count has to depend on the old count, not on n alone."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -1366,7 +1366,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     }
   ]
 }

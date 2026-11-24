@@ -350,8 +350,8 @@
       "explanation": "When a then handler returns a promise, the promise that then created follows it. The next handler runs after it fulfills and receives its value, order-7.",
       "hints": [
         "Look at what the first handler returns.",
-        "Returning a promise makes the chain wait for it and adopt its outcome.",
-        "Ask whether the next handler sees the promise itself or the value inside it."
+        "The topic is what a handler hands on when it returns a promise.",
+        "The promise returned on line 3 fulfills with id, and that value does not vanish on its way to line 5."
       ],
       "reference": {
         "title": "Using promises",
@@ -361,7 +361,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "adv.promises-in-depth.promise-chaining.fill-01",
@@ -419,7 +419,7 @@
       "hints": [
         "Look at what the arrow function returns on line 2.",
         "The next handler receives exactly what this handler returns.",
-        "Only one chip returns the baked text as plain text."
+        "A chip that only prints something gives the next handler nothing to receive."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -429,7 +429,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.promises-in-depth.promise-chaining.fix-01",
@@ -474,7 +474,7 @@
       "hints": [
         "Compare what line 3 creates with what the handler returns.",
         "A handler passes on only what it returns, even when it starts another promise.",
-        "Line 3 already builds the right value; look at what the handler gives back."
+        "Writing the value to the console inside this handler would not pass it on."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -483,7 +483,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.promises-in-depth.promise-chaining.write-01",
@@ -688,7 +688,7 @@
       "explanation": "Promise.any fulfills with the value of the first input to fulfill and skips rejected inputs. It rejects only when all inputs reject. Here the first fulfilled input is bus 12.",
       "hints": [
         "Count how many inputs reject and how many fulfill.",
-        "any looks for one fulfilled promise and passes on its single value.",
+        "The topic is what Promise.any does with a mix of rejected and fulfilled inputs.",
         "Check which inputs fulfill and how many values the handler can receive."
       ],
       "reference": {
@@ -699,7 +699,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.promises-in-depth.promise-combinators.parsons-01",
@@ -789,7 +789,7 @@
       "hints": [
         "What happens to Promise.all when one input rejects?",
         "The handler needs a result for every job, including the failed one.",
-        "Line 5 has to wait for every input, whether it fulfills or rejects."
+        "A call that skips rejected jobs could never report the failed one."
       ],
       "reference": {
         "title": "Promise.allSettled()",
@@ -798,7 +798,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:SENIOR:22"
       ]
@@ -1014,8 +1014,8 @@
       "explanation": "The promise before then is rejected, so then skips its first function and runs its second one, which prints handled.",
       "hints": [
         "Is the promise before this then fulfilled or rejected?",
-        "A then with two functions picks one by the state of the earlier promise.",
-        "The first function is for a fulfilled promise and the second for a rejected one: match line 1 to one of them."
+        "The topic is how then treats a promise that rejected.",
+        "Lines 3 and 4 both give then a function, so catch is not the only handler in this code."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -1025,7 +1025,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.promises-in-depth.promise-rejection-flow.fill-01",
@@ -1076,7 +1076,7 @@
       "hints": [
         "Look at what happens to the rejection on line 2.",
         "A then given one function ignores a rejection, so another kind of handler has to take it.",
-        "Line 3 follows a link that rejected, and its handler reads the error."
+        "The handler on line 3 receives the error as its argument; a method that runs its function with no argument is not the one."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -1086,7 +1086,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "adv.promises-in-depth.promise-rejection-flow.fix-01",
@@ -1341,8 +1341,8 @@
       "explanation": "The first call to resolve or reject settles the promise, and every later call is ignored. The promise is fulfilled with first, so the handler prints it once.",
       "hints": [
         "Look at the order of the three calls inside the executor.",
-        "A promise has one outcome that never changes once it is set.",
-        "Ask which of the three calls runs earliest."
+        "The topic is what happens when an executor calls resolve or reject more than once.",
+        "The handler on line 6 runs once, so it prints at most one value."
       ],
       "reference": {
         "title": "Promise() constructor",
@@ -1352,7 +1352,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.promises-in-depth.promise-construction.parsons-01",

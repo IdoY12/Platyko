@@ -335,8 +335,8 @@
       "explanation": "A function remembers the variables around the place where it was written. back was written inside marker, so it keeps sign even though marker has already returned.",
       "hints": [
         "Compare when marker runs with when back runs.",
-        "A function written inside another keeps the outer variables it uses.",
-        "Ask whether sign is still reachable by back after line 5."
+        "The topic is closures.",
+        "Line 5 calls marker once, so only one sign exists here."
       ],
       "reference": {
         "title": "Closure (glossary)",
@@ -346,7 +346,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.closures.closure-captures-variable.trace-01",
@@ -749,8 +749,8 @@
       "explanation": "Every call of makeJar creates a new coins variable, and the returned function keeps its own one. Calling a never changes the coins that b uses.",
       "hints": [
         "Count how many times makeJar runs and how many times each jar is called.",
-        "Think about when the line let coins = 0 runs.",
-        "Compare the number of calls of a with the number of calls of b."
+        "The topic is private state kept by a returned function.",
+        "Line 2 sits in makeJar, outside the function that a and b hold."
       ],
       "reference": {
         "title": "Closures",
@@ -760,7 +760,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "int.closures.closure-private-state.trace-01",
@@ -875,7 +875,7 @@
       "explanation": "makeShelf must be defined first. Inside it, the returned function lowers n before it returns n, so each call hands back the new value. take comes from calling makeShelf(3), and console.log then calls it twice.",
       "hints": [
         "Start with the line that opens makeShelf.",
-        "The returned function lowers n first and returns it second.",
+        "The inner function reads and changes n, which belongs to makeShelf.",
         "Find which lines must exist before console.log can call take."
       ],
       "reference": {
@@ -886,7 +886,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.closures.closure-private-state.fix-01",
@@ -937,7 +937,7 @@
       "hints": [
         "Look at what line 4 does with the result of hits + 1.",
         "Private state changes only when the inner function assigns to it.",
-        "Pick the line that stores a larger number in hits than it holds now."
+        "A line that assigns the value a variable already has cannot change anything."
       ],
       "reference": {
         "title": "Closures",
@@ -947,7 +947,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.closures.closure-private-state.write-01",
@@ -1164,7 +1164,7 @@
       "explanation": "A let in a for loop header makes a fresh variable for every pass. Each function closes over the n of its own pass, so later passes do not change it.",
       "hints": [
         "Compare the two printed numbers.",
-        "let and var differ in how many variables a loop makes.",
+        "The topic is closures created inside a loop.",
         "Ask whether the first function can see the n of the third pass."
       ],
       "reference": {
@@ -1175,7 +1175,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 2
     },
     {
       "id": "int.closures.closure-in-loops.trace-01",
@@ -1348,7 +1348,7 @@
       "hints": [
         "Look at the keyword in the loop header on line 2.",
         "The functions all share one variable when the loop uses var.",
-        "Changing the start and end values on line 2 does not change how many n variables exist. A const cannot change when n++ runs."
+        "Check what n++ does to the variable declared on line 2."
       ],
       "reference": {
         "title": "let",
@@ -1358,7 +1358,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.closures.closure-in-loops.write-01",
@@ -1562,7 +1562,7 @@
       "explanation": "Every call of tag creates its own m and returns a function that keeps it. loud keeps \"!\" and soft keeps \"~\", so the two results differ.",
       "hints": [
         "Compare the two strings printed on line 4.",
-        "A factory returns a function. Think about what m is for each call of tag.",
+        "The topic is functions that return functions.",
         "Line 2 and line 3 are separate calls of tag. Ask whether the second call can touch the m that loud uses."
       ],
       "reference": {
@@ -1573,7 +1573,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.closures.closure-factories.trace-01",

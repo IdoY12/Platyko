@@ -402,7 +402,7 @@
       "hints": [
         "Look at the sign between 17 and 5.",
         "One sign gives the leftover after a division.",
-        "Try each chip between 17 and 5 and keep the one that gives the leftover."
+        "Try the / chip: it gives the exact quotient, not the leftover."
       ],
       "reference": {
         "title": "Remainder (%)",
@@ -412,7 +412,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.values-and-types.number-values.parsons-01",
@@ -489,7 +489,7 @@
       "hints": [
         "Run each line by hand and compare the two results.",
         "The two signs answer different questions about dividing the two numbers.",
-        "Run line 2 by hand and compare its result with how many whole 4s fit into 11."
+        "Work out line 1 by hand and ask whether 11 / 4 gives a whole number."
       ],
       "reference": {
         "title": "Remainder (%)",
@@ -499,7 +499,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "beg.values-and-types.string-values.predict-01",
@@ -705,8 +705,8 @@
       "explanation": "toUpperCase returns the text with every letter in capitals. The other chips are not methods of text, or are not called like one, so the program stops with an error.",
       "hints": [
         "Compare the letters in the output with the letters in the code.",
-        "A method is called after a dot and has () after its name.",
-        "The card shows the one method that changes letter case; length is a property and is read without ()."
+        "Some methods on text return a changed copy of the text.",
+        "One chip is a property, read without (), so it cannot sit before the () on line 1."
       ],
       "reference": {
         "title": "String.prototype.toUpperCase()",
@@ -716,7 +716,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "puzzle:10"
       ]
@@ -1033,7 +1033,7 @@
       "hints": [
         "Look at what comes after the + on line 1.",
         "A boolean joined to text becomes a word.",
-        "Two chips are not booleans; of the other two, the output decides which one line 1 needs."
+        "Joining a number to text prints digits, so the number chip is out."
       ],
       "reference": {
         "title": "Boolean",
@@ -1043,7 +1043,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.values-and-types.boolean-values.parsons-01",
@@ -1118,7 +1118,7 @@
       "hints": [
         "Compare the two lines, one with quotation marks and one without.",
         "The card says how a boolean is written and how it is printed.",
-        "Compare what each line prints, then ask what the quotation marks change."
+        "Line 1 prints something rather than nothing; compare it with line 2."
       ],
       "reference": {
         "title": "Boolean",
@@ -1128,7 +1128,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.values-and-types.typeof-operator.predict-01",
@@ -1333,8 +1333,8 @@
       "explanation": "typeof gives boolean for true. A value in quotation marks is text, and 1 and 4.5 are numbers, so those give other words.",
       "hints": [
         "Look at what typeof receives on line 1; quotation marks matter.",
-        "A boolean is written as a bare word with only two possible forms.",
-        "Read each chip as a value and say its type, then compare with the output."
+        "typeof reports the type of the value written after it.",
+        "The chip in quotation marks is text, so typeof reports a different type for it."
       ],
       "reference": {
         "title": "typeof",
@@ -1344,7 +1344,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:JUNIOR:8"
       ]

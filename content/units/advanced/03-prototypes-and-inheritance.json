@@ -361,8 +361,8 @@
       "explanation": "An ordinary assignment writes on the object named before the dot. stall gets its own hours, which hides the inherited one when stall is read. Shop.prototype still holds nine.",
       "hints": [
         "Compare the two printed values with what lines 4 to 6 touch.",
-        "A write lands on the object you assign through, not on its prototype.",
-        "Ask which object stands before the dot on line 4, and which one line 5 names."
+        "The topic is assigning to a property that the prototype already has.",
+        "Line 5 reads hours from Shop.prototype, and line 4 does not name it."
       ],
       "reference": {
         "title": "Inheritance and the prototype chain",
@@ -372,7 +372,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "adv.prototypes-and-inheritance.prototype-chain.fill-01",
@@ -426,7 +426,7 @@
       "hints": [
         "Look at which object holds each property.",
         "A read starts at the object and climbs the chain until it finds the name.",
-        "The text saw is stored under a property name on Kit.prototype. Which name?"
+        "A second qty would add a number, so the result could not end in saw."
       ],
       "reference": {
         "title": "Inheritance and the prototype chain",
@@ -436,7 +436,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.prototypes-and-inheritance.prototype-chain.fix-01",
@@ -484,7 +484,7 @@
       "hints": [
         "Where does a class keep the methods you declare in its body?",
         "hasOwnProperty skips the prototype. Another test covers the whole chain.",
-        "Only the condition on line 5 changes; ask which test looks beyond the object itself."
+        "Object.keys lists only the properties stored on the object itself."
       ],
       "reference": {
         "title": "in operator",
@@ -494,7 +494,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.prototypes-and-inheritance.prototype-chain.write-01",
@@ -730,8 +730,8 @@
       "explanation": "new creates an object and links it to the constructor's prototype property. That property is a separate object from the function, so the first comparison is true and the second is false.",
       "hints": [
         "Compare what line 4 and line 5 each compare s's link with.",
-        "A constructor function has a property named prototype.",
-        "Line 4 compares p with a property of Seed; line 5 compares it with Seed itself."
+        "The topic is the link between an object made with new and its constructor.",
+        "No line adds a method to Seed.prototype, yet line 3 still finds a prototype for s."
       ],
       "reference": {
         "title": "Object.getPrototypeOf()",
@@ -741,7 +741,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 9
     },
     {
       "id": "adv.prototypes-and-inheritance.constructor-functions.fill-01",
@@ -797,7 +797,7 @@
       "hints": [
         "Look at which object the constructor should write on.",
         "Every call with new gets a fresh object to fill in.",
-        "Ask which name inside a constructor refers to the object that new has just made."
+        "tag is the property being set, not the object it is set on."
       ],
       "reference": {
         "title": "new operator",
@@ -807,7 +807,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.prototypes-and-inheritance.constructor-functions.fix-01",
@@ -856,7 +856,7 @@
       "hints": [
         "Line 4 stores show on something instances do not inherit from.",
         "A method that instances can call must live on the object that new links each instance to.",
-        "Keep the function body. Check which object each option stores show on, and whether new links t to it."
+        "Function is the constructor of functions; t is an object made by Pass, not a function."
       ],
       "reference": {
         "title": "Inheritance and the prototype chain",
@@ -866,7 +866,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.prototypes-and-inheritance.constructor-functions.write-01",
@@ -1094,8 +1094,8 @@
       "explanation": "Object.create(menu) links day to menu without copying anything. Each read of soup goes to menu, so the change to pea shows. day has no own keys, so the count is 0.",
       "hints": [
         "Compare the printed soup with the value at line 1.",
-        "Object.create links objects. It does not copy their properties.",
-        "Does day have anything stored on itself? Check what Object.keys is asked about."
+        "The topic is how an object made by Object.create relates to the object it was made from.",
+        "Object.keys lists only what is stored on the object itself."
       ],
       "reference": {
         "title": "Object.create()",
@@ -1105,7 +1105,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.prototypes-and-inheritance.object-create-and-delegation.parsons-01",
@@ -1190,7 +1190,7 @@
       "hints": [
         "Does line 2 create a second object?",
         "Two names for one object share every change.",
-        "Look at the Object methods that build a new object from a prototype."
+        "Only a function can follow new, and rack is a plain object."
       ],
       "reference": {
         "title": "Object.create()",
@@ -1200,7 +1200,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.prototypes-and-inheritance.object-create-and-delegation.write-01",
@@ -1415,8 +1415,8 @@
       "explanation": "extends makes Canoe.prototype delegate to Boat.prototype. That is a chain link, not a copy, and instanceof walks the whole chain of links to find Boat.prototype.",
       "hints": [
         "Look at what line 6 compares.",
-        "A subclass is another prototype link in the chain.",
-        "The link is one object pointing at another, so later changes to the parent stay visible."
+        "The topic is what the extends keyword sets up between two classes.",
+        "Lines 4 and 5 only read prototype objects; no line shows methods being copied."
       ],
       "reference": {
         "title": "extends",
@@ -1426,7 +1426,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.prototypes-and-inheritance.class-as-prototype-sugar.fill-01",
@@ -1481,7 +1481,7 @@
       "hints": [
         "Line 7 compares the method found through b with the one on the class function.",
         "Where does a class keep the methods its instances share?",
-        "Instances are linked to an object stored on the class function; line 7 must read it."
+        "Bike.length is a number, which has no go method."
       ],
       "reference": {
         "title": "Classes",
@@ -1491,7 +1491,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.prototypes-and-inheritance.class-as-prototype-sugar.fix-01",
@@ -1539,7 +1539,7 @@
       "hints": [
         "Look at how line 6 calls Pot.",
         "A class is a function, but a stricter one.",
-        "Compare line 6 with how the card example builds an Ink."
+        "Pot.call hands the constructor a ready-made empty object; it does not make one from Pot."
       ],
       "reference": {
         "title": "Classes",
@@ -1549,7 +1549,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.prototypes-and-inheritance.class-as-prototype-sugar.write-01",

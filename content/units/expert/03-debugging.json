@@ -339,7 +339,7 @@
       "hints": [
         "Count the items in the first printed array.",
         "The topic is how slice reads its two arguments.",
-        "Line 2 asks for indexes 1 to 3. Check which of those indexes the first printed array contains."
+        "The printed array comes from really running line 2, so an explanation calling it wrong cannot fit."
       ],
       "reference": {
         "title": "Array.prototype.slice()",
@@ -348,7 +348,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.debugging.off-by-one-and-boundaries.fix-01",
@@ -394,7 +394,7 @@
       "hints": [
         "Work out the index of row 4 and compare it with start.",
         "Page 1 must start at index 0.",
-        "Count how many whole pages come before page 2."
+        "The slice must begin at the first row of the page, not one slot after it."
       ],
       "reference": {
         "title": "Array.prototype.slice()",
@@ -404,7 +404,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.debugging.off-by-one-and-boundaries.write-01",
@@ -645,9 +645,9 @@
       },
       "explanation": "Array sort is a mutating method: it reorders the array in place and returns a reference to the same array. To keep the original order, sort a copy.",
       "hints": [
-        "Look at what the first printed line shows about prices.",
-        "Some array methods change the array they are called on.",
-        "Compare the two names: are they two arrays or one?"
+        "Look at the call on line 3 and the comparison on line 5.",
+        "The topic is what sort does to the array it is called on and what it returns.",
+        "Line 4 runs after line 3: ask whether the order it prints is the original one."
       ],
       "reference": {
         "title": "Array.prototype.sort()",
@@ -656,7 +656,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.debugging.mutation-bugs.fix-01",
@@ -704,7 +704,7 @@
       "hints": [
         "Which object does o refer to on line 3?",
         "map copies the array, not the objects inside it.",
-        "The change on line 3 must happen on an object that cart does not hold."
+        "Doubling a number by adding it to itself is still a write to o."
       ],
       "reference": {
         "title": "Array.prototype.map()",
@@ -714,7 +714,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.debugging.mutation-bugs.fill-01",
@@ -771,7 +771,7 @@
       "hints": [
         "Look at which array push changes.",
         "A copy is a new array, not another name for the bin.",
-        "Decide for each chip whether bin still has three items afterwards and whether out is a different array from bin."
+        "Line 2 runs before line 4: watch for a chip that removes the items from bin."
       ],
       "reference": {
         "title": "Array.prototype.splice()",
@@ -781,7 +781,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.debugging.async-ordering-bugs.predict-01",
@@ -890,8 +890,8 @@
       "explanation": "The first call reads 5 and pauses. The second call reads 5 too. Both resume and write 5 - 1, so one update is lost. Read the value after the await, or avoid keeping a stale copy.",
       "hints": [
         "Follow the order of lines 3 and 5 for both calls.",
-        "Code after an await runs later, after other calls have had a turn.",
-        "Compare what seen holds on line 5 with what qty holds by then."
+        "The topic is what a call does at an await.",
+        "Ask whether anything in the code can skip the second sell() call."
       ],
       "reference": {
         "title": "async function",
@@ -900,7 +900,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 9
     },
     {
       "id": "exp.debugging.async-ordering-bugs.fix-01",
@@ -951,7 +951,7 @@
       "hints": [
         "Look at lines 7 to 9 and the order in which brew and serve push to steps.",
         "Calling an async function starts it and gives back a promise; the caller carries on unless it does something with that promise.",
-        "Check each option: does the print on line 9 still run, and does it run after brew has pushed?"
+        "Anything on line 7 that ends serve there stops lines 8 and 9 from running."
       ],
       "reference": {
         "title": "Using promises",
@@ -960,7 +960,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "exp.debugging.async-ordering-bugs.write-02",
@@ -1263,8 +1263,8 @@
       "explanation": "A failure travels up only until a handler deals with it. The catch in parse returns 0, which fulfils the promise parse gives back, so load adds 1 and the last then prints 1. The final catch never runs.",
       "hints": [
         "Follow the failure from line 2 up through parse and load, one function at a time.",
-        "Each then or catch step returns a new promise, which is what the next step in the chain receives.",
-        "Decide what the promise returned by parse holds after line 4 has run."
+        "The topic is what a catch step leaves for the steps after it.",
+        "The arrow function on line 4 has no braces, so its value is returned."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -1274,7 +1274,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "exp.debugging.reading-a-stack-of-calls.fix-02",
@@ -1395,7 +1395,7 @@
       "hints": [
         "Follow the promise from load through run, step by step, with each choice.",
         "Decide how the promise starts, then which step may react to it.",
-        "The second blank must run for a failure and let the chain continue."
+        "A step that runs only for a fulfilled promise cannot be the one on line 7."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -1405,7 +1405,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     }
   ]
 }

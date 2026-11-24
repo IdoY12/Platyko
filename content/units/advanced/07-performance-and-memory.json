@@ -359,8 +359,8 @@
       "explanation": "Memoization is safe only when the result depends on the arguments alone. Here the result also depends on tax, but the cache is keyed by p only, so after tax changes the stored 110 is returned again.",
       "hints": [
         "Compare the two printed numbers with the value of tax at each call.",
-        "A cache remembers answers by input; it does not notice other values changing.",
-        "Ask where the cache lives and what its key contains."
+        "The topic is memoization: caching results by input.",
+        "The cache sits outside withTax, so a later call finds what an earlier call stored."
       ],
       "reference": {
         "title": "Memoization",
@@ -369,7 +369,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "adv.performance-and-memory.memoization.parsons-01",
@@ -480,7 +480,7 @@
       "hints": [
         "Check what stock(1) stores, then what line 4 does with that value.",
         "A truthiness test cannot tell a stored 0 from a missing entry.",
-        "Ask about the key, not about the stored value."
+        "A dot read looks for a property literally named k, not the one the variable k holds."
       ],
       "reference": {
         "title": "in operator",
@@ -489,7 +489,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 2
     },
     {
       "id": "adv.performance-and-memory.memoization.write-01",
@@ -702,7 +702,7 @@
       "hints": [
         "Follow lastRun as each time in the array is checked.",
         "Debounce and throttle differ in when the function runs and in what happens to the calls that arrive in between.",
-        "Compare t - lastRun on line 3 for each time in the array."
+        "Line 5 can print more than once across the four calls."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -712,7 +712,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.debounce-and-throttle.fill-01",
@@ -767,7 +767,7 @@
       "hints": [
         "Look at what the line must store in t so line 4 can clear it.",
         "Debounce needs a call that waits for a delay and that a later call can cancel.",
-        "Pick the function that takes a callback and a delay in milliseconds."
+        "queueMicrotask takes no delay, but line 5 passes 100."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -776,7 +776,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1,
+      "version": 2,
       "legacyKeys": [
         "exercise:SENIOR:19"
       ]
@@ -826,8 +826,8 @@
       "explanation": "clearTimeout needs the id that setTimeout returned. The query string is not an id, so the first timer is never cancelled. Clear the stored id before a new timer is stored.",
       "hints": [
         "Compare what line 3 clears with what line 4 stores.",
-        "clearTimeout takes the value that setTimeout returned.",
-        "Line 1 declares a variable for a reason; compare it with what line 3 passes."
+        "A pending timer is cancelled only through the handle it was given when it was created.",
+        "Cancelling needs to be told which timer; one replacement tells it nothing."
       ],
       "reference": {
         "title": "clearTimeout()",
@@ -837,7 +837,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.performance-and-memory.debounce-and-throttle.write-01",
@@ -1088,7 +1088,7 @@
       "hints": [
         "Count the places that refer to each object after line 5.",
         "Memory is freed only when no reachable reference is left.",
-        "Look at lines 2 and 4: what receives draft before it changes?"
+        "Line 3 points draft at a new object; ask whether anything else still points at the first one."
       ],
       "reference": {
         "title": "Memory management",
@@ -1098,7 +1098,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:SENIOR:16"
       ]
@@ -1160,7 +1160,7 @@
       "hints": [
         "Look at what line 3 puts into the list.",
         "Data stays reachable while a stored callback that uses it is still reachable.",
-        "Line 7 prints the length of jobs, so the chip must change that length. Check what each chip does to the list."
+        "One chip builds a copy and leaves jobs itself unchanged."
       ],
       "reference": {
         "title": "Array.prototype.pop()",
@@ -1170,7 +1170,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:SENIOR:18"
       ]
@@ -1221,7 +1221,7 @@
       "hints": [
         "Compare the value added on line 4 with the value removed on line 5.",
         "Two functions are equal only when they are the very same function.",
-        "Line 5 must give the set the very same value that line 4 gave it."
+        "A name followed by brackets runs the function and passes on its result, not the function."
       ],
       "reference": {
         "title": "Set.prototype.delete()",
@@ -1231,7 +1231,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:SENIOR:12"
       ]
@@ -1513,7 +1513,7 @@
       "hints": [
         "Count how many times line 4 runs for one value of a.",
         "Cost is the number of times the body runs, and that depends on how the loops sit inside each other.",
-        "Work out what each statement predicts for these two lists of four, and keep the one that matches the printed 16."
+        "Line 4 sits inside both loops and runs more than twice."
       ],
       "reference": {
         "title": "for statement",
@@ -1523,7 +1523,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.fill-01",
@@ -1576,7 +1576,7 @@
       "hints": [
         "Look at what the condition on line 5 must ask the set.",
         "Sets have their own method to test membership.",
-        "Choose the Set method that reads the set and does not change it."
+        "Line 6 already adds each id, so line 5 only has to ask."
       ],
       "reference": {
         "title": "Set.prototype.has()",
@@ -1586,7 +1586,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.fix-01",
@@ -1634,7 +1634,7 @@
       "hints": [
         "Compare what line 5 does at room b with what you want.",
         "continue skips to the next pass; another keyword leaves the loop.",
-        "The loop should end the moment room b is reached."
+        "Line 5 must act only when room is b."
       ],
       "reference": {
         "title": "break statement",
@@ -1644,7 +1644,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.write-01",

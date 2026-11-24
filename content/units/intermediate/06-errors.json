@@ -353,7 +353,7 @@
       "explanation": "A throw ends the try block immediately and passes its value to catch. Line 4 never runs, and catch prints c7.",
       "hints": [
         "Look at line 3 and at the lines on either side of it.",
-        "A throw changes the order in which lines run.",
+        "The topic is what throw does while a try block runs.",
         "Check whether b can print once line 3 has run."
       ],
       "reference": {
@@ -364,7 +364,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.throw-and-try-catch.trace-01",
@@ -496,7 +496,7 @@
       "hints": [
         "Line 3 should stop half. Which keyword does that with a value?",
         "Raising a problem and receiving it use two different keywords.",
-        "Check which keyword sends a value to a handler and which one starts a handler."
+        "Line 10 follows a finished try block, so a chip that starts a try block cannot go there."
       ],
       "reference": {
         "title": "throw",
@@ -505,7 +505,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.throw-and-try-catch.fix-01",
@@ -556,7 +556,7 @@
       "hints": [
         "Look at what line 3 does when the group is too big.",
         "A returned value counts as a normal result, so the code after the call carries on.",
-        "For each option, check whether line 9 still prints seated afterwards."
+        "Printing text only prints it; check whether a print can move control to line 10."
       ],
       "reference": {
         "title": "throw",
@@ -565,7 +565,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.errors.throw-and-try-catch.write-01",
@@ -756,8 +756,8 @@
       "explanation": "A declared variable without a value reads as undefined and does not throw. A name that was never declared throws a ReferenceError when read.",
       "hints": [
         "Compare line 1 with the names read on lines 4 and 5.",
-        "A name that cannot be found and a value that cannot be used are two separate failures.",
-        "Compare how each of the two names is introduced before line 4 runs."
+        "The topic is the different kinds of error.",
+        "Line 4 reads names that lines 1 and 2 declare; check whether that read can throw."
       ],
       "reference": {
         "title": "ReferenceError",
@@ -767,7 +767,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.errors.error-types.trace-01",
@@ -956,7 +956,7 @@
       "hints": [
         "Look at which error type line 3 creates.",
         "Each built-in type has a name that says what kind of failure it is.",
-        "Compare the kind of failure here with the three error types on the card."
+        "Check which option changes only the error's message, not its type."
       ],
       "reference": {
         "title": "RangeError",
@@ -965,7 +965,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.error-types.write-01",
@@ -1165,7 +1165,7 @@
       "explanation": "The first pass throws nothing, so only finally prints. The second throws, so catch prints and finally follows it.",
       "hints": [
         "Look at lines 3 to 8 and write down what prints for the first pass and for the second.",
-        "catch and finally each have their own condition for running.",
+        "The topic is what catch and finally each do.",
         "Check whether finally appears after a pass without a throw."
       ],
       "reference": {
@@ -1175,7 +1175,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.errors.finally-block.trace-01",
@@ -1306,7 +1306,7 @@
       "hints": [
         "Look at line 7 and at the argument on line 11.",
         "A block that follows catch and runs on every exit has a keyword of its own.",
-        "The first blank takes a keyword and the second a value passed to save; read line 3 to see which value changes the result."
+        "The first blank takes a keyword and the second a value passed to save."
       ],
       "reference": {
         "title": "try...catch",
@@ -1315,7 +1315,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.errors.finally-block.fix-01",
@@ -1362,7 +1362,7 @@
       "hints": [
         "Look at lines 2 to 6: the try block and the finally block of readLine.",
         "finally runs last and can replace a return from try.",
-        "For each option, check what the call prints and whether closed still appears."
+        "Line 8 calls readLine outside any try; check whether an option makes that call fail."
       ],
       "reference": {
         "title": "try...catch",
@@ -1372,7 +1372,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.errors.finally-block.write-01",
@@ -1585,8 +1585,8 @@
       "explanation": "super() builds the error object. The constructor then assigns name and left on it. throw hands that object to catch, which reads both properties and prints SeatError 0.",
       "hints": [
         "Look at what the constructor stores on lines 4 and 5.",
-        "Subclass errors are ordinary error objects that can carry extra properties.",
-        "Ask what the catch block can read from the object it receives."
+        "The topic is a custom error class.",
+        "A subclass constructor cannot use this until super() has run; check lines 3 to 5 against that."
       ],
       "reference": {
         "title": "super",
@@ -1595,7 +1595,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.custom-errors.trace-01",
@@ -1778,7 +1778,7 @@
       "hints": [
         "Look at what line 5 does with the caught error.",
         "A catch block that finishes normally counts as having handled the error.",
-        "For each option, check whether the outer catch on line 10 still runs, and what e.code is there."
+        "Check whether the outer catch on line 10 can still run after each option."
       ],
       "reference": {
         "title": "throw",
@@ -1787,7 +1787,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.errors.custom-errors.write-01",

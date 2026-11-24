@@ -338,8 +338,8 @@
       "explanation": "The program runs to completion before any queued callback starts. The loop and the last say call finish first, so n is 3 prints. Only then does the timer callback run.",
       "hints": [
         "Look at what is still running when the timer becomes due.",
-        "A running piece of code is never interrupted by a callback.",
-        "Ask whether the call stack is empty while the loop on lines 4 to 6 runs."
+        "The topic is when a timer callback is allowed to run.",
+        "The setTimeout call on line 2 only sets the timer and moves on; it does not run the callback at that moment."
       ],
       "reference": {
         "title": "Event loop",
@@ -349,7 +349,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "adv.event-loop.call-stack.fill-01",
@@ -408,8 +408,8 @@
       "explanation": "A direct call puts pour on the stack and it finishes before serve continues. A bare name calls nothing. A timer defers pour until the stack is empty. return ends serve early.",
       "hints": [
         "Compare what each chip does at line 6 inside serve.",
-        "A function runs when it is called with parentheses, and then the caller continues.",
-        "The blank must make pour print before line 7 does; compare how each chip would run pour."
+        "The caller waits for a function it calls to finish, then continues with its next line.",
+        "A chip that only names pour without calling it never prints anything."
       ],
       "reference": {
         "title": "Call stack",
@@ -419,7 +419,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.event-loop.call-stack.fix-01",
@@ -466,7 +466,7 @@
       "hints": [
         "Compare when line 5 runs book with when line 6 reads seats.",
         "Timer callbacks wait for the running code to finish.",
-        "Line 5 hands book to the queue, but line 6 needs its result sooner."
+        "A longer delay on line 5 would still leave book waiting in the queue."
       ],
       "reference": {
         "title": "Call stack",
@@ -476,7 +476,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.event-loop.call-stack.write-01",
@@ -706,8 +706,8 @@
       "explanation": "All three timers start counting together. The queue orders them by delay, so the two 100 ms timers come before 300 ms. Between those two, the one set first, toast, runs first.",
       "hints": [
         "Compare the delays on the three lines.",
-        "Timers do not wait for each other. The queue sorts them by delay, then by when they were set.",
-        "Two timers share a delay. Which of them was set first?"
+        "The topic is the order in which timers fire.",
+        "setTimeout on line 2 returns at once, so lines 3 and 4 run without waiting for it."
       ],
       "reference": {
         "title": "Event loop",
@@ -717,7 +717,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.event-loop.macrotask-queue.fill-01",
@@ -765,7 +765,7 @@
       "hints": [
         "Compare the delay in the blank with the two delays around it.",
         "Timers count from the same start, and the smallest delay fires first.",
-        "Compare each chip with the delays on lines 2 and 4."
+        "A delay smaller than 200 would fire before wash."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -775,7 +775,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.event-loop.macrotask-queue.fix-01",
@@ -819,7 +819,7 @@
       "hints": [
         "Compare the delay on line 4 with the delay on line 3.",
         "Delays all start at the same moment. They do not wait for the timer above.",
-        "Compare the delay on line 4 with the delays on lines 2 and 3 and ask where coat should rank."
+        "A delay of 0 is the smallest possible, so that timer fires before the other two."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -829,7 +829,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.event-loop.macrotask-queue.write-01",
@@ -1061,8 +1061,8 @@
       "explanation": "After the plain code ends, the loop runs microtasks until the queue is empty. scan runs, and it queues stamp, which joins the same queue and runs next. The timer task waits until then.",
       "hints": [
         "Follow which handler queues which.",
-        "The event loop empties the whole microtask queue before it takes a timer task.",
-        "Ask which queue the handler on line 6 joins and when the loop looks at the timer."
+        "The topic is the order of microtasks and timer tasks.",
+        "Where a line sits in the file does not decide which queue the loop serves first."
       ],
       "reference": {
         "title": "Using microtasks",
@@ -1072,7 +1072,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "adv.event-loop.microtask-queue.parsons-01",
@@ -1159,7 +1159,7 @@
       "hints": [
         "Compare the kind of task on line 4 with the kind on lines 3 and 5.",
         "Promise handlers and timer callbacks are queued in different queues.",
-        "Use something that adds to the same queue as the promise handlers."
+        "A delay of 5 only makes the timer later; it still runs after every promise handler."
       ],
       "reference": {
         "title": "queueMicrotask()",
@@ -1169,7 +1169,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.event-loop.microtask-queue.write-01",
@@ -1423,8 +1423,8 @@
       "explanation": "The rest of an async function after await is queued as a microtask. After the plain code ends, microtasks run before the next timer task, so hung prints first and then bell.",
       "hints": [
         "Think about which queue the continuation after await joins.",
-        "await pauses one function and queues its continuation as a microtask.",
-        "Compare the queue the code on line 4 joins with the queue of the callback on line 6."
+        "The topic is what await does to the code after it.",
+        "Check whether the call on line 7 stops the code after it from running."
       ],
       "reference": {
         "title": "async function",
@@ -1434,7 +1434,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "adv.event-loop.await-scheduling.parsons-01",
@@ -1523,7 +1523,7 @@
       "hints": [
         "Compare when stamp finishes with when line 7 runs.",
         "Calling an async function does not make the caller wait for it.",
-        "Only line 6 changes; ask what post should do with the promise that stamp() returns."
+        "A function that is only named, not called, is not a promise."
       ],
       "reference": {
         "title": "await",
@@ -1532,7 +1532,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.event-loop.await-scheduling.write-01",

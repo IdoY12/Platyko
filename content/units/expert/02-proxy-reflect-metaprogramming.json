@@ -315,8 +315,8 @@
       "explanation": "With no trap for an operation, the proxy performs it on the target, so raw.sold becomes 5. The proxy and the target are still two distinct objects, so === is false.",
       "hints": [
         "Compare the two values printed on line 4.",
-        "A handler lists the operations a proxy changes; what happens to the rest, and what the proxy is, are two questions.",
-        "Check whether raw changed, then whether view and raw are one object."
+        "The topic is how a proxy with no traps relates to its target.",
+        "Line 4 prints raw.sold: compare it with the 1 it started with."
       ],
       "reference": {
         "title": "Proxy",
@@ -326,7 +326,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.proxy-traps.fix-01",
@@ -650,7 +650,7 @@
       "explanation": "Reflect.set carries out the default assignment and returns a boolean: true when the write succeeded. That makes it a fitting return value for a set trap.",
       "hints": [
         "Look at both values printed on line 3.",
-        "Reflect functions do the default job and return plain results.",
+        "The topic is what Reflect.set does and what it hands back.",
         "Compare the first printed value with the value 9 that line 2 passes."
       ],
       "reference": {
@@ -661,7 +661,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.reflect-api.fix-01",
@@ -710,7 +710,7 @@
       "hints": [
         "Check what line 5 does with the value v.",
         "A set trap that does not write to the target stores nothing.",
-        "Ask which Reflect function does the default job of this trap, and what it needs besides the target."
+        "Ask which Reflect function does the default job of a set trap."
       ],
       "reference": {
         "title": "Proxy handler set()",
@@ -719,7 +719,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.reflect-api.fill-01",
@@ -782,7 +782,7 @@
       "hints": [
         "Look at the two operations that lines 6 to 8 run on the proxy.",
         "Reflect has one function for every trap, doing that operation's default work.",
-        "Line 3 forwards the in operator and line 4 forwards a property read; neither should change the target."
+        "Lines 6 to 8 print single values, never a list."
       ],
       "reference": {
         "title": "Proxy handler has()",
@@ -791,7 +791,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.property-descriptors.predict-01",
@@ -894,8 +894,8 @@
       "explanation": "An ordinary property made by assignment or an object literal is writable, enumerable and configurable. Object.defineProperty is the case with false defaults for flags you omit.",
       "hints": [
         "Read the three values printed on lines 5 to 7.",
-        "Every property carries three flags, whatever way it was created.",
-        "Decide whether assignment creates an open property or a locked one."
+        "The topic is the flags of a property and how a property gets them.",
+        "Check whether line 5, 6 or 7 could print undefined."
       ],
       "reference": {
         "title": "Object.getOwnPropertyDescriptor()",
@@ -905,7 +905,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.property-descriptors.fix-01",
@@ -953,7 +953,7 @@
       "hints": [
         "Look at line 4 and at what Object.keys skips.",
         "One flag decides whether a key is listed by Object.keys.",
-        "Changing a value, and deleting or redefining a key, are decided by other flags."
+        "Nothing in this program reassigns trip.tip, so a flag about reassignment cannot matter."
       ],
       "reference": {
         "title": "Enumerability and ownership of properties",
@@ -963,7 +963,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.property-descriptors.write-01",
@@ -1192,7 +1192,7 @@
       "explanation": "Spread looks up the Symbol.iterator method of its operand and calls it each time it needs values. This method returns a new array iterator on every call, so both spreads print the full list.",
       "hints": [
         "Look at the method on line 3 and at the two spreads.",
-        "Spread and for-of get their values through a symbol-keyed method that the language looks up.",
+        "The topic is how spread gets the values of an object.",
         "Ask whether anything stored in trail remembers how far an earlier spread got."
       ],
       "reference": {
@@ -1203,7 +1203,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.well-known-symbols.fix-01",
@@ -1250,8 +1250,8 @@
       "explanation": "instanceof calls the Symbol.hasInstance method of the class on its right. A method named hasInstance is an ordinary name and is never looked up, so the default check runs and fails.",
       "hints": [
         "Look at how line 2 names the method.",
-        "instanceof looks up one well-known symbol, as a static member.",
-        "instanceof asks the class itself, not its instances, and looks the method up under a symbol key."
+        "instanceof can be customised by a method that has a special kind of name.",
+        "instanceof asks the class itself, not the objects it makes."
       ],
       "reference": {
         "title": "Symbol.hasInstance",
@@ -1261,7 +1261,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.well-known-symbols.fill-01",
@@ -1322,7 +1322,7 @@
       "hints": [
         "Think about which well-known symbol concat reads.",
         "concat decides for each argument whether to add its items or the object itself.",
-        "Blank 1 must be the symbol concat itself consults; blank 2 must make concat add the items one by one."
+        "The symbol that sets an object's text tag is not the one concat reads."
       ],
       "reference": {
         "title": "Symbol.isConcatSpreadable",
@@ -1331,7 +1331,7 @@
       },
       "duelEligible": true,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "timeLimitSec": 35
     }
   ]
