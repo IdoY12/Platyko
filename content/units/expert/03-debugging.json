@@ -76,7 +76,7 @@
     },
     {
       "id": "await-serializes-calls",
-      "description": "Believes await makes other calls of the same function wait for it."
+      "description": "Believes a call paused at an await blocks other calls of the same function, so a second call does not run its body."
     },
     {
       "id": "code-continues-after-throw",
@@ -107,8 +107,8 @@
       "description": "Believes returning the async call, or scheduling it with a timer, makes the lines after it wait for it."
     },
     {
-      "id": "timer-runs-between-resumptions",
-      "description": "Believes a timer callback runs between the resumptions of two awaiting calls, so it sees only the first write."
+      "id": "await-refreshes-value",
+      "description": "Believes a value read before an await is read again when the call resumes."
     },
     {
       "id": "slice-start-exclusive",
@@ -886,10 +886,10 @@
           "misconception": "await-serializes-calls"
         },
         {
-          "text": "The timer runs between the two resumptions, so show prints the stock after only one sale.",
+          "text": "Each call reads the stock again when it resumes, so the second call subtracts from 4 and the stock ends at 3.",
           "correct": false,
-          "feedback": "You thought the timer callback gets in between the two calls resuming. A timer waits until everything queued ahead of it has run, so ask what is queued ahead of it.",
-          "misconception": "timer-runs-between-resumptions"
+          "feedback": "You thought a call reads the stock again after its await. The read is on line 3, before the await, so each call keeps what it saw there.",
+          "misconception": "await-refreshes-value"
         }
       ],
       "solution": {
@@ -908,7 +908,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 11
+      "version": 12
     },
     {
       "id": "exp.debugging.async-ordering-bugs.fix-01",

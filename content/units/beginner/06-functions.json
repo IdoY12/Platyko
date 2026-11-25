@@ -1058,7 +1058,7 @@
         {
           "text": "6\nshipped",
           "correct": false,
-          "feedback": "You thought the 6 goes back to line 5 while line 3 still runs afterwards, so shipped comes last. Check on the card what return does to the rest of the function.",
+          "feedback": "You thought return only passes the 6 on, and the lines after it run once the caller has shown it. Check on the card what return does to the rest of the function.",
           "misconception": "code-after-return-runs"
         }
       ],
@@ -1068,8 +1068,8 @@
       "explanation": "return gives back its value and leaves the function at once. The log on line 3 is never reached, so only the returned 6 is printed on line 5.",
       "hints": [
         "Look at the order of lines 2 and 3.",
-        "return ends the function immediately.",
-        "Ask whether line 3 can run after line 2 has returned."
+        "The topic is what return does to the function around it.",
+        "Line 5 prints only after the call ship(3) has finished running."
       ],
       "reference": {
         "title": "return statement",
@@ -1079,7 +1079,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 9
     },
     {
       "id": "beg.functions.return-value.trace-01",

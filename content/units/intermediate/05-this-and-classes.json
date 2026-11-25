@@ -50,10 +50,6 @@
       "description": "Believes this inside a function refers to that function."
     },
     {
-      "id": "state-resets-each-call",
-      "description": "Believes object state starts again from its first value on every call, or that bind works on a copy."
-    },
-    {
       "id": "bind-calls-now",
       "description": "Believes bind calls the function immediately instead of returning a new function."
     },
@@ -84,10 +80,6 @@
     {
       "id": "subclass-skips-parent-constructor",
       "description": "Believes the parent constructor does not run when a subclass instance is created."
-    },
-    {
-      "id": "trace-wrong-pass",
-      "description": "Takes the wrong run of a line that executes many times."
     },
     {
       "id": "final-value-at-every-step",
@@ -391,10 +383,10 @@
       ],
       "format": "TRACE",
       "difficulty": 2,
-      "prompt": "What is the value of now right after line 5 runs for the second time?",
+      "prompt": "What is the value of now right after line 5 runs?",
       "code": [
         "const till = {",
-        "  total: 0,",
+        "  total: 3,",
         "  add(price) {",
         "    this.total = this.total + price;",
         "    const now = this.total;",
@@ -402,41 +394,40 @@
         "  }",
         "};",
         "till.add(4);",
-        "till.add(6);",
         "console.log(till.total);"
       ],
       "options": [
         {
-          "text": "10",
+          "text": "7",
           "correct": true,
-          "feedback": "Right. till keeps its total between calls: 4 after the first, then 4 plus 6."
+          "feedback": "Right. Line 4 adds 4 to the 3 stored on till, and line 5 reads the new total."
         },
         {
-          "text": "4",
+          "text": "3",
           "correct": false,
-          "feedback": "That is the value after the first run of line 5. The question asks about the second run.",
-          "misconception": "trace-wrong-pass"
+          "feedback": "You read the total as it was before line 4 stored the sum. Line 5 comes after line 4.",
+          "misconception": "value-before-the-step"
         },
         {
-          "text": "6",
+          "text": "NaN",
           "correct": false,
-          "feedback": "You restarted the total at 0 for the second call. The total is stored on till, not on the call, so it is not reset between calls.",
-          "misconception": "state-resets-each-call"
+          "feedback": "You thought this is not till here, so this.total has no value and the sum is not a number. In till.add(4), this is the object before the dot.",
+          "misconception": "this-is-not-the-object"
         }
       ],
       "solution": {
         "probe": {
           "variable": "now",
           "afterLine": 5,
-          "visit": 2
+          "visit": 1
         },
-        "expectedOutput": "10"
+        "expectedOutput": "7"
       },
-      "explanation": "this.total lives on the till object, so it survives between calls. The first call makes it 4. The second adds 6, so now is 10.",
+      "explanation": "The call is till.add(4), so this is till and this.total starts at 3. Line 4 stores 3 + 4 in it, and line 5 copies that sum into now, so now is 7.",
       "hints": [
-        "Line 5 runs once for each call of add.",
-        "The total is a property of till, so it keeps its value from call to call.",
-        "Follow this.total through both calls: where does the second call start from?"
+        "Line 5 runs once, for the call on line 9.",
+        "The topic is what this refers to inside a method called with a dot.",
+        "Line 4 has already run when line 5 reads this.total."
       ],
       "reference": {
         "title": "Method definitions",
@@ -445,7 +436,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.this-and-classes.this-in-methods.fill-01",
