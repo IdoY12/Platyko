@@ -99,22 +99,22 @@
   "sources": [
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "d781b92ba55fb7fb7b20d2ccfd794a146b3744160d709a04d969c8872a638c72"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "e6442cfee6573a35829a46e551b6f6f13aa14426d859155f727f25f8a3d02aa5"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "5f48027d150ad0d63c891b1ea577e434b17726486984871cc93fa45fc3e5ae8f"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toStringTag",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "64f31a9b6609286fbad7b3b72b315566b5afd742df8400cea2d8c1921482816f"
     }
   ],
@@ -861,7 +861,8 @@
       "difficulty": 4,
       "prompt": "A plant shop reads the flags of a normal property. Which claim does this code demonstrate?",
       "code": [
-        "const plant = { leaves: 5 };",
+        "const plant = {};",
+        "plant.leaves = 5;",
         "const d =",
         "  Object.getOwnPropertyDescriptor(",
         "    plant, \"leaves\");",
@@ -893,9 +894,9 @@
       },
       "explanation": "An ordinary property made by assignment or an object literal is writable, enumerable and configurable. Object.defineProperty is the case with false defaults for flags you omit.",
       "hints": [
-        "Read the three values printed on lines 5 to 7.",
+        "Read the three values printed on lines 6 to 8.",
         "The topic is the flags of a property and how a property gets them.",
-        "Check whether line 5, 6 or 7 could print undefined."
+        "Check whether line 6, 7 or 8 could print undefined."
       ],
       "reference": {
         "title": "Object.getOwnPropertyDescriptor()",
@@ -905,7 +906,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.property-descriptors.fix-01",

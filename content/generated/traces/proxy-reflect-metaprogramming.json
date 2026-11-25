@@ -1888,7 +1888,8 @@
   },
   "exp.proxy-reflect-metaprogramming.property-descriptors.concept-01": {
    "code": [
-    "const plant = { leaves: 5 };",
+    "const plant = {};",
+    "plant.leaves = 5;",
     "const d =",
     "  Object.getOwnPropertyDescriptor(",
     "    plant, \"leaves\");",
@@ -1918,7 +1919,7 @@
       {
        "name": "plant",
        "scope": "global",
-       "value": "{leaves: 5}"
+       "value": "{}"
       }
      ],
      "outputCount": 0,
@@ -1929,17 +1930,12 @@
      "microtasks": []
     },
     {
-     "line": 5,
+     "line": 3,
      "variables": [
       {
        "name": "plant",
        "scope": "global",
        "value": "{leaves: 5}"
-      },
-      {
-       "name": "d",
-       "scope": "global",
-       "value": "{value: 5, writable: true, enumerable: true, configurable: true}"
       }
      ],
      "outputCount": 0,
@@ -1963,7 +1959,7 @@
        "value": "{value: 5, writable: true, enumerable: true, configurable: true}"
       }
      ],
-     "outputCount": 1,
+     "outputCount": 0,
      "callStack": [
       "global"
      ],
@@ -1972,6 +1968,27 @@
     },
     {
      "line": 7,
+     "variables": [
+      {
+       "name": "plant",
+       "scope": "global",
+       "value": "{leaves: 5}"
+      },
+      {
+       "name": "d",
+       "scope": "global",
+       "value": "{value: 5, writable: true, enumerable: true, configurable: true}"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 8,
      "variables": [
       {
        "name": "plant",

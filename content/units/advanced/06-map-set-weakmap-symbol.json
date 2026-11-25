@@ -99,32 +99,32 @@
   "sources": [
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "c7f247484f4da7488313fa4901170cf5563351256861873dde533b3b1a0e4bf8"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "7d71f9f6a40dc8df979db43f64c8f853b2651071338655ccf42e7e52feeaa580"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "23dd7e8cd8f63749730c39d32da8aa2450ab2bb24a81fcd7eab63163838a8557"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakSet",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "c8702b4253d16595fde21ef02f3227ed85052908a40fc2b3f16bfa9851221937"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "1cbe1a02544d5337123d8a0291f85a96bd9d3369b8e947caeafcd1bad909e17b"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "5ba5a2a42583ae1bc4588507cee86d86ed3ef107327cbd648f37b9670e31f7a5"
     }
   ],
@@ -1308,10 +1308,11 @@
       ],
       "format": "CONCEPT_MCQ",
       "difficulty": 4,
-      "prompt": "A card object uses a Symbol key for its PIN. Line 4 lists the card's keys and line 5 reads the PIN. Which statement explains what they print?",
+      "prompt": "A card has string keys and a Symbol key for its PIN. Line 5 lists its keys and line 6 reads the PIN. Which statement explains what they print?",
       "code": [
         "const secret = Symbol(\"pin\");",
         "const card = { owner: \"Dee\" };",
+        "card.tier = \"gold\";",
         "card[secret] = 4821;",
         "console.log(Object.keys(card));",
         "console.log(card[secret]);"
@@ -1325,24 +1326,24 @@
         {
           "text": "A Symbol key is private, so no code can read it, not even with the symbol.",
           "correct": false,
-          "feedback": "You thought a property under a symbol key can be read by no one. Code that holds the symbol can read it, as line 5 does.",
+          "feedback": "You thought a property under a symbol key can be read by no one. Code that holds the symbol can read it, as line 6 does.",
           "misconception": "symbol-keys-are-private"
         },
         {
           "text": "Object.keys lists Symbol keys too, as the text pin.",
           "correct": false,
-          "feedback": "You thought Object.keys lists symbol keys as well. Line 4 prints exactly what Object.keys returned, so it shows which keys are included.",
+          "feedback": "You thought Object.keys lists symbol keys as well. Line 5 prints exactly what Object.keys returned, so it shows which keys are included.",
           "misconception": "keys-list-symbols"
         }
       ],
       "solution": {
-        "expectedOutput": "['owner']\n4821"
+        "expectedOutput": "['owner', 'tier']\n4821"
       },
       "explanation": "Object.keys returns only string-named keys, so the symbol key is missing from the list. Reading card[secret] works for any code that has the symbol.",
       "hints": [
-        "Compare what line 4 lists with what line 5 reads.",
+        "Compare what line 5 lists with what line 6 reads.",
         "The topic is how a property stored under a symbol is treated by key listings and by reads.",
-        "Line 5 reads card with secret in hand, and secret is an ordinary variable in this program."
+        "Line 6 reads card with secret in hand, and secret is an ordinary variable in this program."
       ],
       "reference": {
         "title": "Object.getOwnPropertySymbols()",
@@ -1352,7 +1353,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 10
+      "version": 11
     },
     {
       "id": "adv.map-set-weakmap-symbol.symbol-keys.fill-01",

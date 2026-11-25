@@ -86,32 +86,32 @@
   "sources": [
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "5557773a2faecf9ce3d4a06cdf4bb1ef4469f7186e7185683e74eab807828bd9"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "5b8c473095dc1fe696a8ee78771b409dc94ec2df2bd90f3266d0778768503fcf"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "0f9e7dd7f00cbf745d860162cc85a7e1da8d5eae39683a2dba20b6b70f9e9f4a"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "60fc730570bb01a0a657213ed6482f27717c184043fc70ea6a0720985e5c0e1b"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/function",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "28d54d430137e53f9fa63bb47474236efd64abd93966e37ef428563660858a8b"
     },
     {
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters",
-      "retrievedAt": "2026-11-24",
+      "retrievedAt": "2026-11-25",
       "sha256": "cfdd9564aee5dab6c0e506d047e73dcc6b6616187e086bc6b0730be3c3c588c4"
     }
   ],
@@ -554,35 +554,39 @@
         "function water() {",
         "  console.log(\"watering\");",
         "}",
+        "function feed() {",
+        "  console.log(\"feeding\");",
+        "}",
+        "water();",
         "console.log(\"ready\");"
       ],
       "options": [
         {
-          "text": "Defining water does not run it, so only ready is printed.",
+          "text": "Only water is called, so watering and ready print and feeding never does.",
           "correct": true,
-          "feedback": "Right. Nothing calls water, so its body never runs."
+          "feedback": "Right. Only a call runs a function body, and nothing calls feed."
         },
         {
-          "text": "water runs once where it is defined, so watering prints first.",
+          "text": "Both functions run where they are defined, so watering and feeding print first.",
           "correct": false,
           "feedback": "You thought a function runs where it is defined. Check what the card says defines a function and what runs it.",
           "misconception": "declaration-runs-body"
         },
         {
-          "text": "water runs by itself after the last line, so watering prints last.",
+          "text": "Both functions run by themselves after the last line, so ready prints first.",
           "correct": false,
-          "feedback": "You thought a function runs by itself at the end of the program. Check on the card what makes a function's code run.",
+          "feedback": "You thought functions run by themselves at the end of the program. Check on the card what makes a function's code run.",
           "misconception": "call-deferred"
         }
       ],
       "solution": {
-        "expectedOutput": "ready"
+        "expectedOutput": "watering\nready"
       },
-      "explanation": "A function declaration stores code for later. Without a call such as water(), the body never runs, so the program prints only ready.",
+      "explanation": "A function declaration stores code for later. Only the call water() runs a body, so watering and ready print. No line calls feed, so feeding never prints.",
       "hints": [
-        "Look for a line that calls water.",
+        "Look for lines outside the braces that use parentheses.",
         "Think about the difference between defining a function and calling it.",
-        "Check the lines after the function for a call with parentheses."
+        "Line 8 is the last line of the program, and no call comes after it."
       ],
       "reference": {
         "title": "function declaration",
@@ -592,7 +596,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 9
     },
     {
       "id": "beg.functions.parameters-and-arguments.predict-01",
