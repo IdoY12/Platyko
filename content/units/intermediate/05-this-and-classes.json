@@ -92,6 +92,14 @@
     {
       "id": "final-value-at-every-step",
       "description": "Reads the value a variable has at the end of the program for every earlier step."
+    },
+    {
+      "id": "value-before-the-step",
+      "description": "Reads the value a property had before the traced line or call instead of the value it computes."
+    },
+    {
+      "id": "constructor-value-ignored",
+      "description": "Believes the constructor value is not used by methods, so a method works only on its own argument."
     }
   ],
   "sources": [
@@ -775,7 +783,7 @@
       ],
       "format": "TRACE",
       "difficulty": 2,
-      "prompt": "What is the value of second right after line 10 runs?",
+      "prompt": "What is the value of first right after line 9 runs?",
       "code": [
         "const jar = {",
         "  coins: 3,",
@@ -786,41 +794,40 @@
         "};",
         "const drop = jar.add.bind(jar);",
         "const first = drop(2);",
-        "const second = drop(4);",
-        "console.log(first, second);"
+        "console.log(first);"
       ],
       "options": [
         {
-          "text": "9",
-          "correct": true,
-          "feedback": "Right. The bound function always uses jar, so the coins grow from 3 to 5, then to 9."
-        },
-        {
           "text": "5",
-          "correct": false,
-          "feedback": "That is the value of first, set by the previous call. The second call continues from it.",
-          "misconception": "trace-wrong-pass"
+          "correct": true,
+          "feedback": "Right. The bound function always uses jar, so the call adds 2 to the 3 stored in jar.coins."
         },
         {
-          "text": "7",
+          "text": "3",
           "correct": false,
-          "feedback": "You restarted from 3 for the second call. The bound function changes jar itself, so each call builds on the previous result.",
-          "misconception": "state-resets-each-call"
+          "feedback": "You gave the coins from before the call. Line 4 stores the new total before line 5 returns it.",
+          "misconception": "value-before-the-step"
+        },
+        {
+          "text": "NaN",
+          "correct": false,
+          "feedback": "You thought this is not jar inside the bound function, so this.coins holds no number. bind fixed this to the object passed to it.",
+          "misconception": "this-is-not-the-object"
         }
       ],
       "solution": {
         "probe": {
-          "variable": "second",
-          "afterLine": 10,
+          "variable": "first",
+          "afterLine": 9,
           "visit": 1
         },
-        "expectedOutput": "5 9"
+        "expectedOutput": "5"
       },
-      "explanation": "bind fixes this to jar, so each call changes jar.coins: 3 becomes 5 on the first call and 9 after the second call adds 4.",
+      "explanation": "bind fixes this to jar, so the call changes jar.coins: 3 plus 2 is 5, and 5 is returned to first.",
       "hints": [
-        "Line 9 runs drop before line 10 does.",
-        "bind fixes this to the same jar object for every call.",
-        "Each call adds its own n to whatever jar.coins holds at that moment."
+        "Look at line 9: it calls the bound function.",
+        "The topic is what a function made by bind does when it is called.",
+        "Compare lines 4 and 5: which one runs first?"
       ],
       "reference": {
         "title": "Function.prototype.bind()",
@@ -829,7 +836,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.parsons-01",
@@ -1167,7 +1174,7 @@
       ],
       "format": "TRACE",
       "difficulty": 2,
-      "prompt": "After line 4 runs for the second time, which value does next hold?",
+      "prompt": "After line 4 runs for the first time, which value does next hold?",
       "code": [
         "class Meter {",
         "  constructor() { this.sum = 10; }",
@@ -1178,41 +1185,40 @@
         "  }",
         "}",
         "const m = new Meter();",
-        "m.tick(2);",
         "console.log(m.tick(5));"
       ],
       "options": [
         {
-          "text": "17",
-          "correct": true,
-          "feedback": "Right. The first tick makes sum 12, and the second adds 5 to that."
-        },
-        {
-          "text": "12",
-          "correct": false,
-          "feedback": "That is the value after the first run of line 4. The question asks about the second run.",
-          "misconception": "trace-wrong-pass"
-        },
-        {
           "text": "15",
+          "correct": true,
+          "feedback": "Right. The constructor set sum to 10, and the tick adds 5 to it."
+        },
+        {
+          "text": "5",
           "correct": false,
-          "feedback": "The constructor runs once, when new is called. It does not reset sum before each tick.",
-          "misconception": "state-resets-each-call"
+          "feedback": "You thought tick ignores the value the constructor stored, so next is only the step. The constructor ran in new Meter() before any tick.",
+          "misconception": "constructor-value-ignored"
+        },
+        {
+          "text": "10",
+          "correct": false,
+          "feedback": "You gave this.sum from before the tick. Line 4 adds the step to it before next is stored.",
+          "misconception": "value-before-the-step"
         }
       ],
       "solution": {
         "probe": {
           "variable": "next",
           "afterLine": 4,
-          "visit": 2
+          "visit": 1
         },
-        "expectedOutput": "17"
+        "expectedOutput": "15"
       },
-      "explanation": "The constructor runs only once, in new Meter(). After that, sum is stored on m: 10 plus 2 gives 12, and then 12 plus 5 gives 17.",
+      "explanation": "The constructor runs once, in new Meter(), and stores 10 in sum. The first tick computes next from that sum: 10 plus 5 gives 15.",
       "hints": [
-        "Line 4 runs once for each tick.",
-        "The constructor runs once; sum stays on the instance afterwards.",
-        "Follow this.sum from the constructor through the first tick, then use it in the second."
+        "Line 4 runs once for each call of tick.",
+        "The constructor runs when new is called, before any method.",
+        "Check what the constructor stored in this.sum before tick ran."
       ],
       "reference": {
         "title": "Classes",
@@ -1221,7 +1227,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.this-and-classes.class-basics.fill-01",

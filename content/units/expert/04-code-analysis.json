@@ -632,7 +632,7 @@
       "difficulty": 4,
       "prompt": "ok replaces old in a tidy-up meant to keep behaviour. Which statement explains why the two numbers differ?",
       "code": [
-        "const ps = [4, 0, 6];",
+        "const ps = [4, 0];",
         "const old = (p) => p;",
         "const ok = (p) => p !== undefined;",
         "console.log(ps.filter(old).length);",
@@ -658,13 +658,13 @@
         }
       ],
       "solution": {
-        "expectedOutput": "2\n3"
+        "expectedOutput": "1\n2"
       },
-      "explanation": "A refactor must give the same output for every input, including 0 and undefined. old keeps only truthy values, so 0 is dropped and it counts 2. ok rejects only undefined, so it counts 3. The two are not equivalent.",
+      "explanation": "A refactor must give the same output for every input, including 0 and undefined. old keeps only truthy values, so 0 is dropped and it counts 1. ok rejects only undefined, so it counts 2. The two are not equivalent.",
       "hints": [
         "Run both tests by hand on each value of ps, one at a time.",
         "The topic is keeping behaviour the same while code is rewritten.",
-        "Check whether ps still holds three values when line 5 runs."
+        "Check whether ps still holds two values when line 5 runs."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -673,7 +673,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9,
+      "version": 10,
       "legacyKeys": [
         "exercise:SENIOR:2"
       ]

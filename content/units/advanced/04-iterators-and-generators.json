@@ -718,7 +718,7 @@
       "solution": {
         "expectedOutput": "3\n0"
       },
-      "explanation": "The iterable and the iterator are one object, and n lives outside both. After the first spread n is 4, so the second spread's first next() call already has done: true. Returning a new iterator each time avoids this.",
+      "explanation": "The iterable and the iterator are one object, and n lives outside both. After the first spread n is 4, so the second spread's first next() call already has done: true. Creating n inside [Symbol.iterator] and returning a new iterator each time avoids this.",
       "hints": [
         "Compare what [Symbol.iterator] returns with what it could return.",
         "The topic is how spread gets an iterator from an object.",
@@ -731,7 +731,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "adv.iterators-and-generators.custom-iterables.fill-01",

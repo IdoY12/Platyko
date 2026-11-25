@@ -770,7 +770,7 @@
         "return-value"
       ],
       "format": "TRACE",
-      "difficulty": 2,
+      "difficulty": 3,
       "prompt": "What is the value of cash right after line 4 runs for the second time?",
       "code": [
         "function makeWallet(start) {",
@@ -816,7 +816,7 @@
       "hints": [
         "Line 4 runs once for each call of wallet.",
         "cash keeps its value between calls.",
-        "Follow cash through the first two calls of wallet and stop there."
+        "The question stops at the run caused by wallet(-3), not at the run before it."
       ],
       "reference": {
         "title": "Closures",
@@ -825,7 +825,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.closures.closure-private-state.parsons-01",

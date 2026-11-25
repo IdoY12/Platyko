@@ -81,6 +81,10 @@
     {
       "id": "copy-not-callable",
       "description": "Believes a second name given to a function is only a label that cannot be called."
+    },
+    {
+      "id": "body-runs-once",
+      "description": "Believes a function body runs only on the first call and later calls do nothing."
     }
   ],
   "sources": [
@@ -558,13 +562,15 @@
         "  console.log(\"feeding\");",
         "}",
         "water();",
+        "water();",
+        "water();",
         "console.log(\"ready\");"
       ],
       "options": [
         {
-          "text": "Only water is called, so watering and ready print and feeding never does.",
+          "text": "Each call of water runs its body, so watering prints three times and then ready; feed is never called.",
           "correct": true,
-          "feedback": "Right. Only a call runs a function body, and nothing calls feed."
+          "feedback": "Right. Every call runs the body once, and nothing calls feed."
         },
         {
           "text": "Both functions run where they are defined, so watering and feeding print first.",
@@ -573,20 +579,20 @@
           "misconception": "declaration-runs-body"
         },
         {
-          "text": "Both functions run by themselves after the last line, so ready prints first.",
+          "text": "A function body runs only on its first call, so watering prints once.",
           "correct": false,
-          "feedback": "You thought functions run by themselves at the end of the program. Check on the card what makes a function's code run.",
-          "misconception": "call-deferred"
+          "feedback": "You thought a second call does nothing. Check on the card when the code inside a function runs.",
+          "misconception": "body-runs-once"
         }
       ],
       "solution": {
-        "expectedOutput": "watering\nready"
+        "expectedOutput": "watering\nwatering\nwatering\nready"
       },
-      "explanation": "A function declaration stores code for later. Only the call water() runs a body, so watering and ready print. No line calls feed, so feeding never prints.",
+      "explanation": "A function declaration stores code for later. Each call water() runs the body once, so three calls print watering three times, and then ready prints. No line calls feed, so feeding never prints.",
       "hints": [
         "Look for lines outside the braces that use parentheses.",
         "Think about the difference between defining a function and calling it.",
-        "Line 8 is the last line of the program, and no call comes after it."
+        "No function runs at the line where its braces are written; check what lines 7 to 9 do."
       ],
       "reference": {
         "title": "function declaration",
@@ -596,7 +602,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 11
     },
     {
       "id": "beg.functions.parameters-and-arguments.predict-01",

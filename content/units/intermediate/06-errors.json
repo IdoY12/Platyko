@@ -74,7 +74,7 @@
     },
     {
       "id": "finally-skipped-on-exit",
-      "description": "Believes finally does not run, or runs late, when try leaves with return, break or continue."
+      "description": "Believes finally does not run when try leaves with return, break or continue."
     },
     {
       "id": "reads-value-from-wrong-pass",
@@ -95,6 +95,10 @@
     {
       "id": "rethrow-ignored",
       "description": "Believes a throw inside catch is ignored, or that the outer catch gets the first value."
+    },
+    {
+      "id": "finally-runs-after-caller",
+      "description": "Believes finally runs only after the caller has used the returned value."
     }
   ],
   "sources": [
@@ -1096,8 +1100,8 @@
         {
           "text": "B\nC",
           "correct": false,
-          "feedback": "The outer console.log needs the value of open(), which only exists once the call has finished, including its finally.",
-          "misconception": "finally-skipped-on-exit"
+          "feedback": "You thought finally waits until the caller has used the value. Ask whether the call on line 8 can finish while its finally block is still waiting.",
+          "misconception": "finally-runs-after-caller"
         }
       ],
       "solution": {
@@ -1106,8 +1110,8 @@
       "explanation": "A return inside try still runs finally on the way out. C prints first, then the call open() produces B for the outer console.log.",
       "hints": [
         "Look at lines 3 and 5, and at what happens between the return and the end of the call.",
-        "finally runs even when try returns.",
-        "Decide which line prints first: the one in finally or the outer one."
+        "The topic is when a finally block runs if try leaves early with return.",
+        "The return on line 3 does not skip line 5."
       ],
       "reference": {
         "title": "try...catch",
@@ -1117,7 +1121,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "int.errors.finally-block.concept-01",
