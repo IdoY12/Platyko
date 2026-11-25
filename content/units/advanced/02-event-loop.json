@@ -281,7 +281,7 @@
       "explanation": "A call puts the function on top of the call stack and it runs to completion before the caller moves on. So lamp prints in the middle of checkLens, between lens in and lens out.",
       "hints": [
         "Find the line inside checkLens that calls another function.",
-        "The caller pauses while the called function runs, and resumes only when it returns.",
+        "The topic is what happens to a function while the function it calls runs.",
         "Line 10 runs only after the call on line 9 has returned."
       ],
       "reference": {
@@ -292,7 +292,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "adv.event-loop.call-stack.concept-01",
@@ -650,8 +650,8 @@
       "explanation": "setTimeout only schedules the callback. It enters the task queue, and the event loop runs it when the call stack is empty. Both plain say calls run first, then curtain prints.",
       "hints": [
         "Which lines run while the program is still on the stack?",
-        "Even with a delay of 0, a timer callback is queued, not called.",
-        "Decide where the timer callback's output falls relative to the two plain say calls."
+        "The topic is when a timer callback runs.",
+        "Line 2 is a plain call that comes before the setTimeout on line 3."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -661,7 +661,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7,
+      "version": 8,
       "legacyKeys": [
         "exercise:MID:25"
       ]
@@ -948,7 +948,7 @@
       "hints": [
         "Look at the fourth test: x and y have the same delay, and z has the largest.",
         "A timer with a smaller delay fires first, and timers with equal delays keep the order they were given in.",
-        "The comparison subtracts one delay from the other. Which way round gives smallest first?"
+        "The last step keeps only the name of each timer, in the order already found."
       ],
       "reference": {
         "title": "Array.prototype.sort()",
@@ -957,7 +957,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.event-loop.microtask-queue.predict-01",
@@ -1001,7 +1001,7 @@
       "explanation": "The plain lines run first. Then the loop empties the microtask queue, so cut prints. Only after that does it take the next task, the timer, which prints dried.",
       "hints": [
         "Which lines run before the stack is empty?",
-        "Microtasks run right after the current code, before any timer task.",
+        "The topic is the order in which deferred callbacks run.",
         "Both deferred callbacks wait for the plain lines; only one of them goes first."
       ],
       "reference": {
@@ -1012,7 +1012,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:SENIOR:11"
       ]
@@ -1366,8 +1366,8 @@
       "explanation": "An async function runs synchronously up to its first await, so heat prints. The rest becomes a microtask, and the caller continues with unload. After the plain code ends, cool prints.",
       "hints": [
         "Find the line where the function pauses.",
-        "Code before the first await runs at once. Code after it resumes later.",
-        "After line 6 calls fireKiln, which line does the caller run next?"
+        "The topic is what await does to the code after it.",
+        "Line 6 calls fireKiln before line 7 runs."
       ],
       "reference": {
         "title": "await",
@@ -1377,7 +1377,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "adv.event-loop.await-scheduling.concept-01",
@@ -1464,8 +1464,8 @@
       "explanation": "scanBook runs up to its await, so open prints. The rest of the function becomes a microtask. The plain line prints close, and after the stack empties, scan prints.",
       "hints": [
         "Find which lines run before the function pauses.",
-        "The code after await resumes only after the plain code has finished.",
-        "The line after await is not part of the first run of scanBook."
+        "The topic is when the code after an await resumes.",
+        "The line say('scan') comes after the line say('close')."
       ],
       "reference": {
         "title": "await",
@@ -1474,7 +1474,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.event-loop.await-scheduling.fix-01",

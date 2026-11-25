@@ -142,7 +142,7 @@
       "title": "Map keeps keys as they are",
       "conceptCard": {
         "title": "A Map keeps every key as it is",
-        "body": "A Map stores key and value pairs. A key can be any value, and it keeps its type: 1 and \"1\" are different keys. Objects are compared by identity. The set method adds an entry, get reads one, size counts them. new Map(pairs) starts from an array of [key, value] pairs. A loop or spread gives entries in insertion order.",
+        "body": "A Map stores key and value pairs. A key can be any value and keeps its type: 1 and \"1\" differ. Objects are compared by identity. set adds an entry, get reads one (undefined if the key is missing), size counts them. new Map(pairs) starts from [key, value] pairs. A loop or spread gives entries in insertion order.",
         "code": [
           "const dates = new Map();",
           "dates.set(1, \"one\");",
@@ -270,8 +270,8 @@
       "explanation": "A Map compares keys by value and type, so \"7\" and 7 are two keys. The size is 2, and get(7) returns the entry stored under the number, not the one under the text.",
       "hints": [
         "Compare the two keys on lines 2 and 3.",
-        "A Map does not convert keys to text the way an object does.",
-        "Count how many different keys were stored, then ask which one get asks for."
+        "The topic is how a Map compares keys.",
+        "Line 5 asks for the number 7, written without quotes."
       ],
       "reference": {
         "title": "Map",
@@ -281,7 +281,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:MID:10"
       ]
@@ -631,8 +631,8 @@
       "explanation": "A Set keeps each value once. Adding \"lake\" a second time changes nothing, so the two different names give a size of 2.",
       "hints": [
         "Look at which names appear more than once.",
-        "Adding a value that is already in a Set has no effect.",
-        "Count the different names, not the add calls."
+        "The topic is what a Set does with a repeated value.",
+        "Line 3 adds ridge, a name that appears nowhere else."
       ],
       "reference": {
         "title": "Set: size",
@@ -642,7 +642,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:MID:11"
       ]
@@ -989,8 +989,8 @@
       "explanation": "Line 3 stores a note under an object, and get returns it. A string is not an object, so line 5 throws a TypeError and done never prints.",
       "hints": [
         "Check what kind of value is the key on line 5.",
-        "A WeakMap does not keep its keys alive. Ask what that needs from a key.",
-        "Lines run in order, so what line 5 does cannot change what line 4 printed. Then decide whether line 6 is reached."
+        "The topic is what a WeakMap accepts as a key.",
+        "Line 3 sets desk before line 4 reads it."
       ],
       "reference": {
         "title": "WeakMap",
@@ -1000,7 +1000,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8,
+      "version": 9,
       "legacyKeys": [
         "exercise:MID:19"
       ]
@@ -1097,9 +1097,9 @@
       },
       "explanation": "The WeakSet and the object must exist before add runs. The check of room comes after add, so it prints true. A new empty object was never added, so its check prints false.",
       "hints": [
-        "Find the two lines that create values the others use.",
-        "add must run before the has check that should print true.",
-        "Two of the lines use seen and room as soon as they run; check which lines each of them needs before it."
+        "Look at line 3: it adds room to seen.",
+        "The topic is what a WeakSet remembers: the object itself.",
+        "The line with seen.add(room) comes before the line with seen.has(room)."
       ],
       "reference": {
         "title": "WeakSet",
@@ -1109,7 +1109,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.map-set-weakmap-symbol.weak-collections.fix-01",
@@ -1292,8 +1292,8 @@
       "explanation": "Each call to Symbol returns a new, unique value, whatever the description. The description only appears when the symbol is shown, as Symbol(locker).",
       "hints": [
         "Compare how the two symbols on lines 1 and 2 are created.",
-        "The text given to Symbol is a description, not an identity.",
-        "Decide whether two separate calls can give equal values, then think how a symbol is printed."
+        "The topic is what the text passed to Symbol does.",
+        "Line 4 passes the symbol itself to console.log, not a string."
       ],
       "reference": {
         "title": "Symbol",
@@ -1303,7 +1303,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:24"
       ]

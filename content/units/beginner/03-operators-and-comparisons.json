@@ -77,6 +77,10 @@
     {
       "id": "text-comparison-always-false",
       "description": "Believes < and > work only on numbers, so comparing two texts always gives false."
+    },
+    {
+      "id": "equal-because-same-type",
+      "description": "Believes === is true when both sides have the same type, whatever their values."
     }
   ],
   "sources": [
@@ -237,10 +241,10 @@
           "misconception": "returns-operand-not-boolean"
         },
         {
-          "text": "12",
+          "text": "true",
           "correct": false,
-          "feedback": "You printed the left-hand value. A comparison never gives back one of its sides; it gives true or false.",
-          "misconception": "returns-operand-not-boolean"
+          "feedback": "You compared only the kinds of value. Both sides are numbers, but === asks about the values too.",
+          "misconception": "equal-because-same-type"
         }
       ],
       "solution": {
@@ -249,8 +253,8 @@
       "explanation": "The === sign gives true when both sides are the same value and type, and false when they are not. 12 and 9 differ, so the result is false.",
       "hints": [
         "Look at the two variables on line 3.",
-        "A comparison never gives back one of its two sides.",
-        "Compare 12 with 9: are they the same number?"
+        "=== asks whether two values are the same.",
+        "Check the last sentence of the card against what line 3 prints."
       ],
       "reference": {
         "title": "Strict equality (===)",
@@ -260,7 +264,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 2
     },
     {
       "id": "beg.operators-and-comparisons.strict-equality.predict-02",
@@ -301,8 +305,8 @@
       "explanation": "The !== sign gives true when the two sides are not strictly equal. Capital T and small t are different characters, so the two texts differ.",
       "hints": [
         "Compare the first letter of each text.",
-        "Upper case and lower case letters are different characters.",
-        "Are the two texts exactly the same? !== answers the opposite."
+        "This is about how text comparison treats the letters of a word.",
+        "Check the last sentence of the card against what line 2 prints."
       ],
       "reference": {
         "title": "Strict inequality (!==)",
@@ -312,7 +316,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 3
     },
     {
       "id": "beg.operators-and-comparisons.strict-equality.trace-01",
@@ -362,8 +366,8 @@
       "explanation": "Line 3 compares 20 with 20 and stores true. Line 4 changes booked, and line 5 compares again and stores false, but the question stops after line 3.",
       "hints": [
         "Stop after line 3 and ignore lines 4 and 5.",
-        "A comparison stores its own result, not the compared numbers.",
-        "What are seats and booked when line 3 runs?"
+        "This is about what a comparison stores in a variable.",
+        "Line 3 runs before line 4 changes booked."
       ],
       "reference": {
         "title": "Strict equality (===)",
@@ -372,7 +376,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.operators-and-comparisons.strict-equality.fill-01",
@@ -458,7 +462,7 @@
       "hints": [
         "The variable must exist before any line reads it.",
         "Each print shows the comparison for the value ticket has at that moment.",
-        "Decide which value ticket holds when each print runs."
+        "The print that compares with 'A7' comes before the line ticket = 'B2'."
       ],
       "reference": {
         "title": "Strict equality (===)",
@@ -468,7 +472,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.operators-and-comparisons.strict-equality.concept-01",
@@ -566,8 +570,8 @@
       "explanation": "The == sign first converts values of different types to a common type. The text '14' becomes the number 14, which equals 14, so the result is true.",
       "hints": [
         "Look at the types of the two variables.",
-        "== converts the two sides to the same type before comparing.",
-        "Would the text '14' equal 14 after conversion?"
+        "This is about what == does when the two sides have different types.",
+        "Line 3 is a comparison, and a comparison does not hand back either of the two values it compares."
       ],
       "reference": {
         "title": "Equality (==)",
@@ -577,7 +581,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 4,
       "legacyKeys": [
         "exercise:JUNIOR:11"
       ]
@@ -621,8 +625,8 @@
       "explanation": "With ==, a boolean is converted to a number before comparing: false becomes 0 and true becomes 1. So false == 0 is true.",
       "hints": [
         "Look at the types on each side of ==.",
-        "== converts a boolean to a number.",
-        "Convert the boolean first, then compare the two numbers."
+        "This is about what == does when one side is a boolean and the other a number.",
+        "Line 2 is a comparison, and a comparison does not hand back either of the two values it compares."
       ],
       "reference": {
         "title": "Type coercion",
@@ -632,7 +636,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "beg.operators-and-comparisons.loose-equality.trace-01",
@@ -682,8 +686,8 @@
       "explanation": "Line 4 joins the text '1' onto '30', so reading becomes '301'. Line 5 compares '301' with 30, which are not equal, so same becomes false.",
       "hints": [
         "Work out what reading holds after line 4.",
-        "+ with a text joins; it does not add.",
-        "After line 4, compare the new reading with limit using the rule for ==."
+        "This is about what + does when one side is text.",
+        "Line 5 runs after line 4 has changed reading."
       ],
       "reference": {
         "title": "Equality (==)",
@@ -692,7 +696,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "beg.operators-and-comparisons.loose-equality.fill-01",
@@ -783,7 +787,7 @@
       "hints": [
         "Work out what each print shows for the text '3'.",
         "== converts, + joins text, === compares the types too.",
-        "Match each printed value in the prompt to the comparison or join that produces it."
+        "The line with === prints last."
       ],
       "reference": {
         "title": "Equality (==)",
@@ -793,7 +797,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.operators-and-comparisons.loose-equality.write-01",
@@ -920,8 +924,8 @@
       "explanation": "Both numbers are 40. The >= sign is true when the sides are equal or the left is bigger. The > sign needs the left to be strictly bigger.",
       "hints": [
         "Look at the values of tall and shelf.",
-        "> and >= treat equal numbers differently.",
-        "The numbers are equal: which sign accepts that?"
+        "This is about comparing two numbers with > and >=.",
+        "Line 4 has equal numbers on both sides of >, as the card's first example does."
       ],
       "reference": {
         "title": "Greater than or equal (>=)",
@@ -931,7 +935,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.operators-and-comparisons.relational-operators.predict-02",
@@ -972,8 +976,8 @@
       "explanation": "When both sides are text, < compares them character by character. The first character of '10' is '1', which comes before '9', so the result is true.",
       "hints": [
         "Look at the quotes: both values are text.",
-        "Texts are compared one character at a time.",
-        "Compare the first character of each text."
+        "This is about how < treats two values that are text.",
+        "Line 3 is a comparison, and a comparison does not hand back either of the two values it compares."
       ],
       "reference": {
         "title": "Less than (<)",
@@ -983,7 +987,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "beg.operators-and-comparisons.relational-operators.trace-01",
@@ -1032,7 +1036,7 @@
       "hints": [
         "Check what water holds when line 4 runs.",
         "A variable keeps its newest value.",
-        "Work out water after line 3, then apply >= with 2."
+        "Line 3 changes water before line 4 runs."
       ],
       "reference": {
         "title": "Greater than or equal (>=)",
@@ -1041,7 +1045,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.operators-and-comparisons.relational-operators.fill-01",
@@ -1133,7 +1137,7 @@
       "hints": [
         "steps is computed from goal, so one comes first.",
         "Each print shows the state at that moment.",
-        "Decide when steps is smaller than goal and when it reaches goal, and place each print there."
+        "The print with < goes before the line steps = steps + 1000."
       ],
       "reference": {
         "title": "Less than (<)",
@@ -1143,7 +1147,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.operators-and-comparisons.relational-operators.concept-01",
@@ -1238,8 +1242,8 @@
       "explanation": "! flips the truthiness of a value. The empty text '' is falsy, so ! gives true. A text with any character in it, even a space, is truthy, so ! gives false.",
       "hints": [
         "Look at the difference between the two texts.",
-        "The empty text is one of the falsy values.",
-        "Decide whether each text is truthy or falsy, then flip it."
+        "This is about which texts count as true and which as false.",
+        "The text on line 2 has a space in it, so it is not the empty text."
       ],
       "reference": {
         "title": "Logical NOT (!)",
@@ -1249,7 +1253,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:JUNIOR:2"
       ]
@@ -1293,8 +1297,8 @@
       "explanation": "The || sign gives back its left side when that is truthy. 'Lima' is a non-empty text, so it is returned, and 'unknown' is never used.",
       "hints": [
         "Look at the left side of ||.",
-        "|| returns the left side if it is truthy.",
-        "Is a non-empty text truthy or falsy?"
+        "This is about what || gives back.",
+        "The card shows || printing one of its two sides as it is."
       ],
       "reference": {
         "title": "Logical OR (||)",
@@ -1304,7 +1308,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:JUNIOR:19"
       ]
@@ -1356,8 +1360,8 @@
       "explanation": "The && sign gives back its left side when that is falsy. coupon is 0 on line 2, so discount holds 0. Line 3 changes coupon only later.",
       "hints": [
         "Check what coupon holds on line 2.",
-        "&& stops at the left side if it is falsy.",
-        "Is 0 truthy or falsy?"
+        "This is about which side && gives back.",
+        "The card shows && giving back one of its own sides as it is."
       ],
       "reference": {
         "title": "Logical AND (&&)",
@@ -1366,7 +1370,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:JUNIOR:17"
       ]
@@ -1466,7 +1470,7 @@
       "hints": [
         "isOpen must exist before the prints, and it changes in the middle.",
         "! turns true into false and false into true.",
-        "Work out what each print shows before and after isOpen = !isOpen, then match the prompt's order."
+        "The print of isOpen && 'open' goes last."
       ],
       "reference": {
         "title": "Logical NOT (!)",
@@ -1476,7 +1480,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:JUNIOR:12"
       ]

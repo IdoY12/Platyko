@@ -297,8 +297,8 @@
       "explanation": "throw accepts any value. The throw on line 3 leaves the try block at once, so line 4 never runs, and catch receives the string in note.",
       "hints": [
         "Look at line 3: is the condition true?",
-        "throw hands any value to the nearest catch and skips the rest of try.",
-        "Follow the throw: which line runs next, and what does note hold there?"
+        "The topic is where execution continues after a throw.",
+        "Line 5 has a catch clause right after the try block that contains line 3."
       ],
       "reference": {
         "title": "throw",
@@ -308,7 +308,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1,
+      "version": 2,
       "legacyKeys": [
         "exercise:MID:27"
       ]
@@ -422,8 +422,8 @@
       "explanation": "The loop adds 3 and 2, then meets 0 and throws. The loop ends, and catch sees packed as 5, since earlier changes stay.",
       "hints": [
         "Look at lines 4 to 7 and follow the loop pass by pass until the throw.",
-        "A throw leaves the whole try block, loop included.",
-        "Check what line 5 does for the number 0."
+        "The topic is where execution continues after a throw inside a loop.",
+        "Line 6 adds n to packed for each number that comes before the one that throws."
       ],
       "reference": {
         "title": "try...catch",
@@ -432,7 +432,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.errors.throw-and-try-catch.fill-01",
@@ -701,7 +701,7 @@
       "explanation": "cart.coupon is undefined because cart has no such property. Reading the property code of undefined is a TypeError, and catch prints that error's name.",
       "hints": [
         "Look at the two dots on line 3.",
-        "A property read can only fail when the value before the dot has no properties.",
+        "The topic is which kind of error a failed property read produces.",
         "cart is declared on line 1, so look at what cart.coupon holds before .code is read from it."
       ],
       "reference": {
@@ -712,7 +712,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.error-types.concept-01",
@@ -827,8 +827,8 @@
       "explanation": "null.toUpperCase() throws a TypeError before line 6 can run, and catch prints the name. The loop then goes on, so line 6 runs for oak and upper ends at 2.",
       "hints": [
         "Which names make line 5 throw?",
-        "A throw skips the rest of try, but the loop continues afterwards.",
-        "Count the names for which line 6 actually runs."
+        "The topic is what a loop does after an error is caught inside its body.",
+        "The catch on line 7 sits inside the loop body that starts on line 3."
       ],
       "reference": {
         "title": "TypeError",
@@ -837,7 +837,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.errors.error-types.parsons-01",
@@ -897,9 +897,9 @@
       },
       "explanation": "step is set first and extended inside try. step.size is undefined, so reading its length throws before the shut line runs, and catch prints the name and the text.",
       "hints": [
-        "Which line must exist before anything else uses step?",
+        "Look at the line with step.size.length: it is the one that throws.",
         "Lines placed after a throwing line in the same try block are skipped.",
-        "Think about which lines run after the throwing line and which are skipped."
+        "The line that declares step comes first."
       ],
       "reference": {
         "title": "TypeError",
@@ -909,7 +909,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.errors.error-types.fix-01",
@@ -1233,8 +1233,8 @@
       "explanation": "continue leaves try early, but finally still runs. So line 7 runs for n = 1 and again for n = 2, giving 1f then 1ff before n = 3 is reached.",
       "hints": [
         "Look at lines 4 to 8 and follow n = 2 through the try block.",
-        "finally also runs when continue leaves the try block.",
-        "Count the f letters after the second run of line 7."
+        "The topic is what finally does when the try block ends early.",
+        "The loop has not reached n = 3 yet when line 7 runs the second time."
       ],
       "reference": {
         "title": "try...catch",
@@ -1243,7 +1243,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.errors.finally-block.fill-01",
@@ -1527,8 +1527,8 @@
       "explanation": "StockError inherits name from Error, whose default is the text Error. Defining the class does not change it. Set this.name to show a custom one.",
       "hints": [
         "Look at what line 1 adds to the class.",
-        "A subclass inherits properties it does not define.",
-        "Decide which name an empty subclass inherits."
+        "The topic is where a custom error gets its name.",
+        "The class body on line 1 is empty, so the class sets no name of its own."
       ],
       "reference": {
         "title": "extends",
@@ -1538,7 +1538,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.errors.custom-errors.concept-01",
@@ -1654,8 +1654,8 @@
       "explanation": "The inner catch receives 5, then throws 5 * 2. That new throw leaves the inner try and arrives in the outer catch, so got becomes 10.",
       "hints": [
         "Follow the value from line 4 into line 6.",
-        "A throw inside catch starts a new throw towards the outer handler.",
-        "Follow what inside holds on line 6, and where that new throw goes."
+        "The topic is a throw inside a catch block.",
+        "Line 6 throws, and the next catch outward is on line 8."
       ],
       "reference": {
         "title": "throw",
@@ -1664,7 +1664,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.errors.custom-errors.parsons-01",
@@ -1719,9 +1719,9 @@
       },
       "explanation": "note is built up inside try and thrown. catch receives it and throws it again with -sealed added. Nothing catches that second throw, so it ends the program.",
       "hints": [
-        "The text must be built before it is thrown.",
+        "Look at the line with throw note: it throws the value built so far.",
         "A thrown value reaches catch, and catch can throw again.",
-        "Each line needs the value the line before it built or threw."
+        "The line that creates note comes before the line that adds '-boxed' to it."
       ],
       "reference": {
         "title": "throw",
@@ -1731,7 +1731,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.custom-errors.fix-01",

@@ -293,9 +293,9 @@
       },
       "explanation": "Three temperatures have indexes 0 to 2. On the last pass temps[i + 1] is temps[3], which does not exist, so undefined - 5 is NaN and push adds it. The loop should stop one pass earlier.",
       "hints": [
-        "Look at line 5: which two indexes does it read on the last pass?",
-        "The last valid index of an array is one less than its length.",
-        "Work out what the subtraction gives when its left value is missing."
+        "Look at line 5: it reads index i + 1.",
+        "The topic is reading an index past the end of an array.",
+        "Line 4 runs while i < days, and days is 3, so line 5 runs on three passes."
       ],
       "reference": {
         "title": "Array length",
@@ -305,7 +305,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.debugging.off-by-one-and-boundaries.concept-01",
@@ -600,8 +600,8 @@
       "explanation": "Spread makes a shallow copy. The name text is copied, so changing it does not touch the original. The pots array is shared by reference, so push changes the original too.",
       "hints": [
         "Compare what the two lines before the print change.",
-        "A shallow copy duplicates the top level only.",
-        "Ask for each property whether the copy holds its own value or the same one as the original."
+        "The topic is what a shallow copy shares with the original.",
+        "Line 7 assigns to copy.name, a plain string property."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -611,7 +611,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.debugging.mutation-bugs.concept-01",
@@ -838,8 +838,8 @@
       "explanation": "bump reads old as 1, then the await hands control back, so line 9 sets pts to 10. When bump resumes it writes old + 1, which is 2, over the newer 10.",
       "hints": [
         "Find which line reads pts into old and which line writes it back.",
-        "A value read before an await can be stale when the code continues after it.",
-        "Decide whether line 9 runs before or after line 5."
+        "The topic is what a function sees after an await.",
+        "Line 4 pauses bump, so line 5 runs after line 9 has executed."
       ],
       "reference": {
         "title": "await",
@@ -849,7 +849,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.debugging.async-ordering-bugs.concept-01",
@@ -1213,8 +1213,8 @@
       "explanation": "The throw leaves bake and skips the rest of prep's try block. finally runs on the way out, then the error reaches the catch in the caller, which logs its name.",
       "hints": [
         "Follow the error out of bake, one caller at a time.",
-        "A thrown error leaves each function on its way up the call stack until a catch handles it.",
-        "Decide which pushes still run after the throw, and which block always runs on the way out."
+        "The topic is what an error does to the code of the functions that called the one that threw.",
+        "Line 8 is a finally block that belongs to the try on line 7."
       ],
       "reference": {
         "title": "try...catch",
@@ -1223,7 +1223,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "exp.debugging.reading-a-stack-of-calls.concept-01",

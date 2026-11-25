@@ -55,10 +55,6 @@
       "description": "Reads a variable at the wrong moment of the run, such as the first pass or the final value."
     },
     {
-      "id": "classlist-add-duplicates",
-      "description": "Believes classList.add adds a class again when the element already has it."
-    },
-    {
       "id": "textcontent-appends",
       "description": "Believes assigning textContent adds to the old text instead of replacing it."
     },
@@ -347,8 +343,8 @@
       "explanation": "querySelectorAll returns every match, so the list holds 3 trains. Index 1 is the second one, Bergen. querySelector returns null, not undefined, when nothing matches.",
       "hints": [
         "Count the elements with class train in the drawn tree.",
-        "Lists start at index 0. A selector that matches nothing gives a special empty value.",
-        "Check the first number against your count, then ask what a selector with no match returns."
+        "The topic is how a list of matches and a selector with no match behave.",
+        "A list counts its positions from 0, and line 4 uses index 1."
       ],
       "reference": {
         "title": "Document: querySelectorAll() method",
@@ -357,7 +353,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "int.dom-and-events.dom-tree-and-selection.concept-01",
@@ -556,9 +552,9 @@
       },
       "explanation": "Each pass adds the first letter of the current train: O for Oslo, then B for Bergen. After the second pass got is OB. A third pass adds N.",
       "hints": [
-        "Count the passes: line 6 has run twice at that moment.",
-        "got grows by one letter per pass, taken from the current element.",
-        "Line 7 moves node on after each pass, so the second pass reads the train after the first."
+        "Look at line 6: it adds one letter to got each time it runs.",
+        "The topic is walking along the children of a list.",
+        "Line 7 runs after line 6, so line 6 reads a different node the second time."
       ],
       "reference": {
         "title": "Element: nextElementSibling property",
@@ -567,7 +563,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.dom-and-events.dom-tree-and-selection.fill-01",
@@ -757,9 +753,9 @@
       },
       "explanation": "Each line uses the variable made by the line before it: page, ul, one, two, then the print. The first train is Oslo and its next sibling is Bergen.",
       "hints": [
-        "Start with the line that has no dependency on another variable.",
+        "Look at line 3: it prints two.",
         "A variable must exist before a later line uses it.",
-        "Lines 1 and 4 read variables that other lines define; find those lines first."
+        "Line 2 creates the name that line 4 reads."
       ],
       "reference": {
         "title": "Document: body property",
@@ -769,7 +765,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.dom-and-events.dom-tree-and-selection.fix-01",
@@ -878,12 +874,11 @@
       ],
       "format": "PREDICT_OUTPUT",
       "difficulty": 2,
-      "prompt": "A heading is changed twice. What does this code print?",
+      "prompt": "A heading's text and class are changed. What does this code print?",
       "code": [
         "const heading = document",
         "  .getElementById('name');",
         "heading.textContent = 'Soup 2';",
-        "heading.classList.add('big');",
         "heading.classList.add('big');",
         "console.log(heading.textContent);",
         "console.log(heading.className);"
@@ -929,13 +924,13 @@
         {
           "text": "Soup 2\nbig",
           "correct": true,
-          "feedback": "Right. The text is replaced, and the second add does nothing."
+          "feedback": "Right. The text is replaced, and add puts big on the element."
         },
         {
-          "text": "Soup 2\nbig big",
+          "text": "Soup\nbig",
           "correct": false,
-          "feedback": "You thought calling classList.add twice writes the class twice. add looks at the classes the element already has, so repeating a name does not grow the list.",
-          "misconception": "classlist-add-duplicates"
+          "feedback": "You read the heading text from before line 3. Assigning to textContent has already changed it by the time line 5 prints.",
+          "misconception": "wrong-step-value"
         },
         {
           "text": "SoupSoup 2\nbig",
@@ -947,11 +942,11 @@
       "solution": {
         "expectedOutput": "Soup 2\nbig"
       },
-      "explanation": "Assigning textContent replaces the old text, so the heading reads Soup 2. classList.add skips a class the element already has, so big appears once.",
+      "explanation": "Assigning textContent replaces the old text, so the heading reads Soup 2. classList.add puts big in the class list, so className is big.",
       "hints": [
-        "Compare the heading text before and after line 3.",
-        "textContent and classList each have a rule for what an update does to what was already there.",
-        "Line 3 uses =; apply what an assignment does to the old text when you read line 6."
+        "Look at line 3: it assigns to the heading text.",
+        "Assigning to textContent has a rule for what it does to the text already there.",
+        "Line 5 prints the text after line 3 has run, not before."
       ],
       "reference": {
         "title": "Node: textContent property",
@@ -960,7 +955,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.dom-and-events.dom-updates.concept-01",
@@ -1142,8 +1137,8 @@
       "explanation": "The step starts with the class step. The first toggle adds done and the second removes it. Then add puts late on the list, so seen becomes step late.",
       "hints": [
         "Follow the class list after every line, starting from step.",
-        "toggle adds a class when it is missing and removes it when it is present.",
-        "Apply the toggle on line 3, then the toggle on line 5, then the add on line 6, to the same list."
+        "The topic is classList.toggle.",
+        "Line 7 reassigns seen after the second toggle on line 5."
       ],
       "reference": {
         "title": "DOMTokenList: toggle() method",
@@ -1152,7 +1147,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.dom-and-events.dom-updates.fill-01",
@@ -1330,9 +1325,9 @@
       },
       "explanation": "Assigning Stew replaces the old heading text. Each += then adds to the current text, so (3) must come before the exclamation mark. The print comes last.",
       "hints": [
-        "The heading must be found before it can change.",
+        "Look at line 6: it finds the heading that the other lines change.",
         "Assignment replaces the text. += adds to what is already there.",
-        "Compare the target text with the two += pieces on lines 1 and 5."
+        "The line with += ' (3)' comes before the line with += '!'."
       ],
       "reference": {
         "title": "Node: textContent property",
@@ -1342,7 +1337,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.dom-and-events.dom-updates.fix-01",
@@ -1500,8 +1495,8 @@
       "explanation": "addEventListener only stores the handler. It runs once per click, so booked prints twice, after ready because the clicks come later in the file.",
       "hints": [
         "Which lines run when the page code is read, and which when a click happens?",
-        "Registering a handler does not run it. Every click runs it again.",
-        "Count how many times the handler can run, and what comes before the first click."
+        "The topic is when a handler registered with addEventListener runs.",
+        "Lines 8 and 9 each call click on the button."
       ],
       "reference": {
         "title": "EventTarget: addEventListener() method",
@@ -1510,7 +1505,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.dom-and-events.event-listeners.concept-01",
@@ -1659,9 +1654,9 @@
       },
       "explanation": "Listeners on one element run in the order they were added: two, then one. Each click adds BA. The bar is added between the clicks, so order is BA|BA.",
       "hints": [
-        "Follow the clicks on lines 8 and 10, and the bar added between them on line 9.",
-        "addEventListener stores a function to be called when that event happens.",
-        "The order of the two addEventListener calls on lines 6 and 7, not the order the functions are written, sets the letters within one click."
+        "Look at lines 8, 9 and 10 and what each one adds to order.",
+        "The topic is the order in which listeners on one element run.",
+        "Line 6 registers two and line 7 registers one."
       ],
       "reference": {
         "title": "EventTarget: addEventListener() method",
@@ -1670,7 +1665,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.dom-and-events.event-listeners.fill-01",
@@ -1837,9 +1832,9 @@
       },
       "explanation": "The button must be found before the handler uses it, and the handler must be added before the click. The click adds 1 and the next line adds 2, so the text reads Book12.",
       "hints": [
-        "The listener must be added before the click that should trigger it.",
+        "Look at line 1: it triggers the handler.",
         "A handler runs at the moment of the click, not when it is added.",
-        "Work out which change adds 1 and which adds 2 to the text."
+        "The line b.click() comes before the line b.textContent += 2."
       ],
       "reference": {
         "title": "Element: click() method",
@@ -1848,7 +1843,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.dom-and-events.event-listeners.fix-01",
@@ -2031,8 +2026,8 @@
       },
       "explanation": "The click starts on the button and bubbles up through its ancestors. The handler runs for the button, then the item, then the list, whatever order the listeners were added in.",
       "hints": [
-        "Find where the click starts, then move outward through the parents.",
-        "Bubbling goes from the target to the outermost ancestor.",
+        "Look at line 11: it clicks the button.",
+        "The topic is the order in which listeners on nested elements run.",
         "Each listener prints the id of the element it is attached to: lines 8 to 10 show which."
       ],
       "reference": {
@@ -2042,7 +2037,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.dom-and-events.event-propagation.concept-01",
@@ -2273,8 +2268,8 @@
       "explanation": "The one listener on the list hears both clicks, and e.target is the clicked button. The first click hits bts[1], rent-road. The second hits bts[0], rent-city. So got is rent-roadrent-city.",
       "hints": [
         "Work out which button each click line triggers.",
-        "The click bubbles up to the list's listener, and e.target is the button that was clicked. Clicks run in the order of the lines.",
-        "Lines 10 and 11 pick the buttons by position: look at which index each one uses."
+        "The topic is which element e.target is when a click reaches a parent's listener.",
+        "Line 10 clicks bts[1] and line 11 clicks bts[0]; line 9 lists the buttons in page order."
       ],
       "reference": {
         "title": "Event: target property",
@@ -2283,7 +2278,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.dom-and-events.event-propagation.fill-01",
@@ -2653,9 +2648,9 @@
       },
       "explanation": "A click on an item bubbles up to the one listener on the list, and e.target is the item that was clicked. The listener and log must exist before the first click. The ids join in click order: trail, then city.",
       "hints": [
-        "The listener must exist before any click.",
+        "Look at line 7: it adds the listener to the list.",
         "A click on an item bubbles up to the listener on the list, and e.target is that item.",
-        "The ids are added in click order, so work out which item is clicked first."
+        "The click on ul.children[2] comes before the click on ul.children[0]."
       ],
       "reference": {
         "title": "Event bubbling",
@@ -2664,7 +2659,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "int.dom-and-events.event-propagation.fix-01",

@@ -267,8 +267,8 @@
       "explanation": "A function declaration only stores the code. The body runs each time the function is called. The one call on line 4 prints ding, then line 5 prints done.",
       "hints": [
         "Look at which lines actually call ring.",
-        "Defining a function does not run it. Only a call does.",
-        "Count the calls, then follow the lines from top to bottom."
+        "This is about what writing a function does and what calling it does.",
+        "Line 4 is above line 5, and lines run from top to bottom."
       ],
       "reference": {
         "title": "function declaration",
@@ -278,7 +278,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "beg.functions.function-declaration.predict-02",
@@ -326,8 +326,8 @@
       "explanation": "Only brew() on line 9 is called at the top. Inside brew, the lines run in order, and the call pour() runs the whole pour body before the next line.",
       "hints": [
         "Find the only call that is not inside a function.",
-        "A call runs the function body completely, then the next line continues.",
-        "Follow brew line by line and expand pour() where it is called."
+        "This is about a function that calls another function.",
+        "Line 6 calls pour before line 7 prints."
       ],
       "reference": {
         "title": "Functions: calling functions",
@@ -337,7 +337,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.functions.function-declaration.trace-01",
@@ -389,7 +389,7 @@
       "explanation": "Line 3 runs once per call. After the first call laps is 1, and after the second call it is 2. The third call makes it 3.",
       "hints": [
         "Count how many times line 3 has run.",
-        "Each call to addLap adds 1 to laps.",
+        "A variable outside a function keeps what each call does to it.",
         "Stop at the second run of line 3, not at the end."
       ],
       "reference": {
@@ -399,7 +399,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.functions.function-declaration.fill-01",
@@ -532,7 +532,7 @@
       "hints": [
         "Which line creates n?",
         "Tripling and then adding gives a different result than adding and then tripling.",
-        "Check which line each of the other lines depends on."
+        "The line that prints comes after the line n = n + 4."
       ],
       "reference": {
         "title": "function declaration",
@@ -542,7 +542,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.functions.function-declaration.concept-01",
@@ -645,8 +645,8 @@
       "explanation": "Parameters get their values from the arguments of each call, in order. The first call sets a to red and b to blue. The second call sets them the other way round.",
       "hints": [
         "Compare the order of the arguments on lines 4 and 5.",
-        "Arguments fill the parameters by position, from left to right.",
-        "Write a and b for each call before you read line 2."
+        "This is about how the values in a call reach the names in the function header.",
+        "Lines 4 and 5 pass the same two words in a different order, so the two printed lines differ."
       ],
       "reference": {
         "title": "Functions: arguments and parameters",
@@ -656,7 +656,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "beg.functions.parameters-and-arguments.predict-02",
@@ -701,8 +701,8 @@
       "explanation": "Calling sell(stock) gives count a copy of the value 5. Line 3 changes only count, so line 4 prints 4. The variable stock still holds 5.",
       "hints": [
         "Compare what line 4 and line 7 print.",
-        "A parameter is its own variable. It gets a copy of the argument's value.",
-        "Follow count through line 3, then check whether stock was touched."
+        "This is about what a call hands to a parameter.",
+        "Line 3 changes count before line 4 prints it."
       ],
       "reference": {
         "title": "Parameter",
@@ -712,7 +712,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "beg.functions.parameters-and-arguments.trace-01",
@@ -761,8 +761,8 @@
       "explanation": "Each call gives a and b new values. The second call starts with a = 20 and b = 5, so line 2 sets a to 15.",
       "hints": [
         "Find which call makes line 2 run the second time.",
-        "Every call gives the parameters new values from its arguments.",
-        "Use the arguments of the second call only."
+        "This is about what a parameter holds at the start of each call.",
+        "The call on line 5 is the first run of line 2, not the second."
       ],
       "reference": {
         "title": "Parameter",
@@ -771,7 +771,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "beg.functions.parameters-and-arguments.fill-01",
@@ -879,7 +879,7 @@
       "hints": [
         "Which line opens the function?",
         "Each line of the body uses a variable made by the line before.",
-        "A line that uses tax or total comes after the line that creates it."
+        "The line that creates tax comes before the line that creates total."
       ],
       "reference": {
         "title": "Functions: arguments and parameters",
@@ -889,7 +889,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.functions.parameters-and-arguments.write-01",
@@ -1011,7 +1011,7 @@
       "hints": [
         "Look at what result receives on line 4.",
         "A call is replaced by the value its function hands back with return.",
-        "Line 2 prints text, but printing is not returning."
+        "The value of fish is used only inside line 2."
       ],
       "reference": {
         "title": "return statement",
@@ -1021,7 +1021,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:JUNIOR:28"
       ]
@@ -1133,7 +1133,7 @@
       "hints": [
         "Count the passes of the loop, not the whole program.",
         "fare(r) returns its argument times 2, and total adds it.",
-        "Add the returned values of the first two passes only."
+        "Pass 3 of the loop has not run yet at the moment the question asks about."
       ],
       "reference": {
         "title": "return statement",
@@ -1142,7 +1142,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.functions.return-value.fill-01",
@@ -1257,7 +1257,7 @@
       "hints": [
         "Which line opens the function?",
         "A variable must exist before a line changes or returns it.",
-        "Ask which line may only run once the label is complete."
+        "The line box = box + \"]\" comes right after the line that creates box."
       ],
       "reference": {
         "title": "return statement",
@@ -1267,7 +1267,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.functions.return-value.concept-01",
@@ -1370,8 +1370,8 @@
       "explanation": "A function can be stored in a const and copied to another name. twice holds the same function as double, so twice(4) runs it and returns 4 * 2, which is 8.",
       "hints": [
         "Look at lines 1 and 4: what does each name hold?",
-        "A function is a value. It can be stored in a const and copied to another name.",
-        "Call the function with 4 and read what its return line gives back."
+        "A function is a value, like a number or a text.",
+        "Line 5 puts parentheses and an argument after twice, so it calls it."
       ],
       "reference": {
         "title": "Function expressions",
@@ -1381,7 +1381,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:JUNIOR:22"
       ]
@@ -1427,8 +1427,8 @@
       "explanation": "A braced arrow function body is a block of statements, like a normal function. Line 2 computes a value but does not return it, so the call gives undefined.",
       "hints": [
         "Look at the braces on lines 1 and 3.",
-        "A braced body is a block of statements, like the body of a function written with the word function.",
-        "Line 4 calls pack, so the answer is what the call gives back. Is there a return in the body?"
+        "This is about how an arrow function with braces differs from one without.",
+        "Line 4 calls pack with parentheses, so what is printed is what the call gives back, not the function itself."
       ],
       "reference": {
         "title": "Arrow function expressions",
@@ -1438,7 +1438,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "beg.functions.function-expressions.trace-01",
@@ -1490,7 +1490,7 @@
       "hints": [
         "Find the second pass of the loop.",
         "step adds 2 to whatever it receives.",
-        "Write level after each run of line 5 and stop at the second."
+        "A third pass of the loop comes after the moment the question asks about."
       ],
       "reference": {
         "title": "Arrow function expressions",
@@ -1499,7 +1499,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.functions.function-expressions.fill-01",
@@ -1598,7 +1598,7 @@
       "hints": [
         "Which line must exist before any call?",
         "Each line uses the value created by the one before it.",
-        "Draw the chain: what must exist before each call can run?"
+        "The line that creates first comes right before the line that creates second."
       ],
       "reference": {
         "title": "Arrow function expressions",
@@ -1608,7 +1608,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.functions.function-expressions.write-01",

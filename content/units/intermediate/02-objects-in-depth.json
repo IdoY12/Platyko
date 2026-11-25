@@ -274,8 +274,8 @@
       "explanation": "Destructuring matches properties by name. who and tip exist in bill, so they keep their values and the default 3 is unused. note is missing, so its default \"none\" is used.",
       "hints": [
         "Look at lines 2 and 3: tip and note both have a default.",
-        "A default applies only when the value is undefined, for example a property the object lacks.",
-        "Check which of who, tip and note exist in bill."
+        "A default after = is a fallback written inside the pattern.",
+        "Line 1 gives bill a tip property."
       ],
       "reference": {
         "title": "Destructuring assignment",
@@ -285,7 +285,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "duel:7"
       ]
@@ -391,8 +391,8 @@
       "explanation": "lo exists in bag, so it holds 2 and its default 6 is unused. hi is missing, so its default runs, and it reads the lo that is already set. 2 + 1 gives 3.",
       "hints": [
         "Follow lo and then hi through line 2.",
-        "A default applies only when the property is missing. Names are filled from left to right.",
-        "Decide what lo holds before hi's default is worked out."
+        "Names in one pattern are filled one after another, from left to right.",
+        "Line 1 gives bag a lo property."
       ],
       "reference": {
         "title": "Destructuring assignment",
@@ -401,7 +401,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7,
+      "version": 8,
       "legacyKeys": [
         "duel:9"
       ]
@@ -659,8 +659,8 @@
       "explanation": "joined.push(...extra) spreads the array into two arguments, so joined gets two values. boxed.push(extra) passes one array, so boxed gets one value.",
       "hints": [
         "Compare the two push calls on lines 3 and 5.",
-        "Spread turns an array into separate arguments; without it the array is one argument.",
-        "push adds one value for each argument it receives."
+        "Spread in a call and a plain array argument are different things.",
+        "Line 5 passes extra to push as a single argument."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -670,7 +670,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:MID:12"
       ]
@@ -777,9 +777,9 @@
       },
       "explanation": "On the first pass leg is [\"Ayr\"]. Line 4 builds a new array from the elements of route and the elements of leg, so route becomes [\"Bonn\", \"Ayr\"]. The second leg is added only on the next pass.",
       "hints": [
-        "Follow route through the first pass of the loop only.",
-        "Spreading an array inside [ ] puts its elements, not the array, into the new array.",
-        "Check what route holds before the first pass and what leg is on that pass."
+        "Look at line 4: it runs once for each element of legs.",
+        "A for...of loop runs its body once per element, giving leg a new value each time.",
+        "Line 4 writes ...leg, with three dots, inside the brackets."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -788,7 +788,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.objects-in-depth.spread-and-rest.parsons-01",
@@ -827,9 +827,9 @@
       },
       "explanation": "The merged object needs both source objects, so it comes after them. The two declarations may swap. In the merge the later spread, order, overrides size with \"L\" while oat stays 1.",
       "hints": [
-        "Find the line that uses both small objects and put it after them.",
+        "Look at the line that creates drink: it reads two other names.",
         "When two spreads share a key, the later one wins.",
-        "Find which lines the line that creates drink needs, and which lines read drink."
+        "The line with the two spreads must come after the line that creates order."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -839,7 +839,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.objects-in-depth.spread-and-rest.fix-01",
@@ -1043,8 +1043,8 @@
       "explanation": "Line 2 copies the reference, not the object. mug and gift point to the same object, so the change made through gift is visible through mug as well. Both names read \"blue\".",
       "hints": [
         "Count how many objects are created in the first two lines.",
-        "An assignment of an object to another variable shares the object.",
-        "Think about what a name holds when it stands for an object: the object itself or a way to reach it."
+        "The topic is how a variable holds an object.",
+        "Line 4 prints gift.color right after line 3 assigned to it."
       ],
       "reference": {
         "title": "Working with objects",
@@ -1054,7 +1054,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.objects-in-depth.reference-vs-value.concept-01",
@@ -1160,8 +1160,8 @@
       "explanation": "box is an object, so both calls to bump change the very same object: n goes 5, then 6, then 7. The number visits is copied into num, so changing num never affects visits. After line 8 box is {n: 7}.",
       "hints": [
         "Look at lines 7 and 8: what can each call to bump change?",
-        "A function receives the same object, but a plain number is copied.",
-        "Count the calls that have run by line 8 and what line 5 does in each."
+        "A parameter receives what the call passes in.",
+        "Line 5 writes to obj.n, a property, rather than to obj itself."
       ],
       "reference": {
         "title": "Working with objects",
@@ -1170,7 +1170,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.objects-in-depth.reference-vs-value.fill-01",
@@ -1566,8 +1566,8 @@
       "explanation": "copyA spreads plan, so its stops is the same array as plan.stops, and the push of \"Pisa\" shows in plan. Line 5 gives copyB a new copy of that array, so the push of \"Bari\" stays out of plan.",
       "hints": [
         "Look at lines 3 to 5: what does each copy hold for stops?",
-        "Spreading plan.stops inside [ ] builds a new array.",
-        "Follow which array each push acts on, after line 5 has run."
+        "Spread copies only the top level of an object.",
+        "Line 5 gives copyB.stops an array of its own before line 7 pushes to it."
       ],
       "reference": {
         "title": "Shallow copy",
@@ -1576,7 +1576,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.objects-in-depth.shallow-copy.parsons-01",
@@ -1606,9 +1606,9 @@
       },
       "explanation": "The copy is made from kit, so kit comes first. The push goes through copy.tools, which is the same array as kit.tools, so the original grows to 2 tools and index 1 holds \"drill\". Both prints must follow the push.",
       "hints": [
-        "The copy needs the original to exist, and the push needs the copy.",
+        "Look at the line with push: it reads the copy.",
         "A shallow copy shares the tools array with the original.",
-        "Find which lines the push needs before it can run, and which lines read the grown array."
+        "The line that declares kit comes before the line that spreads it."
       ],
       "reference": {
         "title": "Shallow copy",
@@ -1618,7 +1618,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.objects-in-depth.shallow-copy.fix-01",

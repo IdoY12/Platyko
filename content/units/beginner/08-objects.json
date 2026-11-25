@@ -276,8 +276,8 @@
       "explanation": "An object stores values under keys. rose.cost reads the value under cost, which is 12, and rose.stems reads 3. The reads run in the order of the call, not the order of the pairs.",
       "hints": [
         "Look at the order of the two reads in console.log.",
-        "A dot and a key give the value stored under that key.",
-        "Match each key to its value, then print them in the order they are read."
+        "This is about what a dot followed by a name does to an object.",
+        "console.log prints its values in the order they are written, and line 2 writes cost first."
       ],
       "reference": {
         "title": "Working with objects",
@@ -287,7 +287,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 2
     },
     {
       "id": "beg.objects.properties.predict-02",
@@ -328,8 +328,8 @@
       "explanation": "book.pages reads 410. The object has no isbn key, and reading a missing key gives undefined without any error, so console.log prints both values.",
       "hints": [
         "Check which keys the object has.",
-        "A key that the object does not have gives a special value, not an error.",
-        "The second read asks for a key that was never written."
+        "This is about reading a key that line 1 never wrote.",
+        "On the card, cup.lid reads a key the object lacks and the program carries on."
       ],
       "reference": {
         "title": "Working with objects",
@@ -339,7 +339,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:MID:5"
       ]
@@ -390,8 +390,8 @@
       "explanation": "Line 2 reads the value under figs, 4, and stores it in total. Line 3 then adds the value under pears, so the program prints 13. Right after line 2 the value is 4.",
       "hints": [
         "Stop after line 2 and ignore line 3.",
-        "crate.figs gives the value stored under the key figs.",
-        "Find the number written next to figs on line 1."
+        "This is about what a dot and a key read from an object.",
+        "Line 2 reads the value that figs holds, not the name figs itself."
       ],
       "reference": {
         "title": "Property accessors",
@@ -400,7 +400,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.objects.properties.fill-01",
@@ -505,7 +505,7 @@
       "hints": [
         "Look for the line that uses no name made by another line.",
         "A name must exist before another line uses it.",
-        "Find which line reads from mug, and which line has to exist before it can run."
+        "The line that creates tag comes right before the line that creates shout."
       ],
       "reference": {
         "title": "Property accessors",
@@ -515,7 +515,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.objects.properties.concept-01",
@@ -610,8 +610,8 @@
       "explanation": "In square brackets without quotes, JavaScript uses the value of the variable as the key. item holds the text cake, so prices[item] reads the value under cake, which is 5.",
       "hints": [
         "Look at what is inside the square brackets on line 3.",
-        "Inside brackets, a name without quotes is replaced by its value.",
-        "item holds a text. Use that text as the key."
+        "This is about what stands inside the square brackets.",
+        "Line 3 reads from prices, so what it prints comes out of that object."
       ],
       "reference": {
         "title": "Property accessors",
@@ -621,7 +621,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 2
     },
     {
       "id": "beg.objects.access.predict-02",
@@ -664,7 +664,7 @@
       "hints": [
         "Compare the two reads on line 3.",
         "Think about how a dot and square brackets each decide which key to read.",
-        "For each read, decide whether the key is the name as written or the text a variable holds, then look that key up on line 1."
+        "Line 2 stores the text of a key that exists on line 1."
       ],
       "reference": {
         "title": "Property accessors",
@@ -674,7 +674,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.objects.access.trace-01",
@@ -724,8 +724,8 @@
       "explanation": "At line 3 the variable route holds A, so mins[route] reads 12. Line 4 changes route to C, and line 5 reads again, so the program prints 35. Right after line 3 the value is 12.",
       "hints": [
         "Check what route holds when line 3 runs.",
-        "Brackets use the value the variable has at that moment.",
-        "Ignore lines 4 and 5 and read the key that route holds."
+        "This is about what the name inside the brackets stands for.",
+        "Line 4 comes after the moment the question asks about."
       ],
       "reference": {
         "title": "Property accessors",
@@ -734,7 +734,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.objects.access.fill-01",
@@ -833,7 +833,7 @@
       "hints": [
         "Look for the line that uses no name made by another line.",
         "A name must exist before another line uses it.",
-        "Find the line that uses key inside brackets, and ask what that line needs first."
+        "The line that creates key comes right before the line that creates result."
       ],
       "reference": {
         "title": "Property accessors",
@@ -843,7 +843,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.objects.access.write-01",
@@ -975,8 +975,8 @@
       "explanation": "Assigning to tank.fish replaces the value stored under fish. The object is not frozen by const, and the key plants is not touched, so the output is 8 5.",
       "hints": [
         "Look at line 2.",
-        "An assignment to an existing key replaces its value.",
-        "Only fish changes. Plants keeps its value."
+        "This is about what = does to a property that already exists.",
+        "Check what the card says about a const object."
       ],
       "reference": {
         "title": "Assignment (=)",
@@ -986,7 +986,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "beg.objects.update.predict-02",
@@ -1030,7 +1030,7 @@
       "hints": [
         "Follow the object line by line: line 2, then line 3.",
         "Think about what each of lines 2 and 3 does to the keys of kit, then what reading a removed key gives.",
-        "After both lines, check which of the two keys the object still has."
+        "Check what the card says about delete."
       ],
       "reference": {
         "title": "delete operator",
@@ -1040,7 +1040,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "beg.objects.update.trace-01",
@@ -1089,7 +1089,7 @@
       "explanation": "Line 2 copies the number 2 into before. Line 3 changes the property to 5, but before keeps the 2 it was given. The program prints 2 5.",
       "hints": [
         "Check what line 2 stored in before.",
-        "A number copied into a variable stays as it was.",
+        "This is about what line 2 copies out of the object.",
         "before was set once, on line 2."
       ],
       "reference": {
@@ -1099,7 +1099,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.objects.update.fill-01",
@@ -1200,7 +1200,7 @@
       "hints": [
         "Which line must come first so the others have an object?",
         "Each line uses the result of the line before it.",
-        "wheels is built from doors, so decide whether doors should change before or after that line."
+        "The line that sets wheels comes right before the print."
       ],
       "reference": {
         "title": "Assignment (=)",
@@ -1210,7 +1210,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.objects.update.concept-01",
@@ -1307,8 +1307,8 @@
       "explanation": "A for...in loop visits the keys of an object in the order they were written, and puts each one in part. The loop prints the two keys, not the values.",
       "hints": [
         "Look at the loop header on line 2.",
-        "A for...in loop runs once for each property of the object.",
-        "Line 3 prints whatever part holds on each pass. Check the card's for...in example to see what its loop variable holds."
+        "This is about what the variable in a for...in header holds on each pass.",
+        "The object on line 1 is written with curly braces, not as a list, so it has no positions numbered from 0."
       ],
       "reference": {
         "title": "for...in",
@@ -1318,7 +1318,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:MID:6"
       ]
@@ -1369,8 +1369,8 @@
       "explanation": "for...of gives each object of the array in turn. cabin.beds reads the number under beds, so the loop adds 2 and then 4. The total is 6.",
       "hints": [
         "Look at what is added on line 7.",
-        "The loop variable holds one whole object each pass.",
-        "Look at which key of each cabin line 7 reads."
+        "This is about what the variable in a for...of header holds when the items are objects.",
+        "Both cabins on lines 2 and 3 have a number under the key that line 7 reads."
       ],
       "reference": {
         "title": "for...of",
@@ -1379,7 +1379,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "beg.objects.iteration.trace-01",
@@ -1560,7 +1560,7 @@
       "hints": [
         "Look for the lines the loop header and the print both rely on.",
         "A loop body sits between its header and its closing brace.",
-        "Find which lines create cart and count, and which lines use them."
+        "The line count = count + 1 comes right after the for line."
       ],
       "reference": {
         "title": "for...in",
@@ -1570,7 +1570,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.objects.iteration.write-01",

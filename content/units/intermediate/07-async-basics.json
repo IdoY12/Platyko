@@ -305,8 +305,8 @@
       "explanation": "setTimeout returns at once, so the plain call prints menu first. The three callbacks wait in a queue ordered by delay: salad at 100, bread at 200, soup at 300.",
       "hints": [
         "Which line is not inside a setTimeout?",
-        "A timer callback runs after its delay, and the delay decides the order, not the line number.",
-        "Line 7 is the only call outside a timer; compare the numbers on lines 4 to 6."
+        "The topic is the order in which scheduled callbacks run.",
+        "Line 5 has the smallest delay of the three."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -316,7 +316,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "int.async-basics.callbacks-and-timers.concept-01",
@@ -427,8 +427,8 @@
       "explanation": "sell adds its count to jarsSold, then calls the callback with the new total. After the first sale the total is 2. After the second it is 5, and noteTotal stores that in lastReport.",
       "hints": [
         "Line 4 runs each time sell calls report.",
-        "jarsSold keeps its value between the two calls of sell.",
-        "Check what value sell passes to report on line 8."
+        "The topic is a variable declared outside the functions that several calls share.",
+        "Line 7 adds count to jarsSold rather than replacing it."
       ],
       "reference": {
         "title": "Callback function",
@@ -437,7 +437,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.async-basics.callbacks-and-timers.fill-01",
@@ -717,8 +717,8 @@
       "explanation": "then never calls its handler directly, even when the promise is already fulfilled. It queues the handler, so both plain console.log calls print first and lent map prints last.",
       "hints": [
         "Mark which lines are plain calls and which is inside a handler.",
-        "A then handler runs after the current code finishes, never in the middle of it.",
-        "Decide where the handler line belongs relative to the two plain lines."
+        "The topic is when a then handler runs.",
+        "Line 2 sits above the line that registers the handler."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -728,7 +728,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.async-basics.promise-basics.concept-01",
@@ -837,7 +837,7 @@
       "explanation": "The executor passed to new Promise runs synchronously, adding 1. Line 6 adds 10. The then handler is only queued, so when line 10 prints, mugs is 11 and the handler's 100 has not been added.",
       "hints": [
         "Check which of the three additions happen before line 10.",
-        "The function inside new Promise runs immediately; a then handler runs later.",
+        "The function given to new Promise and the function given to then run at different moments.",
         "Ask whether line 8 can already have run when line 10 prints."
       ],
       "reference": {
@@ -847,7 +847,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.promise-basics.parsons-01",
@@ -1143,8 +1143,8 @@
       "explanation": "An async function always returns a promise, even for a plain return value. A promise is an object, so typeof reports object, and it is not the number 12, so the comparison gives false.",
       "hints": [
         "Look at what countRooms() gives back on line 4.",
-        "An async function always wraps its result in a promise.",
-        "Ask whether a promise can equal the number inside it."
+        "The topic is what an async function returns.",
+        "Line 1 puts the keyword async before function, which changes what the call returns."
       ],
       "reference": {
         "title": "async function",
@@ -1154,7 +1154,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 8,
       "legacyKeys": [
         "exercise:MID:20"
       ]
@@ -1270,8 +1270,8 @@
       "explanation": "reserve(3) reads 10 and pauses. The program goes on, so reserve(4) also reads 10 and pauses. They resume in order: the first writes 7, then the second writes 10 minus 4, which is 6.",
       "hints": [
         "Which call reads seats first, and when does each write?",
-        "A paused call does not stop the next call from starting.",
-        "Check what free holds in each call by the time line 5 runs."
+        "The topic is what await does to the call that reaches it.",
+        "Line 3 reads seats in each call before line 4 pauses it."
       ],
       "reference": {
         "title": "await",
@@ -1280,7 +1280,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.async-basics.async-await.fill-01",
@@ -1592,8 +1592,8 @@
       "explanation": "A throw inside an async function rejects the promise it returns instead of throwing at the call. catch attaches a handler to that promise, which runs after requested has printed.",
       "hints": [
         "Look at what reserve() returns on line 4.",
-        "An error inside an async function rejects its promise.",
-        "Decide which of the two logging lines runs first."
+        "The topic is what an async function does with a throw.",
+        "Line 7 is plain code, written outside every handler."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -1603,7 +1603,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:MID:26"
       ]
@@ -1722,9 +1722,9 @@
       },
       "explanation": "The await throws, so line 5 is skipped and catch sets note to declined. finally always runs next and appends +log. The final value is declined+log.",
       "hints": [
-        "Which of lines 5 and 7 can run after the rejected await?",
-        "finally runs after catch and works on whatever value catch left.",
-        "Look at what note holds when line 9 starts, then at what line 9 does to it."
+        "Look at line 4: the await receives a promise that is rejected.",
+        "The topic is the order in which try, catch and finally run.",
+        "Line 5 comes after the await on line 4 in the same try block."
       ],
       "reference": {
         "title": "try...catch",
@@ -1733,7 +1733,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.async-error-handling.parsons-01",
@@ -1759,8 +1759,8 @@
       "explanation": "The plain calls print first. The rejection skips the first then handler and catch handles it. catch returns normally, so the last then runs after it. The first then never prints.",
       "hints": [
         "Start with the lines that are not inside a handler.",
-        "A rejection skips handlers until it meets one made for rejections.",
-        "Check which then handlers sit before the catch and which after it."
+        "The topic is how a rejection moves through a promise chain.",
+        "The handler on line 5 runs after the handler on line 4 has finished."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -1770,7 +1770,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.async-error-handling.fix-01",

@@ -281,8 +281,8 @@
       "explanation": "The module function runs once and keeps pens in its own scope. add and count both close over it, so count sees the update. Only add and count were returned, so bin.pens is undefined.",
       "hints": [
         "Look at what the returned object contains on lines 3 to 6.",
-        "Names declared inside the function are private. Only the returned properties are reachable.",
-        "One value comes from a method call after add. The other is a property read on bin."
+        "The topic is what a module returns and what stays inside it.",
+        "Line 8 calls add before line 9 calls count."
       ],
       "reference": {
         "title": "IIFE",
@@ -292,7 +292,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.modules.module-scope.concept-01",
@@ -652,8 +652,8 @@
       "explanation": "In { first: head }, the module's property first is stored in a variable called head. last keeps its name. Destructuring matches properties by name, so the order in the returned object does not matter.",
       "hints": [
         "Look at line 7: which side of the colon is the exported name?",
-        "Destructuring takes the property on the left and names the variable on the right.",
-        "Match each name on line 7 to a property of bus by its name, then call the two functions."
+        "The topic is renaming a value while taking it out of an object.",
+        "Line 7 declares both head and last, and line 8 reads those two."
       ],
       "reference": {
         "title": "Destructuring",
@@ -663,7 +663,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.modules.exports-and-imports.concept-01",
@@ -762,9 +762,9 @@
       },
       "explanation": "boats must exist before the module returns it, and the module must be finished before its exports can be taken. Only after that can fleet be printed.",
       "hints": [
-        "Which line opens the module?",
+        "Look at line 5, which opens the module.",
         "A name has to be declared before a later line can return or read it.",
-        "Lines 2 and 5 open and close the same function; the lines that belong inside come between them."
+        "Line 3 reads dock, so it comes after the line that closes the function."
       ],
       "reference": {
         "title": "import",
@@ -774,7 +774,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.modules.exports-and-imports.fix-01",
@@ -1021,9 +1021,9 @@
       },
       "explanation": "The function on lines 2 to 5 runs one time and its result is stored in rota. kitchen and bar are two names for that one result. runs counts a single run, and the objects are identical.",
       "hints": [
-        "Count how many times line 3 can run.",
-        "A module is evaluated once, and everyone shares what it returned.",
-        "Look at lines 6 and 7: do they call anything?"
+        "Look at line 3: it adds 1 to runs.",
+        "The topic is how many times a module's code runs.",
+        "Line 5 ends with })(), which calls the function once."
       ],
       "reference": {
         "title": "JavaScript modules",
@@ -1033,7 +1033,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.modules.module-singletons.concept-01",
@@ -1392,9 +1392,9 @@
       },
       "explanation": "A const cannot be read before its line has run. The read of jar happens at line 6, too early, so it throws a ReferenceError, which the catch turns into its name.",
       "hints": [
-        "Compare the line where jar is created with the line of the call.",
-        "A name used before its declaration has run cannot be read yet.",
-        "Line 4 returns the name of whatever error line 3 caught."
+        "Look at line 6: it calls read.",
+        "The topic is reading a name before its declaration has run.",
+        "Line 7 declares jar with const, not with var."
       ],
       "reference": {
         "title": "let",
@@ -1404,7 +1404,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.modules.dependency-direction.concept-01",
@@ -1501,9 +1501,9 @@
       },
       "explanation": "leg reads base while it is built, so base must come first. quote only reads leg when it is called, so its line may sit anywhere before the call. The print comes last.",
       "hints": [
-        "Which line reads another module at the moment it runs?",
-        "Dependencies go first. A function that reads later only needs to exist by its call.",
-        "Check which lines read another name when they run, and which only when called."
+        "Look at line 2: it reads base while it runs.",
+        "The topic is a name read at once and a name read only when a function is called.",
+        "The line that declares base comes before the line that reads base.fare."
       ],
       "reference": {
         "title": "Hoisting",
@@ -1513,7 +1513,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.modules.dependency-direction.fix-01",

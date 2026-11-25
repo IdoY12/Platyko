@@ -253,8 +253,8 @@
       "explanation": "The loop starts at 1 and repeats while i is at most 3. So i takes the values 1, 2 and 3, and each pass prints one line.",
       "hints": [
         "Look at the condition in the for header on line 1.",
-        "The condition <= includes the number on its right side.",
-        "Write down i for each pass, starting with 1, and stop when the condition is false."
+        "This is about when the condition in a for header lets another pass run.",
+        "The first pass uses the start value written on line 1."
       ],
       "reference": {
         "title": "for statement",
@@ -264,7 +264,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "beg.loops.for-loop.predict-02",
@@ -366,7 +366,7 @@
       "explanation": "Line 3 runs once per pass. The loop runs for i equal to 0, 1, 2 and 3, so four passes. After the third pass rides is 3; the fourth pass makes it 4.",
       "hints": [
         "Count how many times line 3 has run.",
-        "Line 3 runs once per pass of the loop, and each run adds 1 to rides.",
+        "This is about a variable that changes a little on every pass of the loop.",
         "Stop counting at the third pass, not at the end of the loop."
       ],
       "reference": {
@@ -376,7 +376,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:JUNIOR:14"
       ]
@@ -479,7 +479,7 @@
       "hints": [
         "Which line opens the loop?",
         "A block starts with a header, holds its body, and ends with a closing brace.",
-        "Decide which line must print only once, after the countdown is over."
+        "The line that prints n sits between the for line and the closing brace."
       ],
       "reference": {
         "title": "for statement",
@@ -489,7 +489,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.loops.for-loop.concept-01",
@@ -587,7 +587,7 @@
       "hints": [
         "Look at line 4, the line that changes seeds.",
         "A while loop repeats as long as its condition is true.",
-        "Write down seeds before each check, until it is no longer above 0."
+        "A pass cannot start when seeds is 0, because 0 is not above 0."
       ],
       "reference": {
         "title": "while statement",
@@ -597,7 +597,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.loops.while-loop.predict-02",
@@ -641,7 +641,7 @@
       "hints": [
         "Look at line 3, which changes n.",
         "The condition is checked before each pass, with the current value of n.",
-        "Write down n after each pass until the condition fails."
+        "From 10, steps of 4 never land on the 3 that line 2 tests against."
       ],
       "reference": {
         "title": "while statement",
@@ -651,7 +651,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "beg.loops.while-loop.trace-01",
@@ -700,7 +700,7 @@
       "hints": [
         "Count the runs of line 3.",
         "Each pass adds 2 to seats.",
-        "Write seats after each run of line 3 and stop at the second."
+        "A third run of line 3 comes after the moment the question asks about."
       ],
       "reference": {
         "title": "while statement",
@@ -709,7 +709,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:JUNIOR:18"
       ]
@@ -814,7 +814,7 @@
       "hints": [
         "Which line must come before the while line?",
         "The variable that the condition reads has to exist first.",
-        "Look at what the first printed line should show, and which line changes page."
+        "The line page++ comes right after the line that prints."
       ],
       "reference": {
         "title": "while statement",
@@ -824,7 +824,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.loops.while-loop.write-01",
@@ -946,7 +946,7 @@
       "hints": [
         "Look at what is added on line 3.",
         "The variable keeps its value from pass to pass.",
-        "Work out what is added on each pass, then combine the amounts."
+        "Line 1 gives points a start value of its own."
       ],
       "reference": {
         "title": "Loops and iteration",
@@ -956,7 +956,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.loops.loop-accumulator.predict-02",
@@ -1001,7 +1001,7 @@
       "hints": [
         "Look at line 3.",
         "The new value is built from the old value plus something.",
-        "Check when the condition on line 2 first becomes false, and count the passes before that."
+        "Line 2 starts i at 0 and keeps going while i is below 3, which is more than one pass."
       ],
       "reference": {
         "title": "Loops and iteration",
@@ -1011,7 +1011,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.loops.loop-accumulator.trace-01",
@@ -1062,8 +1062,8 @@
       "explanation": "Line 4 runs only when n is odd, so for n equal to 1, 3 and 5. Its second run is for n equal to 3. It adds 3 to the 1 that oddSum already holds, so oddSum is 4.",
       "hints": [
         "Line 4 does not run on every pass.",
-        "The if lets only odd values of n reach line 4, and each run adds n to the old total.",
-        "Find which n makes line 4 run the second time, and what oddSum held before it."
+        "This is about a total that grows only on the passes a condition lets through.",
+        "A third run of line 4 comes after the moment the question asks about."
       ],
       "reference": {
         "title": "Loops and iteration",
@@ -1072,7 +1072,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "beg.loops.loop-accumulator.fill-01",
@@ -1178,7 +1178,7 @@
       "hints": [
         "Which line must run before the loop?",
         "A running total needs a starting value that exists before the loop uses it.",
-        "Ask at which point the finished total can be read."
+        "The line fare = fare + 2 sits between the for line and the closing brace."
       ],
       "reference": {
         "title": "Loops and iteration",
@@ -1188,7 +1188,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.loops.loop-accumulator.concept-01",
@@ -1291,8 +1291,8 @@
       "explanation": "When lap is 3 the if is true and break ends the whole loop at once. The print line after it does not run for 3, and no later lap runs.",
       "hints": [
         "Look at what happens when lap equals 3.",
-        "break ends the loop completely, not only the current pass.",
-        "Ask what break does to the laps that follow lap 3."
+        "This is about a keyword that changes how a loop carries on.",
+        "On the pass where lap is 3, line 3 is reached before line 5."
       ],
       "reference": {
         "title": "break statement",
@@ -1302,7 +1302,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:JUNIOR:15"
       ]
@@ -1351,8 +1351,8 @@
       "explanation": "When row is 1 the continue skips the rest of that pass, so 1 is not printed. The loop then moves on to 2.",
       "hints": [
         "Look at what happens when row equals 1.",
-        "continue skips the rest of one pass and the loop goes on.",
-        "Ask which pass reaches line 3 and what that does to line 5."
+        "This is about the keyword inside the if on line 3, which changes how a pass ends.",
+        "On the pass where row is 1, line 3 comes before line 5."
       ],
       "reference": {
         "title": "continue statement",
@@ -1362,7 +1362,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:JUNIOR:16"
       ]
@@ -1418,8 +1418,8 @@
       "explanation": "money goes 20, 14, 8, 2. After the third pass it is 2, which is below 5, so break ends the loop and line 8 prints 2.",
       "hints": [
         "Look at the if on line 4 and the break on line 5.",
-        "break ends a loop at once, so no pass after it runs.",
-        "Write money after each run of line 3, and stop when the test on line 4 is true."
+        "This is about a keyword that leaves a loop in the middle of its passes.",
+        "After the second run of line 3, money is still 5 or more, so the loop goes on."
       ],
       "reference": {
         "title": "break statement",
@@ -1428,7 +1428,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.loops.break-and-continue.fill-01",
@@ -1531,7 +1531,7 @@
       "hints": [
         "Look at the line that declares total: the loop and the print both use it.",
         "break leaves the loop at once, so lines after it in the same pass do not run.",
-        "Ask which line must run before the adding line so that 4 is never added."
+        "The adding line sits right before the closing brace."
       ],
       "reference": {
         "title": "break statement",
@@ -1541,7 +1541,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.loops.break-and-continue.write-01",

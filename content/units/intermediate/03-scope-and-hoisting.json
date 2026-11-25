@@ -65,10 +65,6 @@
       "description": "Believes a redeclared name inside a block is ignored and the outer variable is used."
     },
     {
-      "id": "undefined-means-declared",
-      "description": "Believes a variable that is out of scope still exists and reads as undefined."
-    },
-    {
       "id": "declaration-not-hoisted",
       "description": "Believes a declaration does not exist until the line that writes it has run."
     },
@@ -91,6 +87,14 @@
     {
       "id": "function-cannot-read-outer-variable",
       "description": "Believes a function cannot read a variable declared outside it."
+    },
+    {
+      "id": "const-keeps-first-value",
+      "description": "Believes a const declared in a loop body keeps the value of the first pass, because a const cannot be changed."
+    },
+    {
+      "id": "var-exists-before-call",
+      "description": "Believes a var inside a function exists outside it as soon as the function is declared, before the function is called."
     }
   ],
   "sources": [
@@ -284,8 +288,8 @@
       "explanation": "let creates a new variable for the block. Inside the braces buses is 10. After the closing brace that variable is gone, so the outer buses, still 3, is printed.",
       "hints": [
         "Count the two variables named buses and note where each one lives.",
-        "A let inside braces is a separate variable that exists only in that block.",
-        "The first print is inside the braces, the second is outside them."
+        "The topic is which variable a name means at the line where it is read.",
+        "Line 6 sits outside the braces of the if that starts on line 2."
       ],
       "reference": {
         "title": "let",
@@ -295,7 +299,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.scope-and-hoisting.block-scope.concept-01",
@@ -328,10 +332,10 @@
           "misconception": "let-leaks-block"
         },
         {
-          "text": "label is available after the loop, but only as undefined.",
+          "text": "label stays available after the loop and keeps the first tag, since a const cannot change.",
           "correct": false,
-          "feedback": "You thought a variable out of scope still exists and reads as undefined. Outside its scope the name is not known at all.",
-          "misconception": "undefined-means-declared"
+          "feedback": "You thought a const set on the first pass cannot be changed, so it keeps the first tag. Each pass declares a new const label; no pass changes an old one.",
+          "misconception": "const-keeps-first-value"
         }
       ],
       "solution": {
@@ -341,7 +345,7 @@
       "hints": [
         "Compare where label is declared with where it is read.",
         "The topic is block scope.",
-        "Look at the value line 3 gives label on each pass."
+        "Line 3 runs once for each plant on line 1, and every run declares a new const label."
       ],
       "reference": {
         "title": "Block statement",
@@ -351,7 +355,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "int.scope-and-hoisting.block-scope.trace-01",
@@ -403,8 +407,8 @@
       "explanation": "Line 3 declares a new paid inside the braces. Line 4 changes that inner variable to 9, which disappears at line 5. Line 6 copies the outer paid, still 5.",
       "hints": [
         "Two variables are called paid. Find the one that line 6 reads.",
-        "The inner paid exists only between the braces.",
-        "Check whether line 6 sits inside the braces or outside them."
+        "The topic is which variable a name means at a given line.",
+        "Line 4 sits between the braces, where line 3 declares its own paid."
       ],
       "reference": {
         "title": "let",
@@ -413,7 +417,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.scope-and-hoisting.block-scope.fill-01",
@@ -705,8 +709,8 @@
       "explanation": "A var belongs to the whole function, not to the if block. Calling pick(9) assigns label. Calling pick(1) makes a new call where label exists but was never assigned, so it is undefined.",
       "hints": [
         "Check where label is declared and where it is read, for each call.",
-        "var is scoped to the function. Each call gets its own copy.",
-        "Trace each call separately, and ask what label holds when line 5 runs in each."
+        "The topic is where a var declared inside braces can be read.",
+        "Line 5 sits outside the braces of the if but inside the body of pick."
       ],
       "reference": {
         "title": "var",
@@ -716,7 +720,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.concept-01",
@@ -748,10 +752,10 @@
           "misconception": "var-leaks-function"
         },
         {
-          "text": "ribbon exists after wrap runs, but holds undefined.",
+          "text": "ribbon exists outside wrap from the moment wrap is declared, before any call.",
           "correct": false,
-          "feedback": "You thought ribbon still exists outside wrap and reads as undefined. Outside its scope the name is not known at all.",
-          "misconception": "undefined-means-declared"
+          "feedback": "You thought the var is set up when the function is declared. The line with var ribbon is part of wrap's body, which does not run until wrap is called.",
+          "misconception": "var-exists-before-call"
         }
       ],
       "solution": {
@@ -761,7 +765,7 @@
       "hints": [
         "Compare where ribbon is declared with where line 5 reads it.",
         "The topic is var and function scope.",
-        "Look at the value line 2 gives ribbon."
+        "Line 2 is inside wrap, and wrap first runs when line 4 calls it."
       ],
       "reference": {
         "title": "var",
@@ -771,7 +775,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.trace-01",
@@ -823,8 +827,8 @@
       "explanation": "The var on line 3 declares a new cups that exists only during the call. Line 4 changes that copy to 6. After brew returns, the outer cups is still 2, so outer gets 2.",
       "hints": [
         "Find which cups line 4 changes.",
-        "A var inside a function is a separate variable from an outer one with the same name.",
-        "Check which cups lines 3 and 4 act on, and which cups line 7 reads."
+        "The topic is a var declared inside a function.",
+        "Line 7 is written outside the function brew."
       ],
       "reference": {
         "title": "var",
@@ -833,7 +837,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.parsons-01",
@@ -865,9 +869,9 @@
       },
       "explanation": "The arrow header opens the body, the if assigns label, the return reads it, and the closing line ends the function. The call comes last, after pickLabel is defined. Because var is function scoped, return can read label.",
       "hints": [
-        "The function body sits between the header and the closing line.",
-        "Inside pickLabel, assign label before you return it.",
-        "Find which line assigns label and which line reads it."
+        "Look at the line with the arrow (n) =>: it opens the function body.",
+        "A var declared inside an if is visible in the whole function around it.",
+        "The line that assigns label comes before the line that returns it."
       ],
       "reference": {
         "title": "var",
@@ -877,7 +881,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.fix-01",
@@ -1069,8 +1073,8 @@
       "explanation": "sign is a var, so it exists from the start of inspect but holds undefined until line 3 stores \"shut\" in it. Line 2 therefore prints undefined, and line 4 prints shut.",
       "hints": [
         "Compare line 2 with line 3: the name is read before the line that writes it.",
-        "A var name exists early in its function but holds undefined until its own line runs.",
-        "Ask what sign holds at the moment line 2 runs."
+        "The topic is when a var name starts to exist inside its function.",
+        "Line 3 declares sign with var, not with let or const."
       ],
       "reference": {
         "title": "Hoisting",
@@ -1080,7 +1084,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9,
+      "version": 11,
       "legacyKeys": [
         "exercise:JUNIOR:20"
       ]
@@ -1188,8 +1192,8 @@
       "explanation": "The var on line 4 is hoisted to the top of book with the value undefined. Line 3 therefore uses the inner taken: undefined + 1 gives NaN, which book returns.",
       "hints": [
         "Which variable called taken does line 3 use?",
-        "Hoisting makes a var exist from the start of its function, holding undefined.",
-        "Line 4 has not run when line 3 runs: ask what the inner taken holds then."
+        "The topic is how a var declared later in a function is treated.",
+        "Line 4 declares taken with var inside book, so line 3 is in the scope of that declaration."
       ],
       "reference": {
         "title": "Hoisting",
@@ -1198,7 +1202,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.scope-and-hoisting.hoisting.fill-01",
@@ -1443,8 +1447,8 @@
       "explanation": "The let on line 4 belongs to the whole block, so rooms on line 3 means the inner variable. It sits in the temporal dead zone until line 4 runs, and reading it throws a ReferenceError.",
       "hints": [
         "Which rooms does line 3 refer to?",
-        "A let covers its whole block, but cannot be read until its declaration line has run.",
-        "Compare the moment line 3 reads rooms with the moment line 4 declares it."
+        "The topic is when a let name can first be read.",
+        "Line 4 declares rooms with let inside the same braces that contain line 3."
       ],
       "reference": {
         "title": "ReferenceError: cannot access before initialization",
@@ -1454,7 +1458,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "duel:8"
       ]
@@ -1561,8 +1565,8 @@
       "explanation": "The dead zone of price lasts from the start of its scope until line 5 runs. bill reads price only when line 6 calls it, after line 5 has stored 4, so the read is allowed and bill returns 8. What counts is when the read runs, not where the function is written.",
       "hints": [
         "Look at line 6 and ask which lines have already run when bill reads price.",
-        "A let binding cannot be read until its own line has run; time decides, not position in the file.",
-        "Compare the moment line 5 runs with the moment the return on line 2 runs."
+        "The topic is when a let value becomes readable.",
+        "Line 6 assigns what bill returns to total."
       ],
       "reference": {
         "title": "let: temporal dead zone",
@@ -1571,7 +1575,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.scope-and-hoisting.temporal-dead-zone.parsons-01",
@@ -1602,9 +1606,9 @@
       },
       "explanation": "Each const may only be read after its own line has run. pages comes first, then perDay uses it, days uses perDay, label uses days, and the print uses label.",
       "hints": [
-        "Every line except one reads a name from another line.",
+        "Look at the line that prints: it reads label.",
         "A const must be set before a later line reads it.",
-        "Order the lines by which name each one needs."
+        "The line that creates pages comes before the line that creates perDay."
       ],
       "reference": {
         "title": "ReferenceError: cannot access before initialization",
@@ -1614,7 +1618,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.scope-and-hoisting.temporal-dead-zone.fix-01",

@@ -272,7 +272,7 @@
       "explanation": "break ends the loop when it reaches the book of 20 pages. The loop checks 4, 9 and 20, then stops, so checks is 3. The 16 is never looked at.",
       "hints": [
         "Look at which book makes the test on line 5 true.",
-        "An early exit saves the passes after it, so a loop may do less work than a full scan.",
+        "The topic is what break does to a loop.",
         "Line 4 runs before the test on line 5 in every pass."
       ],
       "reference": {
@@ -283,7 +283,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "exp.code-analysis.complexity-analysis.concept-01",
@@ -605,8 +605,8 @@
       "explanation": "A setter in a subclass replaces the parent's setter for that subclass only. The Box stores 20, but the Bin caps it at 9, so the swap is not a safe refactor: the output changed.",
       "hints": [
         "Look at which class each object in the array comes from.",
-        "A subclass setter overrides the parent's only for its own objects.",
-        "Ask whether the Bin setter can change what the first object in the list stores."
+        "The topic is which setter runs for an object of the parent class and which for an object of the subclass.",
+        "The first object comes from new Box() on line 9, and line 2 holds the only setter that Box has."
       ],
       "reference": {
         "title": "setter",
@@ -615,7 +615,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9,
+      "version": 11,
       "legacyKeys": [
         "exercise:SENIOR:7"
       ]
@@ -848,8 +848,8 @@
       "explanation": "The spread copies b first, then [t]: i overwrites its value but keeps its place. The object ends with b at index 2 and a at index 1, with b still listed first.",
       "hints": [
         "Work out what the reducer holds after each tag.",
-        "Overwriting an existing key keeps the key's original position.",
-        "Follow b twice: where does it sit after the second time?"
+        "The topic is what happens to a key that is written twice into the same object.",
+        "Line 3 writes [t]: i after ...m."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -859,7 +859,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.code-analysis.reading-unfamiliar-code.concept-01",
@@ -1168,8 +1168,8 @@
       },
       "explanation": "sort reorders the array it is called on and returns that same array. The helper reads the first item and also leaves the caller's list sorted, which is a hidden side effect.",
       "hints": [
-        "Ask whether sort works on a copy or on the array itself.",
-        "Methods that sort in place change the caller's data.",
+        "Look at line 3: it calls sort on list.",
+        "The topic is what sort does to the array it is called on.",
         "Print the second value after the helper has run, not before."
       ],
       "reference": {
@@ -1180,7 +1180,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.code-analysis.side-effects-and-purity.concept-01",

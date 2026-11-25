@@ -94,6 +94,10 @@
     {
       "id": "reflect-ownkeys-lists-values",
       "description": "Believes Reflect.ownKeys returns the values of an object instead of its keys."
+    },
+    {
+      "id": "spread-uses-up-object",
+      "description": "Believes one spread or loop uses the object up, as if the object itself kept a position."
     }
   ],
   "sources": [
@@ -258,8 +262,8 @@
       "explanation": "Every property read on the proxy calls the get trap. The trap returns the stored value when the key is in the target and 0 when it is not, so fig gives 4 and pear gives 0.",
       "hints": [
         "Look at what the trap returns on line 3.",
-        "A get trap runs on every read of the proxy, even for keys the target lacks.",
-        "Work out the test k in t for fig, then for pear."
+        "The topic is when a get trap runs.",
+        "Line 1 gives stock a fig property, and line 3 tests k in t."
       ],
       "reference": {
         "title": "Proxy handler get()",
@@ -269,7 +273,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:SENIOR:25"
       ]
@@ -594,8 +598,8 @@
       },
       "explanation": "Reflect.set performs the default write, so bin gets the key m. Reflect.has then reports true, and Reflect.ownKeys returns the keys n and m in creation order.",
       "hints": [
-        "Look at what line 2 does to bin before lines 3 and 4 read it.",
-        "Reflect functions do the default job of an operation and return plain results.",
+        "Look at line 2: it calls Reflect.set on bin.",
+        "The topic is what Reflect.set, Reflect.has and Reflect.ownKeys each return.",
         "Line 3 asks whether m exists; line 4 lists keys, not values."
       ],
       "reference": {
@@ -606,7 +610,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7,
+      "version": 8,
       "legacyKeys": [
         "exercise:SENIOR:29"
       ]
@@ -838,7 +842,7 @@
       "hints": [
         "Look at lines 2 to 4, then at what line 5 tries to do.",
         "The three flags on the card decide what the assignment and Object.keys can do with this property.",
-        "Decide whether ml is writable and whether it is enumerable."
+        "Line 2 uses defineProperty, not plain assignment."
       ],
       "reference": {
         "title": "Object.defineProperty()",
@@ -848,7 +852,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.property-descriptors.concept-01",
@@ -1177,8 +1181,8 @@
         {
           "text": "The first spread uses the object up, so the second spread prints an empty array",
           "correct": false,
-          "feedback": "The object stores no position of its own, so nothing in it can be used up.",
-          "misconception": "protocol-hook-confusion"
+          "feedback": "You thought one spread uses the object up. The object stores no position of its own, so nothing in it can be used up.",
+          "misconception": "spread-uses-up-object"
         },
         {
           "text": "The Symbol.iterator method runs once when trail is created, and spread reads its stored result",
@@ -1194,7 +1198,7 @@
       "hints": [
         "Look at the method on line 3 and at the two spreads.",
         "The topic is how spread gets the values of an object.",
-        "Ask whether anything stored in trail remembers how far an earlier spread got."
+        "Look at what line 8 prints after line 7 has run."
       ],
       "reference": {
         "title": "Symbol.iterator",
@@ -1204,7 +1208,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.well-known-symbols.fix-01",

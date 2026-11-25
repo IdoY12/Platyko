@@ -306,8 +306,8 @@
       "explanation": "hasOwnProperty tests only the object it is called on, so it is false for id, which s inherits. A normal read follows the chain from s to Shelf.prototype and finds A4.",
       "hints": [
         "Line 4 writes one property on s; line 2 writes another on Shelf.prototype.",
-        "hasOwnProperty ignores the prototype, but a property read does not.",
-        "Lines 5 and 6 call hasOwnProperty; line 7 is a read, not a check."
+        "The topic is the difference between checking a property and reading it.",
+        "Line 3 builds s from Shelf, so Shelf.prototype is where a read of id on s looks next."
       ],
       "reference": {
         "title": "Object.prototype.hasOwnProperty()",
@@ -317,7 +317,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7,
+      "version": 8,
       "legacyKeys": [
         "exercise:MID:7"
       ]
@@ -623,7 +623,7 @@
       "hints": [
         "Look at the second and third tests: color is not in overrides, yet the answer is not 'missing'.",
         "Where a property lives, on the object itself or further up its prototype chain, is what the three answers tell apart.",
-        "Order matters: an own property also passes the in test."
+        "One step builds the object: make an instance of the class and put the overrides on it."
       ],
       "reference": {
         "title": "Object.prototype.hasOwnProperty()",
@@ -632,7 +632,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.prototypes-and-inheritance.constructor-functions.predict-01",
@@ -678,9 +678,9 @@
       },
       "explanation": "The method sits once on Loan.prototype, so both loans reach the same function. The call sets this to the loan before the dot, so the title is Dune.",
       "hints": [
-        "Where is tag defined, and how many times does line 2 run?",
-        "A shared prototype method gets this from the object it is called on.",
-        "Line 8 compares the tag of a with the tag of b: ask whether they are one function or two."
+        "Look at line 2: it defines tag.",
+        "The topic is where a constructor's methods are stored and what this is inside a method call.",
+        "Line 7 calls tag on a, and line 5 builds a with 'Dune'."
       ],
       "reference": {
         "title": "new operator",
@@ -690,7 +690,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "adv.prototypes-and-inheritance.constructor-functions.concept-01",
@@ -1043,8 +1043,8 @@
       "explanation": "a.add() finds add on visits but runs it with this equal to a. It reads the inherited 0, adds 1 and stores 1 as an own property of a. b and visits keep 0.",
       "hints": [
         "What is this when add runs on line 7?",
-        "The method comes from visits, but this is the object left of the dot.",
-        "Which object receives the write inside add?"
+        "The topic is which object a method found on a prototype writes to.",
+        "Line 7 calls add once, and line 3 adds 1 to this.n."
       ],
       "reference": {
         "title": "this",
@@ -1054,7 +1054,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.prototypes-and-inheritance.object-create-and-delegation.concept-01",
@@ -1139,9 +1139,9 @@
       },
       "explanation": "recipe must exist before cake can delegate to it. The doubling reads the inherited 4 and stores 8 on cake. cake prints 8, and recipe still prints 4.",
       "hints": [
-        "Which line has to come first so that the others can use its name?",
-        "cake needs recipe, and the doubling needs cake.",
-        "Line 4 changes what one of the two prints shows; place it relative to the prints."
+        "Look at line 5: it creates cake from another name.",
+        "Object.create(proto) makes an object that reads missing properties from proto.",
+        "The doubling on line 4 comes before the print of cake.servings on line 1."
       ],
       "reference": {
         "title": "Object.create()",
@@ -1151,7 +1151,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.prototypes-and-inheritance.object-create-and-delegation.fix-01",
@@ -1361,8 +1361,8 @@
       },
       "explanation": "A class declaration creates a constructor function. Its methods are stored on Cup.prototype, so c.fill is that very function, and c owns no keys.",
       "hints": [
-        "Check what typeof reports for a class on line 6.",
-        "Methods declared in a class body go on the prototype.",
+        "Look at lines 6, 7 and 8: each prints one value.",
+        "The topic is where a class keeps its methods.",
         "Object.keys lists only what c itself stores: does c store fill?"
       ],
       "reference": {
@@ -1373,7 +1373,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.prototypes-and-inheritance.class-as-prototype-sugar.concept-01",

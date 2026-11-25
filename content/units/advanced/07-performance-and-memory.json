@@ -296,8 +296,8 @@
       "explanation": "The counter sits inside the if, so it only runs on a cache miss. The cache starts with weight 2, so both calls for 2 are hits. Weight 3 is a miss and runs the body once.",
       "hints": [
         "Look at which line increases calls, and when line 4 lets it run.",
-        "A memoized function runs its real work only for an input it has not seen.",
-        "Compare the three weights: which of them is already in the cache before it is asked?"
+        "The topic is when a cache lookup finds an entry and when it does not.",
+        "Line 2 starts the cache with an entry for 2."
       ],
       "reference": {
         "title": "Memoization",
@@ -306,7 +306,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:SENIOR:14"
       ]
@@ -420,7 +420,7 @@
       "hints": [
         "Find the line that reads has and the line that stores the key. Which must come first?",
         "A cache lookup asks the question first and stores the answer afterwards.",
-        "Check which declaration each line relies on before you place it."
+        "The line const first = check(7); comes after the line that closes check."
       ],
       "reference": {
         "title": "Set.prototype.has()",
@@ -430,7 +430,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.performance-and-memory.memoization.fix-01",
@@ -640,8 +640,8 @@
       },
       "explanation": "The first timer is created for a and cleared at once, so it never fires. The second timer for b is never cleared, so after 200 ms b is logged.",
       "hints": [
-        "Find which timer is cleared and which is left running.",
-        "A debounced call is cancelled by any call that arrives before its wait is over.",
+        "Look at lines 3 to 5, where timers are set and cleared.",
+        "The topic is what clearTimeout does to a pending timer.",
         "Line 5 sets a timer for sayB, and nothing after it cancels that timer."
       ],
       "reference": {
@@ -651,7 +651,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7,
+      "version": 9,
       "legacyKeys": [
         "exercise:SENIOR:13"
       ]
@@ -1031,8 +1031,8 @@
       "explanation": "Only clearInterval stops an interval. Assigning null to poll just loses the id, so the interval still fires at 200. The log at 300 sees one tick.",
       "hints": [
         "List the times at which the interval fires.",
-        "Changing a variable does not change a timer that was already started.",
-        "Count the interval ticks that happen before 300 ms."
+        "The topic is what keeps a timer running.",
+        "Line 3 sets the interval to 200 ms, and line 8 reads ticks at 300 ms."
       ],
       "reference": {
         "title": "clearInterval()",
@@ -1041,7 +1041,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.performance-and-memory.memory-leaks.concept-01",
@@ -1452,8 +1452,8 @@
       "explanation": "forEach has no early exit, so its callback runs once per element: six times. find stops at the first match. The 3 is in third position, so visited is 3. Fewer steps means less work.",
       "hints": [
         "Count the callback runs separately for each method.",
-        "One of the two methods stops as soon as it has its answer.",
-        "Find the position of 3 in the list."
+        "The topic is counting how many times a callback body runs.",
+        "Line 5 sits in the forEach callback, and nothing in that callback can stop the loop."
       ],
       "reference": {
         "title": "Array.prototype.find()",
@@ -1462,7 +1462,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:17"
       ]

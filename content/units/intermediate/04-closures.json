@@ -279,8 +279,8 @@
       "explanation": "report does not copy stock. It keeps a link to the variable and reads it on each call. The assignment on line 5 runs before the call, so report sees 9.",
       "hints": [
         "Look at the order of lines 5 and 6.",
-        "A function reads outer variables when it runs, not when it is written.",
-        "Ask which value stock holds at the moment report is called."
+        "The topic is a function using a variable from the code around it.",
+        "Line 1 declares stock outside report, before line 2."
       ],
       "reference": {
         "title": "Closures",
@@ -290,7 +290,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.closures.closure-captures-variable.concept-01",
@@ -398,8 +398,8 @@
       "explanation": "bake changes the outer variable loaves, which is not reset between calls. The first call makes it 2, and the second call adds 3 to that 2.",
       "hints": [
         "Line 3 runs once for each call of bake.",
-        "The variable loaves lives outside bake and keeps its value.",
-        "Follow loaves through the first two calls and stop at the second one."
+        "A function can change a variable that is declared outside it.",
+        "Line 6 makes line 3 run the first time and line 7 makes it run the second time."
       ],
       "reference": {
         "title": "Closures",
@@ -408,7 +408,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.closures.closure-captures-variable.fill-01",
@@ -684,8 +684,8 @@
       "explanation": "count lives inside makeGate and only pass and get can reach it. One pass makes it 1, and get reads that. Outside code has no property named count, so it gets undefined.",
       "hints": [
         "Look at the two values printed on line 10.",
-        "Only the functions written inside makeGate can see count.",
-        "Check whether count is a property of the object that makeGate returns."
+        "The topic is a variable that lives inside makeGate.",
+        "Line 9 calls pass before line 10 calls get."
       ],
       "reference": {
         "title": "Closure (glossary)",
@@ -695,7 +695,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:SENIOR:9"
       ]
@@ -815,8 +815,8 @@
       "explanation": "makeWallet sets cash to 10 once. The first call adds 5 and the second adds -3, so cash is 12 after the second run of line 4.",
       "hints": [
         "Line 4 runs once for each call of wallet.",
-        "cash keeps its value between calls.",
-        "The question stops at the run caused by wallet(-3), not at the run before it."
+        "The topic is the variable that the returned function reads and writes.",
+        "Line 9 makes line 4 run the first time and line 10 makes it run the second time."
       ],
       "reference": {
         "title": "Closures",
@@ -825,7 +825,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.closures.closure-private-state.parsons-01",
@@ -1105,8 +1105,8 @@
       "explanation": "var makes one day for the whole loop. The functions are called after the loop, when day is 4, because the loop stops only after day++ makes it 4.",
       "hints": [
         "The functions run after the loop has finished.",
-        "var gives the whole loop one shared variable.",
-        "Find the value day has when the loop stops."
+        "The topic is how many variables a var loop makes.",
+        "Line 2 declares day once, with var, before the loop body runs."
       ],
       "reference": {
         "title": "var",
@@ -1116,7 +1116,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "duel:5"
       ]
@@ -1228,8 +1228,8 @@
       "explanation": "There is one k for the whole var loop. When line 5 runs, the loop is over and k is 4, so the first function returns 4 * 2.",
       "hints": [
         "Line 5 runs after the loop has ended.",
-        "All three functions read the same k.",
-        "Check what k holds when line 5 runs."
+        "The topic is which variable the arrow function on line 3 reads.",
+        "Line 6 sets k to 1 only after line 5 has run."
       ],
       "reference": {
         "title": "var",
@@ -1238,7 +1238,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.closures.closure-in-loops.fill-01",
@@ -1505,8 +1505,8 @@
       "explanation": "mix(2) returns a function that remembers a as 2, so double(7) is 2 * 7. mix(3)(4) calls mix with 3, then calls the function it returns with 4.",
       "hints": [
         "Read mix(3)(4) as two calls, left to right.",
-        "The inner function can use both a and b.",
-        "Line 3 calls double after mix(2) has already returned; ask whether double can still read a then."
+        "The topic is a function that returns a function.",
+        "Line 1 multiplies a by b."
       ],
       "reference": {
         "title": "Closures",
@@ -1516,7 +1516,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:26"
       ]
@@ -1624,8 +1624,8 @@
       "explanation": "Each call of adder creates its own x. addTwo remembers 2 and addTen remembers 10. addTwo(5) is 7, and addTen(7) adds its own 10 to give 17.",
       "hints": [
         "Check which call of adder made addTwo and which made addTen.",
-        "Each call of a factory makes its own remembered argument.",
-        "First work out first with addTwo, then pass it to addTen."
+        "The topic is a function that returns a function.",
+        "Line 4 made addTwo from adder(2), and line 5 does not change that x."
       ],
       "reference": {
         "title": "Closures",
@@ -1634,7 +1634,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.closures.closure-factories.parsons-01",
@@ -1665,8 +1665,8 @@
       },
       "explanation": "scale must exist before triple is made from it, and triple must exist before base and next use it. base is needed to build next, and the result is printed last.",
       "hints": [
-        "Find the line that uses no other name.",
-        "Each line needs a name that an earlier line creates.",
+        "Look at the line that prints: it reads next.",
+        "A const must be created before a later line reads it.",
         "Of the two lines that call triple, one uses the result of the other."
       ],
       "reference": {
@@ -1677,7 +1677,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.closures.closure-factories.fix-01",

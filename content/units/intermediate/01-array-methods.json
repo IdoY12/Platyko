@@ -280,8 +280,8 @@
       "explanation": "map returns a new array with one result per element, so bonus has three values. It never changes marks, so marks[1] is still 7.",
       "hints": [
         "Look at line 5: it reads a length and one element.",
-        "map returns a new array; the array it was called on keeps its values.",
-        "Count the values the callback produces, then read the second element of the original."
+        "Think about what map does with each value the callback returns.",
+        "Line 3 returns a value but assigns it to nothing: check whether any line writes to marks."
       ],
       "reference": {
         "title": "Array.prototype.map()",
@@ -291,7 +291,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:JUNIOR:25"
       ]
@@ -402,7 +402,7 @@
       "hints": [
         "Line 4 runs once for every element of orders.",
         "A variable declared outside the callback keeps its value from one call to the next.",
-        "Follow seen through the calls in order, and stop at the second one."
+        "The third element, 2, is added to seen only after the second run of line 4 has finished."
       ],
       "reference": {
         "title": "Array.prototype.map()",
@@ -411,7 +411,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "int.array-methods.array-map.fill-01",
@@ -673,8 +673,8 @@
       "explanation": "filter keeps the elements whose callback result is truthy, so late holds 4 and 6. It builds a new array and leaves due as it was.",
       "hints": [
         "Look at line 3: which values are greater than 3?",
-        "filter returns the elements that pass, not true or false values.",
-        "Two arrays are printed: the new one, then the original."
+        "filter applies a test to each element and builds a new array from the outcome.",
+        "Line 2 stores filter's result in late, and no line assigns to due."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -684,7 +684,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:JUNIOR:23"
       ]
@@ -796,7 +796,7 @@
       "hints": [
         "Line 5 sits inside an if, so it does not run for every element.",
         "Only sizes above 40 reach line 5.",
-        "List the sizes that pass the test, then take the second of them."
+        "Line 9 prints kept after the whole array has been tested; the question stops earlier."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -805,7 +805,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.array-methods.array-filter.parsons-01",
@@ -848,9 +848,9 @@
       },
       "explanation": "mins must exist before filter reads it, long must exist before map reads it, and first is taken from the mapped result. The filter keeps 12 and 20, map turns them into 3 and 5, and the first is 3.",
       "hints": [
-        "Some lines read a name that another line creates; that line must come first.",
-        "filter keeps the elements that pass a test, and map transforms what filter returns.",
-        "Find the line that creates isLong and the line that uses it."
+        "Look at the line that prints first: it reads a name that must already exist.",
+        "A const exists only after its own line has run, so a line that reads a name comes after the line that creates it.",
+        "The line that creates isLong must come before the line that calls filter with it."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -860,7 +860,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.array-methods.array-filter.fix-01",
@@ -1058,8 +1058,8 @@
       "explanation": "The second argument 20 is the starting total. The callback adds 2, then 3, then 4 to it, so the total goes 20, 22, 25, 29.",
       "hints": [
         "Look at the second argument of reduce on line 3.",
-        "reduce starts with that value and the callback returns the next total.",
-        "Check what the total is before the first fare is added."
+        "reduce folds the array into one value, calling the callback once per element.",
+        "Line 3 passes 20 to reduce once, while line 2 runs three times."
       ],
       "reference": {
         "title": "Array.prototype.reduce()",
@@ -1069,7 +1069,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 6,
       "legacyKeys": [
         "duel:6"
       ]
@@ -1185,7 +1185,7 @@
       "hints": [
         "Line 4 runs once for every element.",
         "sum is the total returned by the previous call, starting at 0.",
-        "Follow sum through the calls in order, and stop at the third one."
+        "Line 9 prints the total after all four elements; the question stops earlier."
       ],
       "reference": {
         "title": "Array.prototype.reduce()",
@@ -1194,7 +1194,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:MID:17"
       ]
@@ -1468,8 +1468,8 @@
       "explanation": "find returns the first element that passes the test. No delay is above 50, so find returns undefined, not null and not an empty array.",
       "hints": [
         "Look at the test on line 3: do any of the delays pass it?",
-        "find returns one element, or a special value when nothing matches.",
-        "Check each of the three delays against the test, then think about what find gives when none passes."
+        "find searches the array for a match.",
+        "Line 2 calls find, which hands back one element rather than a list."
       ],
       "reference": {
         "title": "Array.prototype.find()",
@@ -1479,7 +1479,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:JUNIOR:27"
       ]
@@ -1591,9 +1591,9 @@
       },
       "explanation": "some stops as soon as one element passes. The callback runs for 4, 2 and then 9, which passes, so checks is 3 and the remaining elements are never tested.",
       "hints": [
-        "Look at line 3: does the callback run for every element of queue?",
-        "some stops at the first element that passes the test.",
-        "Find the first number above 5 and count the elements up to it."
+        "Look at line 4: it adds 1 every time the callback runs.",
+        "Think about how many calls some needs before it can give its answer.",
+        "In line 1, a number above 5 appears before the last element."
       ],
       "reference": {
         "title": "Array.prototype.some()",
@@ -1602,7 +1602,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.array-methods.array-find-and-search.parsons-01",
@@ -1630,9 +1630,9 @@
       },
       "explanation": "km must exist before find reads it, and far must exist before it is printed or searched for. find returns 11, the first distance over 10, and includes finds that value in km.",
       "hints": [
-        "The array must be declared before anything reads it.",
-        "far is made by find, and both console.log lines use far.",
-        "Find which line must exist before the two console.log lines can read far."
+        "Look at the line with km.find: it reads one name and creates another.",
+        "A const exists only after its own line has run, so a line that reads a name comes after the line that creates it.",
+        "The line that declares km comes before every other line."
       ],
       "reference": {
         "title": "Array.prototype.includes()",
@@ -1642,7 +1642,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.array-methods.array-find-and-search.fix-01",

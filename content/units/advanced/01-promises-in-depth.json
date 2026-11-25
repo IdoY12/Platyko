@@ -292,9 +292,9 @@
       },
       "explanation": "Handlers run after the plain code, so oven on prints first. The first handler returns 10, which the second prints. The second returns 11, which the third receives and prints.",
       "hints": [
-        "Which line prints before any handler runs?",
-        "Each then passes the value its handler returns to the next then.",
-        "Follow the number from 5 through the three handlers: the second one also returns something."
+        "Look at lines 4 and 7: they print.",
+        "The topic is what a then handler passes on to the next then.",
+        "Line 5 returns loaves + 1, and line 7 prints n."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -304,7 +304,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:MID:24"
       ]
@@ -630,8 +630,8 @@
       "explanation": "Promise.all fulfills only when every input fulfills. Here the rejected Error input makes the combined promise reject with that reason, the then handler is skipped, and catch prints lost.",
       "hints": [
         "Find the promise in the array that rejects.",
-        "Promise.all rejects as soon as any input rejects.",
-        "Decide which of the two handlers can run when the combined promise rejects."
+        "The topic is how Promise.all combines its inputs.",
+        "The array on lines 1 to 5 has three inputs, in order."
       ],
       "reference": {
         "title": "Promise.all()",
@@ -641,7 +641,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:SENIOR:20"
       ]
@@ -725,9 +725,9 @@
       },
       "explanation": "Both promises are already fulfilled, so the handlers on lines 3 and 4 are queued first: pie, then roll. race attaches its own handlers afterwards, behind those two. Its promise settles only when one of them runs, and only then is the won handler queued, so won prints last. race does not cancel b.",
       "hints": [
-        "Both promises are already fulfilled, so handlers run in the order they were attached.",
-        "race settles with the first promise to settle, but the others keep running.",
-        "Line 5 attaches race's handlers after lines 3 and 4, and the race promise settles only when one of them runs."
+        "Look at lines 3 and 4: both attach a handler to a promise that is already fulfilled.",
+        "The topic is the order in which queued then handlers run.",
+        "The handler on line 3 runs before the handler on line 4."
       ],
       "reference": {
         "title": "Promise.race()",
@@ -736,7 +736,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:21"
       ]
@@ -957,8 +957,8 @@
       "explanation": "The throw makes the promise from the first then reject. The rejection skips the next then, because a then handler runs only for a fulfilled promise, and reaches catch, which prints the name.",
       "hints": [
         "Find the line that throws.",
-        "A rejection skips every then until the first catch.",
-        "Ask which of lines 5 and 6 can still run once the promise has rejected."
+        "The topic is what a throw inside a handler does to the chain.",
+        "The chain ends with a catch on line 6."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -968,7 +968,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:MID:22"
       ]
@@ -1285,9 +1285,9 @@
       },
       "explanation": "The executor passed to new Promise runs synchronously, so packing prints first. The then handler is queued and runs after the main code ends, so shipping prints before parcel.",
       "hints": [
-        "Find the function that new Promise calls right away.",
-        "The executor is synchronous; a then handler is not.",
-        "Decide which of the three logs is synchronous and which one waits in the queue."
+        "Look at lines 2, 5 and 6: they hold the three logs.",
+        "The topic is when the function given to new Promise runs.",
+        "Line 6 attaches the handler after line 5 has already run."
       ],
       "reference": {
         "title": "Promise() constructor",
@@ -1297,7 +1297,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.promises-in-depth.promise-construction.concept-01",
@@ -1386,8 +1386,8 @@
       "explanation": "The plain logs run first: order placed, then waiting. The two promises settle when their timers fire. The 100 ms one prints beans, then the 200 ms one prints tea.",
       "hints": [
         "Start with the logs that are not inside a handler.",
-        "Each promise settles when its timer fires, and the shorter delay fires first.",
-        "Compare the two numbers on lines 2 and 5, not the order of lines 8 to 11."
+        "The topic is when a promise built around a timer settles.",
+        "The timer on line 2 has a smaller delay than the timer on line 5."
       ],
       "reference": {
         "title": "setTimeout()",
@@ -1396,7 +1396,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.promises-in-depth.promise-construction.fix-01",

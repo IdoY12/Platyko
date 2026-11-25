@@ -272,7 +272,7 @@
       "hints": [
         "Compare how the object is used on line 5 and on line 6.",
         "An object becomes a primitive with a hint: default, number or string.",
-        "Decide which hint + uses and which hint a template literal uses, then apply the card."
+        "Line 5 uses +, the card's default hint: check which of the methods on lines 2 and 3 that hint tries first."
       ],
       "reference": {
         "title": "Type coercion",
@@ -282,7 +282,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.type-coercion-and-edge-cases.to-primitive-conversion.concept-01",
@@ -551,8 +551,8 @@
       "explanation": "An array compared with a number becomes a primitive: \"\" and then 0, which equals 0, so line 3 is true. null == false is false because null equals only undefined.",
       "hints": [
         "Line 3 compares an object with a number; line 4 involves null.",
-        "== turns an object into a primitive when the other side is a primitive.",
-        "Line 3 converts the array to text and then to a number; null has a rule of its own."
+        "The topic is how == compares values of different types.",
+        "Line 4 compares null with a boolean, not with undefined."
       ],
       "reference": {
         "title": "Equality comparisons and sameness",
@@ -562,7 +562,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8,
+      "version": 9,
       "legacyKeys": [
         "duel:3"
       ]
@@ -793,7 +793,7 @@
       "hints": [
         "Compare indexOf on line 2 with includes on line 3, and read line 4.",
         "Array methods differ in how they compare values.",
-        "Line 4 shows how === treats NaN; ask whether line 2 and line 3 use that comparison."
+        "Line 4 uses === on the NaN at index 1, the same comparison that indexOf makes on line 2."
       ],
       "reference": {
         "title": "Array.prototype.indexOf()",
@@ -803,7 +803,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 7,
       "legacyKeys": [
         "duel:4"
       ]
@@ -1043,8 +1043,8 @@
       "explanation": "Without a compare function, sort turns each item into text and compares characters. The text \"10\" starts with 1, \"80\" with 8 and \"9\" with 9, so the order is 10, 80, 9.",
       "hints": [
         "Look at what sort is given on line 2.",
-        "Sort with no function compares the items as text.",
-        "Write each number as text and compare the first characters."
+        "The topic is how sort orders items when it is given no function.",
+        "Sort changes the array it is called on, and line 2 prints that same array."
       ],
       "reference": {
         "title": "Array.prototype.sort()",
@@ -1054,7 +1054,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "duel:0"
       ]

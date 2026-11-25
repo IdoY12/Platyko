@@ -276,8 +276,8 @@
       "explanation": "emit calls every function stored in subs at that moment. The first emit finds one listener. The second finds two, because the bay listener subscribed in between. Nothing replays old messages to a late subscriber.",
       "hints": [
         "Look at where line 8 sits compared with the two emit calls.",
-        "emit notifies only the listeners that are registered when it runs.",
-        "Count how many listeners exist at the first emit, then at the second."
+        "The topic is which listeners an emit reaches.",
+        "Line 9 runs after both line 6 and line 8 have registered a function."
       ],
       "reference": {
         "title": "for...of statement",
@@ -286,7 +286,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:1"
       ]
@@ -593,7 +593,7 @@
       "explanation": "chain returns a function that applies first, then second to that result. chain(half, minus) gives 50 / 2 = 25, then 25 - 5 = 20. chain(minus, half) gives 50 - 5 = 45, then 45 / 2 = 22.5.",
       "hints": [
         "Work out each call separately, starting with the rule it receives first.",
-        "A function that returns a function builds a pipeline, and the order of its parts matters.",
+        "The topic is a function that returns a function made from two others.",
         "In line 4, first(n) is evaluated before second is called, so the first argument is the rule that sees p."
       ],
       "reference": {
@@ -604,7 +604,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "exp.patterns-and-architecture.strategy-and-composition.concept-01",
@@ -831,8 +831,8 @@
       "explanation": "The first call to get creates the object and stores it in desk. The second call finds desk already set and returns the same object. So a and b are one object, and the 4 written through a is read through b.",
       "hints": [
         "Follow what desk holds at each of the two calls to get.",
-        "?? keeps the left side unless it is null or undefined.",
-        "Ask whether the second call builds a new object or returns the stored one."
+        "The topic is the ?? operator.",
+        "Line 4 returns desk itself, not a copy of it."
       ],
       "reference": {
         "title": "Nullish coalescing operator (??)",
@@ -841,7 +841,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:0"
       ]
@@ -1128,8 +1128,8 @@
       "explanation": "The constructor stores a reference to the array passed in. add pushes onto that same array. Because fake and this.store are one object, the caller sees the new note. The class never creates a store of its own.",
       "hints": [
         "Follow the array passed on line 10 into the constructor.",
-        "A dependency passed in is the same object the caller holds.",
-        "Ask what push does to an array that is shared by two names."
+        "The topic is a dependency that the caller passes in.",
+        "Line 6 calls push, which adds to the end of an array."
       ],
       "reference": {
         "title": "constructor",
@@ -1138,7 +1138,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:SENIOR:3"
       ]

@@ -98,6 +98,10 @@
     {
       "id": "value-tests-the-end",
       "description": "Believes a loop over next() results can test the value instead of done, so a falsy value looks like the end."
+    },
+    {
+      "id": "next-hands-out-value",
+      "description": "Believes next is a keyword inside the generator body that hands a value out."
     }
   ],
   "sources": [
@@ -266,8 +270,8 @@
       "explanation": "A string is iterable: its iterator hands out one character per step. Array.from collects every yielded value, so the array has four elements and parts[1] is the character 9, which stays a string.",
       "hints": [
         "Look at what Array.from receives on line 2.",
-        "A string is an iterable, so it has an iterator that yields values.",
-        "Line 3 prints how many elements the array holds and the one at index 1."
+        "The topic is what Array.from does with an iterable.",
+        "Line 2 passes Array.from a string, which a for...of loop can also walk."
       ],
       "reference": {
         "title": "Array.from()",
@@ -277,7 +281,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:MID:14"
       ]
@@ -662,8 +666,8 @@
       "explanation": "Spread calls [Symbol.iterator] on the instance and then next() until done is true. The first call gives done: false, so one value is collected. The second call ends the loop and adds nothing.",
       "hints": [
         "Follow seat through the calls to next().",
-        "Spread collects values until a call reports done: true.",
-        "Line 7 decides done on each call: note seat and done for calls 1 and 2."
+        "The topic is how spread uses the object returned by [Symbol.iterator].",
+        "The object returned on lines 4 to 9 has a next method that returns an object."
       ],
       "reference": {
         "title": "Iteration protocols",
@@ -672,7 +676,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.iterators-and-generators.custom-iterables.concept-01",
@@ -1043,8 +1047,8 @@
       "explanation": "Calling a generator function only creates the generator. The first next() runs the body until yield, so boots on prints, then ridge is handed out. The generator pauses there, so lunch never prints.",
       "hints": [
         "Find the line where the body of hike first starts to run.",
-        "A generator pauses at each yield until next() is called again.",
-        "Line 6 creates the generator; decide which later line makes the body start."
+        "The topic is when the body of a generator function runs.",
+        "Line 8 calls next once, and line 3 holds the first yield."
       ],
       "reference": {
         "title": "function*",
@@ -1054,7 +1058,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:SENIOR:23"
       ]
@@ -1146,9 +1150,10 @@
           "misconception": "return-acts-as-yield"
         },
         {
-          "text": "yield*",
+          "text": "next",
           "correct": false,
-          "feedback": "yield* delegates to another iterable. A number is not iterable, so this throws."
+          "feedback": "next() is how the caller asks for a value from outside. It is not a keyword the body can use to hand one out.",
+          "misconception": "next-hands-out-value"
         }
       ],
       "solution": {
@@ -1159,10 +1164,10 @@
         ],
         "expectedOutput": "[2, 4, 6]"
       },
-      "explanation": "yield hands a value out and pauses the generator, so the loop can keep going on later requests. return would end the generator at once, and yield* needs an iterable after it.",
+      "explanation": "yield hands a value out and pauses the generator, so the loop can keep going on later requests. return would end the generator at once, and next is only how the caller asks for values.",
       "hints": [
         "Look at what the loop body must do on every pass.",
-        "One keyword gives a value out and lets the generator continue later.",
+        "The topic is how a generator body gives a value to its caller.",
         "Line 3 must hand out a value on each pass and let the loop go on afterwards."
       ],
       "reference": {
@@ -1173,7 +1178,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:28"
       ]
@@ -1407,8 +1412,8 @@
       "explanation": "The endless loop is safe because the generator pauses at each yield. The first two next() calls give 100 and 101 and are discarded. The third call gives 102, which is printed.",
       "hints": [
         "Count how many times next() is called.",
-        "A generator continues from where it paused, not from the top.",
-        "Write down the value of each of the three calls; only the last is printed."
+        "The topic is what each next() call does to a paused generator.",
+        "The loop on line 2 pauses at every yield."
       ],
       "reference": {
         "title": "Generator.prototype.next()",
@@ -1418,7 +1423,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.iterators-and-generators.lazy-sequences.concept-01",
@@ -1506,11 +1511,11 @@
         ],
         "expectedOutput": "9"
       },
-      "explanation": "The generator must be defined, started with ladder(), advanced once with next(), and read with a second next(). The first yield gives 3 and the second gives 9, so printing the second value gives 9.",
+      "explanation": "The generator must be defined, created with ladder(1), advanced once with next(), and read with a second next(). The first yield gives 3 and the second gives 9, so printing the second value gives 9.",
       "hints": [
-        "Decide which lines define the generator and which use it.",
-        "A generator object must exist before next() is called on it.",
-        "The program prints one value; decide how many next() calls come before the print."
+        "Look at line 4: it opens the generator function.",
+        "The topic is when the body of a generator runs.",
+        "The line climb.next(); comes before the line that prints."
       ],
       "reference": {
         "title": "Generator.prototype.next()",
@@ -1520,7 +1525,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "adv.iterators-and-generators.lazy-sequences.fix-01",

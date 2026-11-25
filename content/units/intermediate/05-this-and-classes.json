@@ -304,8 +304,8 @@
       "explanation": "In a method call, this is the object before the dot. Here that is shop, so this.title reads shop's own property.",
       "hints": [
         "Look at line 7: what stands before the dot in the call?",
-        "Inside a method, this is the object the method was called on.",
-        "Line 4 reads title through this; ask which object that is for the call on line 7."
+        "The topic is what this is inside a method.",
+        "Line 2 gives shop a title, and line 4 reads this.title."
       ],
       "reference": {
         "title": "this",
@@ -315,7 +315,7 @@
       "duelEligible": true,
       "timeLimitSec": 41,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "int.this-and-classes.this-in-methods.concept-01",
@@ -696,8 +696,8 @@
       "explanation": "bind returns a new function whose this is fixed to lamp. Calling it as other.show() does not change that, so it returns lamp.bulb.",
       "hints": [
         "Look at line 7: which object is given to bind?",
-        "A bound function keeps the this it was given, wherever it is called.",
-        "Compare the object passed to bind with the object before the dot on line 9."
+        "The topic is a function made by bind.",
+        "Line 7 stores what bind returns in show, and line 9 calls show."
       ],
       "reference": {
         "title": "Function.prototype.bind()",
@@ -707,7 +707,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:27"
       ]
@@ -874,9 +874,9 @@
       },
       "explanation": "count must exist, and so must bus, before bind joins them. check is built from count.bind(bus), and only then can it be called.",
       "hints": [
-        "The line with bind uses two names that must already exist.",
-        "bind needs both the function and the object that becomes this.",
-        "Start from the console.log line and ask which names each line needs before it can run."
+        "Look at the line with bind: it uses count and bus.",
+        "bind returns a new function with this fixed.",
+        "The line with return this.seats sits right after the line that opens count."
       ],
       "reference": {
         "title": "Function.prototype.bind()",
@@ -886,7 +886,7 @@
       "duelEligible": true,
       "timeLimitSec": 38,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.fix-01",
@@ -1086,8 +1086,8 @@
       "explanation": "new runs the constructor on a fresh object each time, so a and b have separate names. In bark, this is a for the first call and b for the second.",
       "hints": [
         "Look at lines 9 and 10: two instances are made.",
-        "Each new call builds a separate object with its own fields.",
-        "Check which instance stands before the dot in each of the two calls."
+        "The topic is what new does with a class.",
+        "Line 9 stores the Pip object in a, and line 11 calls bark on a first."
       ],
       "reference": {
         "title": "Classes",
@@ -1096,7 +1096,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:MID:1"
       ]
@@ -1212,8 +1212,8 @@
       "explanation": "The constructor runs once, in new Meter(), and stores 10 in sum. The first tick computes next from that sum: 10 plus 5 gives 15.",
       "hints": [
         "Line 4 runs once for each call of tick.",
-        "The constructor runs when new is called, before any method.",
-        "Check what the constructor stored in this.sum before tick ran."
+        "The topic is what a method can read from this.",
+        "Line 4 adds step to this.sum, so next differs from this.sum."
       ],
       "reference": {
         "title": "Classes",
@@ -1222,7 +1222,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.this-and-classes.class-basics.fill-01",
@@ -1508,8 +1508,8 @@
       "explanation": "A method in the subclass replaces the parent's method for its instances. super.speed() reaches the parent's version, so Ferry's speed is 10 plus 5.",
       "hints": [
         "Look at line 8: it calls super.speed().",
-        "A subclass method overrides the parent's, and super reaches the parent's.",
-        "Line 8 combines two parts: what super.speed() gives and the number written after it."
+        "The topic is a subclass method that calls the parent's version.",
+        "Follow the call from line 11 to line 8: does line 3 run along the way?"
       ],
       "reference": {
         "title": "super",
@@ -1518,7 +1518,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "int.this-and-classes.class-inheritance.concept-01",
@@ -1629,9 +1629,9 @@
       },
       "explanation": "super() runs the Base constructor on the new object, setting log to 'b'. Line 7 copies that value; only line 8 adds 'k'.",
       "hints": [
-        "Line 6 runs before line 7.",
-        "super() runs the parent constructor on the same object.",
-        "Line 7 reads this.log; ask which lines have already set it by then."
+        "Look at line 7: it reads this.log.",
+        "The topic is what super() does in a subclass constructor.",
+        "Line 8 comes after line 7."
       ],
       "reference": {
         "title": "super",
@@ -1640,7 +1640,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "int.this-and-classes.class-inheritance.parsons-01",

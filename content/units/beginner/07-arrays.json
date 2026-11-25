@@ -86,6 +86,10 @@
     {
       "id": "length-minus-one-skipped",
       "description": "Reads length - 1 as the length itself, as if the subtraction were not there."
+    },
+    {
+      "id": "of-skips-last-item",
+      "description": "Believes a for...of loop stops before the last item of the array."
     }
   ],
   "sources": [
@@ -283,8 +287,8 @@
       "explanation": "Indexes start at 0, so stops[1] is the second item, Bay. The array has three items, so the last index is 2. Reading index 3 gives undefined.",
       "hints": [
         "Look at the two numbers in square brackets on line 2.",
-        "An index counts from 0. The card says what reading an index with no item gives.",
-        "Find the item at index 1, then check whether index 3 exists."
+        "This is about how a position number maps to an item in the array.",
+        "On the card, days[3] on a three-item array does not stop the program."
       ],
       "reference": {
         "title": "Property accessors",
@@ -294,7 +298,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9,
+      "version": 10,
       "legacyKeys": [
         "exercise:JUNIOR:26"
       ]
@@ -339,8 +343,8 @@
       "explanation": "Indexes start at 0, so the two items sit at indexes 0 and 1. Index 2 has no item, and reading it gives undefined.",
       "hints": [
         "Look at the number between the brackets on line 2.",
-        "Indexes start at 0. The card says what reading an index with no item gives.",
-        "List the indexes of the two items, then compare them with the index on line 2."
+        "This is about how many positions an array has and which numbers name them.",
+        "On the card, days[3] on a three-item array does not stop the program."
       ],
       "reference": {
         "title": "Property accessors",
@@ -350,7 +354,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "puzzle:1"
       ]
@@ -401,8 +405,8 @@
       "explanation": "Line 2 stores hike[0], the first item, in spot. Line 3 replaces it with hike[2], so the program prints top. Right after line 2 the value is lake.",
       "hints": [
         "Stop after line 2 and ignore line 3.",
-        "Index 0 is the first item of the array.",
-        "Read the item at index 0 in the list on line 1."
+        "This is about which item an index names.",
+        "The array on line 1 has an item at the index that line 2 reads."
       ],
       "reference": {
         "title": "Property accessors",
@@ -411,7 +415,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.arrays.index.fill-01",
@@ -510,7 +514,7 @@
       "hints": [
         "Look for the line that uses no name made by another line.",
         "A name must be created before another line uses it.",
-        "Each line after the first uses a name made by an earlier line; follow the chain."
+        "The line that creates pick comes right before the line that creates note."
       ],
       "reference": {
         "title": "Property accessors",
@@ -520,7 +524,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.arrays.index.concept-01",
@@ -613,8 +617,8 @@
       "explanation": "menu holds three items, and length counts the items of an array. The characters inside the items do not matter.",
       "hints": [
         "Look at what line 1 stores in menu.",
-        "length counts the items of an array.",
-        "Count the texts between the square brackets."
+        "This is about what the length property of an array counts.",
+        "Count the items on line 1: there are fewer than ten."
       ],
       "reference": {
         "title": "Array: length",
@@ -624,7 +628,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 7,
       "legacyKeys": [
         "puzzle:12"
       ]
@@ -667,8 +671,8 @@
       "explanation": "fish.length is 3, but the indexes are 0 to 2. fish[3] has no item, and reading a missing index gives undefined.",
       "hints": [
         "First work out the value of fish.length.",
-        "The last index is always one less than the length.",
-        "Check whether the array has an item at that index."
+        "This is about how the length and the index numbers of the items relate.",
+        "On the card, days[3] on a three-item array does not stop the program."
       ],
       "reference": {
         "title": "Array: length",
@@ -678,7 +682,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.arrays.length.trace-01",
@@ -725,8 +729,8 @@
       "explanation": "The length is 3, so line 2 stores 2, the last index. Line 3 lowers it to 1, so the program prints queue[1], which is bo.",
       "hints": [
         "Stop after line 2 and ignore line 3.",
-        "length counts the items; the last index is one less.",
-        "Find the length of queue, then apply the subtraction on line 2."
+        "This is about how length relates to the index of the last item.",
+        "Line 2 subtracts 1 from the length, so spot is not the length itself."
       ],
       "reference": {
         "title": "Array: length",
@@ -735,7 +739,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 9
     },
     {
       "id": "beg.arrays.length.fill-01",
@@ -832,7 +836,7 @@
       "hints": [
         "Which line creates the array?",
         "A value must exist before a line can use it.",
-        "Each line after the first uses a name made by an earlier line; follow the chain."
+        "The line that creates last comes right before the print."
       ],
       "reference": {
         "title": "Array: length",
@@ -842,7 +846,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.arrays.length.write-01",
@@ -973,7 +977,7 @@
       "hints": [
         "Look at line 2.",
         "push adds an item to one end of an array.",
-        "Ask whether the new item goes before or after the existing ones."
+        "On the card, push changes a const array without trouble."
       ],
       "reference": {
         "title": "Array.prototype.push()",
@@ -983,7 +987,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:JUNIOR:21"
       ]
@@ -1028,8 +1032,8 @@
       "explanation": "pop removes the last item and returns it, so line 2 prints 9. The array then holds two items, so length is 2.",
       "hints": [
         "Look at what line 2 prints.",
-        "pop removes one item from one end of the array and returns it.",
-        "Line 2 prints what pop gives back; line 3 prints a number."
+        "This is about what pop does to an array and what it hands back.",
+        "The first item written on line 1 stays in the array after line 2."
       ],
       "reference": {
         "title": "Array.prototype.pop()",
@@ -1039,7 +1043,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 7,
       "legacyKeys": [
         "puzzle:6"
       ]
@@ -1090,8 +1094,8 @@
       "explanation": "pop removes the last item from tools and returns it, so taken holds awl. The array keeps two items, so the program prints took awl and then 2.",
       "hints": [
         "Look at what line 2 stores in taken.",
-        "pop returns the item it removes.",
-        "Which item of the list sits at the end?"
+        "This is about what a method call hands back.",
+        "Line 2 stores in taken one item, not the list."
       ],
       "reference": {
         "title": "Array.prototype.pop()",
@@ -1100,7 +1104,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:JUNIOR:24"
       ]
@@ -1206,7 +1210,7 @@
       "hints": [
         "Which line creates lane?",
         "pop removes the item that push added.",
-        "Decide where the array is printed so that it shows only what is left after pop."
+        "The line that prints lane goes last."
       ],
       "reference": {
         "title": "Array.prototype.pop()",
@@ -1216,7 +1220,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.arrays.push-pop.concept-01",
@@ -1302,10 +1306,10 @@
           "misconception": "of-gives-index"
         },
         {
-          "text": "size 1\nsize 2\nsize 3",
+          "text": "size 4\nsize 7",
           "correct": false,
-          "feedback": "You thought size counts the passes from 1. Check on the card what for...of gives you.",
-          "misconception": "one-based-index"
+          "feedback": "You stopped before the last item. A for...of loop visits every item of the array, the last one included.",
+          "misconception": "of-skips-last-item"
         }
       ],
       "solution": {
@@ -1314,8 +1318,8 @@
       "explanation": "A for...of loop takes the items of the array in order and puts each one in size, so the loop prints the three sizes.",
       "hints": [
         "Look at the header on line 2.",
-        "for...of hands you one item per pass.",
-        "Read the array from left to right."
+        "This is about what the name in a for...of header holds on each pass.",
+        "The card says for...of visits every item of the array, and line 1 holds three."
       ],
       "reference": {
         "title": "for...of statement",
@@ -1325,7 +1329,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "beg.arrays.iteration.predict-02",
@@ -1372,8 +1376,8 @@
       "explanation": "i starts at 1 and stops after 2, the last index. So laps[1] and laps[2] are added, 9 and 14, and laps[0] is never read. The total is 23.",
       "hints": [
         "Look at where i starts on line 4.",
-        "The first item of an array has index 0.",
-        "Write down the values of i and the item read at each one."
+        "This is about which items of an array a for loop reaches, given its start value.",
+        "On line 4, i can take more than one value before the condition fails."
       ],
       "reference": {
         "title": "for statement",
@@ -1383,7 +1387,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "beg.arrays.iteration.trace-01",
