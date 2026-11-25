@@ -1553,65 +1553,78 @@
       ],
       "format": "CODE_WRITE",
       "difficulty": 2,
-      "prompt": "A loop adds every n from 1 to 4 to total, but runs continue on a condition so that n equal to skip is left out. Write that condition.",
+      "prompt": "A loop adds n from 1 to 6 to total, but runs continue on a condition that leaves out n equal to skipFirst or skipSecond. Write that condition.",
       "solution": {
         "entry": {
           "kind": "expression",
           "variables": [
             "n",
-            "skip"
+            "skipFirst",
+            "skipSecond"
           ]
         },
         "tests": [
           {
             "input": {
               "n": 2,
-              "skip": 2
+              "skipFirst": 2,
+              "skipSecond": 5
+            },
+            "expected": true
+          },
+          {
+            "input": {
+              "n": 5,
+              "skipFirst": 2,
+              "skipSecond": 5
             },
             "expected": true
           },
           {
             "input": {
               "n": 3,
-              "skip": 2
+              "skipFirst": 2,
+              "skipSecond": 5
             },
             "expected": false
           },
           {
             "input": {
               "n": 1,
-              "skip": 4
+              "skipFirst": 4,
+              "skipSecond": 6
             },
             "expected": false
           },
           {
             "input": {
-              "n": 4,
-              "skip": 4
+              "n": 6,
+              "skipFirst": 4,
+              "skipSecond": 6
             },
             "expected": true
           }
         ],
         "reference": [
-          "n === skip"
+          "n === skipFirst || n === skipSecond"
         ],
         "wrongSolutions": [
           [
-            "n !== skip"
+            "n === skipFirst"
           ],
           [
-            "n < skip"
+            "n === skipFirst && n === skipSecond"
           ],
           [
-            "skip"
+            "n !== skipFirst && n !== skipSecond"
           ]
         ]
       },
-      "explanation": "continue skips the rest of the pass when its condition is true. The pass to skip is the one where n equals skip, so the condition is n === skip. n !== skip would skip every pass except that one.",
+      "explanation": "continue skips the rest of the pass when its condition is true. A pass must be skipped when n equals either value, so the two comparisons are joined with ||. && would need n to equal both values at once.",
       "hints": [
-        "Which pass must not add its n?",
-        "continue runs when the condition after if is true.",
-        "Compare the loop value n with skip."
+        "Look at the tests that expect true and at what n equals in each.",
+        "continue runs when its condition is true, and two comparisons can be joined into one condition.",
+        "One step: the condition is true when either comparison is true, not only when both are."
       ],
       "reference": {
         "title": "continue statement",
@@ -1620,7 +1633,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     }
   ]
 }

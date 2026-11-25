@@ -84,6 +84,10 @@
     {
       "id": "if-controls-following-lines",
       "description": "Believes a false if condition also skips the lines after the closing brace."
+    },
+    {
+      "id": "not-reads-as-has-value",
+      "description": "Reads ! as a check that a value exists, instead of as a flip of the condition."
     }
   ],
   "sources": [
@@ -1457,7 +1461,8 @@
         {
           "text": "!nickname",
           "correct": false,
-          "feedback": "The ! flips the value. A non-empty text is truthy, so this is false and nothing prints."
+          "feedback": "You read ! as \"has a value\". The ! flips the value of what follows it, so nothing prints.",
+          "misconception": "not-reads-as-has-value"
         },
         {
           "text": "nickname === true",
@@ -1494,7 +1499,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "beg.conditionals.condition-truthiness.parsons-01",

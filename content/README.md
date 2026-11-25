@@ -149,10 +149,10 @@ How to count. A **second idea** is one the learner must get right for the answer
   read together must not give the answer either. In a `CONCEPT_MCQ` the options are rules, so
   hint 2 names the topic only and hint 3 points at the part of the code that decides between
   them in a way that rules out one option (the count rule below applies to every format);
-  neither paraphrases an option. Hint 3 does this with evidence from the code, such as a line or
-  a value it prints, that contradicts one option, without quoting, restating or judging that
-  option ("Look at what line 5 prints after line 4 has run", not "It is not true that spread
-  copies everything"). In a `FIX_BUG` or `FILL_BLANK`, no hint names the keyword
+  neither hint 1 nor hint 2 paraphrases an option. Hint 3 rules out one wrong option with
+  evidence from the code, such as a line or a value it prints; it may name the wrong option it
+  rules out ("Line 4 prints 2, so the copy did not share everything"), but it never names,
+  paraphrases or points at the correct option. In a `FIX_BUG` or `FILL_BLANK`, no hint names the keyword
   or value the fix uses. In a `CODE_WRITE`, hint 1 points at the part of the prompt or the test
   case to look at first, hint 2 names the concept (the lesson's own method or construct may be
   named, since it is the concept) without the order of steps, and hint 3 gives the shape of one

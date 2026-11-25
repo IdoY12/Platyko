@@ -899,65 +899,65 @@
       ],
       "format": "CODE_WRITE",
       "difficulty": 2,
-      "prompt": "A function has parameters price and percent, where percent is a whole number such as 10 for 10 percent. Write the expression for the price after taking percent off.",
+      "prompt": "The function gap returns later minus earlier. It is called twice: first gap(x, y), then gap(y, x). Write the expression for the second result minus the first.",
       "solution": {
         "entry": {
           "kind": "expression",
           "variables": [
-            "price",
-            "percent"
+            "x",
+            "y"
           ]
         },
         "tests": [
           {
             "input": {
-              "price": 200,
-              "percent": 10
+              "x": 2,
+              "y": 5
             },
-            "expected": 180
+            "expected": 6
           },
           {
             "input": {
-              "price": 50,
-              "percent": 0
+              "x": 5,
+              "y": 2
             },
-            "expected": 50
+            "expected": -6
           },
           {
             "input": {
-              "price": 80,
-              "percent": 100
+              "x": 3,
+              "y": 3
             },
             "expected": 0
           },
           {
             "input": {
-              "price": 30,
-              "percent": 50
+              "x": 0,
+              "y": 4
             },
-            "expected": 15
+            "expected": 8
           }
         ],
         "reference": [
-          "price - price * percent / 100"
+          "(y - x) - (x - y)"
         ],
         "wrongSolutions": [
           [
-            "price * percent / 100"
+            "y - x"
           ],
           [
-            "price - percent"
+            "x - y"
           ],
           [
-            "price - price * percent"
+            "(x - y) - (y - x)"
           ]
         ]
       },
-      "explanation": "The discount is price times percent divided by 100. The new price is the old price minus that amount.",
+      "explanation": "Arguments fill the parameters by position. In gap(x, y), x fills later, so the result is x - y. In gap(y, x), y fills later, so the result is y - x. The second result minus the first is (y - x) - (x - y).",
       "hints": [
-        "Work out the discount for price 200 and percent 10.",
-        "Percent means parts per 100.",
-        "The amount taken off is a share of price, not of percent."
+        "Look at the two calls in the prompt and at which argument comes first in each.",
+        "Arguments fill the parameters by position, and each call starts fresh.",
+        "One step: each call returns its first argument minus its second."
       ],
       "reference": {
         "title": "Functions: arguments and parameters",
@@ -966,7 +966,12 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5,
+      "code": [
+        "function gap(later, earlier) {",
+        "  return later - earlier;",
+        "}"
+      ]
     },
     {
       "id": "beg.functions.return-value.predict-01",
@@ -1354,7 +1359,7 @@
         {
           "text": "[Function: double]",
           "correct": false,
-          "feedback": "twice(4) has parentheses, so it is a call and gives back a result. Without them you would print the function itself.",
+          "feedback": "You thought twice(4) only names the function without running it. The parentheses after twice are what start a call.",
           "misconception": "function-name-is-call"
         },
         {
@@ -1381,7 +1386,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "exercise:JUNIOR:22"
       ]
@@ -1417,7 +1422,7 @@
         {
           "text": "[Function: pack]",
           "correct": false,
-          "feedback": "pack(2, 3) has parentheses, so it is a call and gives back its result, not the function.",
+          "feedback": "You thought pack(2, 3) only names the function without running it. The parentheses after pack start a call.",
           "misconception": "function-name-is-call"
         }
       ],
@@ -1438,7 +1443,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "beg.functions.function-expressions.trace-01",

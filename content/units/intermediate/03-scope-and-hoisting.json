@@ -85,10 +85,6 @@
       "description": "Believes a function reads a variable as it stands at the line where the function is written, not when it is called."
     },
     {
-      "id": "function-cannot-read-outer-variable",
-      "description": "Believes a function cannot read a variable declared outside it."
-    },
-    {
       "id": "const-keeps-first-value",
       "description": "Believes a const declared in a loop body keeps the value of the first pass, because a const cannot be changed."
     },
@@ -1476,13 +1472,16 @@
       "code": [
         "const peek = () => cap * 2;",
         "let cap = 7;",
-        "console.log(peek());"
+        "{",
+        "  let cap = 1;",
+        "  console.log(peek());",
+        "}"
       ],
       "options": [
         {
-          "text": "peek can read cap because it runs after line 2 has run.",
+          "text": "peek reads the outer cap, which line 2 has already set, so the cap in the braces does not matter.",
           "correct": true,
-          "feedback": "Right. What counts is when the code runs, not where it is written."
+          "feedback": "Right. peek reads the cap of the scope where it is written, and that one is set by the time it runs."
         },
         {
           "text": "Code written above a let declaration can never read it.",
@@ -1491,20 +1490,20 @@
           "misconception": "tdz-depends-on-position"
         },
         {
-          "text": "peek cannot read cap, because cap is declared outside the function.",
+          "text": "The cap inside the braces replaces the outer one, so peek uses 1.",
           "correct": false,
-          "feedback": "You thought a function sees only the variables declared inside it. A function can read variables from the scope around it.",
-          "misconception": "function-cannot-read-outer-variable"
+          "feedback": "You thought the new cap replaces the outer variable. It is a separate variable that exists only between its braces.",
+          "misconception": "inner-shadow-overwrites-outer"
         }
       ],
       "solution": {
         "expectedOutput": "14"
       },
-      "explanation": "The temporal dead zone lasts in time until the declaration line runs. peek is written above the let, but it is called after it, so cap is already 7.",
+      "explanation": "peek is written outside the braces, so it reads the outer cap. When it is called, line 2 has set that cap to 7, so the dead zone is over. The cap inside the braces is a separate variable. The call prints 14.",
       "hints": [
-        "Compare the order lines are written with the order they run.",
+        "Look at where peek is written and where it is called.",
         "The topic is the temporal dead zone of let.",
-        "Look at whether line 2 has run when line 3 calls peek."
+        "Check whether line 2 has run by the time line 5 calls peek."
       ],
       "reference": {
         "title": "let",
@@ -1514,7 +1513,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 10
+      "version": 11
     },
     {
       "id": "int.scope-and-hoisting.temporal-dead-zone.trace-01",

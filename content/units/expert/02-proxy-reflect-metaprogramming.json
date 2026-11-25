@@ -85,7 +85,7 @@
     },
     {
       "id": "protocol-hook-confusion",
-      "description": "Believes language hooks are ordinary method names or array-only features, not symbol-keyed methods that the language looks up."
+      "description": "Believes a protocol hook such as Symbol.iterator runs once when the object is created, and later uses read its stored result."
     },
     {
       "id": "assignment-always-overwrites",
@@ -98,6 +98,14 @@
     {
       "id": "spread-uses-up-object",
       "description": "Believes one spread or loop uses the object up, as if the object itself kept a position."
+    },
+    {
+      "id": "wrong-symbol-for-hook",
+      "description": "Believes any well-known symbol can serve as the hook of any protocol, such as Symbol.iterator for instanceof."
+    },
+    {
+      "id": "hook-written-as-instance-method",
+      "description": "Believes a class-level hook such as Symbol.hasInstance can be an instance method, without static."
     }
   ],
   "sources": [
@@ -1238,14 +1246,14 @@
         {
           "text": "static [Symbol.iterator](n) {",
           "correct": false,
-          "feedback": "Symbol.iterator is the key for iteration. instanceof looks for a different symbol, so the old behaviour stays and prints false.",
-          "misconception": "protocol-hook-confusion"
+          "feedback": "You thought any well-known symbol works as the hook. Symbol.iterator is the key for iteration, and instanceof looks for a different symbol, so the default check runs and prints false.",
+          "misconception": "wrong-symbol-for-hook"
         },
         {
           "text": "[Symbol.hasInstance](n) {",
           "correct": false,
-          "feedback": "Without static, the method sits on the instances, not on Even itself. instanceof asks Even, so it prints false.",
-          "misconception": "protocol-hook-confusion"
+          "feedback": "You thought the symbol key alone is enough. Without static, the method belongs to the instances, and instanceof asks Even itself.",
+          "misconception": "hook-written-as-instance-method"
         }
       ],
       "solution": {
@@ -1266,7 +1274,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.well-known-symbols.fill-01",
