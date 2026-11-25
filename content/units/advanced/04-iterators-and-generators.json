@@ -600,7 +600,7 @@
       },
       "explanation": "Call next() up to limit times and keep step.value only while done is false. Ignoring done adds undefined for short lists; stopping one call early or keeping the raw result objects gives the wrong data.",
       "hints": [
-        "Start with the iterator from items[Symbol.iterator]().",
+        "Look at the fifth test: the input is a string, yet the result is an array of characters.",
         "Each next() returns an object; only value belongs in the result.",
         "Check each result's done flag before keeping its value."
       ],
@@ -611,7 +611,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.iterators-and-generators.custom-iterables.predict-01",
@@ -986,8 +986,8 @@
       },
       "explanation": "The object needs [Symbol.iterator] and a next() that reports done once at passes to, and otherwise returns the current number and moves on. Spreading the object then collects every value.",
       "hints": [
-        "Give the object a [Symbol.iterator] method that returns the iterator.",
-        "next() returns { done, value }; value is the current number.",
+        "Look at the third test: from is greater than to, and the result is empty.",
+        "An object becomes iterable by having an iterator method; the iterator's next() reports each step as an object with value and done.",
         "Compare the current number with to to decide done, and read the value before moving on."
       ],
       "reference": {
@@ -997,7 +997,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.iterators-and-generators.generator-functions.predict-01",
@@ -1351,9 +1351,9 @@
       },
       "explanation": "A function* with a loop that steps two indexes at a time yields items[i] for each position. Spreading the generator collects the values. Yielding i, starting at 1 or using return gives wrong data.",
       "hints": [
-        "Write a function* inside the body and spread it at the end.",
-        "A generator hands out one value per yield, and a loop inside it can step through the indexes of items.",
-        "Pick the loop's start and step so only every second position is visited; its bound is the length of items."
+        "Look at the prompt and the first test: which positions of items appear in the result?",
+        "A generator hands out one value each time it reaches a yield.",
+        "Inside the generator, a loop over the indexes of items can pick every second one: choose its start and step."
       ],
       "reference": {
         "title": "Generator",
@@ -1362,7 +1362,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "adv.iterators-and-generators.lazy-sequences.predict-01",
@@ -1428,7 +1428,7 @@
       ],
       "format": "CONCEPT_MCQ",
       "difficulty": 4,
-      "prompt": "The tile generator logs a line before each yield and the program asks for one value. Which statement is true?",
+      "prompt": "The tile generator logs a line before each yield and the program asks for two values, one after the other. Which statement is true?",
       "code": [
         "function* tiles(n) {",
         "  while (true) {",
@@ -1437,11 +1437,12 @@
         "  }",
         "}",
         "const stack = tiles(1);",
+        "console.log(stack.next().value);",
         "console.log(stack.next().value);"
       ],
       "options": [
         {
-          "text": "Only one tile is made, because the generator runs just up to the next yield.",
+          "text": "Only two tiles are made, because each next() runs the body just up to the next yield and n keeps its value.",
           "correct": true,
           "feedback": "Right. Values are produced on request, so an endless generator costs nothing until you ask."
         },
@@ -1452,20 +1453,20 @@
           "misconception": "infinite-generator-hangs"
         },
         {
-          "text": "The generator makes a batch of tiles first, so cut 1, cut 2 and cut 3 print before the value.",
+          "text": "The generator makes a batch of tiles first, so cut 1, cut 2 and cut 3 print before the first value.",
           "correct": false,
           "feedback": "You thought the generator makes a batch ahead of time. Ask what triggers each run of the body.",
           "misconception": "generator-runs-ahead"
         }
       ],
       "solution": {
-        "expectedOutput": "cut 1\n1"
+        "expectedOutput": "cut 1\n1\ncut 2\n2"
       },
-      "explanation": "A generator is lazy: each next() runs the body only up to the next yield. Here one call prints cut 1 and hands out 1, then the generator waits. The endless loop never gets to run on its own.",
+      "explanation": "A generator is lazy: each next() runs the body only up to the next yield. The first call prints cut 1 and hands out 1; the second resumes with n at 2, prints cut 2 and hands out 2. The endless loop never runs on its own.",
       "hints": [
         "Look at where the generator pauses inside the loop.",
         "The topic is when a generator body runs.",
-        "Line 8 calls next() once, so the loop body cannot run three times."
+        "Lines 8 and 9 call next() twice in all; count how many times cut can print."
       ],
       "reference": {
         "title": "Iterators and generators",
@@ -1475,7 +1476,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.iterators-and-generators.lazy-sequences.parsons-01",
@@ -1703,8 +1704,8 @@
       },
       "explanation": "Create one generator and call next() on that same object count times, pushing .value each time. A new generator per call restarts at step; <= takes one too many; without .value you collect result objects.",
       "hints": [
-        "Define an endless generator, create it once, and loop count times.",
-        "Each next() continues the same generator; keep only its value.",
+        "Look at the prompt: how many values are taken, and with which call?",
+        "A generator hands out one value each time it is asked; its endless loop never runs on its own.",
         "Create the generator once, outside the loop that calls next()."
       ],
       "reference": {
@@ -1714,7 +1715,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     }
   ]
 }

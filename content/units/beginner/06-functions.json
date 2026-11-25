@@ -956,8 +956,8 @@
       "explanation": "The discount is price times percent divided by 100. The new price is the old price minus that amount.",
       "hints": [
         "Work out the discount for price 200 and percent 10.",
-        "Percent means parts per 100, so divide by 100.",
-        "Check your expression with price 80 and percent 100: it must give 0."
+        "Percent means parts per 100.",
+        "The amount taken off is a share of price, not of percent."
       ],
       "reference": {
         "title": "Functions: arguments and parameters",
@@ -966,7 +966,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.functions.return-value.predict-01",
@@ -1284,35 +1284,39 @@
         "  return window;",
         "  return aisle;",
         "}",
-        "console.log(pickSeat(\"12A\", \"12C\"));"
+        "function noteSeat(seat) {",
+        "  const note = seat + \"!\";",
+        "}",
+        "console.log(pickSeat(\"12A\", \"12C\"));",
+        "console.log(noteSeat(\"9F\"));"
       ],
       "options": [
         {
-          "text": "The function stops at the first return, so only window comes back.",
+          "text": "pickSeat stops at its first return, and noteSeat, which has no return, gives back undefined.",
           "correct": true,
-          "feedback": "Right. The first return ends the function."
+          "feedback": "Right. The first return ends pickSeat, and a function with no return gives back undefined."
         },
         {
-          "text": "Both values come back, one after the other.",
+          "text": "pickSeat stops at its first return, and noteSeat gives back the text its last line made.",
           "correct": false,
-          "feedback": "You thought a call can give back both values. Check on the card what return does besides giving a value back.",
-          "misconception": "code-after-return-runs"
+          "feedback": "You thought a function without return gives back its last value. Check on the card what a function without return gives back.",
+          "misconception": "no-return-last-value"
         },
         {
-          "text": "The last return wins, so aisle comes back.",
+          "text": "The last return in pickSeat wins, so aisle comes back, and noteSeat gives back undefined.",
           "correct": false,
           "feedback": "You thought a later return replaces an earlier one. Check on the card what return does to the function.",
           "misconception": "code-after-return-runs"
         }
       ],
       "solution": {
-        "expectedOutput": "12A"
+        "expectedOutput": "12A\nundefined"
       },
-      "explanation": "return ends the function at once and gives back one value. Line 2 returns window, so line 3 is never reached and the call gives 12A.",
+      "explanation": "return ends the function at once and gives back one value. Line 2 returns window, so line 3 is never reached. noteSeat has no return, so its call gives back undefined.",
       "hints": [
-        "Look at the two return lines.",
+        "Look at the two return lines and at the body of noteSeat.",
         "The topic is what a return statement does.",
-        "A single call of a function gives back a single value."
+        "In noteSeat, no line starts with return."
       ],
       "reference": {
         "title": "return statement",
@@ -1322,7 +1326,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "beg.functions.function-expressions.predict-01",

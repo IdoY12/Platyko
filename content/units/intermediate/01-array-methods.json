@@ -611,9 +611,9 @@
       },
       "explanation": "map applies the callback to every element and returns a new array, so returning amounts.map(...) gives the doubled amounts. The result must be returned, or the function gives back undefined.",
       "hints": [
-        "Which array method makes a new array from an old one, one element at a time?",
+        "Look at the tests: each output element depends on the input element at the same position, and the length stays the same.",
         "The callback must return the new value for each element.",
-        "Hand the doubling callback to the method from hint 1, and return what it gives back."
+        "The callback takes one amount and returns twice it."
       ],
       "reference": {
         "title": "Array.prototype.map()",
@@ -622,7 +622,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "puzzle:3"
       ]
@@ -997,9 +997,9 @@
       },
       "explanation": "filter keeps the even numbers: a number is even when its remainder after dividing by 2 is 0. map then builds a new array that holds half of each kept number.",
       "hints": [
-        "Two steps are needed: choose some elements, then change each one.",
-        "filter keeps the elements that pass a test, and map builds a new array from every element.",
-        "Decide which of filter and map must run first, and what test an even number passes."
+        "Look at the tests: some inputs are left out of the output, and the ones kept are changed.",
+        "filter keeps the elements for which a test gives a truthy value, and keeps them unchanged.",
+        "Start with the test an even number passes; then decide whether the halving belongs before or after the keeping."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -1008,7 +1008,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 6,
       "legacyKeys": [
         "puzzle:4"
       ]
@@ -1407,7 +1407,7 @@
       },
       "explanation": "reduce keeps one running value, the lowest seen so far. Each call returns the smaller of the running value and the current element. A starting value of 0 would beat every positive price, so none is given.",
       "hints": [
-        "Which method turns a whole array into one value?",
+        "Look at the tests: many numbers go in and one comes out, and one array has a single item.",
         "A reduce callback gets the running result and the current element, and returns the next running result.",
         "Do not give reduce a starting value that could already be smaller than every price."
       ],
@@ -1418,7 +1418,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "puzzle:9"
       ]
@@ -1777,8 +1777,8 @@
       },
       "explanation": "find returns the first element above 10, or undefined when none passes. The function turns undefined into -1. The test must be strictly greater than 10, so a talk of exactly 10 minutes does not count.",
       "hints": [
-        "Which method returns the first element that passes a test?",
-        "find gives undefined when nothing passes, so check for that.",
+        "Look at the test with 10, 10, 11: which number is returned, and why not an earlier one?",
+        "Finding the first element that passes a test is a built-in job, and it reports no match with a special value.",
         "After find, test its result against the no-match value before returning it."
       ],
       "reference": {
@@ -1788,7 +1788,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "puzzle:18"
       ]

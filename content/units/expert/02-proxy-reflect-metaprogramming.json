@@ -542,7 +542,7 @@
       },
       "explanation": "The set trap runs for every write through the proxy, so it can record the key. It must also store the value in the target and return true, or the data would be lost.",
       "hints": [
-        "Create the log before the proxy.",
+        "Look at the third test: 'rye' is written twice and appears twice in the keys.",
         "Only writes made through the proxy reach its set trap.",
         "The trap runs for each write: decide what it must do with k and v, and what it must return."
       ],
@@ -553,7 +553,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.reflect-api.predict-01",
@@ -1078,9 +1078,9 @@
       },
       "explanation": "defineProperty defaults writable to false, so leaving it out makes the property read-only and Reflect.set reports false. enumerable must be set to true explicitly, or Object.keys would skip the key.",
       "hints": [
-        "Use defineProperty on an empty object, not plain assignment.",
-        "Flags you omit default to false in defineProperty.",
-        "Decide which flags must differ from the default false, and leave the rest out."
+        "Look at the three results the prompt asks for: the key must show in Object.keys, yet setting it must fail.",
+        "Every property has flags, and plain assignment turns them all on; a read-only property needs at least one off.",
+        "One step: the property needs a value and one flag turned on; every other flag stays off."
       ],
       "reference": {
         "title": "Object.defineProperty()",
@@ -1089,7 +1089,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.well-known-symbols.predict-01",

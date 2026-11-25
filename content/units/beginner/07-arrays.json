@@ -530,7 +530,7 @@
         "number-values"
       ],
       "format": "CONCEPT_MCQ",
-      "difficulty": 2,
+      "difficulty": 1,
       "prompt": "Which statement about this code is true?",
       "code": [
         "const seats = [\"A\", \"B\", \"C\", \"D\"];",
@@ -573,7 +573,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.arrays.length.predict-01",
@@ -916,9 +916,9 @@
       },
       "explanation": "The last index is the length minus 1, so arr[arr.length - 1] works for any non-empty array. arr[arr.length] reads past the end.",
       "hints": [
-        "The last item has the highest index.",
+        "Look at the tests: the arrays have different lengths, so the position of the last item changes.",
         "The length property counts the items, and indexes start at 0.",
-        "Check your expression on an array with one item: it must still return that item."
+        "The last index is one less than the count of items."
       ],
       "reference": {
         "title": "Array: length",
@@ -927,7 +927,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "puzzle:0"
       ]

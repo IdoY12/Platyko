@@ -644,7 +644,7 @@
       },
       "explanation": "Declare the result variable before the loop so it outlives each pass, and assign to it inside the if. Declared inside the loop body, it would not exist at the return statement.",
       "hints": [
-        "Where must the variable that holds the answer be declared so the return statement can still see it?",
+        "Look at the test with an empty prices array: what must be returned, and where does that value come from?",
         "A let inside the loop body ends at the closing brace of that body.",
         "Think about which value the variable must hold if no price passes the check."
       ],
@@ -655,7 +655,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.predict-01",
@@ -1011,7 +1011,7 @@
       "hints": [
         "Which lines declare label, and which line reads it?",
         "A var inside braces still belongs to the whole function.",
-        "Declare label in each branch, then return it after both."
+        "The return line sits outside both branches, so it must still find label there."
       ],
       "reference": {
         "title": "var",
@@ -1020,7 +1020,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.scope-and-hoisting.hoisting.predict-01",

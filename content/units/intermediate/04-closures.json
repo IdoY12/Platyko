@@ -624,7 +624,7 @@
       },
       "explanation": "The variable previous must live outside the callback so it survives from one call to the next. The callback compares each word with it, then stores the current word for the next call.",
       "hints": [
-        "The callback needs to remember something between calls.",
+        "Look at the first test: what must each word be compared with?",
         "A closure lets a function keep using a variable from outside it between calls.",
         "Decide when the remembered word must be updated so the next call compares with the right word."
       ],
@@ -635,7 +635,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.closures.closure-private-state.predict-01",
@@ -1049,7 +1049,7 @@
       },
       "explanation": "count must be declared outside nextId so that every call continues from the previous one. nextId raises it first, then builds the label, so the first label ends in 1.",
       "hints": [
-        "Where should the counter live so each call continues from the last?",
+        "Look at the labels in the example: which part changes between them, and which part stays?",
         "A closure keeps a variable private to the function that created it.",
         "Decide which function creates the counter, and check what the label needs from the counter each time it is built."
       ],
@@ -1060,7 +1060,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.closures.closure-in-loops.predict-01",
@@ -1452,8 +1452,8 @@
       },
       "explanation": "let in the loop header gives every function its own i. With var all functions would read one shared i after the loop. The loop must include i equal to count.",
       "hints": [
-        "Which loop keyword gives each pass its own variable?",
-        "Push a function that uses the loop variable, then call them after the loop.",
+        "Look at the prompt: the functions are created inside the loop but called after it has finished.",
+        "Each function must keep the i of its own pass, not the i left when the loop ends.",
         "Start i at 1, and check that the last pass still runs when i equals count."
       ],
       "reference": {
@@ -1463,7 +1463,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.closures.closure-factories.predict-01",
@@ -1823,7 +1823,7 @@
       },
       "explanation": "The factory call returns a function that remembers the markup and takes one cost. Passing that returned function to map applies it to every cost. Passing the factory itself would make functions instead of numbers.",
       "hints": [
-        "Which function should map receive: the factory or what it returns?",
+        "Look at the prompt: the markup is the same for every cost, while the cost changes.",
         "A factory is a function that returns another function, which remembers the factory's argument.",
         "Decide what the factory takes and what the function it returns takes."
       ],
@@ -1834,7 +1834,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     }
   ]
 }

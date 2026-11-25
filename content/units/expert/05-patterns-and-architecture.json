@@ -55,10 +55,6 @@
       "description": "Believes removing one listener empties the whole list of listeners."
     },
     {
-      "id": "set-runs-callbacks-once",
-      "description": "Believes a Set limits how often its stored functions can be called."
-    },
-    {
       "id": "composition-needs-hierarchy",
       "description": "Believes combining several abilities in one object needs a class hierarchy with extends."
     },
@@ -326,10 +322,10 @@
           "misconception": "unsubscribe-clears-all"
         },
         {
-          "text": "A Set calls each stored function only once, so the second send reaches only one listener.",
+          "text": "A send calls only the newest function in the Set, so the second send reaches only one listener.",
           "correct": false,
-          "feedback": "twice runs on both sends, so a Set does not limit calls. forEach calls every stored function on every send.",
-          "misconception": "set-runs-callbacks-once"
+          "feedback": "You thought a send calls just one stored function. forEach calls every function in the Set, and the first send printed both a and aa.",
+          "misconception": "only-one-function-runs"
         },
         {
           "text": "on returns a function that deletes only this listener from the Set, so later sends skip show but still reach twice.",
@@ -353,7 +349,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "exp.patterns-and-architecture.observer-pattern.fix-01",
@@ -539,7 +535,7 @@
       },
       "explanation": "Keep a Set of subscribers. An on adds a name, an off deletes only that name, and a pub records the message with every name in the Set at that moment. The Set also ignores a second subscription by the same name.",
       "hints": [
-        "You need a collection of the names that are listening right now.",
+        "Look at the third test: 'ann' subscribes twice and appears once.",
         "Subscribing and unsubscribing change the collection; publishing only reads it.",
         "Split each command at the colon, then decide from the first part whether to change the collection or read it."
       ],
@@ -550,7 +546,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.patterns-and-architecture.strategy-and-composition.predict-01",
@@ -1072,7 +1068,7 @@
       },
       "explanation": "Remember every key you have already built in a Map or Set. If the key is stored, the instance exists and the answer is same; otherwise store it and answer new. Comparing only with the previous key forgets older ones.",
       "hints": [
-        "You need a memory of every key that has been requested so far.",
+        "Look at the fourth test: 'oak' answers 'new' once and 'same' every time after, even with 'pine' between.",
         "A cached factory builds on a miss and reuses on a hit.",
         "For each key, ask the memory first, then decide whether to record it."
       ],
@@ -1083,7 +1079,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.patterns-and-architecture.dependency-inversion.predict-01",

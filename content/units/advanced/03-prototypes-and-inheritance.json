@@ -621,8 +621,8 @@
       },
       "explanation": "Build item from a class whose prototype holds the default, then copy the overrides onto item. hasOwnProperty finds own names. The in operator also sees inherited names, such as color or the built-in toString.",
       "hints": [
-        "An own property sits on the object itself, not further up the chain.",
-        "Test own names first, then use a test that includes the chain.",
+        "Look at the second and third tests: color is not in overrides, yet the answer is not 'missing'.",
+        "Where a property lives, on the object itself or further up its prototype chain, is what the three answers tell apart.",
         "Order matters: an own property also passes the in test."
       ],
       "reference": {
@@ -632,7 +632,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.prototypes-and-inheritance.constructor-functions.predict-01",
@@ -986,9 +986,9 @@
       },
       "explanation": "The constructor stores s on this. shout goes on Tag.prototype so every Tag shares it. toUpperCase and the added ! build the result, and the loop collects one result per name.",
       "hints": [
-        "Both the stored data and the method have to be reachable from each new Tag.",
-        "Data goes on this inside the constructor. The shared method goes on the prototype.",
-        "Check that a new Tag can reach shout through its prototype and still knows its own s."
+        "Look at the prompt: shout() belongs to Tag, not to each name, and it needs s.",
+        "new builds an object linked to the function's prototype property, and this inside the function is that object.",
+        "One step: the constructor keeps its argument on the new object, so a method found through the prototype can read it with this."
       ],
       "reference": {
         "title": "new operator",
@@ -997,7 +997,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.prototypes-and-inheritance.object-create-and-delegation.predict-01",
@@ -1304,8 +1304,8 @@
       },
       "explanation": "pet delegates to animal and holds its own name and legs. Calling pet.move() runs the shared method with this set to pet, so it reads those two fields.",
       "hints": [
-        "The method must run with your own object as this.",
-        "Create the object with Object.create(animal), then give it the two fields.",
+        "Look at the prompt: which object must move() be called on?",
+        "Delegation: a method found on the prototype runs with this set to the object left of the dot.",
         "Both fields of species must end up on your own object, not on animal."
       ],
       "reference": {
@@ -1315,7 +1315,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.prototypes-and-inheritance.class-as-prototype-sugar.predict-01",

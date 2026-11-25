@@ -105,6 +105,10 @@
     {
       "id": "return-or-timer-waits",
       "description": "Believes returning the async call, or scheduling it with a timer, makes the lines after it wait for it."
+    },
+    {
+      "id": "timer-runs-between-resumptions",
+      "description": "Believes a timer callback runs between the resumptions of two awaiting calls, so it sees only the first write."
     }
   ],
   "sources": [
@@ -535,8 +539,8 @@
       },
       "explanation": "Start each page at i and step by n. slice(i, i + n) excludes its end, so it takes n items and stops safely at the end of the list. The loop must stop when i reaches the length.",
       "hints": [
-        "Think of one page per step of the loop.",
-        "slice excludes its end index and tolerates an end past the array.",
+        "Look at the first test: five items, n of 2, and the last array holds one.",
+        "The last group may not have room for n items, and it must not read past the end of the list.",
         "One index that moves forward by a fixed amount can drive the whole loop; decide the step and when it stops."
       ],
       "reference": {
@@ -546,7 +550,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.debugging.mutation-bugs.predict-01",
@@ -878,10 +882,10 @@
           "misconception": "await-serializes-calls"
         },
         {
-          "text": "await makes each call finish before the next starts, so the stock should reach 3 but a bug skips one.",
+          "text": "The timer runs between the two resumptions, so show prints the stock after only one sale.",
           "correct": false,
-          "feedback": "You thought await makes each call finish before the next starts. Nothing here waits for the first call; the second sell() starts while the first one is paused.",
-          "misconception": "await-serializes-calls"
+          "feedback": "You thought the timer callback gets in between the two calls resuming. A timer waits until everything queued ahead of it has run, so ask what is queued ahead of it.",
+          "misconception": "timer-runs-between-resumptions"
         }
       ],
       "solution": {
@@ -900,7 +904,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "exp.debugging.async-ordering-bugs.fix-01",
@@ -1145,7 +1149,7 @@
       "hints": [
         "Test one job with three steps, then two jobs with different step counts.",
         "Each turn gives one job one step, and then that job waits behind the others.",
-        "Keep the jobs in a line and take them from the front. A loop that runs while jobs remain can handle one step per turn; decide where a job goes after its step."
+        "One step: after a job takes its turn, decide whether it still has steps left and, if so, where it waits."
       ],
       "reference": {
         "title": "await",
@@ -1154,7 +1158,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "exp.debugging.reading-a-stack-of-calls.predict-01",

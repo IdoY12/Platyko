@@ -569,9 +569,9 @@
       },
       "explanation": "Read the current count with get, fall back to 0 for a new key, and write back one more with set. Spreading the Map gives its entries in insertion order. A Map keeps 1 and \"1\" apart.",
       "hints": [
-        "Keep one Map and update it inside a loop over items.",
-        "get returns undefined for a key that is not stored yet, so give it a starting number.",
-        "For each item, write back a count one higher than the stored one; then turn the Map into an array of pairs."
+        "Look at the third test: 1 and \"1\" are counted apart, and the order follows first appearance.",
+        "A Map keeps each key as it is and remembers insertion order, so it can hold one count per distinct value.",
+        "One step: for a single item, find what is stored for it so far, which is nothing the first time, and store the new count under the same key."
       ],
       "reference": {
         "title": "Map",
@@ -580,7 +580,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.map-set-weakmap-symbol.set-collection.predict-01",
@@ -926,9 +926,9 @@
       },
       "explanation": "Put b in a Set so has answers fast, then drop repeats from a with a second Set and keep the items found in the first. Spreading keeps the order of a.",
       "hints": [
-        "Build a Set from one array and loop over the other.",
-        "has tells you whether a value is in a Set, and add ignores repeats.",
-        "Remove repeats from a with one Set, then keep what the Set made from b holds."
+        "Look at the first test: 2 appears twice in a and once in the result.",
+        "A Set holds each value once and can be asked whether it holds a value.",
+        "One step: test a value of a against a Set built from b, rather than searching b again each time."
       ],
       "reference": {
         "title": "Set.prototype.add()",
@@ -937,7 +937,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.map-set-weakmap-symbol.weak-collections.predict-01",
@@ -1231,8 +1231,8 @@
       },
       "explanation": "Try to store the value in a fresh WeakMap. If set throws, the value cannot be a key, as with a string, a number or null. null looks like an object under typeof but is rejected.",
       "hints": [
-        "Let the WeakMap decide: try to use the value as a key.",
-        "set throws a TypeError for a value that cannot be a key, such as a string, a number or null.",
+        "Look at the tests: objects and arrays give true; a string, a number and null give false.",
+        "A WeakMap rejects some values as keys, and setting one of those throws instead of returning.",
         "Put the set call inside try and decide what each block returns."
       ],
       "reference": {
@@ -1242,7 +1242,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "adv.map-set-weakmap-symbol.symbol-keys.predict-01",
@@ -1562,9 +1562,9 @@
       },
       "explanation": "Every Symbol(\"note\") call is a new key, so each text gets its own property, even equal texts. Object.keys ignores symbol keys, so the symbols are read with getOwnPropertySymbols.",
       "hints": [
-        "Create a fresh symbol inside the loop, once per text.",
+        "Look at the third test: two equal texts still give 2.",
         "Separate Symbol calls give separate keys, so nothing is overwritten.",
-        "Each text goes under its own freshly created symbol; read the symbols back with the function the prompt names."
+        "One step: inside the loop, make a new symbol on every turn and use it as that text's key."
       ],
       "reference": {
         "title": "Object.getOwnPropertySymbols()",
@@ -1573,7 +1573,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     }
   ]
 }

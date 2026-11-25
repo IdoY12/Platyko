@@ -806,13 +806,13 @@
         {
           "text": "  return { count, bag };",
           "correct": false,
-          "feedback": "This exports the data but still not ids, so ids is undefined and the call fails.",
+          "feedback": "You thought handing out the array lets outside code read the list. Compare the names line 7 asks for with the names line 5 returns.",
           "misconception": "unexported-accessible"
         },
         {
           "text": "  return { ids };",
           "correct": false,
-          "feedback": "This exports ids but now count is missing, so the first call fails.",
+          "feedback": "You thought count stays reachable although line 5 no longer returns it. The first call, on line 8, uses it.",
           "misconception": "unexported-accessible"
         }
       ],
@@ -824,7 +824,7 @@
       "hints": [
         "Compare the names taken on line 7 with the object returned on line 5.",
         "An importer can only take what the module exported.",
-        "Line 5 returns one name; line 7 asks for two."
+        "Line 5 already returns the name that line 8 calls first."
       ],
       "reference": {
         "title": "export",
@@ -834,7 +834,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "adv.modules.exports-and-imports.write-01",
@@ -1728,7 +1728,7 @@
       "hints": [
         "Test a module that is missing from deps and a one-way chain.",
         "Two modules that import each other each have the other in their own list.",
-        "For each import, look up the imported module's list and see whether it points back."
+        "One step: for a single import from one module to another, decide whether the imported module's own list contains the first; a module missing from deps has no list."
       ],
       "reference": {
         "title": "JavaScript modules",
@@ -1737,7 +1737,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     }
   ]
 }

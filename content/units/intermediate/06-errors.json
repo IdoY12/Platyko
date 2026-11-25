@@ -646,7 +646,7 @@
       "hints": [
         "What happens when item.name is missing?",
         "A failure while reading can be turned into an ordinary result by code written for that case.",
-        "Run {} and null through your code: each must give 0 without stopping with an error."
+        "Put only the risky read in the first block; the second block handles the failure."
       ],
       "reference": {
         "title": "try...catch",
@@ -655,7 +655,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.error-types.predict-01",
@@ -1054,7 +1054,7 @@
       "hints": [
         "Which inputs make the read fail?",
         "The caught error is an object that carries its own name.",
-        "Run {size: 'abc'} and {}: the first must return a value, and the second must return the name the error itself carries."
+        "The catch block receives the error as a parameter you can read."
       ],
       "reference": {
         "title": "Error",
@@ -1063,7 +1063,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.errors.finally-block.predict-01",
@@ -1473,7 +1473,7 @@
       "hints": [
         "Which text is added on every path?",
         "A throw skips every line after it in the same try block.",
-        "Check what each path through the function must add to the text."
+        "The line that adds the last piece belongs in the block that runs on both paths."
       ],
       "reference": {
         "title": "try...catch",
@@ -1482,7 +1482,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.errors.custom-errors.predict-01",

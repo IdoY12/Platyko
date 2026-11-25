@@ -661,9 +661,9 @@
       },
       "explanation": "forEach calls the callback once per element, so the callback adds the matching delays to a list that lives outside it. Pass remember without parentheses, and compare with > 5, not >= 5.",
       "hints": [
-        "The list must exist outside the callback so every call can reach it.",
+        "Look at the test [3, 8, 5, 12]: which of its values must end up in the list?",
         "forEach takes a function and calls it for each element.",
-        "Run [3, 8, 5, 12] through your code: 5 must not appear, and both 8 and 12 must still be in the list at the end."
+        "The callback adds a delay to the list only after comparing it with 5."
       ],
       "reference": {
         "title": "Array.prototype.forEach()",
@@ -672,7 +672,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.async-basics.promise-basics.predict-01",
@@ -1088,9 +1088,9 @@
       },
       "explanation": "A then handler hands its returned value to the next link, so the finished list must be returned, not just built. Each stock is checked strictly below 3, so a stock of exactly 3 is still ok, and the input order is kept.",
       "hints": [
-        "The next link receives only what the function returns.",
-        "Go through the items one at a time and build a list of labels.",
-        "Test ink 2, pens 3 and glue 0: check the label of the boundary value 3 and the order of the result."
+        "Look at the first test: the output has one label per item, in the same order.",
+        "A then handler is a plain function; what it returns is the value the next link receives.",
+        "The test is left < 3, so a left of exactly 3 gets the other label."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -1099,7 +1099,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.async-basics.async-await.predict-01",
@@ -1535,9 +1535,9 @@
       },
       "explanation": "After await, bookings is an ordinary array, so you loop over it directly. For each booking, subtract used from nights, add the result to one running total, and add nothing when the result is below zero.",
       "hints": [
-        "bookings is a plain array of plain objects.",
-        "Loop over the bookings and keep a running total.",
-        "Check the direction of the subtraction and what a booking with more used than nights adds."
+        "Look at the third booking in the first test: nights 3, used 5.",
+        "Each booking adds one amount to a single overall total.",
+        "For one booking, nights minus used can go below zero, and then it must add nothing."
       ],
       "reference": {
         "title": "await",
@@ -1546,7 +1546,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.async-basics.async-error-handling.predict-01",
@@ -1945,7 +1945,7 @@
       "hints": [
         "Look at what each reason holds: an object with a code.",
         "A catch handler is a plain function of the rejection value; it can branch and return like any function.",
-        "Test {code: 'timeout'} and {code: 'full'}: the two results must differ, and the second must include its code."
+        "Each result depends on the code of that one reason, and the stop text includes the code itself."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -1954,7 +1954,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     }
   ]
 }

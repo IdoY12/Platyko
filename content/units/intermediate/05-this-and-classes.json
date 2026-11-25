@@ -644,7 +644,7 @@
       "hints": [
         "Which object will hold price, qty and the method?",
         "Inside the method, properties are read with this.",
-        "Test (4, 3): the object must hold price and qty before total() reads them, and the result must combine them as the prompt says."
+        "Call total() on the object you built, so that this is that object."
       ],
       "reference": {
         "title": "this",
@@ -653,7 +653,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.predict-01",
@@ -1031,9 +1031,9 @@
       },
       "explanation": "call runs weigh once with parcel as this, so this.kg and this.packing read the parcel's properties. Without call, this would not be parcel.",
       "hints": [
-        "Which method runs a function with a chosen this?",
+        "Look at the prompt: what does weigh read from this?",
         "call takes the object to use as this as its first argument.",
-        "Test (10, 2): when weigh runs, this must hold both values as properties."
+        "The object you pass to call needs properties with exactly those names, holding the parameter values."
       ],
       "reference": {
         "title": "Function.prototype.call()",
@@ -1042,7 +1042,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.this-and-classes.class-basics.predict-01",
@@ -1455,7 +1455,7 @@
       "hints": [
         "Look at where the starting level comes in: the class constructor must receive start.",
         "An object keeps its field values between method calls.",
-        "Test (5, [1, 2]): every amount must reach the level, and each one must build on the level left by the one before."
+        "Each pour changes the level the object already holds, rather than starting from start again."
       ],
       "reference": {
         "title": "Classes",
@@ -1464,7 +1464,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.this-and-classes.class-inheritance.predict-01",

@@ -543,8 +543,8 @@
       },
       "explanation": "Count one step per pair, with the inner index starting after the outer one. Return the running count the moment a pair matches, after counting it.",
       "hints": [
-        "Each pair is one step of the inner loop.",
-        "Start the inner index after the outer index so no pair repeats.",
+        "Look at the third test: list the pairs in the visiting order the prompt describes and mark the one that matches.",
+        "Each visited pair is one unit of work, and visiting every pair of a list takes a loop inside a loop.",
         "Decide where the counter changes relative to the test, and where the function can return early."
       ],
       "reference": {
@@ -554,7 +554,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.code-analysis.refactoring-equivalence.predict-01",
@@ -606,7 +606,7 @@
       "hints": [
         "Look at which class each object in the array comes from.",
         "A subclass setter overrides the parent's only for its own objects.",
-        "Check which setter runs for each object in the array."
+        "Ask whether the Bin setter can change what the first object in the list stores."
       ],
       "reference": {
         "title": "setter",
@@ -615,7 +615,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8,
+      "version": 9,
       "legacyKeys": [
         "exercise:SENIOR:7"
       ]

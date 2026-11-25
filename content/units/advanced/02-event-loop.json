@@ -597,9 +597,9 @@
       },
       "explanation": "The depth rises on each call and falls on each return. Track the largest value seen after every change, not the final depth or the number of calls.",
       "hints": [
-        "Keep a running depth and update it for every event.",
-        "The answer is the highest value the running depth reaches.",
-        "Update the highest value right after the depth changes, inside the loop."
+        "Compare the third and fourth tests: both have two calls, but the answers differ.",
+        "The stack grows with each call and shrinks with each return, so its size changes over time.",
+        "One step: after each event, decide whether the current size beats the best size remembered so far."
       ],
       "reference": {
         "title": "Math.max()",
@@ -608,7 +608,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 2
     },
     {
       "id": "adv.event-loop.macrotask-queue.predict-01",
@@ -946,7 +946,7 @@
       },
       "explanation": "The queue orders timers by delay, and the sort is stable, so equal delays keep the order given. Copy the list, sort by delay ascending, then map to the names.",
       "hints": [
-        "Think about which value decides who goes first.",
+        "Look at the fourth test: x and y have the same delay, and z has the largest.",
         "A timer with a smaller delay fires first, and timers with equal delays keep the order they were given in.",
         "The comparison subtracts one delay from the other. Which way round gives smallest first?"
       ],
@@ -957,7 +957,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.event-loop.microtask-queue.predict-01",
@@ -1311,7 +1311,7 @@
       "hints": [
         "Think about what 'sync', 'micro' and 'macro' mean for when a task runs.",
         "Plain code, promise handlers and timer callbacks each reach the event loop at a different moment.",
-        "Build one list of names per kind, then join the lists in the order the event loop runs them."
+        "One step: pick out the names of one kind, keeping the given order; the same step serves each kind."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -1320,7 +1320,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.event-loop.await-scheduling.predict-01",
@@ -1684,9 +1684,9 @@
       },
       "explanation": "Code before the first await runs at once, then the caller carries on, and the rest of the function resumes later. Find the pause with indexOf, then join the steps before it, the caller's steps and the steps after it.",
       "hints": [
-        "Find where the 'await' sits in fn.",
+        "Compare the first two tests: the same lines of fn, with and without 'await', and see where the caller's lines land.",
         "await pauses only its own function, so the caller's lines get to run in the meantime.",
-        "indexOf gives -1 when there is no pause; check what slice does with that."
+        "One step: split fn into the lines before the pause and the lines after it; an fn with no pause has nothing to split."
       ],
       "reference": {
         "title": "await",
@@ -1695,7 +1695,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     }
   ]
 }

@@ -479,19 +479,20 @@
       ],
       "format": "CONCEPT_MCQ",
       "difficulty": 2,
-      "prompt": "Which statement explains the two lines this program prints?",
+      "prompt": "Which statement explains the three lines this program prints?",
       "code": [
         "console.log(7 === 7);",
-        "console.log(7 === '7');"
+        "console.log(7 === '7');",
+        "console.log('Tea' === 'tea');"
       ],
       "options": [
         {
-          "text": "=== gives true only when the value and the type are both the same.",
+          "text": "=== gives true only when the value and the type both match, and texts must match in every character.",
           "correct": true,
-          "feedback": "Right. 7 and 7 have the same type and value. 7 and '7' differ in type."
+          "feedback": "Right. 7 and 7 match. 7 and '7' differ in type. 'Tea' and 'tea' differ in the first character."
         },
         {
-          "text": "=== compares only what is written, so both lines print true.",
+          "text": "=== compares only what is written, so line 2 prints true.",
           "correct": false,
           "feedback": "You thought === looks only at what is written. Check whether the two sides of line 2 are the same kind of value.",
           "misconception": "strict-ignores-type"
@@ -504,11 +505,11 @@
         }
       ],
       "solution": {
-        "expectedOutput": "true\nfalse"
+        "expectedOutput": "true\nfalse\nfalse"
       },
-      "explanation": "A number and a text are different types, even when they show the same digit. === checks value and type together, so 7 === '7' is false.",
+      "explanation": "=== checks value and type together, so 7 === '7' is false. Texts match only when every character matches, capitals included, so 'Tea' === 'tea' is false too.",
       "hints": [
-        "Compare what the second line has on each side.",
+        "Look at the two sides of each comparison, one line at a time.",
         "The topic is how === compares two values.",
         "Compare the two sides of line 2: are they the same kind of value?"
       ],
@@ -520,7 +521,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:JUNIOR:10"
       ]
@@ -1548,7 +1549,7 @@
       "hints": [
         "Look at the prompt: which values must give 'guest', and what must every other value give?",
         "The card has two signs that give back one of their operands instead of true or false.",
-        "Test your expression with username set to '' and to 'Mo', and check which value comes back each time."
+        "Put username on one side and the fallback text on the other, and decide which sign keeps its left side when that side is truthy."
       ],
       "reference": {
         "title": "Logical OR (||)",
@@ -1557,7 +1558,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     }
   ]
 }

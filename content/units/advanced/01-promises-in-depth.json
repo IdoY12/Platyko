@@ -573,9 +573,9 @@
       },
       "explanation": "A then handler hands the next link only what it returns, so the delayed trip must be returned. Add 10 first, then cap the result at 60 with Math.min.",
       "hints": [
-        "The next link receives only the returned value.",
-        "Return an object with the same stop and a changed minutes value.",
-        "Compute minutes plus 10, then limit it to 60 before building the object."
+        "Compare the first test's input with its expected output: which parts changed and which stayed?",
+        "The next link gets only what you return, so the result must be a new object, not the trip you were given.",
+        "One step: the new minutes value must stop at 60 even when adding 10 goes past it; the second test shows it."
       ],
       "reference": {
         "title": "Math.min()",
@@ -584,7 +584,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.promises-in-depth.promise-combinators.predict-01",
@@ -900,9 +900,9 @@
       },
       "explanation": "Keep only the entries whose status is fulfilled, then read each one's value. Filtering on value itself would drop a fulfilled value such as 0, so test the status.",
       "hints": [
-        "Each entry has a status you can test.",
-        "Filter the entries first, then map them to their values.",
-        "Look at the property that tells a fulfilled entry from a rejected one."
+        "Look at the first test: compare the entries given with the values returned.",
+        "allSettled gives one entry per input, each describing how its promise ended.",
+        "One step: decide for a single entry whether it counts, by comparing its status with a text."
       ],
       "reference": {
         "title": "Promise.allSettled()",
@@ -911,7 +911,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 4
     },
     {
       "id": "adv.promises-in-depth.promise-rejection-flow.predict-01",
@@ -1229,8 +1229,8 @@
       },
       "explanation": "What a catch handler returns becomes the value of the fulfilled chain, so return in both cases. Compare the code strictly with busy, so Busy and an empty code both skip.",
       "hints": [
-        "Both outcomes must return text.",
-        "Use an if on failure.code, and return in each outcome.",
+        "Look at the third test: which of the two outcomes does the code 'Busy' get?",
+        "A catch handler's return value is what the chain continues with, so every path must end in a return.",
         "Both outcomes build text from failure.item; only the ending differs."
       ],
       "reference": {
@@ -1240,7 +1240,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.promises-in-depth.promise-construction.predict-01",
@@ -1613,8 +1613,8 @@
       },
       "explanation": "A wrapper rejects when the callback reports an error and fulfills with the data otherwise. For each pair, test the error against null, not the data: a data value such as 0 is still a success.",
       "hints": [
-        "Decide each outcome from the error first.",
-        "Go through the pairs in order and compare each error with null.",
+        "Look at the pair [null, 0] in the first test and the object expected for it.",
+        "A callback-style pair holds an error slot and a data slot; whether the result is a success or a failure follows from one of them.",
         "Only the error is tested; data is never tested."
       ],
       "reference": {
@@ -1624,7 +1624,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     }
   ]
 }

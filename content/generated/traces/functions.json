@@ -1761,14 +1761,19 @@
     "  return window;",
     "  return aisle;",
     "}",
-    "console.log(pickSeat(\"12A\", \"12C\"));"
+    "function noteSeat(seat) {",
+    "  const note = seat + \"!\";",
+    "}",
+    "console.log(pickSeat(\"12A\", \"12C\"));",
+    "console.log(noteSeat(\"9F\"));"
    ],
    "output": [
-    "12A"
+    "12A",
+    "undefined"
    ],
    "steps": [
     {
-     "line": 5,
+     "line": 8,
      "variables": [],
      "outputCount": 0,
      "callStack": [
@@ -1800,9 +1805,36 @@
      "microtasks": []
     },
     {
-     "line": 0,
+     "line": 9,
      "variables": [],
      "outputCount": 1,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 6,
+     "variables": [
+      {
+       "name": "seat",
+       "scope": "noteSeat",
+       "value": "'9F'"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [
+      "global",
+      "noteSeat"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 0,
+     "variables": [],
+     "outputCount": 2,
      "callStack": [],
      "microtasks": [],
      "macrotasks": []

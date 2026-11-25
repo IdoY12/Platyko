@@ -586,7 +586,7 @@
       },
       "explanation": "A request is a miss only the first time its id appears. Keep a set of ids already stored; count an id when it is not in the set, then add it.",
       "hints": [
-        "Think about what must be remembered between requests.",
+        "Look at the fourth test: ids 1 and 2 are each asked twice.",
         "A miss is the first time an id is asked for.",
         "Decide when a request counts as new, using something that remembers earlier ids."
       ],
@@ -597,7 +597,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.performance-and-memory.debounce-and-throttle.predict-01",
@@ -969,8 +969,8 @@
       },
       "explanation": "Remember the time of the last call that ran, not the last call. A call runs when it is first or when the gap since that run is at least gap, and only then does the remembered time change.",
       "hints": [
-        "Decide what must be remembered between calls.",
-        "Update the remembered time only when a call actually runs.",
+        "Look at the third test: 180 is dropped even though 100 or more has passed since the first run.",
+        "A throttle spaces its runs by an interval, and the calls in between are dropped.",
         "Choose a starting value for the remembered time so that the first call always passes the test."
       ],
       "reference": {
@@ -980,7 +980,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.performance-and-memory.memory-leaks.predict-01",
@@ -1390,7 +1390,7 @@
       },
       "explanation": "A timer that was stopped no longer runs. Keep the names of running timers: add on start, remove that exact name on stop, and return what is left in order of when each current run started.",
       "hints": [
-        "Decide what to keep while reading the events.",
+        "Look at the last test: 'a' starts again after it stopped and ends up last.",
         "A stop must remove the timer it names, not just any timer.",
         "Think of a collection that ignores a repeated add and remembers the order things were added."
       ],
@@ -1401,7 +1401,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.predict-01",
@@ -1749,8 +1749,8 @@
       },
       "explanation": "Each item is compared with the items after it only: n - 1, then n - 2, and so on. Count the inner body runs with a nested loop that starts at i + 1.",
       "hints": [
-        "Count how many items come after the item at position i.",
-        "The inner loop should not look backwards or at the item itself.",
+        "Compare the second, third and fifth tests: lists of one, three and two items give 0, 3 and 1 comparisons.",
+        "A loop inside a loop runs its whole inner loop on every outer pass, so the count depends on how long each inner pass is.",
         "Look at where the inner index begins: items already compared must not be visited again."
       ],
       "reference": {
@@ -1760,7 +1760,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     }
   ]
 }

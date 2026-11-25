@@ -602,9 +602,9 @@
       },
       "explanation": "Destructuring item gives name, price and qty as variables, and the default 1 is used only when qty is missing. The line total is price * qty, and a template literal joins it to the name. A qty of 0 stays 0.",
       "hints": [
-        "Pull the properties out of item first.",
-        "An object pattern lists the property names between curly braces, and = gives a value for a missing property.",
-        "Only one of the three properties may be missing; decide how the pattern should treat it."
+        "Look at the tests: one item has no qty and one has qty 0.",
+        "An object pattern in braces reads several properties of item into names at once.",
+        "Only qty may be missing, and the card shows what a pattern can do for a value that is undefined."
       ],
       "reference": {
         "title": "Destructuring assignment",
@@ -613,7 +613,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "int.objects-in-depth.spread-and-rest.predict-01",
@@ -986,7 +986,7 @@
       },
       "explanation": "Spread copies every property of saved into the new object. When a key appears twice, the later one wins, so saved must come after the defaults to override them. Spreading it first lets the defaults win.",
       "hints": [
-        "The new object holds the defaults and the properties of saved.",
+        "Look at the test where saved has only volume: which properties must the result have?",
         "Spread puts every property of an object into a new one. When a key repeats, the later one wins.",
         "Decide which of the two sources must come later in the literal."
       ],
@@ -997,7 +997,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "puzzle:8"
       ]
@@ -1391,9 +1391,9 @@
       },
       "explanation": "reverse reverses an array in place and returns that same array. Calling it on songs would also reverse original. Copying first with [...songs] leaves songs untouched, and the object holds both arrays.",
       "hints": [
-        "reverse changes the array it is called on.",
+        "Look at what the prompt says about original: it must come out unchanged.",
         "reverse works in place, so every name that reaches the array sees the new order.",
-        "Build a separate array from songs first, then reverse that one."
+        "reverse needs an array of its own to change, and songs must not be that array."
       ],
       "reference": {
         "title": "Array.prototype.reverse()",
@@ -1402,7 +1402,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "puzzle:7"
       ]
@@ -1818,7 +1818,7 @@
       "explanation": "A spread copy shares its tags array with shop, so pushing onto it would also change shop. Building a new array with [...shop.tags, tag] and putting it in the copy leaves shop unchanged.",
       "hints": [
         "Look at what happens to shop.tags if you push onto it.",
-        "A spread copy shares nested arrays with the original, so give the copy its own tags array.",
+        "A spread copy shares its nested arrays with the original.",
         "The copy needs a tags array of its own that is not shop.tags."
       ],
       "reference": {
@@ -1828,7 +1828,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "puzzle:17"
       ]

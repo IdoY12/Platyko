@@ -483,7 +483,7 @@
         "string-values"
       ],
       "format": "CONCEPT_MCQ",
-      "difficulty": 2,
+      "difficulty": 1,
       "prompt": "Which statement explains the two lines this program prints?",
       "code": [
         "let mood = \"calm\";",
@@ -526,7 +526,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "beg.variables.reassignment.predict-01",
@@ -879,7 +879,7 @@
       },
       "explanation": "Each reassignment starts from the value the variable holds at that moment. The first adds deposit to start, the second subtracts fee from that result, and the third adds bonus to that result.",
       "hints": [
-        "Write the steps one after the other.",
+        "Look at the three changes the prompt lists, and the order it lists them in.",
         "Every step uses the value left by the step before.",
         "Replace the variable in the third step by the whole of the first two steps."
       ],
@@ -890,7 +890,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.variables.const-declaration.predict-01",
@@ -1546,8 +1546,8 @@
       },
       "explanation": "null is a real value, and joined to text with + it becomes the word null. typeof slot gives the type name as text, which is object for null. Joining the label, the value, a space and that name builds the line.",
       "hints": [
-        "Look at the example for null: its output has a part from the label, a part from slot and a part from typeof.",
-        "The + sign joins texts and turns null into the word null, and typeof gives the type name as text.",
+        "Compare the null example with the prompt: which words of its output are fixed, and which depend on slot?",
+        "Joining with + turns null into the word null, and the type name of a value is available as text.",
         "Chain the pieces with +, and decide which piece carries each of the two spaces."
       ],
       "reference": {
@@ -1557,7 +1557,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     }
   ]
 }
