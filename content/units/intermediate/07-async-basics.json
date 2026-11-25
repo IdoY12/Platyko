@@ -361,7 +361,7 @@
       "hints": [
         "Compare the order of the lines with the order of the output.",
         "The topic is how setTimeout schedules its callback.",
-        "Check whether line 5 has to wait for the call on line 2."
+        "Look at line 2: setTimeout is given a function, and no line calls that function."
       ],
       "reference": {
         "title": "Event loop",
@@ -371,7 +371,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.async-basics.callbacks-and-timers.trace-01",
@@ -773,7 +773,7 @@
       "hints": [
         "Follow the value from the first line to the last.",
         "The topic is what a promise chain does after catch.",
-        "Line 3 is a then attached after catch; a statement that ends the chain at catch cannot fit that code."
+        "Look at what the function on line 2 returns."
       ],
       "reference": {
         "title": "Promise.prototype.catch()",
@@ -783,7 +783,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "int.async-basics.promise-basics.trace-01",
@@ -1203,7 +1203,7 @@
       "hints": [
         "Find which line runs right after pack() returns control.",
         "The topic is what await does to the code around it.",
-        "Ask whether an await can stop lines outside pack, such as line 7."
+        "Look at line 7: it sits outside pack, after the call on line 6."
       ],
       "reference": {
         "title": "await",
@@ -1213,7 +1213,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7,
+      "version": 8,
       "legacyKeys": [
         "exercise:MID:21"
       ]
@@ -1657,7 +1657,7 @@
       "hints": [
         "Follow the try block line by line until something goes wrong.",
         "The topic is try, catch and finally around an await.",
-        "Check whether line 4 can still run once line 3 has rejected."
+        "Look at the promise on line 3: it is rejected from the start."
       ],
       "reference": {
         "title": "try...catch",
@@ -1667,7 +1667,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.async-error-handling.trace-01",

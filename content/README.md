@@ -41,7 +41,7 @@ fills a lesson to eight slots with review items, and builds the fifth, summary l
   no tabs, no trailing spaces. `PARSONS` has at most 8 lines.
 - **Options:** exactly three; exactly one correct. Every option carries its own `feedback`. A wrong
   option names the `misconception` it encodes (an id declared in the unit file).
-- **Hints:** three, in rising strength: a pointer ("Look at line 3"), the concept, a near-solution.
+- **Hints:** three, in rising strength: a pointer ("Look at line 3"), the concept, a narrowing step.
   A hint never states the answer.
 - **Reference:** one MDN or ECMA-262 page where the learner can read more. A pointer, not a source.
 - **Duel-eligible** formats: `PREDICT_OUTPUT`, `PARSONS`, `FILL_BLANK`, `FIX_BUG`, `CONCEPT_MCQ`,
@@ -92,7 +92,7 @@ A track's two levels are told apart by what the item asks, not by its format:
 | Lower (1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert) | applies its lesson's concept directly: one idea, and at most three changes of state to follow before the answer shows |
 | Upper (2 Beginner, 3 Intermediate, 4 Advanced, 5 Expert) | combines the concept with a second idea (an earlier concept, or a second rule of the same one), or needs four or more changes of state (loop turns, calls, queued callbacks, coercion steps) |
 
-How to count. A **second idea** is one the learner must get right for the answer and that is not yet a basic tool: a concept of an earlier lesson of the unit or of an earlier unit of the same track, or a second rule of the item's own concept. Material of an earlier track (loops, conditions and functions in Intermediate, for example) is a basic tool and does not count. A **change of state** is one step the learner must follow to reach the answer: each loop turn counts as one change, with everything it does (three turns are three changes); outside loops, each call, each assignment to a value the answer depends on, each queued callback that runs and each coercion step counts once. A jump into `catch` or out of a function by `throw` counts once. Lines that only declare or print a value already known do not count, and nothing after the answer is reached counts. A `CODE_WRITE` item is counted on the reference solution run on its largest test.
+How to count. A **second idea** is one the learner must get right for the answer and that is not yet a basic tool: a concept of an earlier lesson of the unit or of an earlier unit of the same track, or a second rule of the item's own concept. Material of an earlier track (loops, conditions and functions in Intermediate, for example) is a basic tool and does not count. A **change of state** is one step the learner must follow to reach the answer: each loop turn counts as one change, with everything it does (three turns are three changes); outside loops, each call, each assignment to a value the answer depends on, each queued callback that runs and each coercion step counts once (a call does not absorb its body as a loop turn does: the call counts once and each assignment it makes that the answer depends on counts too). A jump into `catch` or out of a function by `throw` counts once. Lines that only declare or print a value already known do not count, and nothing after the answer is reached counts. A `CODE_WRITE` item is counted on the reference solution run on its largest test.
 
 **Near the boundary either step is right.** Counts of changes of state differ by one between careful readers, so an item with no second idea and three or four changes of state may sit at either step. A rating is wrong only when the counts are clearly in the other row: the lower step with a second idea or five or more changes of state, or the upper step with no second idea and at most two.
 
@@ -149,10 +149,15 @@ How to count. A **second idea** is one the learner must get right for the answer
   read together must not give the answer either. In a `CONCEPT_MCQ` the options are rules, so
   hint 2 names the topic only and hint 3 points at the part of the code that decides between
   them in a way that rules out one option (the count rule below applies to every format);
-  neither paraphrases an option. In a `FIX_BUG` or `FILL_BLANK`, no hint names the keyword
+  neither paraphrases an option. Hint 3 does this with evidence from the code, such as a line or
+  a value it prints, that contradicts one option, without quoting, restating or judging that
+  option ("Look at what line 5 prints after line 4 has run", not "It is not true that spread
+  copies everything"). In a `FIX_BUG` or `FILL_BLANK`, no hint names the keyword
   or value the fix uses. In a `CODE_WRITE`, hint 1 points at the part of the prompt or the test
-  case to look at first, hint 2 names the concept without the algorithm or the methods that make
-  up the solution, and hint 3 gives the shape of one step, never the whole plan or a line of code.
+  case to look at first, hint 2 names the concept (the lesson's own method or construct may be
+  named, since it is the concept) without the order of steps, and hint 3 gives the shape of one
+  step, never the whole plan or a line of code. When the solution is a single expression, hint 3
+  may state the rule the expression applies, but not the expression or its parts in order.
   Where there are options or chips, hint 3 rules out exactly one wrong choice: of three options,
   two remain possible after it (for a `FILL_BLANK` blank, at least two chips stay possible), so
   the learner still decides.

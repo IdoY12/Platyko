@@ -87,6 +87,10 @@
     {
       "id": "function-reads-value-where-written",
       "description": "Believes a function reads a variable as it stands at the line where the function is written, not when it is called."
+    },
+    {
+      "id": "function-cannot-read-outer-variable",
+      "description": "Believes a function cannot read a variable declared outside it."
     }
   ],
   "sources": [
@@ -337,7 +341,7 @@
       "hints": [
         "Compare where label is declared with where it is read.",
         "The topic is block scope.",
-        "Line 3 gives label a real value, so if it were visible after the loop it could not be undefined."
+        "Look at the value line 3 gives label on each pass."
       ],
       "reference": {
         "title": "Block statement",
@@ -347,7 +351,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.scope-and-hoisting.block-scope.trace-01",
@@ -757,7 +761,7 @@
       "hints": [
         "Compare where ribbon is declared with where line 5 reads it.",
         "The topic is var and function scope.",
-        "Line 2 gives ribbon a value before wrap ends, so if ribbon survived it would not be undefined."
+        "Look at the value line 2 gives ribbon."
       ],
       "reference": {
         "title": "var",
@@ -767,7 +771,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.trace-01",
@@ -1122,7 +1126,7 @@
       "hints": [
         "Compare the two printed values.",
         "The topic is hoisting.",
-        "Lines 1 and 3 print different things, so the 5 cannot already be there when line 1 runs."
+        "Look at which lines have run by the time line 1 reads riders."
       ],
       "reference": {
         "title": "Hoisting",
@@ -1132,7 +1136,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.scope-and-hoisting.hoisting.trace-01",
@@ -1483,10 +1487,10 @@
           "misconception": "tdz-depends-on-position"
         },
         {
-          "text": "peek gives NaN, because let is hoisted without a value.",
+          "text": "peek cannot read cap, because cap is declared outside the function.",
           "correct": false,
-          "feedback": "You read cap as undefined because peek is written above line 2, the way a var would. A let has no undefined state: until its line has run, any read of it is an error.",
-          "misconception": "tdz-gives-undefined"
+          "feedback": "You thought a function sees only the variables declared inside it. A function can read variables from the scope around it.",
+          "misconception": "function-cannot-read-outer-variable"
         }
       ],
       "solution": {
@@ -1496,7 +1500,7 @@
       "hints": [
         "Compare the order lines are written with the order they run.",
         "The topic is the temporal dead zone of let.",
-        "Reading a let before its line has run is an error, never a value such as undefined."
+        "Look at whether line 2 has run when line 3 calls peek."
       ],
       "reference": {
         "title": "let",
@@ -1506,7 +1510,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 10
     },
     {
       "id": "int.scope-and-hoisting.temporal-dead-zone.trace-01",

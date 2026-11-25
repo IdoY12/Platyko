@@ -80,6 +80,10 @@
     {
       "id": "wrong-moment-value",
       "description": "Reads a variable at a different moment than the one asked about."
+    },
+    {
+      "id": "if-controls-following-lines",
+      "description": "Believes a false if condition also skips the lines after the closing brace."
     }
   ],
   "sources": [
@@ -521,10 +525,10 @@
           "feedback": "Right. 40 > 50 is false, so the block is skipped and read prints."
         },
         {
-          "text": "The block runs whatever the condition says, so long prints too.",
+          "text": "A false condition skips the block and the line after it, so nothing prints.",
           "correct": false,
-          "feedback": "You thought the block runs regardless. Work out what 40 > 50 gives, and what a block needs.",
-          "misconception": "block-ignores-condition"
+          "feedback": "You thought a false condition also skips the line after the braces. Check which lines sit between the braces.",
+          "misconception": "if-controls-following-lines"
         },
         {
           "text": "The block runs when the condition is false, so long prints.",
@@ -540,7 +544,7 @@
       "hints": [
         "Compare the condition on line 2 with the value on line 1.",
         "The card says what decides whether the code in braces runs.",
-        "Ask whether the braces on lines 2 to 4 can ignore the condition on line 2."
+        "Look at line 5 and at where the braces on lines 2 and 4 begin and end."
       ],
       "reference": {
         "title": "if...else",
@@ -550,7 +554,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 10
     },
     {
       "id": "beg.conditionals.else-branches.predict-01",
@@ -922,7 +926,7 @@
       },
       "explanation": "else runs exactly when the if check is false. The opposite of kg >= 5 is kg < 5, which is false at 5 itself. kg <= 5 would wrongly include 5.",
       "hints": [
-        "Think about which values of kg make the if check false.",
+        "Look at the condition in the prompt's if line, and at the tests around kg 5.",
         "else runs exactly when the if check is false, so you need the opposite comparison.",
         "Decide what happens at exactly 5 kg, then pick the comparison sign."
       ],
@@ -933,7 +937,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.conditionals.ternary-operator.predict-01",
@@ -1238,7 +1242,7 @@
       "hints": [
         "Compare what lines 3 and 4 print.",
         "The card says what a ternary does with its condition.",
-        "Line 3 prints a word, not true or false; compare it with line 4."
+        "Look at the kind of value line 3 prints."
       ],
       "reference": {
         "title": "Conditional (ternary) operator",
@@ -1248,7 +1252,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "beg.conditionals.condition-truthiness.predict-01",

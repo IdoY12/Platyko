@@ -85,6 +85,10 @@
     {
       "id": "some-checks-every-element",
       "description": "Believes some always runs its callback for every element instead of stopping at the first match."
+    },
+    {
+      "id": "filter-returns-all-without-match",
+      "description": "Believes filter hands back the whole array when no element passes the test."
     }
   ],
   "sources": [
@@ -728,7 +732,7 @@
       "hints": [
         "Look at what the callback on line 3 returns.",
         "The topic is how filter uses the value the callback returns.",
-        "Nothing after line 2 prints tickets, so a claim about tickets changing cannot explain the output."
+        "Look at the middle element of tickets: what does the callback return for it?"
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -738,7 +742,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.array-methods.array-filter.trace-01",
@@ -999,7 +1003,7 @@
       "hints": [
         "Look at the tests: some inputs are left out of the output, and the ones kept are changed.",
         "filter keeps the elements for which a test gives a truthy value, and keeps them unchanged.",
-        "Start with the test an even number passes; then decide whether the halving belongs before or after the keeping."
+        "A number is even when dividing it by 2 leaves a remainder of 0; that test decides which numbers stay."
       ],
       "reference": {
         "title": "Array.prototype.filter()",
@@ -1008,7 +1012,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "puzzle:4"
       ]
@@ -1512,10 +1516,10 @@
           "misconception": "search-method-returns-array"
         },
         {
-          "text": "some gives null and filter gives an empty array.",
+          "text": "some gives false and filter gives back all the balances.",
           "correct": false,
-          "feedback": "some never returns null. It gives a plain true or false answer, and no array method in this code gives null.",
-          "misconception": "no-match-gives-null"
+          "feedback": "You thought filter returns every element when none passes. filter returns only the elements that passed the test, so look at how many pass here.",
+          "misconception": "filter-returns-all-without-match"
         }
       ],
       "solution": {
@@ -1525,7 +1529,7 @@
       "hints": [
         "Compare what lines 2 and 5 return when nothing passes.",
         "The topic is what some and filter return.",
-        "Line 2 asks some a question about the whole array, so its answer is not a list of elements."
+        "Look at how many balances pass the test on line 6."
       ],
       "reference": {
         "title": "Array.prototype.some()",
@@ -1535,7 +1539,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 8,
       "legacyKeys": [
         "puzzle:16"
       ]
@@ -1779,7 +1783,7 @@
       "hints": [
         "Look at the test with 10, 10, 11: which number is returned, and why not an earlier one?",
         "Finding the first element that passes a test is a built-in job, and it reports no match with a special value.",
-        "After find, test its result against the no-match value before returning it."
+        "Think about what the search hands back when no element passes the test."
       ],
       "reference": {
         "title": "Array.prototype.find()",
@@ -1788,7 +1792,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "puzzle:18"
       ]

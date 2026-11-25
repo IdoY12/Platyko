@@ -67,16 +67,16 @@
       "description": "Believes text made of digits is compared as a number."
     },
     {
-      "id": "longer-text-is-bigger",
-      "description": "Believes the text with more characters is always the bigger one."
-    },
-    {
       "id": "falsy-by-meaning",
       "description": "Judges truthiness by what a value looks like or means, not by the rules."
     },
     {
       "id": "logical-operand-misread",
       "description": "Believes && and || give true or false, or always the right-hand side, instead of one operand chosen by truthiness."
+    },
+    {
+      "id": "text-comparison-always-false",
+      "description": "Believes < and > work only on numbers, so comparing two texts always gives false."
     }
   ],
   "sources": [
@@ -511,7 +511,7 @@
       "hints": [
         "Look at the two sides of each comparison, one line at a time.",
         "The topic is how === compares two values.",
-        "Compare the two sides of line 2: are they the same kind of value?"
+        "Look at what line 1 prints."
       ],
       "reference": {
         "title": "Equality comparisons and sameness",
@@ -521,7 +521,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:JUNIOR:10"
       ]
@@ -1172,10 +1172,10 @@
           "misconception": "text-compared-as-number"
         },
         {
-          "text": "A longer text is always bigger, so '10' is bigger than '9'.",
+          "text": "< works only on numbers, so every line that compares two texts prints false.",
           "correct": false,
-          "feedback": "You thought length decides which text is bigger. Check what the card says texts are compared by.",
-          "misconception": "longer-text-is-bigger"
+          "feedback": "You thought < cannot order texts, so any comparison of two texts is false. Check how the card says two texts are compared.",
+          "misconception": "text-comparison-always-false"
         }
       ],
       "solution": {
@@ -1185,7 +1185,7 @@
       "hints": [
         "Compare line 2 with line 3.",
         "The topic is how < compares texts and how it compares numbers.",
-        "Line 2 has quotation marks around both sides; ask whether they are compared as numbers."
+        "Look at what line 1 prints."
       ],
       "reference": {
         "title": "Less than (<)",
@@ -1195,7 +1195,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "beg.operators-and-comparisons.truthy-and-falsy.predict-01",

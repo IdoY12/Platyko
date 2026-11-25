@@ -325,7 +325,7 @@
       "hints": [
         "Compare the three results a, b and c.",
         "The topic is what next() returns on each call.",
-        "The array has two elements, so the second call still has one to hand over."
+        "Line 1 holds two elements, and line 4 makes the second next() call."
       ],
       "reference": {
         "title": "Iteration protocols",
@@ -335,7 +335,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.iterators-and-generators.iteration-protocol.fill-01",
@@ -429,12 +429,12 @@
         {
           "text": "const prices = Object.keys(menu);",
           "correct": false,
-          "feedback": "This gives the names, so prices[0] is the text tea. You need the values, not the keys."
+          "feedback": "You took the keys to be the prices. Keys are the property names, so prices[0] is the text tea."
         },
         {
           "text": "const prices = Array.from(menu);",
           "correct": false,
-          "feedback": "A plain object has no iterator and no length, so Array.from gives an empty array and prices[0] is undefined.",
+          "feedback": "You thought Array.from can read a plain object like an iterable. A plain object has no iterator and no length, so Array.from gives an empty array and prices[0] is undefined.",
           "misconception": "objects-are-iterable"
         }
       ],
@@ -446,7 +446,7 @@
       "hints": [
         "Check which kind of value line 2 tries to spread.",
         "Spread needs an iterable, and a plain object has no [Symbol.iterator].",
-        "Look at the static methods of Object that turn an object into an array."
+        "The first item of the new array must be the price 3, not the text tea."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -456,7 +456,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.iterators-and-generators.iteration-protocol.write-01",
@@ -722,7 +722,7 @@
       "hints": [
         "Compare what [Symbol.iterator] returns with what it could return.",
         "The topic is how spread gets an iterator from an object.",
-        "Nothing in the code stops an object from being spread twice; line 11 does it."
+        "Line 5 changes n, which line 1 declares outside laps."
       ],
       "reference": {
         "title": "Symbol.iterator",
@@ -731,7 +731,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "adv.iterators-and-generators.custom-iterables.fill-01",
@@ -988,7 +988,7 @@
       "hints": [
         "Look at the third test: from is greater than to, and the result is empty.",
         "An object becomes iterable by having an iterator method; the iterator's next() reports each step as an object with value and done.",
-        "Compare the current number with to to decide done, and read the value before moving on."
+        "In next(), done becomes true once the current number is past to."
       ],
       "reference": {
         "title": "Iteration protocols",
@@ -997,7 +997,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.iterators-and-generators.generator-functions.predict-01",

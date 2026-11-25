@@ -52,7 +52,7 @@
     },
     {
       "id": "slice-end-inclusive",
-      "description": "Believes the end argument of slice is included in the result, or that it counts items."
+      "description": "Believes the end argument of slice is included in the result."
     },
     {
       "id": "spread-copies-deeply",
@@ -109,6 +109,10 @@
     {
       "id": "timer-runs-between-resumptions",
       "description": "Believes a timer callback runs between the resumptions of two awaiting calls, so it sees only the first write."
+    },
+    {
+      "id": "slice-start-exclusive",
+      "description": "Believes the start argument of slice is skipped, so the result begins one item later."
     }
   ],
   "sources": [
@@ -330,10 +334,10 @@
           "misconception": "slice-end-inclusive"
         },
         {
-          "text": "The second number counts items, so slice(1, 3) takes three items from index 1.",
+          "text": "The start index is excluded, so slice(1, 3) takes the items at indexes 2 and 3.",
           "correct": false,
-          "feedback": "You read the second number as an item count, as if slice(1, 3) asked for three items. The first printed array holds two, so that reading does not match the output.",
-          "misconception": "slice-end-inclusive"
+          "feedback": "You thought slice skips the item at the start index. Compare queue[1] with the first item of the first printed array.",
+          "misconception": "slice-start-exclusive"
         }
       ],
       "solution": {
@@ -343,7 +347,7 @@
       "hints": [
         "Count the items in the first printed array.",
         "The topic is how slice reads its two arguments.",
-        "The printed array comes from really running line 2, so an explanation calling it wrong cannot fit."
+        "Index 1 of queue holds 6, and 6 is the first item of the first printed array."
       ],
       "reference": {
         "title": "Array.prototype.slice()",
@@ -352,7 +356,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 8
     },
     {
       "id": "exp.debugging.off-by-one-and-boundaries.fix-01",
@@ -895,7 +899,7 @@
       "hints": [
         "Follow the order of lines 3 and 5 for both calls.",
         "The topic is what a call does at an await.",
-        "Ask whether anything in the code can skip the second sell() call."
+        "Lines 8 and 9 each call sell with no condition."
       ],
       "reference": {
         "title": "async function",
@@ -904,7 +908,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 10
+      "version": 11
     },
     {
       "id": "exp.debugging.async-ordering-bugs.fix-01",

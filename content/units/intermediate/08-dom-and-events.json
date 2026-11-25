@@ -97,6 +97,10 @@
     {
       "id": "list-index-starts-at-one",
       "description": "Believes the first element of a list sits at index 1, so index 1 reads the first element."
+    },
+    {
+      "id": "textcontent-ignored-with-children",
+      "description": "Believes assigning textContent has no effect on an element that has child elements."
     }
   ],
   "sources": [
@@ -444,7 +448,7 @@
       "hints": [
         "Look at the second and third printed lines.",
         "The topic is what a selector query returns.",
-        "Line 4 prints the type of items.map; check what a real array would print there."
+        "Line 4 prints the type of items.map: look at the word it shows."
       ],
       "reference": {
         "title": "NodeList",
@@ -454,7 +458,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.dom-and-events.dom-tree-and-selection.trace-01",
@@ -1026,10 +1030,10 @@
           "misconception": "textcontent-keeps-children"
         },
         {
-          "text": "It adds the new text after the existing content",
+          "text": "It does nothing to an element that has child elements",
           "correct": false,
-          "feedback": "You thought the new text goes after what is already inside. Compare the two printed lengths: something that was there is gone.",
-          "misconception": "textcontent-appends"
+          "feedback": "You thought the assignment is ignored because the list has children. Check what line 6 prints after line 4 has run.",
+          "misconception": "textcontent-ignored-with-children"
         }
       ],
       "solution": {
@@ -1037,9 +1041,9 @@
       },
       "explanation": "Assigning to textContent replaces everything inside the element, child elements included. The two li elements are gone, so children.length drops to 0.",
       "hints": [
-        "Compare the two printed lengths.",
+        "Look at lines 3 and 5, the two printed lengths.",
         "The topic is how assigning to textContent changes an element.",
-        "Line 6 prints the text inside the list after line 4. Would new text added after Chop and Boil print without them?"
+        "Line 6 prints the list text after line 4 has run; compare it with the text assigned on line 4."
       ],
       "reference": {
         "title": "Node: textContent property",
@@ -1049,7 +1053,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 11
+      "version": 13
     },
     {
       "id": "int.dom-and-events.dom-updates.trace-01",
@@ -1572,7 +1576,7 @@
       "hints": [
         "Notice where hi sits in the printed output.",
         "The topic is what is passed to addEventListener.",
-        "Compare hi() with hi, which line 3 defines, on line 4."
+        "Look at what follows the name hi on line 4."
       ],
       "reference": {
         "title": "EventTarget: addEventListener() method",
@@ -1581,7 +1585,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.dom-and-events.event-listeners.trace-01",

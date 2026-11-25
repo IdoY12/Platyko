@@ -94,6 +94,14 @@
     {
       "id": "keys-list-symbols",
       "description": "Believes Object.keys includes symbol-keyed properties."
+    },
+    {
+      "id": "map-get-missing-null",
+      "description": "Believes Map get returns null for a key it does not hold."
+    },
+    {
+      "id": "nan-strictly-equals-itself",
+      "description": "Believes NaN === NaN is true."
     }
   ],
   "sources": [
@@ -306,10 +314,10 @@
           "misconception": "map-object-keys-by-content"
         },
         {
-          "text": "A Map turns object keys into text, so every object becomes the same key.",
+          "text": "get returns null for a key the Map does not hold, so the second line prints null.",
           "correct": false,
-          "feedback": "You thought a Map converts object keys to text, so all objects collide. Then both lookups would find the entry, which is not what the program prints.",
-          "misconception": "map-keys-become-strings"
+          "feedback": "You thought get reports a missing key with null. Compare it with what a plain object gives for a property it does not have.",
+          "misconception": "map-get-missing-null"
         }
       ],
       "solution": {
@@ -319,7 +327,7 @@
       "hints": [
         "Look at what is passed to get on lines 3 and 4.",
         "A Map finds an entry by checking the key you pass against the keys it stored, so what counts as the same key decides the result.",
-        "Line 4 passes a fresh object with the same contents as card. A Map does not turn keys into text."
+        "Line 4 writes { id: 4 } out again instead of passing card."
       ],
       "reference": {
         "title": "Keyed collections",
@@ -329,7 +337,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.map-set-weakmap-symbol.map-collection.fill-01",
@@ -666,10 +674,10 @@
           "misconception": "set-uses-strict-equality"
         },
         {
-          "text": "A Set keeps every value you give it, repeats included.",
+          "text": "NaN === NaN is true, so a Set that compares with === keeps only one NaN.",
           "correct": false,
-          "feedback": "You thought a Set keeps repeats. If it did, its size would equal the number of values in the list.",
-          "misconception": "set-keeps-duplicates"
+          "feedback": "You thought === says NaN equals NaN. Line 2 shows what === says for the first and last entries.",
+          "misconception": "nan-strictly-equals-itself"
         }
       ],
       "solution": {
@@ -679,7 +687,7 @@
       "hints": [
         "Compare the result of line 2 with the size on line 3.",
         "The topic is how a Set decides that two values are the same.",
-        "A Set holds each value at most once, so a repeated value is not stored twice."
+        "Line 2 already shows what === says about the two NaN entries."
       ],
       "reference": {
         "title": "Set",
@@ -689,7 +697,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 9
     },
     {
       "id": "adv.map-set-weakmap-symbol.set-collection.fill-01",
@@ -1233,7 +1241,7 @@
       "hints": [
         "Look at the tests: objects and arrays give true; a string, a number and null give false.",
         "A WeakMap rejects some values as keys, and setting one of those throws instead of returning.",
-        "Put the set call inside try and decide what each block returns."
+        "When the set call throws, the lines after it in try are skipped and catch runs."
       ],
       "reference": {
         "title": "WeakMap.prototype.set()",
@@ -1242,7 +1250,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "adv.map-set-weakmap-symbol.symbol-keys.predict-01",

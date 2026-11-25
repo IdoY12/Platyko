@@ -743,7 +743,7 @@
         "return-value"
       ],
       "format": "FILL_BLANK",
-      "difficulty": 4,
+      "difficulty": 5,
       "prompt": "The old tip function used 10 when no percent was given and kept 0 as 0. Fill the blank so the refactor prints 5 0 10.",
       "code": [
         "const tip = (bill, pct) => {",
@@ -802,7 +802,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.code-analysis.reading-unfamiliar-code.predict-01",
@@ -906,8 +906,8 @@
       "explanation": "Work from the inside out: cost[k] gives a price or undefined, ?? 0 turns a missing one into 0, map prices every key and reduce adds them. Pie is missing, so it adds 0; adding pie to cost would price it.",
       "hints": [
         "Start with line 2: what does priceOf return for a key that is not in cost?",
-        "Evaluate the innermost call first: priceOf, then map, then reduce.",
-        "Line 5 is all of bill: check whether it contains any branch."
+        "The topic is reading nested calls from the inside out.",
+        "Line 5 is the whole body of bill, and it holds a map and a reduce."
       ],
       "reference": {
         "title": "Property accessors",
@@ -916,7 +916,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8,
+      "version": 9,
       "legacyKeys": [
         "exercise:SENIOR:6"
       ]
@@ -1115,9 +1115,9 @@
       },
       "explanation": "f keeps a score only when it beats both zero and every score kept so far. A first 0 does not count, and a tie does not count. A running top starting at 0 does the same.",
       "hints": [
-        "Look at line 2: what is each score compared with?",
+        "Look at the second test: see which scores are dropped.",
         "A reducer carries a result forward, and each step reads what the earlier steps left.",
-        "Try f by hand on [0, 2, 2], on [4, 4] and on [2, 9, 3, 9], and check that your loop gives the same lists."
+        "One step: ask what number the first score is compared with, before anything is kept."
       ],
       "reference": {
         "title": "Array.prototype.reduce()",
@@ -1126,7 +1126,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 5
     },
     {
       "id": "exp.code-analysis.side-effects-and-purity.predict-01",

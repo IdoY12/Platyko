@@ -100,6 +100,10 @@
     {
       "id": "constructor-value-ignored",
       "description": "Believes the constructor value is not used by methods, so a method works only on its own argument."
+    },
+    {
+      "id": "arrow-cannot-use-this",
+      "description": "Believes this cannot be used inside an arrow function, so reading it throws."
     }
   ],
   "sources": [
@@ -750,10 +754,10 @@
           "misconception": "arrow-gets-own-this"
         },
         {
-          "text": "this inside the arrow is the arrow function itself.",
+          "text": "An arrow function cannot use this, so line 4 throws an error.",
           "correct": false,
-          "feedback": "this does not mean the function it is written in. Ask where an arrow function gets its this from.",
-          "misconception": "this-is-function-itself"
+          "feedback": "You thought this is not allowed inside an arrow function. An arrow function can read this; the question is where that this comes from.",
+          "misconception": "arrow-cannot-use-this"
         }
       ],
       "solution": {
@@ -763,7 +767,7 @@
       "hints": [
         "Look at this.name on line 4, inside the arrow.",
         "An arrow function and a regular function get their this in different ways.",
-        "Check whether this inside an arrow body can ever be the arrow function itself."
+        "Line 8 prints a value, so the program runs past line 4."
       ],
       "reference": {
         "title": "Arrow function expressions",
@@ -772,7 +776,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.trace-01",
@@ -1151,7 +1155,7 @@
       "hints": [
         "Look at what line 8 prints.",
         "The topic is how an object comes from a class.",
-        "Check where each statement says the field is stored: on the class or on the object that line 6 creates."
+        "Look at the braces that line 8 prints and the key inside them."
       ],
       "reference": {
         "title": "new operator",
@@ -1161,7 +1165,7 @@
       "duelEligible": true,
       "timeLimitSec": 44,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:MID:4"
       ]

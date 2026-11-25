@@ -351,7 +351,7 @@
       "hints": [
         "Look at what the first handler returns.",
         "The topic is what a handler hands on when it returns a promise.",
-        "Line 3 returns a promise that holds id, so the handler does not return nothing."
+        "Line 3 returns a promise that holds the value id."
       ],
       "reference": {
         "title": "Using promises",
@@ -361,7 +361,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "adv.promises-in-depth.promise-chaining.fill-01",
@@ -689,7 +689,7 @@
       "hints": [
         "Count how many inputs reject and how many fulfill.",
         "The topic is what Promise.any does with a mix of rejected and fulfilled inputs.",
-        "Check which inputs fulfill and how many values the handler can receive."
+        "Line 2 rejects, and lines 3 and 4 still fulfill."
       ],
       "reference": {
         "title": "Promise.any()",
@@ -699,7 +699,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.promises-in-depth.promise-combinators.parsons-01",
@@ -772,13 +772,14 @@
         {
           "text": "Promise.any(jobs)",
           "correct": false,
-          "feedback": "any fulfills with one value, the string menu, so forEach cannot run on it and the handler throws.",
+          "feedback": "You expected any to hand over a list of values, one per job. any copies a single promise, so it gives one value, not a list.",
           "misconception": "any-collects-all-values"
         },
         {
           "text": "Promise.race(jobs)",
           "correct": false,
-          "feedback": "race fulfills with the first value, the string menu, so forEach cannot run on it and the handler throws."
+          "feedback": "You expected race to hand over a list covering every job. race copies the first promise to settle, so it gives one value, not a list.",
+          "misconception": "any-collects-all-values"
         }
       ],
       "solution": {
@@ -1004,7 +1005,7 @@
         {
           "text": "Only catch can handle a rejection, so nothing prints.",
           "correct": false,
-          "feedback": "You thought the second function of then does nothing. It is a handler for a rejection of the promise before then.",
+          "feedback": "You thought only catch can handle a rejection, so the second function never runs. Look at what the then on line 2 is given.",
           "misconception": "rejection-needs-catch"
         }
       ],
@@ -1015,7 +1016,7 @@
       "hints": [
         "Is the promise before this then fulfilled or rejected?",
         "The topic is how then treats a promise that rejected.",
-        "Lines 3 and 4 both give then a function, so catch is not the only handler in this code."
+        "Lines 3 and 4 each pass a function to the same then."
       ],
       "reference": {
         "title": "Promise.prototype.then()",
@@ -1025,7 +1026,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "adv.promises-in-depth.promise-rejection-flow.fill-01",

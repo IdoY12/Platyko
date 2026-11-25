@@ -1097,7 +1097,7 @@
       "explanation": "=== on two objects is true only when both names refer to the very same object. cardA and cardB were created separately, so the result is false even though their contents match. cardC is a second name for cardA, so that comparison is true.",
       "hints": [
         "Look at lines 1 to 3: which names were given braces, and which was not?",
-        "=== treats objects differently from numbers and strings. Ask what it checks for objects.",
+        "The topic is how === compares two objects.",
         "Count how many pairs of braces create an object in lines 1 to 3."
       ],
       "reference": {
@@ -1108,7 +1108,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.objects-in-depth.reference-vs-value.trace-01",
@@ -1392,8 +1392,8 @@
       "explanation": "reverse reverses an array in place and returns that same array. Calling it on songs would also reverse original. Copying first with [...songs] leaves songs untouched, and the object holds both arrays.",
       "hints": [
         "Look at what the prompt says about original: it must come out unchanged.",
-        "reverse works in place, so every name that reaches the array sees the new order.",
-        "reverse needs an array of its own to change, and songs must not be that array."
+        "An array changed in place is changed for every name that reaches it.",
+        "The array that gets reordered must be a different one from songs."
       ],
       "reference": {
         "title": "Array.prototype.reverse()",
@@ -1402,7 +1402,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 5,
       "legacyKeys": [
         "puzzle:7"
       ]
@@ -1505,7 +1505,7 @@
       "hints": [
         "Look at lines 2 and 3: what does sides hold in menu and in draft?",
         "The topic is copying an object with spread.",
-        "Line 3 writes braces around the spread, so draft starts as a new object."
+        "Look at the braces and the spread on line 3."
       ],
       "reference": {
         "title": "Shallow copy",
@@ -1515,7 +1515,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.objects-in-depth.shallow-copy.trace-01",
@@ -1817,7 +1817,7 @@
       },
       "explanation": "A spread copy shares its tags array with shop, so pushing onto it would also change shop. Building a new array with [...shop.tags, tag] and putting it in the copy leaves shop unchanged.",
       "hints": [
-        "Look at what happens to shop.tags if you push onto it.",
+        "Look at the tests: the second item of every result must keep its original tags.",
         "A spread copy shares its nested arrays with the original.",
         "The copy needs a tags array of its own that is not shop.tags."
       ],
@@ -1828,7 +1828,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "puzzle:17"
       ]
