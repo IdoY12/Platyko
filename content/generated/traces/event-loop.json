@@ -2929,9 +2929,11 @@
     "  say('hung');",
     "}",
     "setTimeout(() => say('bell'), 0);",
-    "hang();"
+    "hang();",
+    "say('after');"
    ],
    "output": [
+    "after",
     "hung",
     "bell"
    ],
@@ -3000,7 +3002,7 @@
      "microtasks": []
     },
     {
-     "line": 4,
+     "line": 8,
      "variables": [
       {
        "name": "say",
@@ -3009,6 +3011,52 @@
       }
      ],
      "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [
+      "callback (line 6)"
+     ],
+     "microtasks": [
+      "resume hang"
+     ]
+    },
+    {
+     "line": 1,
+     "variables": [
+      {
+       "name": "say",
+       "scope": "global",
+       "value": "[Function: say]"
+      },
+      {
+       "name": "t",
+       "scope": "say",
+       "value": "'after'"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global",
+      "say"
+     ],
+     "macrotasks": [
+      "callback (line 6)"
+     ],
+     "microtasks": [
+      "resume hang"
+     ]
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "say",
+       "scope": "global",
+       "value": "[Function: say]"
+      }
+     ],
+     "outputCount": 1,
      "callStack": [
       "hang"
      ],
@@ -3031,7 +3079,7 @@
        "value": "'hung'"
       }
      ],
-     "outputCount": 0,
+     "outputCount": 1,
      "callStack": [
       "hang",
       "say"
@@ -3050,7 +3098,7 @@
        "value": "[Function: say]"
       }
      ],
-     "outputCount": 1,
+     "outputCount": 2,
      "callStack": [
       "anonymous"
      ],
@@ -3071,7 +3119,7 @@
        "value": "'bell'"
       }
      ],
-     "outputCount": 1,
+     "outputCount": 2,
      "callStack": [
       "anonymous",
       "say"
@@ -3088,7 +3136,7 @@
        "value": "[Function: say]"
       }
      ],
-     "outputCount": 2,
+     "outputCount": 3,
      "callStack": [],
      "microtasks": [],
      "macrotasks": []

@@ -98,6 +98,10 @@
     {
       "id": "new-array-still-shared",
       "description": "Believes assigning a newly spread array to a property still leaves it sharing the original array."
+    },
+    {
+      "id": "spread-copy-is-alias",
+      "description": "Believes a spread copy shares every property with the original, so changing any property of the copy changes the original."
     }
   ],
   "sources": [
@@ -1431,7 +1435,7 @@
           "text": "2 2",
           "correct": false,
           "feedback": "You thought changing copy.id also changes shop.id. The spread built a new top-level object, so a plain property set on it belongs to it alone.",
-          "misconception": "copy-by-assignment"
+          "misconception": "spread-copy-is-alias"
         },
         {
           "text": "1 1",
@@ -1446,8 +1450,8 @@
       "explanation": "The spread makes a new top-level object, so assigning copy.id leaves shop.id at 1. The tags array is not copied, only its reference, so the push through copy.tags also grows the shared array to 2.",
       "hints": [
         "Compare what line 4 changes with what line 5 changes.",
-        "Spread copies the top level: plain values are copied, nested objects are shared.",
-        "id is a number, tags is an array. Only one of them is copied by value."
+        "The topic is copying an object with spread.",
+        "Line 4 sets a property on the new top-level object that line 3 built."
       ],
       "reference": {
         "title": "Spread syntax (...)",
@@ -1457,7 +1461,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "int.objects-in-depth.shallow-copy.concept-01",
@@ -1491,7 +1495,7 @@
           "text": "Spread makes draft the same object as menu, so every change is shared.",
           "correct": false,
           "feedback": "You thought spread just gives draft another name for menu. Spread builds a new object, so setting a top-level property on it would not touch menu.",
-          "misconception": "copy-by-assignment"
+          "misconception": "spread-copy-is-alias"
         }
       ],
       "solution": {
@@ -1511,7 +1515,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.objects-in-depth.shallow-copy.trace-01",

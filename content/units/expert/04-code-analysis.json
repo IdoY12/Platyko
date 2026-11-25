@@ -42,12 +42,12 @@
   ],
   "misconceptions": [
     {
-      "id": "inner-loop-break-ignored",
-      "description": "Believes break inside an inner loop is ignored when counting, so every inner pass still runs."
+      "id": "break-ignored",
+      "description": "Believes break is ignored when counting, so every pass of the loop still runs."
     },
     {
-      "id": "pairs-counted-once",
-      "description": "Believes a nested loop visits each pair only once, ignoring that the inner loop restarts every time."
+      "id": "break-line-not-counted",
+      "description": "Believes the pass that triggers the break is not counted, because the loop stops there."
     },
     {
       "id": "set-lookup-scans",
@@ -237,15 +237,13 @@
       ],
       "format": "PREDICT_OUTPUT",
       "difficulty": 4,
-      "prompt": "A library clerk hunts for two books whose page counts add up to 20. What does this program print?",
+      "prompt": "A library clerk looks for a book of exactly 20 pages and stops at the first one found. What does this program print?",
       "code": [
-        "const shelf = [4, 16];",
+        "const shelf = [4, 9, 20, 16];",
         "let checks = 0;",
-        "for (const a of shelf) {",
-        "  for (const b of shelf) {",
-        "    checks++;",
-        "    if (a + b === 20) break;",
-        "  }",
+        "for (const pages of shelf) {",
+        "  checks++;",
+        "  if (pages === 20) break;",
         "}",
         "console.log(checks);"
       ],
@@ -253,29 +251,29 @@
         {
           "text": "3",
           "correct": true,
-          "feedback": "Right. The inner loop ends early at the break: two checks for the 4 and one for the 16."
+          "feedback": "Right. The loop stops at the third book, so the 16 is never checked."
         },
         {
           "text": "4",
           "correct": false,
-          "feedback": "You thought the inner loop always runs all its passes. A break ends the inner loop early, so not every outer pass makes the full count.",
-          "misconception": "inner-loop-break-ignored"
+          "feedback": "You thought the loop looks at every book. A break ends the loop at the first match, so the books after it are never checked.",
+          "misconception": "break-ignored"
         },
         {
-          "text": "1",
+          "text": "2",
           "correct": false,
-          "feedback": "You thought each pair is visited once. The inner loop starts over at the first book on every outer pass, and a book may pair with itself.",
-          "misconception": "pairs-counted-once"
+          "feedback": "You thought the book that matches is not counted. Line 4 adds one before the test on line 5, so the matching book is counted too.",
+          "misconception": "break-line-not-counted"
         }
       ],
       "solution": {
         "expectedOutput": "3"
       },
-      "explanation": "break ends only the inner loop. The 4 scans 4 + 4 and then 4 + 16, which is 2 checks; the 16 matches on its first pass, which is 1 check. That is 2 + 1 checks.",
+      "explanation": "break ends the loop when it reaches the book of 20 pages. The loop checks 4, 9 and 20, then stops, so checks is 3. The 16 is never looked at.",
       "hints": [
-        "Look at what break stops: the inner loop or the outer one.",
-        "Count the inner passes separately for each book in the outer loop.",
-        "Does the inner loop finish all its passes for every book?"
+        "Look at which book makes the test on line 5 true.",
+        "An early exit saves the passes after it, so a loop may do less work than a full scan.",
+        "Line 4 runs before the test on line 5 in every pass."
       ],
       "reference": {
         "title": "break",
@@ -285,7 +283,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.code-analysis.complexity-analysis.concept-01",

@@ -226,7 +226,7 @@
       "title": "Counting the work a loop does",
       "conceptCard": {
         "title": "Count steps, not lines",
-        "body": "To compare two ways of doing a job, count the steps. Count how many times the loop body runs, not how many lines you wrote. A loop runs once per element, a loop inside a loop runs its inner body once per outer pass, and stopping early saves the rest.",
+        "body": "To compare two ways of doing a job, count the steps. Count how many times the loop body runs, not how many lines you wrote. A loop runs once per element, a loop inside a loop runs its whole inner loop on every outer pass, and stopping early saves the rest.",
         "code": [
           "let steps = 0;",
           "for (const a of [1, 2]) {",
@@ -642,7 +642,7 @@
       "hints": [
         "Find which timer is cleared and which is left running.",
         "A debounced call is cancelled by any call that arrives before its wait is over.",
-        "Line 4 runs at once, long before the 200 ms of line 3 have passed."
+        "Line 5 sets a timer for sayB, and nothing after it cancels that timer."
       ],
       "reference": {
         "title": "clearTimeout()",
@@ -651,7 +651,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "legacyKeys": [
         "exercise:SENIOR:13"
       ]
@@ -1489,7 +1489,7 @@
       ],
       "options": [
         {
-          "text": "The inner body runs once for every pass of the outer loop, so the steps multiply.",
+          "text": "Each pass of the outer loop runs the whole inner loop, so the steps multiply.",
           "correct": true,
           "feedback": "Right. Four passes of the outer loop each run the inner body four times: 4 times 4."
         },
@@ -1523,7 +1523,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.fill-01",

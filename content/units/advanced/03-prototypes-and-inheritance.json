@@ -93,6 +93,10 @@
     {
       "id": "class-callable-without-new",
       "description": "Believes a class can be called like a plain function without new."
+    },
+    {
+      "id": "create-runs-constructor",
+      "description": "Believes Object.create(Class) builds an instance by running the class constructor."
     }
   ],
   "sources": [
@@ -1525,10 +1529,10 @@
           "misconception": "class-callable-without-new"
         },
         {
-          "text": "const pot = Pot.apply({}, ['sage']);",
+          "text": "const pot = Object.create(Pot);",
           "correct": false,
-          "feedback": "apply is a plain call as well, so the class constructor throws here too.",
-          "misconception": "class-callable-without-new"
+          "feedback": "You thought Object.create(Pot) builds an instance by running Pot. It only makes an empty object linked to Pot, so herb is never set.",
+          "misconception": "create-runs-constructor"
         }
       ],
       "solution": {
@@ -1549,7 +1553,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "adv.prototypes-and-inheritance.class-as-prototype-sugar.write-01",

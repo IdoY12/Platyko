@@ -1100,8 +1100,8 @@
       "explanation": "Plain code runs first: kettle on and cups out. The promise handler is a microtask, so poured runs next. The timer callback is a later task, so steeped is last.",
       "hints": [
         "Sort the lines into plain code, a promise handler and a timer.",
-        "The loop runs plain code, then all microtasks, then the next timer task.",
-        "Think about which of the three deferred and plain parts the loop reaches last."
+        "A promise handler is a microtask, and the loop treats a microtask differently from a timer callback.",
+        "A delay of 0 does not let the timer callback run before the plain code on lines 2 and 7."
       ],
       "reference": {
         "title": "Event loop",
@@ -1110,7 +1110,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 5,
       "legacyKeys": [
         "exercise:SENIOR:10"
       ]
@@ -1396,7 +1396,8 @@
         "  say('hung');",
         "}",
         "setTimeout(() => say('bell'), 0);",
-        "hang();"
+        "hang();",
+        "say('after');"
       ],
       "options": [
         {
@@ -1407,24 +1408,24 @@
         {
           "text": "await blocks the whole program until it resumes, so nothing else can run in between.",
           "correct": false,
-          "feedback": "You thought await freezes the whole program. Ask what the rest of the program can do while hang waits.",
+          "feedback": "You thought await freezes the whole program. Ask whether line 8 has to wait for hang to finish.",
           "misconception": "await-blocks-program"
         },
         {
-          "text": "It resumes as a timer task, so bell prints first because its timer was set first.",
+          "text": "It resumes as a timer task, so bell prints before hung because its timer was set first.",
           "correct": false,
           "feedback": "You thought the code after await resumes as a timer task behind the earlier timer. Ask which queue promise-based resumption uses.",
           "misconception": "await-after-timer"
         }
       ],
       "solution": {
-        "expectedOutput": "hung\nbell"
+        "expectedOutput": "after\nhung\nbell"
       },
-      "explanation": "The rest of an async function after await is queued as a microtask. After the plain code ends, microtasks run before the next timer task, so hung prints first and then bell.",
+      "explanation": "The rest of an async function after await is queued as a microtask. After the plain code ends, including after, microtasks run before the next timer task, so hung prints before bell.",
       "hints": [
         "Look at line 3, where hang stops and waits.",
         "The topic is what await does to the code after it.",
-        "Line 7 returns to the plain code at the await on line 3 instead of waiting there; compare that with how the timer on line 6 is queued."
+        "Line 8 is plain code right after the call on line 7. Ask whether it has to wait for line 4."
       ],
       "reference": {
         "title": "async function",
@@ -1434,7 +1435,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 10
+      "version": 11
     },
     {
       "id": "adv.event-loop.await-scheduling.parsons-01",
