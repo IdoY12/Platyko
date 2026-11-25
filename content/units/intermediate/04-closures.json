@@ -1493,9 +1493,9 @@
           "misconception": "inner-ignores-outer-argument"
         },
         {
-          "text": "NaN NaN",
+          "text": "Uncaught ReferenceError",
           "correct": false,
-          "feedback": "a is not lost when mix returns. The inner function keeps it, so there is a number to multiply.",
+          "feedback": "You thought a is deleted when mix returns, so reading it fails. The inner function keeps a, so it is still there to multiply.",
           "misconception": "variables-die-on-return"
         }
       ],
@@ -1506,7 +1506,7 @@
       "hints": [
         "Read mix(3)(4) as two calls, left to right.",
         "The inner function can use both a and b.",
-        "Find which number double remembers and which number it receives."
+        "Line 3 calls double after mix(2) has already returned; ask whether double can still read a then."
       ],
       "reference": {
         "title": "Closures",
@@ -1516,7 +1516,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 4,
       "legacyKeys": [
         "exercise:SENIOR:26"
       ]

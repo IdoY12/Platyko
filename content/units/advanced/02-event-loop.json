@@ -1422,9 +1422,9 @@
       },
       "explanation": "The rest of an async function after await is queued as a microtask. After the plain code ends, microtasks run before the next timer task, so hung prints first and then bell.",
       "hints": [
-        "Think about which queue the continuation after await joins.",
+        "Look at line 3, where hang stops and waits.",
         "The topic is what await does to the code after it.",
-        "Check whether the call on line 7 stops the code after it from running."
+        "Line 7 returns to the plain code at the await on line 3 instead of waiting there; compare that with how the timer on line 6 is queued."
       ],
       "reference": {
         "title": "async function",
@@ -1434,7 +1434,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 10
     },
     {
       "id": "adv.event-loop.await-scheduling.parsons-01",

@@ -904,7 +904,8 @@
         "  }",
         "};",
         "const pour = mug.fill;",
-        "console.log(pour());"
+        "const serve = (action) => action();",
+        "console.log(serve(pour));"
       ],
       "options": [
         {
@@ -928,11 +929,11 @@
         "bugLine": 7,
         "expectedOutput": "300 ml"
       },
-      "explanation": "Copying mug.fill into pour separates the method from mug. Calling pour() has nothing before the dot, so this is not mug. bind(mug) fixes this permanently.",
+      "explanation": "Copying mug.fill into pour separates the method from mug. serve calls it as action(), with nothing before the dot, so this is not mug. bind(mug) fixes this permanently.",
       "hints": [
-        "Line 8 calls pour with nothing before the dot.",
+        "Line 8 calls action with nothing before the dot.",
         "A method copied into a variable loses the object it came from.",
-        "pour() on line 8 needs a function; check what pour holds on line 7 in each option."
+        "After line 7, pour must still hold a function that serve can call on line 8."
       ],
       "reference": {
         "title": "Function.prototype.bind()",
@@ -942,7 +943,7 @@
       "duelEligible": true,
       "timeLimitSec": 44,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 7
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.write-01",

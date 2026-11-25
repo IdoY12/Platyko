@@ -1415,7 +1415,8 @@
     "  }",
     "};",
     "const pour = mug.fill.bind(mug);",
-    "console.log(pour());"
+    "const serve = (action) => action();",
+    "console.log(serve(pour));"
    ],
    "output": [
     "300 ml"
@@ -1469,6 +1470,64 @@
      "microtasks": []
     },
     {
+     "line": 9,
+     "variables": [
+      {
+       "name": "mug",
+       "scope": "global",
+       "value": "{size: 300, fill: [Function: fill]}"
+      },
+      {
+       "name": "pour",
+       "scope": "global",
+       "value": "[Function: bound fill]"
+      },
+      {
+       "name": "serve",
+       "scope": "global",
+       "value": "[Function: serve]"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 8,
+     "variables": [
+      {
+       "name": "mug",
+       "scope": "global",
+       "value": "{size: 300, fill: [Function: fill]}"
+      },
+      {
+       "name": "pour",
+       "scope": "global",
+       "value": "[Function: bound fill]"
+      },
+      {
+       "name": "serve",
+       "scope": "global",
+       "value": "[Function: serve]"
+      },
+      {
+       "name": "action",
+       "scope": "serve",
+       "value": "[Function: bound fill]"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global",
+      "serve"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
      "line": 4,
      "variables": [
       {
@@ -1480,11 +1539,17 @@
        "name": "pour",
        "scope": "global",
        "value": "[Function: bound fill]"
+      },
+      {
+       "name": "serve",
+       "scope": "global",
+       "value": "[Function: serve]"
       }
      ],
      "outputCount": 0,
      "callStack": [
       "global",
+      "serve",
       "fill"
      ],
      "macrotasks": [],
@@ -1502,6 +1567,11 @@
        "name": "pour",
        "scope": "global",
        "value": "[Function: bound fill]"
+      },
+      {
+       "name": "serve",
+       "scope": "global",
+       "value": "[Function: serve]"
       }
      ],
      "outputCount": 1,

@@ -360,7 +360,7 @@
       "hints": [
         "Compare the two printed numbers with the value of tax at each call.",
         "The topic is memoization: caching results by input.",
-        "The cache sits outside withTax, so a later call finds what an earlier call stored."
+        "The cache is created on line 2, outside withTax, not inside it."
       ],
       "reference": {
         "title": "Memoization",
@@ -369,7 +369,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.memoization.parsons-01",
@@ -631,7 +631,7 @@
         {
           "text": "a",
           "correct": false,
-          "feedback": "You thought the first call wins. clearTimeout cancels the timer of a, and the timer of b is the one left running.",
+          "feedback": "You thought the first call wins. clearTimeout cancels the timer of a before it can fire.",
           "misconception": "first-call-wins"
         }
       ],
@@ -642,7 +642,7 @@
       "hints": [
         "Find which timer is cleared and which is left running.",
         "A debounced call is cancelled by any call that arrives before its wait is over.",
-        "Check whether the timer of a is cleared before or after it could fire."
+        "Line 4 runs at once, long before the 200 ms of line 3 have passed."
       ],
       "reference": {
         "title": "clearTimeout()",
@@ -651,7 +651,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4,
+      "version": 6,
       "legacyKeys": [
         "exercise:SENIOR:13"
       ]
@@ -722,7 +722,7 @@
         "closure-private-state"
       ],
       "format": "FILL_BLANK",
-      "difficulty": 3,
+      "difficulty": 4,
       "prompt": "Fill the blank so the debounced hi forwards its arguments and prints only y after the wait.",
       "code": [
         "function debounce(fn) {",
@@ -776,7 +776,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2,
+      "version": 3,
       "legacyKeys": [
         "exercise:SENIOR:19"
       ]

@@ -804,14 +804,15 @@
       ],
       "format": "CODE_WRITE",
       "difficulty": 2,
-      "prompt": "A variable starts as start. Then it is set to itself plus deposit, then to itself minus fee. Write an expression for its final value.",
+      "prompt": "A variable starts as start. Then it is set to itself plus deposit, then to itself minus fee, then to itself plus bonus. Write an expression for its final value.",
       "solution": {
         "entry": {
           "kind": "expression",
           "variables": [
             "start",
             "deposit",
-            "fee"
+            "fee",
+            "bonus"
           ]
         },
         "tests": [
@@ -819,15 +820,17 @@
             "input": {
               "start": 10,
               "deposit": 5,
-              "fee": 3
+              "fee": 3,
+              "bonus": 1
             },
-            "expected": 12
+            "expected": 13
           },
           {
             "input": {
               "start": 0,
               "deposit": 0,
-              "fee": 0
+              "fee": 0,
+              "bonus": 0
             },
             "expected": 0
           },
@@ -835,47 +838,50 @@
             "input": {
               "start": 100,
               "deposit": 20,
-              "fee": 120
+              "fee": 120,
+              "bonus": 5
             },
-            "expected": 0
+            "expected": 5
           },
           {
             "input": {
               "start": 5,
               "deposit": 0,
-              "fee": 2
+              "fee": 2,
+              "bonus": 4
             },
-            "expected": 3
+            "expected": 7
           },
           {
             "input": {
               "start": 2,
               "deposit": 1,
-              "fee": 6
+              "fee": 6,
+              "bonus": 1
             },
-            "expected": -3
+            "expected": -2
           }
         ],
         "reference": [
-          "start + deposit - fee"
+          "start + deposit - fee + bonus"
         ],
         "wrongSolutions": [
           [
-            "start + deposit"
+            "start + deposit - fee"
           ],
           [
-            "start - fee"
+            "start + deposit - fee - bonus"
           ],
           [
-            "deposit - fee"
+            "deposit - fee + bonus"
           ]
         ]
       },
-      "explanation": "Each reassignment starts from the value the variable holds at that moment. The first adds deposit to start. The second subtracts fee from that result.",
+      "explanation": "Each reassignment starts from the value the variable holds at that moment. The first adds deposit to start, the second subtracts fee from that result, and the third adds bonus to that result.",
       "hints": [
         "Write the steps one after the other.",
         "Every step uses the value left by the step before.",
-        "Replace the variable in the second step by the whole first step."
+        "Replace the variable in the third step by the whole of the first two steps."
       ],
       "reference": {
         "title": "Assignment (=)",
@@ -884,7 +890,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "beg.variables.const-declaration.predict-01",
