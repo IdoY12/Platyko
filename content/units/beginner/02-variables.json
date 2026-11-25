@@ -641,45 +641,46 @@
       ],
       "format": "TRACE",
       "difficulty": 2,
-      "prompt": "What value does baked hold right after line 3 has run?",
+      "prompt": "What value does baked hold right after line 4 has run?",
       "code": [
         "let baked = 24;",
+        "let sold = 15;",
         "let onShelf = baked;",
-        "onShelf = onShelf - 15;",
+        "onShelf = onShelf - sold;",
         "console.log(baked);"
       ],
       "options": [
         {
           "text": "24",
           "correct": true,
-          "feedback": "Right. Line 2 copied the value 24. Changing the copy does not touch baked."
+          "feedback": "Right. Line 3 copied the value 24. Changing the copy does not touch baked."
         },
         {
           "text": "9",
           "correct": false,
-          "feedback": "You treated onShelf and baked as one box. Line 2 gave onShelf its own copy of the value.",
+          "feedback": "You treated onShelf and baked as one box. Line 3 gave onShelf its own copy of the value.",
           "misconception": "stays-linked"
         },
         {
           "text": "15",
           "correct": false,
-          "feedback": "You took the number written on line 3 as the stored value. Line 3 subtracts it from onShelf, and the question asks about baked.",
+          "feedback": "You read the variable sold from line 2. The question asks about baked.",
           "misconception": "mixes-up-variables"
         }
       ],
       "solution": {
         "probe": {
           "variable": "baked",
-          "afterLine": 3,
+          "afterLine": 4,
           "visit": 1
         },
         "expectedOutput": "24"
       },
-      "explanation": "Line 2 copies the number 24 into onShelf. Line 3 then replaces the value in onShelf only. The name baked still holds 24.",
+      "explanation": "Line 3 copies the number 24 into onShelf. Line 4 then replaces the value in onShelf only. The name baked still holds 24.",
       "hints": [
-        "Ask which name line 3 changes.",
-        "This is about what line 2 passes along when it uses the name baked.",
-        "Compare the name line 3 assigns to with the name the question asks about."
+        "Ask which name line 4 changes.",
+        "This is about what line 3 passes along when it uses the name baked.",
+        "Compare the name line 4 assigns to with the name the question asks about."
       ],
       "reference": {
         "title": "Assignment (=)",
@@ -688,7 +689,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5,
+      "version": 6,
       "legacyKeys": [
         "exercise:JUNIOR:9"
       ]
@@ -700,7 +701,7 @@
         "let-declaration"
       ],
       "format": "FILL_BLANK",
-      "difficulty": 2,
+      "difficulty": 1,
       "prompt": "Fill the blank so line 2 takes 2 away from spaces and the program prints 28.",
       "code": [
         "let spaces = 30;",
@@ -751,7 +752,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3,
+      "version": 4,
       "legacyKeys": [
         "exercise:JUNIOR:1"
       ]
@@ -1201,9 +1202,9 @@
       },
       "explanation": "Line 2 is fine because plays was declared with let. Line 4 assigns to a const, which throws a TypeError. The program ends before it prints.",
       "hints": [
-        "Check the keyword each variable was declared with.",
+        "Look at lines 2 and 4: each assigns a new value to a name.",
         "The topic is what each declaration keyword allows later.",
-        "Line 2 gives plays, a let name, a new value; compare that with the card rule for let."
+        "Look at which keyword on line 1 declared the name that line 2 assigns to."
       ],
       "reference": {
         "title": "const",
@@ -1213,7 +1214,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "beg.variables.undefined-and-null.predict-01",

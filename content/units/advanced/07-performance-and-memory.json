@@ -98,10 +98,6 @@
       "description": "Believes the work of nested loops adds up, or is counted per loop, instead of multiplying."
     },
     {
-      "id": "add-answers-membership",
-      "description": "Believes Set add reports whether the value was already present, so it can serve as the membership test."
-    },
-    {
       "id": "copy-or-null-call-releases",
       "description": "Believes copying the list, or calling the storing function again with null, releases the callback already stored."
     }
@@ -1030,9 +1026,9 @@
       },
       "explanation": "Only clearInterval stops an interval. Assigning null to poll just loses the id, so the interval still fires at 200. The log at 300 sees one tick.",
       "hints": [
-        "List the times at which the interval fires.",
+        "Look at lines 3, 5 and 8 and list the times at which each of them fires.",
         "The topic is what keeps a timer running.",
-        "Line 3 sets the interval to 200 ms, and line 8 reads ticks at 300 ms."
+        "Line 3 sets the interval to 200 ms, and line 9 reads ticks when the timer set on line 8 fires."
       ],
       "reference": {
         "title": "clearInterval()",
@@ -1041,7 +1037,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 6
     },
     {
       "id": "adv.performance-and-memory.memory-leaks.concept-01",
@@ -1530,63 +1526,62 @@
       "concept": "algorithmic-cost",
       "prerequisites": [
         "array-reduce",
-        "array-find-and-search",
-        "set-collection"
+        "array-find-and-search"
       ],
       "format": "FILL_BLANK",
       "difficulty": 4,
-      "prompt": "Fill the blank so the loop counts ids it has already seen without rescanning a list. The program should print 1.",
+      "prompt": "Fill the blank so the loop body runs only three times and the program prints 3.",
       "code": [
-        "const ids = [4, 7, 4, 9];",
-        "const seen = new Set();",
-        "let repeated = 0;",
+        "let ids = [4, 7, 4, 9, 2];",
+        "let steps = 0;",
         "for (const id of ids) {",
-        "  if (seen.___(id)) repeated++;",
-        "  seen.add(id);",
+        "  steps++;",
+        "  if (id === 4 && steps > 1) ___;",
         "}",
-        "console.log(repeated);"
+        "console.log(steps);"
       ],
       "options": [
         {
-          "text": "has",
+          "text": "break",
           "correct": true,
-          "feedback": "Right. has answers whether the id is in the set in one step, without scanning the earlier ids."
+          "feedback": "Right. break ends the loop at the second 4, so the body has run three times."
         },
         {
-          "text": "add",
+          "text": "continue",
           "correct": false,
-          "feedback": "add returns the set itself, which counts as true for every id. Every id would count as repeated.",
-          "misconception": "add-answers-membership"
+          "feedback": "You thought continue stops the loop. It only skips the rest of this pass, so the later ids still run the body.",
+          "misconception": "early-exit-confused"
         },
         {
-          "text": "includes",
+          "text": "ids = []",
           "correct": false,
-          "feedback": "Arrays have includes, but a Set does not, so this call fails."
+          "feedback": "You thought emptying ids ends the loop. The loop already holds the list it started with, so the later ids still run the body.",
+          "misconception": "early-exit-confused"
         }
       ],
       "solution": {
         "blanks": [
           [
-            "has"
+            "break"
           ]
         ],
-        "expectedOutput": "1"
+        "expectedOutput": "3"
       },
-      "explanation": "A Set answers membership with has, which does not rescan earlier ids. Only the second 4 is already in the set, so repeated ends at 1.",
+      "explanation": "break ends the whole loop, so the body ran for 4, 7 and the second 4: three passes. continue only ends one pass, and emptying ids does not change the list the loop already holds.",
       "hints": [
-        "Look at what the condition on line 5 must ask the set.",
-        "Sets have their own method to test membership.",
-        "Line 6 already adds each id, so line 5 only has to ask."
+        "Look at line 5: it runs on the third pass, when id is 4 for the second time.",
+        "The topic is how many times a loop body runs when something can stop the loop early.",
+        "Line 3 starts the loop over the list ids held at that moment."
       ],
       "reference": {
-        "title": "Set.prototype.has()",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has",
+        "title": "break",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/break",
         "source": "MDN"
       },
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.fix-01",

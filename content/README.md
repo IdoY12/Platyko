@@ -158,6 +158,8 @@ How to count. A **second idea** is one the learner must get right for the answer
   named, since it is the concept) without the order of steps, and hint 3 gives the shape of one
   step, never the whole plan or a line of code. When the solution is a single expression, hint 3
   may state the rule the expression applies, but not the expression or its parts in order.
+  In a `PARSONS` or `ORDER_OUTPUT` item, hint 3 may fix the place of one line or the order of one
+  pair of lines, and nothing more; that is the one narrowing step, not a statement of the result.
   Where there are options or chips, hint 3 rules out exactly one wrong choice: of three options,
   two remain possible after it (for a `FILL_BLANK` blank, at least two chips stay possible), so
   the learner still decides.

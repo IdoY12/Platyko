@@ -853,20 +853,18 @@
       "code": [
         "  console.log(e.name + ': ' + step);",
         "try {",
-        "  console.log('shut');",
+        "  step = step + ' > open';",
         "let step = 'ready';",
         "} catch (e) {",
         "  step.size.length;",
-        "}",
-        "  step = step + ' > open';"
+        "}"
       ],
       "solution": {
         "lineOrder": [
           3,
           1,
-          7,
-          5,
           2,
+          5,
           4,
           0,
           6
@@ -874,10 +872,9 @@
         "acceptedOrders": [
           [
             3,
-            7,
+            2,
             1,
             5,
-            2,
             4,
             0,
             6
@@ -886,16 +883,15 @@
             3,
             1,
             5,
-            2,
             4,
-            7,
+            2,
             0,
             6
           ]
         ],
         "expectedOutput": "TypeError: ready > open"
       },
-      "explanation": "step is set first and extended inside try. step.size is undefined, so reading its length throws before the shut line runs, and catch prints the name and the text.",
+      "explanation": "step is set first and extended before step.size.length throws. step.size is undefined, so reading its length is a TypeError, and catch prints the name and the text.",
       "hints": [
         "Look at the line with step.size.length: it is the one that throws.",
         "Lines placed after a throwing line in the same try block are skipped.",
@@ -909,7 +905,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.errors.error-types.fix-01",
