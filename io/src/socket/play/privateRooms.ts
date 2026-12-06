@@ -1,10 +1,10 @@
 import { randomInt } from "node:crypto";
 import type { Namespace } from "socket.io";
 import type { CreateRoomRequest, LobbyEvent, PlayError, RoomPreview } from "@project/api-contract";
+import { blockedWithAnyone, prisma } from "@project/db";
 import { GAME_VARIANTS, roomCode } from "@project/match-engine";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
-import { blockedWithAnyone } from "./blocks.js";
 import { pickPlayItems, poolHasEnough } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
 import { leaveRankedQueue } from "./rankedQueue.js";
@@ -65,7 +65,7 @@ async function openRoomFor(userId: string, code: string): Promise<Room | PlayErr
   if (joinAttemptsExhausted(userId, false)) return "too-many-attempts";
   const room = rooms.get(code);
   const others = room?.members.map((member) => member.userId).filter((memberId) => memberId !== userId) ?? [];
-  if (!room || room.removed.has(userId) || (await blockedWithAnyone(userId, others))) {
+  if (!room || room.removed.has(userId) || (await blockedWithAnyone(prisma, userId, others))) {
     return joinAttemptsExhausted(userId, true) ? "too-many-attempts" : "room-not-found";
   }
   return room;

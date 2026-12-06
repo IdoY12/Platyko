@@ -1,4 +1,4 @@
-import { prisma, type Prisma } from "@project/db";
+import { blockedAmong, blockedWithAnyone, prisma, type Prisma } from "@project/db";
 import type { PublicUser, Relationship } from "@project/api-contract";
 import { PLACEMENT_GAMES } from "@project/match-engine";
 
@@ -26,15 +26,6 @@ export type PublicUserRow = Prisma.UserGetPayload<{ select: typeof PUBLIC_USER_S
 /** Where the users are shown: a search or a profile needs a visible profile; a relationship list does not. */
 export type Listing = "discovery" | "relationships";
 
-/** Users blocked by the viewer or blocking the viewer, among `otherIds`. */
-async function blockedIds(viewerId: string, otherIds: string[]): Promise<Set<string>> {
-  const blocks = await prisma.block.findMany({
-    where: { OR: [{ blockerId: viewerId, blockedId: { in: otherIds } }, { blockedId: viewerId, blockerId: { in: otherIds } }] },
-    select: { blockerId: true, blockedId: true },
-  });
-  return new Set(blocks.map((block) => (block.blockerId === viewerId ? block.blockedId : block.blockerId)));
-}
-
 /** How the viewer relates to each of `otherIds`. */
 async function relationshipsOf(viewerId: string, otherIds: string[]): Promise<Map<string, Relationship>> {
   const rows = await prisma.friendship.findMany({
@@ -61,7 +52,7 @@ function canSeeProfile(row: PublicUserRow, relationship: Relationship): boolean 
 export async function publicUsersFor(viewerId: string, rows: readonly PublicUserRow[], listing: Listing): Promise<PublicUser[]> {
   const others = rows.filter((row) => row.id !== viewerId);
   const ids = others.map((row) => row.id);
-  const [blocked, relationships] = await Promise.all([blockedIds(viewerId, ids), relationshipsOf(viewerId, ids)]);
+  const [blocked, relationships] = await Promise.all([blockedAmong(prisma, viewerId, ids), relationshipsOf(viewerId, ids)]);
   return others.flatMap((row): PublicUser[] => {
     if (blocked.has(row.id)) return [];
     const relationship = relationships.get(row.id) ?? "none";
@@ -85,5 +76,5 @@ export async function publicUsersFor(viewerId: string, rows: readonly PublicUser
 
 /** Whether either user has blocked the other. */
 export async function isBlockedEitherWay(firstId: string, secondId: string): Promise<boolean> {
-  return (await blockedIds(firstId, [secondId])).size > 0;
+  return blockedWithAnyone(prisma, firstId, [secondId]);
 }

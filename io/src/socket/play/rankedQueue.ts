@@ -1,12 +1,11 @@
 import type { Namespace } from "socket.io";
 import type { Track } from "@project/content-model";
-import { prisma } from "@project/db";
+import { blockedWithAnyone, prisma } from "@project/db";
 import type { PlayError } from "@project/api-contract";
 import { canMatch, GAME_MODES, GHOST_OFFER_AFTER_MS, LEAVE_WINDOW_MS, leaverCooldownMs } from "@project/match-engine";
 import { logInfo } from "../../utils/logger.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
-import { blockedWithAnyone } from "./blocks.js";
 import type { GhostScript } from "./liveMatch.js";
 import { loadPlayItems, pickPlayItems, poolHasEnough } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
@@ -64,7 +63,7 @@ async function matchmakingTick(play: Namespace): Promise<void> {
     if (paired.has(first.userId)) continue;
     for (const second of waiting) {
       if (second.userId === first.userId || paired.has(second.userId) || second.track !== first.track) continue;
-      if (!canMatch({ rating: first.rating, waitedMs: now - first.joinedAt }, { rating: second.rating, waitedMs: now - second.joinedAt }, await blockedWithAnyone(first.userId, [second.userId]))) continue;
+      if (!canMatch({ rating: first.rating, waitedMs: now - first.joinedAt }, { rating: second.rating, waitedMs: now - second.joinedAt }, await blockedWithAnyone(prisma, first.userId, [second.userId]))) continue;
       if (!(await startRankedPair(play, first, second))) continue;
       paired.add(first.userId).add(second.userId);
       break;

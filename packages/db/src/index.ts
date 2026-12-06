@@ -24,3 +24,4 @@ export * from "@prisma/client";
 export * from "./serializableTransaction.js";
 export * from "./firstPlaces.js";
 export * from "./league.js";
+export * from "./blocks.js";

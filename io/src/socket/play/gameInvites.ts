@@ -1,11 +1,10 @@
 import type { Namespace } from "socket.io";
 import type { InviteClosedEvent, InviteEvent, InviteKind, PlayError } from "@project/api-contract";
 import type { Track } from "@project/content-model";
-import { prisma } from "@project/db";
+import { blockedAmong, blockedWithAnyone, prisma } from "@project/db";
 import { GAME_MODES } from "@project/match-engine";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
-import { blockedAmong, blockedWithAnyone } from "./blocks.js";
 import { pickPlayItems, poolHasEnough } from "./playItems.js";
 import { activeMatchOf, seatsFor, startMatch } from "./playRegistry.js";
 import { isOnline } from "./presence.js";
@@ -31,7 +30,7 @@ async function canInvite(fromId: string, toId: string): Promise<boolean> {
   const [friendship, recipient, blocked] = await Promise.all([
     prisma.friendship.findFirst({ where: { status: "ACCEPTED", OR: [{ requesterId: fromId, addresseeId: toId }, { requesterId: toId, addresseeId: fromId }] }, select: { id: true } }),
     prisma.user.findUnique({ where: { id: toId }, select: { gameInvitePolicy: true } }),
-    blockedWithAnyone(fromId, [toId]),
+    blockedWithAnyone(prisma, fromId, [toId]),
   ]);
   return Boolean(friendship) && recipient?.gameInvitePolicy === "FRIENDS" && !blocked;
 }
@@ -88,7 +87,7 @@ export async function inviteToRoom(play: Namespace, fromId: string, toId: string
 export async function openInvitesFor(userId: string): Promise<InviteEvent[]> {
   const rows = await prisma.gameInvite.findMany({ where: { toUserId: userId, status: "PENDING", expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
   const senderIds = [...new Set(rows.map((row) => row.fromUserId))];
-  const [seats, blocked] = await Promise.all([seatsFor(senderIds), blockedAmong(userId, senderIds)]);
+  const [seats, blocked] = await Promise.all([seatsFor(senderIds), blockedAmong(prisma, userId, senderIds)]);
   return rows.flatMap((row) => {
     const from = seats.find((seat) => seat.userId === row.fromUserId);
     return from && row.track && !blocked.has(row.fromUserId) ? [{ inviteId: row.id, kind: KIND[row.kind], from, track: row.track, roomCode: row.roomCode, expiresAt: row.expiresAt.getTime() }] : [];

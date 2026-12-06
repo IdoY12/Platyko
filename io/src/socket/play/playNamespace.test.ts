@@ -88,7 +88,11 @@ vi.mock("@project/db", () => {
         achievement: { createMany: async () => undefined },
       }),
   };
-  return { prisma, creditLeagueXp: async () => undefined, firstPlacesOf: async () => [] };
+  /** The shared block lookup, over the fake rows: blocks either way between the user and `otherIds`. */
+  const blockedAmong = async (_db: unknown, userId: string, otherIds: readonly string[]) =>
+    new Set(db.blocks.flatMap((row) => (row.blockerId === userId ? [row.blockedId] : row.blockedId === userId ? [row.blockerId] : [])).filter((id) => otherIds.includes(id as string)));
+  const blockedWithAnyone = async (_db: unknown, userId: string, otherIds: readonly string[]) => (await blockedAmong(_db, userId, otherIds)).size > 0;
+  return { prisma, blockedAmong, blockedWithAnyone, creditLeagueXp: async () => undefined, firstPlacesOf: async () => [] };
 });
 
 const { attachPlayNamespace } = await import("./attachPlayNamespace.js");
