@@ -19,7 +19,7 @@ export async function authGitHubHandler(request: Request, response: Response): P
     const profile = await githubProfileFromCode(code, codeVerifier, redirectUri);
     const { user, isNew } = await findOrCreateSocialUser("github", profile.subject, profile.email, profile.name ?? profile.login, guestSnapshot);
     await prisma.user.update({ where: { id: user.id }, data: { githubLogin: profile.login } });
-    const session = await issueSessionForUser(user, isNew);
+    const session = await issueSessionForUser(user);
     logInfo("[AUTH]", "github:success", { userId: user.id });
     response.status(isNew ? 201 : 200).json(session);
   } catch (error) {

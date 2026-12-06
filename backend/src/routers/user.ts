@@ -8,7 +8,6 @@ import {
   getGameRecord,
   getPreferences,
   getProfile,
-  getProgressSummary,
   patchAvatar,
   patchPreferences,
   patchProfile,
@@ -17,7 +16,7 @@ import {
 } from "../controllers/user/index.js";
 import { changePasswordRateLimiter } from "../middlewares/authRateLimiters.js";
 import { authMiddleware } from "../middlewares/auth.js";
-import { validateBody, validateQuery } from "../middlewares/validateBody.js";
+import { validateBody } from "../middlewares/validateBody.js";
 import { githubAuthBodySchema } from "../validators/authValidators.js";
 import {
   deleteAccountBodySchema,
@@ -25,7 +24,6 @@ import {
   patchPreferencesBodySchema,
   patchProfileBodySchema,
   postChangePasswordBodySchema,
-  progressSummaryQuerySchema,
 } from "../validators/userValidators.js";
 
 const userLimiter = rateLimit({ windowMs: 60_000, max: 60, standardHeaders: true, legacyHeaders: false });
@@ -46,7 +44,6 @@ userRouter.patch("/profile", validateBody(patchProfileBodySchema), patchProfile)
 // The app-level JSON parser skips non-application/json content types.
 userRouter.put("/avatar/upload", avatarUploadLimiter, raw({ type: "image/*", limit: "5mb" }), putAvatarDirectUpload);
 userRouter.patch("/avatar", validateBody(patchAvatarBodySchema), patchAvatar);
-userRouter.get("/progress-summary", validateQuery(progressSummaryQuerySchema), getProgressSummary);
 userRouter.get("/preferences", getPreferences);
 userRouter.patch("/preferences", validateBody(patchPreferencesBodySchema), patchPreferences);
 userRouter.post("/change-password", changePasswordRateLimiter, validateBody(postChangePasswordBodySchema), postChangePassword);

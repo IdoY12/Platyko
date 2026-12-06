@@ -8,12 +8,12 @@ import { LANGUAGES } from "@project/locales";
  * computes XP and streak from them (PRD 10.2, criterion 20.4).
  */
 export const guestSnapshotShape = {
-  experienceLevel: z.enum(["JUNIOR", "MID", "SENIOR"]).optional(),
-  goal: z.enum(["JOB", "WORK", "FUN", "PROJECT"]).optional(),
-  dailyCommitmentMinutes: z.number().int().refine((v) => v === 10 || v === 15 || v === 25).optional(),
   notificationsEnabled: z.boolean().optional(),
   language: z.enum(LANGUAGES).optional(),
 };
+
+/** The guest's preferences carried into a newly created account; progress arrives through the guest merge. */
+export type GuestSnapshot = z.infer<z.ZodObject<typeof guestSnapshotShape>>;
 
 export const registerBodySchema = z.object({
   email: emailField,

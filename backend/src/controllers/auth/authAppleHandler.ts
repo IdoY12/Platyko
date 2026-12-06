@@ -20,7 +20,7 @@ export async function authAppleHandler(request: Request, response: Response): Pr
   try {
     // Only the verified token's email claim is trusted (see appleAuthValidators for why).
     const { user, isNew } = await findOrCreateSocialUser("apple", appleSub, tokenEmail, fullName, guestSnapshot);
-    const session = await issueSessionForUser(user, isNew);
+    const session = await issueSessionForUser(user);
     // Kept for revocation when the account is deleted; it never delays or fails the sign-in.
     if (authorizationCode) void storeAppleGrant(user.id, appleSub, authorizationCode);
     logInfo("[AUTH]", "apple:success", { userId: user.id });

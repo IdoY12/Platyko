@@ -3,7 +3,7 @@ import { prisma, type PendingRegistration, type User } from "@project/db";
 import { EMAIL_TAKEN_MESSAGE, USERNAME_TAKEN_MESSAGE } from "@project/user-credentials";
 import { isUniqueConstraintError, isUsernameTakenError } from "../../utils/dbErrors.js";
 import { hashPassword } from "../../utils/passwordHashing.js";
-import { createProgressRowsFromSnapshot, type GuestSnapshot } from "./guestSnapshotMigration.js";
+import type { GuestSnapshot } from "../../validators/authValidators.js";
 import { checkOtpCode, freshOtpFields, otpResendCooldownSecondsLeft, type OtpOutcome } from "./otpCodes.js";
 import { DEFAULT_LANGUAGE } from "@project/locales";
 
@@ -50,7 +50,7 @@ export async function refreshPendingRegistrationCode(email: string): Promise<str
   return code;
 }
 
-/** Checks the code; on "ok" creates the User + progress rows and deletes the pending row in one transaction. */
+/** Checks the code; on "ok" creates the User and deletes the pending row in one transaction. */
 export async function consumePendingRegistration(pending: PendingRegistration, code: string): Promise<{ outcome: OtpOutcome; user: User | null }> {
   const outcome = await checkOtpCode(prisma.pendingRegistration, { email: pending.email }, code);
   if (outcome !== "ok") return { outcome, user: null };
@@ -61,12 +61,10 @@ export async function consumePendingRegistration(pending: PendingRegistration, c
         email: pending.email,
         username: pending.username,
         hashedPassword: pending.passwordHash,
-        activeExperienceLevel: snapshot.experienceLevel ?? "JUNIOR",
         notificationsEnabled: snapshot.notificationsEnabled ?? true,
         language: snapshot.language ?? DEFAULT_LANGUAGE,
       },
     });
-    await createProgressRowsFromSnapshot(tx, created.id, snapshot);
     await tx.pendingRegistration.delete({ where: { email: pending.email } });
     return created;
   });

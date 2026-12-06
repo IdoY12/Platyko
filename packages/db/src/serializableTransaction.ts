@@ -1,5 +1,7 @@
 import { Prisma, type PrismaClient } from "@prisma/client";
 
+export type DbClient = PrismaClient | Prisma.TransactionClient;
+
 const SERIALIZABLE_RETRY_ATTEMPTS = 3;
 
 /**

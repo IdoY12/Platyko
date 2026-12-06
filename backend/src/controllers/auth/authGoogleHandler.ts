@@ -19,7 +19,7 @@ export async function authGoogleHandler(request: Request, response: Response): P
   }
   try {
     const { user, isNew } = await findOrCreateSocialUser("google", googleId, email, name, guestSnapshot);
-    const session = await issueSessionForUser(user, isNew);
+    const session = await issueSessionForUser(user);
     logInfo("[AUTH]", "google:success", { userId: user.id });
     response.status(isNew ? 201 : 200).json(session);
   } catch (error) {

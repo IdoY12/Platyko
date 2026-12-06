@@ -1,7 +1,7 @@
 import type { AuthProviderName } from "@project/api-contract";
 import { prisma, type AuthProvider, type User } from "@project/db";
-import { createSocialUserWithProgress } from "./createSocialUser.js";
-import type { GuestSnapshot } from "./guestSnapshotMigration.js";
+import { createSocialUser } from "./createSocialUser.js";
+import type { GuestSnapshot } from "../../validators/authValidators.js";
 
 export class SocialSignInBlockedError extends Error {
   constructor(message: string) {
@@ -50,6 +50,6 @@ export async function findOrCreateSocialUser(
   if (!email) throw new SocialSignInBlockedError(NO_EMAIL_MESSAGE[provider]);
   const byEmail = await prisma.user.findUnique({ where: { email }, select: { hashedPassword: true, identities: { select: { provider: true }, orderBy: { createdAt: "asc" } } } });
   if (byEmail) throw new SocialSignInBlockedError(blockedReason(byEmail, PROVIDER[provider]));
-  const user = await createSocialUserWithProgress({ provider: PROVIDER[provider], subject }, email, displayName, guestSnapshot);
+  const user = await createSocialUser({ provider: PROVIDER[provider], subject }, email, displayName, guestSnapshot);
   return { user, isNew: true };
 }

@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { prisma, type AuthProvider, type User } from "@project/db";
 import { containsBannedWord, USERNAME_MAX_LEN, USERNAME_MIN_LEN } from "@project/user-credentials";
 import { isUsernameTakenError } from "../../utils/dbErrors.js";
-import { createProgressRowsFromSnapshot, type GuestSnapshot } from "./guestSnapshotMigration.js";
+import type { GuestSnapshot } from "../../validators/authValidators.js";
 import { DEFAULT_LANGUAGE } from "@project/locales";
 
 const USERNAME_SUFFIX_RETRIES = 12;
@@ -30,7 +30,7 @@ function randomUsername(): string {
   return `g${randomBytes(12).toString("hex")}`.slice(0, USERNAME_MAX_LEN).padEnd(USERNAME_MIN_LEN, "x");
 }
 
-export async function createSocialUserWithProgress(
+export async function createSocialUser(
   identity: SocialIdentity, email: string, displayName?: string, snapshot: GuestSnapshot = {},
 ): Promise<User> {
   let candidate = deriveUsername(email, displayName);
@@ -43,13 +43,11 @@ export async function createSocialUserWithProgress(
             email,
             username: candidate,
             hashedPassword: null,
-            activeExperienceLevel: snapshot.experienceLevel ?? "JUNIOR",
             notificationsEnabled: snapshot.notificationsEnabled ?? true,
             language: snapshot.language ?? DEFAULT_LANGUAGE,
           },
         });
         await tx.authIdentity.create({ data: { ...identity, userId: created.id } });
-        await createProgressRowsFromSnapshot(tx, created.id, snapshot);
         return created;
       });
     } catch (error) {
