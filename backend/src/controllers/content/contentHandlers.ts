@@ -58,5 +58,6 @@ export async function postItemFeedback(request: AuthenticatedRequest, response: 
   const { itemId } = request.validatedParams as ItemParams;
   const outcome = await recordItemFeedback(request.user!.userId, itemId, request.validatedBody as ItemFeedbackBody);
   if (outcome === "item-not-found") response.status(404).json(NOT_FOUND);
+  else if (outcome === "report-limit") response.status(429).json({ error: "Too many reports today. Try again tomorrow." });
   else response.status(204).send();
 }
