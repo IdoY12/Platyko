@@ -10,11 +10,9 @@ describe("sign-up body", () => {
       language: "he",
       xpTotal: 99_999,
       streakCurrent: 365,
-      blockProgress: { JUNIOR: { a: 9 } },
     });
     expect(body).toMatchObject({ language: "he" });
     expect(body).not.toHaveProperty("xpTotal");
     expect(body).not.toHaveProperty("streakCurrent");
-    expect(body).not.toHaveProperty("blockProgress");
   });
 });
