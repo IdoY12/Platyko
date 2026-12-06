@@ -72,6 +72,8 @@ export function useLessonPlayer(lessonId: string) {
   const isGuest = useAppSelector((state) => state.session.isGuest);
   const map = useAppSelector((state) => state.learning.map);
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
+  /** Bumped by Retry: the load effect runs again. */
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [items, setItems] = useState<Record<string, Item>>({});
   const [conceptCard, setConceptCard] = useState<{ card: ConceptCard; trace: ItemTrace | null } | null>(null);
   const [session, setSession] = useState<LessonSession | null>(null);
@@ -170,7 +172,12 @@ export function useLessonPlayer(lessonId: string) {
     return () => {
       cancelled = true;
     };
-  }, [challengeDate, dispatch, isTest, jumpTrack, lessonId, revision]);
+  }, [challengeDate, dispatch, isTest, jumpTrack, lessonId, loadAttempt, revision]);
+
+  const retryLoad = useCallback(() => {
+    setLoad({ status: "loading" });
+    setLoadAttempt((attempt) => attempt + 1);
+  }, []);
 
   // A fresh draft for every new item on screen.
   useEffect(() => {
@@ -206,9 +213,9 @@ export function useLessonPlayer(lessonId: string) {
       try {
         codeVerdict = await new ContentService().judgeCode(item.id, draft.kind === "code" ? draft.source : "");
         correct = codeVerdict.passed;
-      } catch {
+      } catch (error) {
         setJudging(false);
-        throw new Error("offline");
+        throw error;
       }
       setJudging(false);
     }
@@ -308,6 +315,7 @@ export function useLessonPlayer(lessonId: string) {
 
   return {
     load,
+    retryLoad,
     session,
     slot,
     item,

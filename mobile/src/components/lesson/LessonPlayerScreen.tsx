@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { isDraftReady } from "./answerDraft";
-import { answerIsCode, correctAnswerText, feedbackMessage } from "./lessonAnswerText";
+import { answerIsCode, correctAnswerText, feedbackMessage, judgeFailureText } from "./lessonAnswerText";
 import { ConceptCardView } from "./ConceptCardView";
 import { ExecutionPlayer } from "./execution-player/ExecutionPlayer";
 import { FeedbackSheet } from "./FeedbackSheet";
@@ -37,7 +37,7 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
   // Off until the server says the feature is on (SPEC 5.13); a map cached before then counts as off.
   const explainMistakeAvailable = useAppSelector((state) => state.learning.map?.explainMistakeAvailable === true);
   const [runOpen, setRunOpen] = useState(false);
-  const [offlineNotice, setOfflineNotice] = useState(false);
+  const [checkFailure, setCheckFailure] = useState<string | null>(null);
   const { item, slot, draft, checked } = player;
 
   const goToSummary = (result: ReturnType<typeof player.proceed>) => {
@@ -48,10 +48,11 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
     navigation.goBack();
   };
   const check = async () => {
+    setCheckFailure(null);
     try {
       await player.check();
-    } catch {
-      setOfflineNotice(true);
+    } catch (error) {
+      setCheckFailure(judgeFailureText(error));
     }
   };
 
@@ -63,6 +64,7 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
         ) : (
           <View style={styles.errorBox}>
             <AppText align="center">{t("lesson.loadFailed")}</AppText>
+            <OutlineButton label={t("common.retry")} onPress={player.retryLoad} />
             <OutlineButton label={t("common.back")} onPress={() => navigation.goBack()} />
           </View>
         )}
@@ -85,10 +87,10 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
           <>
             <ItemAnswerArea item={item} draft={draft} checked={checked} review={slot?.kind === "item" && slot.review} outputLines={player.outputLines} onDraftChange={player.setDraft} />
             {!checked ? <HintPanel hints={item.hints} opened={player.hintsOpened} disabled={false} onOpenNext={player.openHint} /> : null}
-            {offlineNotice ? (
+            {checkFailure ? (
               <View style={styles.notice}>
-                <AppText color={palette.text.secondary}>{t("lesson.offlineCodeWrite")}</AppText>
-                <OutlineButton label={t("lesson.skip")} onPress={() => { setOfflineNotice(false); goToSummary(player.skipItem()); }} />
+                <AppText color={palette.text.secondary}>{checkFailure}</AppText>
+                <OutlineButton label={t("lesson.skip")} onPress={() => { setCheckFailure(null); goToSummary(player.skipItem()); }} />
               </View>
             ) : null}
           </>

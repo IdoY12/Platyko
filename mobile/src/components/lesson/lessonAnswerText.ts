@@ -1,3 +1,4 @@
+import axios from "axios";
 import type { Item } from "@project/content-model";
 import type { CheckedAnswer } from "./useLessonPlayer";
 import { t } from "@/i18n/translate";
@@ -40,4 +41,12 @@ export function feedbackMessage(item: Item, checked: CheckedAnswer): string {
 /** Values, code and printed output read as code; a concept question's options are prose. */
 export function answerIsCode(item: Item): boolean {
   return item.format !== "CONCEPT_MCQ";
+}
+
+/** Why a written-code check could not run: a busy limit and a server fault are not the same as no connection. */
+export function judgeFailureText(error: unknown): string {
+  const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+  if (status === 429) return t("lesson.judgeRateLimited");
+  if (status !== undefined && status >= 500) return t("lesson.judgeServerError");
+  return t("lesson.offlineCodeWrite");
 }
