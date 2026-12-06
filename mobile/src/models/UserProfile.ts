@@ -12,6 +12,5 @@ export default interface UserProfile {
     goal: "JOB" | "WORK" | "FUN" | "PROJECT" | null;
     experienceLevel: "JUNIOR" | "MID" | "SENIOR" | null;
     dailyCommitmentMinutes: 10 | 15 | 25 | null;
-    currentExerciseIndex?: number;
   } | null;
 }

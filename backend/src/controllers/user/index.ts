@@ -18,5 +18,4 @@ export { patchAvatar } from "./patchAvatarHandler.js";
 export { patchPreferences } from "./patchPreferencesHandler.js";
 export { patchProfile } from "./patchProfileHandler.js";
 export { postChangePassword } from "./postChangePasswordHandler.js";
-export { postPracticeLog } from "./postPracticeLogHandler.js";
 export { putAvatarDirectUpload } from "./uploadAvatarHandler.js";

@@ -28,11 +28,6 @@ export const patchPreferencesBodySchema = z
 
 export const deleteAccountBodySchema = z.object({ confirmation: z.literal("DELETE") });
 
-export const postPracticeLogBodySchema = z.object({
-  dateKey: z.string().regex(CALENDAR_DATE_PATTERN),
-  practicedSeconds: z.number().int().min(1).max(60 * 60),
-});
-
 export const patchAvatarBodySchema = z.object({ avatarUrl: z.string().max(2048).url() });
 
 export const progressSummaryQuerySchema = z.object({
@@ -42,6 +37,5 @@ export const progressSummaryQuerySchema = z.object({
 export type PatchProfileBody = z.infer<typeof patchProfileBodySchema>;
 export type PostChangePasswordBody = z.infer<typeof postChangePasswordBodySchema>;
 export type PatchPreferencesBody = z.infer<typeof patchPreferencesBodySchema>;
-export type PostPracticeLogBody = z.infer<typeof postPracticeLogBodySchema>;
 export type PatchAvatarBody = z.infer<typeof patchAvatarBodySchema>;
 export type ProgressSummaryQuery = z.infer<typeof progressSummaryQuerySchema>;

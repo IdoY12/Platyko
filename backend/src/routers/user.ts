@@ -13,7 +13,6 @@ import {
   patchPreferences,
   patchProfile,
   postChangePassword,
-  postPracticeLog,
   putAvatarDirectUpload,
 } from "../controllers/user/index.js";
 import { changePasswordRateLimiter } from "../middlewares/authRateLimiters.js";
@@ -26,7 +25,6 @@ import {
   patchPreferencesBodySchema,
   patchProfileBodySchema,
   postChangePasswordBodySchema,
-  postPracticeLogBodySchema,
   progressSummaryQuerySchema,
 } from "../validators/userValidators.js";
 
@@ -51,6 +49,5 @@ userRouter.patch("/avatar", validateBody(patchAvatarBodySchema), patchAvatar);
 userRouter.get("/progress-summary", validateQuery(progressSummaryQuerySchema), getProgressSummary);
 userRouter.get("/preferences", getPreferences);
 userRouter.patch("/preferences", validateBody(patchPreferencesBodySchema), patchPreferences);
-userRouter.post("/practice-log", validateBody(postPracticeLogBodySchema), postPracticeLog);
 userRouter.post("/change-password", changePasswordRateLimiter, validateBody(postChangePasswordBodySchema), postChangePassword);
 userRouter.delete("/account", validateBody(deleteAccountBodySchema), deleteAccount);

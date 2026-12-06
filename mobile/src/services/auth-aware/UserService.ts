@@ -4,7 +4,6 @@ import AuthAware from "./AuthAware";
 import { API_BASE_URL, UPLOAD_TIMEOUT_MS } from "@/config/network";
 import type AvatarPatchResponse from "@/models/AvatarPatchResponse";
 import type ChangePasswordResponse from "@/models/ChangePasswordResponse";
-import type PracticeLogResponse from "@/models/PracticeLogResponse";
 import type ProgressSummary from "@/models/ProgressSummary";
 import type UserPreferences from "@/models/UserPreferences";
 import type UserPreferencesGet from "@/models/UserPreferencesGet";
@@ -80,10 +79,5 @@ export default class UserService extends AuthAware {
     } finally {
       clearTimeout(deadline);
     }
-  }
-
-  async postPracticeLog(dateKey: string, practicedSeconds: number): Promise<PracticeLogResponse> {
-    const { data } = await this.axiosInstance.post<PracticeLogResponse>("/user/practice-log", { dateKey, practicedSeconds });
-    return data;
   }
 }

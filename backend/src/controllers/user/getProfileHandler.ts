@@ -35,7 +35,6 @@ export async function getProfile(req: AuthenticatedRequest, res: Response) {
         goal: progress.goal,
         experienceLevel: resolveExperienceLevel(progress.experienceLevel),
         dailyCommitmentMinutes: progress.dailyCommitmentMinutes,
-        currentExerciseIndex: progress.currentExerciseIndex,
       }
     : null;
 
