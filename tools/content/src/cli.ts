@@ -20,16 +20,12 @@
  *       Records how findings of that run were fixed: { "<finding index>": "<sentence>" }.
  *   status
  *       Says whether the bank may be released (PRD 8.5). Exits with 1 when it may not.
- *   legacy-map [--complete]
- *       Writes content/migration/legacy-item-map.json from the items' legacyKeys. Exits with 1 when
- *       there is any finding; --complete also requires every triaged legacy key to be claimed.
  */
 import { relative } from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
 import { judgeCodeWrite } from "@project/code-sandbox";
 import type { Finding, FindingGate } from "./bank/finding.js";
-import { buildLegacyItemMap, legacyItemMapPath } from "./bank/legacyMap.js";
 import { loadBank, unitSlugOf } from "./bank/loadBank.js";
 import { CONTENT_ROOT, defaultCacheDirectory } from "./bank/paths.js";
 import { ProgramRunnerPool } from "./execute/programRunnerPool.js";
@@ -37,7 +33,7 @@ import type { GateAContext } from "./gateA/itemChecks.js";
 import { runGateA, staleTraceFindings, writeTraces } from "./gateA/runGateA.js";
 import { fetchSources, updateLedgerHashes } from "./originality/sourceCache.js";
 import { runPrecheck } from "./precheck/runPrecheck.js";
-import { readJsonFile, writeJsonFile } from "./runLog/jsonFile.js";
+import { readJsonFile } from "./runLog/jsonFile.js";
 import { finishPass, passDirectory, startPass } from "./runLog/pass.js";
 import { PassRefusal, releaseStatus, resolveFindings, runLogPath } from "./runLog/runLog.js";
 
@@ -128,14 +124,6 @@ function status(): number {
   return releasable ? 0 : 1;
 }
 
-function legacyMap(complete: boolean): number {
-  const { map, findings } = buildLegacyItemMap(loadBank().units, { contentRoot: CONTENT_ROOT, requireCompleteBank: complete });
-  writeJsonFile(legacyItemMapPath(CONTENT_ROOT), map);
-  console.log(`Wrote ${Object.keys(map).length} legacy key(s) to ${repositoryPath(legacyItemMapPath(CONTENT_ROOT))}`);
-  printFindings("Legacy map", findings);
-  return findings.length === 0 ? 0 : 1;
-}
-
 async function main(): Promise<number> {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -160,8 +148,7 @@ async function main(): Promise<number> {
   if (command === "pass" && action === "finish" && runId) return passFinish(runId, values);
   if (command === "pass" && action === "resolve" && runId && resolutionsFile) return passResolve(runId, resolutionsFile);
   if (command === "status") return status();
-  if (command === "legacy-map") return legacyMap(values.complete);
-  console.error("Usage: cli <verify|sources|pass start|pass finish|pass resolve|status|legacy-map> [options] — see the header of tools/content/src/cli.ts");
+  console.error("Usage: cli <verify|sources|pass start|pass finish|pass resolve|status> [options] — see the header of tools/content/src/cli.ts");
   return 2;
 }
 

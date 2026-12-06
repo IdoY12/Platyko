@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertLegacyXp, cumulativeXpForLevel, levelForXp, levelProgress } from "./xpModel.js";
+import { cumulativeXpForLevel, levelForXp, levelProgress } from "./xpModel.js";
 
 describe("level curve", () => {
   it("matches the PRD anchors: level 2 at 150 XP and level 10 at 2,750 XP", () => {
@@ -14,10 +14,5 @@ describe("level curve", () => {
 
   it("reports progress inside the current level", () => {
     expect(levelProgress(200)).toEqual({ level: 2, xpIntoLevel: 50, xpForNextLevel: 150 });
-  });
-
-  it("converts a legacy 250 XP answer to 10 XP", () => {
-    expect(convertLegacyXp(250)).toBe(10);
-    expect(convertLegacyXp(100_000)).toBe(4000);
   });
 });

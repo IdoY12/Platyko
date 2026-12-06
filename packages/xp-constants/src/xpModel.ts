@@ -14,15 +14,8 @@ export const XP_REWARDS = {
   matchWin: 20,
 } as const;
 
-/** Legacy totals were paid at 250 XP per answer; dividing by 25 maps 250 to the new 10. */
-export const LEGACY_XP_DIVISOR = 25;
-
 /** Unrated games (friend duels, rooms, ghost practice) pay XP for this many games a day (PRD 11.4). */
 export const UNRATED_MATCH_XP_GAMES_PER_DAY = 5;
-
-export function convertLegacyXp(legacyXpTotal: number): number {
-  return Math.floor(legacyXpTotal / LEGACY_XP_DIVISOR);
-}
 
 /** Cumulative XP needed to reach `level`: 50 x n x (n + 1) / 2, with level 1 at zero. */
 export function cumulativeXpForLevel(level: number): number {

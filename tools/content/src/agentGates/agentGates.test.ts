@@ -52,7 +52,7 @@ function keysOf(value: unknown): string[] {
 }
 
 describe("gate input export", () => {
-  const FORBIDDEN_KEYS = ["solution", "expectedOutput", "expected", "explanation", "hints", "correct", "feedback", "difficulty", "concept", "prerequisites", "misconceptions", "conceptCard", "lessons", "reference", "wrongSolutions", "bugLine", "lineOrder", "acceptedOrders", "blanks", "steps", "observedOutput", "trace", "legacyKeys", "author", "duelEligible"];
+  const FORBIDDEN_KEYS = ["solution", "expectedOutput", "expected", "explanation", "hints", "correct", "feedback", "difficulty", "concept", "prerequisites", "misconceptions", "conceptCard", "lessons", "reference", "wrongSolutions", "bugLine", "lineOrder", "acceptedOrders", "blanks", "steps", "observedOutput", "trace", "author", "duelEligible"];
 
   it("shows the blind solver nothing that states or hints at an answer", () => {
     const text = readFileSync(gateInputPath(exportInputs("run-1"), "B", UNIT), "utf8");
