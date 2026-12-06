@@ -502,8 +502,8 @@
       },
       "explanation": "Each line uses the name made by the line before it. mug must exist before its properties are read, tag before it gets the exclamation mark, and shout before it is printed.",
       "hints": [
-        "Look for the line that uses no name made by another line.",
-        "A name must exist before another line uses it.",
+        "Look at the line that reads mug.hue.",
+        "A dot reads the property with that name from the object.",
         "The line that creates tag comes right before the line that creates shout."
       ],
       "reference": {
@@ -514,7 +514,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.objects.properties.concept-01",
@@ -833,8 +833,8 @@
       },
       "explanation": "key gets its text from info.pick, so info comes first. result then uses key inside brackets, and the last line prints result.",
       "hints": [
-        "Look for the line that uses no name made by another line.",
-        "A name must exist before another line uses it.",
+        "Look at the line with info[key].",
+        "Square brackets read the property whose name is the value inside them.",
         "The line that creates key comes right before the line that creates result."
       ],
       "reference": {
@@ -845,7 +845,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.objects.access.write-01",
@@ -1200,8 +1200,8 @@
       },
       "explanation": "The first change sets doors to 4, then wheels becomes 4 * 2. If the order changed, wheels would use the old doors, and the output would differ.",
       "hints": [
-        "Which line must come first so the others have an object?",
-        "Each line uses the result of the line before it.",
+        "Look at the line that sets wheels.",
+        "Assigning to a property changes it on the object, and later reads see the new value.",
         "The line that sets wheels comes right before the print."
       ],
       "reference": {
@@ -1212,7 +1212,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.objects.update.concept-01",
@@ -1558,7 +1558,7 @@
       "explanation": "cart and count must exist before the loop. The loop body runs once for each key of cart and adds 1 each time, so count is 2 when the loop ends. The print comes after the closing brace.",
       "hints": [
         "Look for the lines the loop header and the print both rely on.",
-        "A loop body sits between its header and its closing brace.",
+        "for...in visits each property name of the object once.",
         "The line count = count + 1 comes right after the for line."
       ],
       "reference": {
@@ -1569,7 +1569,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "beg.objects.iteration.write-01",
