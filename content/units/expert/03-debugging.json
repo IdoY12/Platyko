@@ -711,7 +711,7 @@
       "explanation": "map builds a new array, but its callback receives the same objects. Writing o.kg edits the original. Return a new object instead of changing the one received.",
       "hints": [
         "Which object does o refer to on line 3?",
-        "map copies the array, not the objects inside it.",
+        "The topic is what map's callback receives for each item of the array.",
         "Doubling a number by adding it to itself is still a write to o."
       ],
       "reference": {
@@ -722,7 +722,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.debugging.mutation-bugs.fill-01",
@@ -778,7 +778,7 @@
       "explanation": "sort and push change the array they run on. To keep bin unchanged, sort a copy made with spread. A second name or a method that works in place does not make a copy.",
       "hints": [
         "Look at which array push changes.",
-        "A copy is a new array, not another name for the bin.",
+        "The topic is which expressions make a new array and which hand back the same one.",
         "Line 2 runs before line 4: watch for a chip that removes the items from bin."
       ],
       "reference": {
@@ -789,7 +789,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.debugging.async-ordering-bugs.predict-01",
@@ -1330,7 +1330,7 @@
       "explanation": "A catch that returns a value handles the error and ends the failure there. Callers never learn of it. To let a caller decide, rethrow the error from the catch.",
       "hints": [
         "Follow line 2's error: who gets it first?",
-        "A catch that handles an error ends the failure for its callers.",
+        "The topic is how an error travels from an inner try/catch to an outer one.",
         "The inner catch has to do something with e so that the outer try can see it."
       ],
       "reference": {
@@ -1340,7 +1340,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.debugging.reading-a-stack-of-calls.fill-02",

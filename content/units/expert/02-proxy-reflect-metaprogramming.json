@@ -381,7 +381,7 @@
       "explanation": "Reading a key from the proxy inside its own get trap calls the trap again, forever. Read from the target parameter with the key in brackets; it holds the real data and skips the proxy.",
       "hints": [
         "Check which object line 3 reads from.",
-        "A read on the proxy runs the get trap, even when the trap does it.",
+        "The topic is how a get trap reaches the stored values.",
         "Compare the parameters on line 3: which one is the proxy itself, and which is the object it wraps?"
       ],
       "reference": {
@@ -392,7 +392,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.proxy-traps.write-01",
@@ -715,7 +715,7 @@
       "explanation": "Returning true only says the write succeeded; nothing was stored in the target. Calling Reflect.set with the target, key and value performs the default write and returns its result.",
       "hints": [
         "Check what line 5 does with the value v.",
-        "A set trap that does not write to the target stores nothing.",
+        "The topic is the Reflect functions and the trap whose default work each one does.",
         "Ask which Reflect function does the default job of a set trap."
       ],
       "reference": {
@@ -725,7 +725,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.reflect-api.fill-01",

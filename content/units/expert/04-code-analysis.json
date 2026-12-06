@@ -715,7 +715,7 @@
       "explanation": "A truthiness test drops a km of 0 as well as a missing km. The original rule was about presence, so the test must ask whether the property exists.",
       "hints": [
         "Run the filter on the log whose km is 0.",
-        "Truthiness and presence are different questions.",
+        "The topic is how a filter test treats a km of 0 and a missing km.",
         "Run the test on the empty log: does it still leave that log out?"
       ],
       "reference": {
@@ -726,7 +726,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.code-analysis.refactoring-equivalence.fill-01",
@@ -980,7 +980,7 @@
       ],
       "format": "CODE_WRITE",
       "difficulty": 5,
-      "prompt": "Read the dense function f. Write the body of newRecords(scores) so it returns exactly what f returns for the same list.",
+      "prompt": "Read the dense function f; your code cannot call it. Write the body of newRecords(scores) so it returns exactly what f returns for the same list.",
       "code": [
         "const f = (a) => a.reduce((r, x) =>",
         "  x > Math.max(0, ...r)",
@@ -1117,7 +1117,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.code-analysis.side-effects-and-purity.predict-01",
@@ -1341,7 +1341,7 @@
       "explanation": "The new object gets its own apples value computed from the old one. Reading a value is safe, but writing back with += or ++ changes the original while computing the result.",
       "hints": [
         "Check which chips write to the original object.",
-        "A pure function only reads its inputs.",
+        "The topic is side effects: changes a function makes to things outside its own result.",
         "The new count has to depend on the old count, not on n alone."
       ],
       "reference": {
@@ -1352,7 +1352,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     }
   ]
 }
