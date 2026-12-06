@@ -15,7 +15,6 @@ vi.mock("expo-notifications", () => ({
   getAllScheduledNotificationsAsync: vi.fn(async () => []),
 }));
 vi.mock("@/utils/secureSessionTokens", () => ({ clearSecureSessionTokens: vi.fn(async () => {}) }));
-vi.mock("@/utils/pushRegistration", () => ({ forgetPushRegistration: vi.fn(async () => undefined) }));
 vi.mock("@/services/auth", () => ({ apiErrorMessage: () => "error" }));
 
 const getStateMock = vi.fn<() => unknown>();

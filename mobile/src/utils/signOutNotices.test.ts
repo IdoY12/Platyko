@@ -9,7 +9,7 @@ vi.mock("@/redux/learning-sync", () => ({ syncLearningProgress }));
 vi.mock("@/services/auth-aware/UserService", () => ({ default: class { logout = logout; } }));
 vi.mock("@/utils/secureSessionTokens", () => ({ clearSecureSessionTokens: vi.fn(async () => undefined) }));
 vi.mock("@/utils/dailyGoalNotificationCheck", () => ({ syncDailyPracticeReminder: vi.fn() }));
-vi.mock("@/utils/pushRegistration", () => ({ registeredPushToken: async () => "ExponentPushToken[device]", forgetPushRegistration: vi.fn(async () => undefined) }));
+vi.mock("@/utils/pushRegistration", () => ({ registeredPushToken: async () => "ExponentPushToken[device]" }));
 
 import { t } from "@/i18n/translate";
 import { confirmLogout } from "@/utils/confirmLogout";
