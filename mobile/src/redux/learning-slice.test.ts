@@ -50,11 +50,11 @@ describe("learning slice", () => {
   });
 
   it("drops cached lessons when the bank changes", () => {
-    let state = reducer(undefined, setContentMap({ bankHash: "one", units: [] }));
+    let state = reducer(undefined, setContentMap({ bankHash: "one", units: [], explainMistakeAvailable: false }));
     state = reducer(state, cacheLesson({ lessonId: "unit.lesson-1", unit: "unit", conceptCard: null, conceptCardTrace: null, items: [] }));
     expect(Object.keys(state.lessons)).toEqual(["unit.lesson-1"]);
-    expect(Object.keys(reducer(state, setContentMap({ bankHash: "one", units: [] })).lessons)).toEqual(["unit.lesson-1"]);
-    expect(reducer(state, setContentMap({ bankHash: "two", units: [] })).lessons).toEqual({});
+    expect(Object.keys(reducer(state, setContentMap({ bankHash: "one", units: [], explainMistakeAvailable: false })).lessons)).toEqual(["unit.lesson-1"]);
+    expect(reducer(state, setContentMap({ bankHash: "two", units: [], explainMistakeAvailable: false })).lessons).toEqual({});
   });
 
   it("keeps the weekly goal chosen as a guest until the account's own arrives from the server", () => {

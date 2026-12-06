@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Item } from "@project/content-model";
-import { explainMistake, isSafeExplanation } from "./explainMistake.js";
+import { explainMistake, isExplainMistakeAvailable, isSafeExplanation } from "./explainMistake.js";
 
 const provider = (name: string) => ({ baseUrl: `https://${name}.test/v1`, apiKey: "key", model: "model" });
 const settings = { enabled: false, primary: provider("primary"), secondary: provider("secondary") };
@@ -31,6 +31,12 @@ describe("explain my mistake", () => {
     settings.enabled = false;
   });
   const item = { format: "CODE_WRITE", prompt: "Sum the prices.", solution: { reference } } as unknown as Item;
+
+  it("is reported available only with the flag on and a provider configured, so the app can hide the button", () => {
+    expect(isExplainMistakeAvailable()).toBe(false);
+    settings.enabled = true;
+    expect(isExplainMistakeAvailable()).toBe(true);
+  });
 
   it("asks no provider and returns null while the flag is off (the default)", async () => {
     const fetchSpy = vi.fn();

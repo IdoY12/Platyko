@@ -32,6 +32,11 @@ function configuredProviders(): Provider[] {
   return [settings.primary, settings.secondary].filter((provider) => provider.baseUrl && provider.apiKey && provider.model);
 }
 
+/** Whether the app should offer "Explain my mistake" at all (SPEC 5.13): the flag is on and a provider is set. */
+export function isExplainMistakeAvailable(): boolean {
+  return configuredProviders().length > 0;
+}
+
 /** Only the item, the reference solution and the learner's code are sent: no personal identifiers. */
 function messagesFor(item: Item, source: string, language: string) {
   const system = [

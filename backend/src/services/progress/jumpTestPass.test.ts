@@ -3,7 +3,7 @@ import { EMPTY_PROGRESS, type AttemptRecord, type MapUnit } from "@project/learn
 
 const lessons = (unit: string) => [1, 2, 3, 4].map((lesson) => ({ id: `${unit}.lesson-${lesson}`, title: "", concept: `${unit}.c${lesson}`, itemIds: [`${unit}.${lesson}`] }));
 const units: MapUnit[] = ["a", "b", "c"].map((unit, index) => ({ unit, track: "BEGINNER", order: index + 1, title: unit, summary: "", lessons: lessons(unit) }));
-vi.mock("../content/contentCatalog.js", () => ({ loadContentMap: () => Promise.resolve({ bankHash: "test", units }) }));
+vi.mock("../content/contentCatalog.js", () => ({ loadContentMap: () => Promise.resolve({ bankHash: "test", units, explainMistakeAvailable: false }) }));
 
 const { withPassedJumpTests } = await import("./jumpTestPass.js");
 

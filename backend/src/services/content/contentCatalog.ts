@@ -3,6 +3,7 @@ import { prisma, type ItemStatus } from "@project/db";
 import type { ContentMapResponse, LessonContentResponse } from "@project/api-contract";
 import { TRACKS, type ConceptCard, type Item, type ItemTrace, type UnitConcept } from "@project/content-model";
 import { summaryLessonId, type MapUnit } from "@project/learning-logic";
+import { isExplainMistakeAvailable } from "./explainMistake.js";
 
 /** A lesson as the seed stores it on `ContentUnit.lessons`. */
 type StoredLesson = { id: string; title: string; conceptCard: ConceptCard; itemIds: string[] };
@@ -51,7 +52,7 @@ export async function loadContentMap(): Promise<ContentMapResponse> {
     })
     // A unit whose items are all withheld (flagged, or drafts in production) is not offered.
     .filter((unit) => unit.lessons.some((lesson) => lesson.itemIds.length > 0));
-  const value = { bankHash: bank?.bankHash ?? "", units: mapUnits };
+  const value = { bankHash: bank?.bankHash ?? "", units: mapUnits, explainMistakeAvailable: isExplainMistakeAvailable() };
   cachedMap = { value, expiresAt: Date.now() + MAP_CACHE_MS };
   return value;
 }

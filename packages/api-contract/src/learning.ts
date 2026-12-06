@@ -11,6 +11,8 @@ export type ContentMapResponse = {
   /** Hash of the loaded bank; the app drops its cached lessons when it changes. */
   bankHash: string;
   units: MapUnit[];
+  /** "Explain my mistake" is switched on and has a provider (SPEC 5.13); the app hides the button otherwise. */
+  explainMistakeAvailable: boolean;
 };
 
 /** `GET /content/lessons/:lessonId` — one lesson's concept card and new items. Public. */

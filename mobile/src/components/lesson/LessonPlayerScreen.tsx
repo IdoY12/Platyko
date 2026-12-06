@@ -34,6 +34,8 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
   const { lessonId } = route.params;
   const player = useLessonPlayer(lessonId);
   const isGuest = useAppSelector((state) => state.session.isGuest);
+  // Off until the server says the feature is on (SPEC 5.13); a map cached before then counts as off.
+  const explainMistakeAvailable = useAppSelector((state) => state.learning.map?.explainMistakeAvailable === true);
   const [runOpen, setRunOpen] = useState(false);
   const [offlineNotice, setOfflineNotice] = useState(false);
   const { item, slot, draft, checked } = player;
@@ -126,7 +128,7 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
           onSeeItRun={() => setRunOpen(true)}
           onVote={(vote) => void new ContentService().sendItemFeedback(item.id, { vote }).catch(() => undefined)}
           onReport={(reportReason) => void new ContentService().sendItemFeedback(item.id, { reportReason }).catch(() => undefined)}
-          explainMistake={!isGuest && draft?.kind === "code" ? () => new ContentService().explainMistake(item.id, draft.source) : undefined}
+          explainMistake={!isGuest && explainMistakeAvailable && draft?.kind === "code" ? () => new ContentService().explainMistake(item.id, draft.source) : undefined}
         />
       ) : null}
 
