@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
 import { useFocusEffect, useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
-import { SEARCH_MIN_LENGTH, type FriendsResponse, type PublicUser } from "@project/api-contract";
+import { SEARCH_MIN_LENGTH, type PublicUser } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { TextButton } from "@/components/common/LipButton/TextButton";
 import { Screen } from "@/components/common/Screen/Screen";
 import { ScreenHeader } from "@/components/common/Screen/ScreenHeader";
 import { Surface } from "@/components/common/Surface/Surface";
+import { RemoteStatus } from "@/components/common/RemoteStatus/RemoteStatus";
+import { useRemoteData } from "@/components/common/RemoteStatus/useRemoteData";
 import { TextField } from "@/components/common/TextField/TextField";
 import { localizedError } from "@/i18n/localizedMessage";
 import { t } from "@/i18n/translate";
@@ -33,31 +35,47 @@ const QR_SIZE = 160;
  */
 export function FriendsScreen() {
   const navigation = useNavigation<RootNavigation>();
-  const [friends, setFriends] = useState<FriendsResponse | null>(null);
   const [recent, setRecent] = useState<PublicUser[]>([]);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<PublicUser[] | null>(null);
+  const [searchFailed, setSearchFailed] = useState(false);
   const route = useRoute<RouteProp<RootStackParamList, "Friends">>();
   const [code, setCode] = useState(route.params?.friendCode ?? "");
   const open = (user: PublicUser) => navigation.navigate("UserProfile", { username: user.username });
   const presence = useAppSelector((state) => state.play.presence);
   const inviteToDuel = useInviteToDuel();
 
+  const loadFriends = useCallback(() => new SocialService().getFriends(getStreakCalendarDate()), []);
+  const { state: friendsState, reload: reloadFriends } = useRemoteData(loadFriends, "load-friends");
+  const friends = friendsState.status === "ready" ? friendsState.data : null;
   const reload = useCallback(() => {
-    new SocialService().getFriends(getStreakCalendarDate()).then(setFriends, (error: unknown) => logError("[SOCIAL]", error, { phase: "load-friends" }));
+    reloadFriends();
     new SocialService().getRecentOpponents().then(setRecent, (error: unknown) => logError("[SOCIAL]", error, { phase: "load-recent" }));
-  }, []);
+  }, [reloadFriends]);
   useFocusEffect(reload);
 
   // Searches a moment after typing stops; fewer than three letters show the hint instead.
+  // Typing again discards the older search, so a slow answer can never replace a newer one.
   useEffect(() => {
     const trimmed = query.trim();
+    setSearchFailed(false);
     if (trimmed.length < SEARCH_MIN_LENGTH) {
       setResults(null);
       return;
     }
-    const timer = setTimeout(() => void new SocialService().search(trimmed).then(setResults, () => setResults([])), SEARCH_DELAY_MS);
-    return () => clearTimeout(timer);
+    let superseded = false;
+    const timer = setTimeout(() => {
+      new SocialService().search(trimmed).then(
+        (found) => { if (!superseded) setResults(found); },
+        (error: unknown) => {
+          logError("[SOCIAL]", error, { phase: "search" });
+          if (superseded) return;
+          setResults(null);
+          setSearchFailed(true);
+        },
+      );
+    }, SEARCH_DELAY_MS);
+    return () => { superseded = true; clearTimeout(timer); };
   }, [query]);
 
   const act = async (action: () => Promise<unknown>, done?: string) => {
@@ -91,7 +109,8 @@ export function FriendsScreen() {
 
       <View style={styles.group}>
         <TextField value={query} onChangeText={setQuery} placeholder={t("friends.search")} accessibilityLabel={t("friends.search")} autoCapitalize="none" autoCorrect={false} />
-        {query.trim().length > 0 && results === null ? <AppText variant="label" color={palette.text.muted}>{t("friends.searchHint")}</AppText> : null}
+        {query.trim().length > 0 && results === null && !searchFailed ? <AppText variant="label" color={palette.text.muted}>{t("friends.searchHint")}</AppText> : null}
+        {searchFailed ? <AppText color={palette.text.secondary}>{t("common.loadFailed")}</AppText> : null}
         {results?.length === 0 ? <AppText color={palette.text.secondary}>{t("friends.noResults")}</AppText> : null}
         {results?.map((user) => <UserRow key={user.id} user={user} onOpen={() => open(user)} />)}
       </View>
@@ -110,6 +129,7 @@ export function FriendsScreen() {
         </View>
       </View>
 
+      {friends ? null : <RemoteStatus status={friendsState.status} onRetry={reloadFriends} />}
       {friends && friends.incoming.length > 0 ? (
         <Section title={t("friends.incoming")}>
           {friends.incoming.map((request) => (

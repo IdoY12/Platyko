@@ -1,12 +1,14 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { REPORT_TARGETS, type PublicUser } from "@project/api-contract";
+import { REPORT_TARGETS } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { TextButton } from "@/components/common/LipButton/TextButton";
+import { RemoteStatus } from "@/components/common/RemoteStatus/RemoteStatus";
+import { useRemoteData } from "@/components/common/RemoteStatus/useRemoteData";
 import { Screen } from "@/components/common/Screen/Screen";
 import { ScreenHeader } from "@/components/common/Screen/ScreenHeader";
 import { Surface } from "@/components/common/Surface/Surface";
@@ -30,33 +32,31 @@ const REPORT_LABEL = { USERNAME: "user.reportUsername", AVATAR: "user.reportAvat
  */
 export function UserProfileScreen({ route }: Props) {
   const navigation = useNavigation();
-  const [user, setUser] = useState<PublicUser | null | "hidden">(null);
   const inviteToDuel = useInviteToDuel();
-  const load = useCallback(() => {
-    new SocialService().getProfile(route.params.username).then(setUser, () => setUser("hidden"));
-  }, [route.params.username]);
-  useFocusEffect(load);
+  const load = useCallback(() => new SocialService().getProfile(route.params.username), [route.params.username]);
+  const { state, reload } = useRemoteData(load, "load-user-profile");
+  useFocusEffect(reload);
 
   const run = async (action: () => Promise<unknown>, done?: string, leave = false) => {
     try {
       await action();
       if (done) Alert.alert(t("friends.title"), done);
       if (leave) navigation.goBack();
-      else load();
+      else reload();
     } catch (error) {
       Alert.alert(t("friends.title"), localizedError(error));
     }
   };
 
-  if (user === null) return <Screen><ScreenHeader title={route.params.username} /></Screen>;
-  if (user === "hidden") {
+  if (state.status !== "ready") {
     return (
       <Screen contentStyle={styles.content}>
         <ScreenHeader title={route.params.username} />
-        <AppText color={palette.text.secondary}>{t("user.hidden")}</AppText>
+        <RemoteStatus status={state.status} onRetry={reload} notFoundText={t("user.hidden")} />
       </Screen>
     );
   }
+  const user = state.data;
 
   const service = new SocialService();
   const confirm = (message: string, label: string, action: () => void) =>

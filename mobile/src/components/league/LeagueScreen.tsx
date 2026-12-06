@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/common/AppText/AppText";
+import { RemoteStatus } from "@/components/common/RemoteStatus/RemoteStatus";
 import { Screen } from "@/components/common/Screen/Screen";
 import { ScreenHeader } from "@/components/common/Screen/ScreenHeader";
 import { StandingRow } from "@/components/common/StandingRow/StandingRow";
@@ -10,7 +11,7 @@ import { useLeague } from "./useLeague";
 
 /** The learner's league group this week (SPEC 6.7), ranked by the XP each member earned. */
 export function LeagueScreen() {
-  const { league } = useLeague();
+  const { league, status, reload } = useLeague();
   const userId = useAppSelector((state) => state.session.userId);
   const weekEnd = league && league.status !== "left" ? new Intl.DateTimeFormat(getActiveLanguage(), { weekday: "long", day: "numeric", month: "long" }).format(new Date(`${league.weekEnd}T12:00:00Z`)) : null;
 
@@ -18,6 +19,7 @@ export function LeagueScreen() {
     <Screen scrollable contentStyle={styles.content}>
       <ScreenHeader title={t("league.title")} />
       <AppText color={palette.text.secondary}>{t("league.body")}</AppText>
+      <RemoteStatus status={status} onRetry={reload} />
       {weekEnd ? <AppText variant="label" color={palette.brand.glow}>{t("league.weekEnds", { date: weekEnd })}</AppText> : null}
       {league?.status === "left" ? <AppText color={palette.text.secondary}>{t("league.left")}</AppText> : null}
       {league?.status === "waiting" ? <AppText color={palette.text.secondary}>{t("league.waiting")}</AppText> : null}
