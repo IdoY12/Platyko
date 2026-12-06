@@ -1,9 +1,6 @@
 import type { AppDispatch } from "@/redux/store";
 import { signIn } from "@/redux/session-slice";
-import type { Commitment } from "@/redux/profile-slice";
-import { hydrateProfile, identityOf, setUserIdentity } from "@/redux/profile-slice";
-import { resetXp } from "@/redux/xp-slice";
-import { resetStreak } from "@/redux/streak-slice";
+import { identityOf, setNotificationsEnabled, setUserIdentity } from "@/redux/profile-slice";
 import { startAccountSession } from "@/redux/learning-slice";
 import { logAuth } from "@/utils/logger";
 import { adoptAccountLanguage } from "@/i18n/languagePreference";
@@ -15,7 +12,7 @@ export function dispatchSignInSuccess(
   accessToken: string,
   refreshToken: string,
 ): void {
-  logAuth("signin:store-session", { userId: user.id, experienceLevel: user.experienceLevel });
+  logAuth("signin:store-session", { userId: user.id });
   dispatch(
     signIn({
       userId: user.id,
@@ -25,21 +22,7 @@ export function dispatchSignInSuccess(
   );
   dispatch(setUserIdentity(identityOf(user)));
 
-  const c: Commitment =
-    user.dailyCommitmentMinutes === 10 || user.dailyCommitmentMinutes === 15 || user.dailyCommitmentMinutes === 25
-      ? (String(user.dailyCommitmentMinutes) as Commitment)
-      : "15";
-  dispatch(
-    hydrateProfile({
-      goal: user.goal ?? undefined,
-      experienceLevel: user.experienceLevel ?? undefined,
-      commitment: c,
-      notificationsEnabled: user.notificationsEnabled,
-    }),
-  );
-
-  dispatch(resetXp());
-  dispatch(resetStreak());
+  dispatch(setNotificationsEnabled(user.notificationsEnabled));
   dispatch(startAccountSession());
   void adoptAccountLanguage(user.language);
 }

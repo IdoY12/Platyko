@@ -7,10 +7,7 @@ import { adoptAccountLanguage } from "@/i18n/languagePreference";
 import { logError } from "@/utils/logger";
 import { setAuthChecked, setBootstrapProblem } from "@/redux/session-slice";
 import { readTokensAgain } from "@/utils/secureSessionTokens";
-import { identityOf, setNotificationsEnabled, setUserIdentity, updatePreferences, type Commitment } from "@/redux/profile-slice";
-import { hydrateXp } from "@/redux/xp-slice";
-import { hydrateStreak } from "@/redux/streak-slice";
-import { getStreakCalendarDate } from "@/utils/streakCalendar";
+import { identityOf, setNotificationsEnabled, setUserIdentity } from "@/redux/profile-slice";
 import { discardLocalAccount, resetStoresAfterLogout } from "@/utils/resetStoresAfterLogout";
 
 function isBootstrapServerError(error: unknown): boolean {
@@ -44,16 +41,8 @@ async function _run(dispatch: AppDispatch): Promise<void> {
     dispatch(setUserIdentity(identityOf(me)));
     // The account's language wins over this device's: it follows the learner (PRD 12.10).
     void adoptAccountLanguage(me.language);
-    const userPreferences = await userService.getPreferencesGet();
-    // Notification preference lives on the User model, so it applies even before goal/level are set.
-    dispatch(setNotificationsEnabled(userPreferences.notificationsEnabled));
-
-    const { userGoal: goal, experienceLevel, dailyGoalMinutes, notificationsEnabled } = userPreferences;
-    if (goal && dailyGoalMinutes) dispatch(updatePreferences({ goal, experienceLevel, commitment: String(dailyGoalMinutes) as Commitment, notificationsEnabled }));
-
-    const progress = await userService.getProgressSummary(getStreakCalendarDate());
-    dispatch(hydrateXp({ xpTotal: progress.xpTotal, level: progress.level }));
-    dispatch(hydrateStreak({ streakCurrent: progress.streakCurrent, lastActivityDate: progress.streakLastActivityDate, lastCheckedDate: progress.streakLastCheckedDate }));
+    const { notificationsEnabled } = await userService.getPreferences();
+    dispatch(setNotificationsEnabled(notificationsEnabled));
   } catch (error) {
     logError("[AUTH]", error, { phase: "bootstrap" });
     if (isBootstrapServerError(error)) {

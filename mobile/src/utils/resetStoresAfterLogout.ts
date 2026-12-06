@@ -3,8 +3,6 @@ import type { AppDispatch } from "@/redux/store";
 import { REDUX_PERSIST_KEY } from "@/utils/hydrateStore";
 import { signOut } from "@/redux/session-slice";
 import { resetProfile, setNotificationsEnabled } from "@/redux/profile-slice";
-import { resetXp } from "@/redux/xp-slice";
-import { resetStreak } from "@/redux/streak-slice";
 import { playSignedOut } from "@/redux/play-slice";
 import { resetLearning } from "@/redux/learning-slice";
 import { clearSecureSessionTokens } from "@/utils/secureSessionTokens";
@@ -16,8 +14,6 @@ export function resetStoresAfterLogout(dispatch: AppDispatch): void {
   dispatch(resetProfile());
   // A logged-out device must not keep the 19:00 reminder; the guest toggle can re-enable it.
   dispatch(setNotificationsEnabled(false));
-  dispatch(resetXp());
-  dispatch(resetStreak());
   dispatch(playSignedOut());
   dispatch(resetLearning());
   void syncDailyPracticeReminder();

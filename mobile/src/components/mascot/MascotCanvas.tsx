@@ -14,6 +14,7 @@ import {
   vec,
   type SkImage,
 } from "@shopify/react-native-skia";
+import { PixelRatio } from "react-native";
 import { useDerivedValue, type DerivedValue } from "react-native-reanimated";
 import { palette, scene } from "@/theme/tokens";
 import {
@@ -42,7 +43,8 @@ const PARALLAX = { head: 10, eyes: 8, brows: 6, bill: 16, tuft: -5, body: -3 } a
 const PITCH_RATIO = 0.75;
 
 const HALO_CENTER = vec(632, 650);
-const HALO_RADIUS = 470;
+/** The largest radius that keeps the halo inside ART_VIEW, so it fades out before the canvas edge. */
+const HALO_RADIUS = 395;
 
 /** The artwork is drawn well below its native size; mipmaps keep the fur from shimmering. */
 const SMOOTH_SAMPLING = { filter: FilterMode.Linear, mipmap: MipmapMode.Linear };
@@ -141,6 +143,8 @@ export function MascotCanvas({ frame, width }: Props) {
   const viewScale = width / ART_VIEW.width;
   const height = width * (ART_VIEW.height / ART_VIEW.width);
   const rootTransform = [{ scale: viewScale }, { translateX: -ART_VIEW.x }, { translateY: -ART_VIEW.y }];
+  // Skia renders a shader layer at one pixel per point; drawing it at device density keeps the fur sharp.
+  const pixelDensity = PixelRatio.get();
 
   const bustTransform = useDerivedValue(() => {
     const { bustOffsetY, bustRotation, bustScaleX, bustScaleY } = frame.get();
@@ -209,7 +213,7 @@ export function MascotCanvas({ frame, width }: Props) {
     const headShiftX = current.headYaw * PARALLAX.head;
     const headShiftY = current.headPitch * PARALLAX.head * PITCH_RATIO + current.headOffsetY + current.bustOffsetY;
     return {
-      scale: viewScale,
+      scale: viewScale * pixelDensity,
       viewOrigin: [ART_VIEW.x, ART_VIEW.y],
       headCenter: [HEAD_VOLUME.x + headShiftX, HEAD_VOLUME.y + headShiftY],
       headRadius: [HEAD_VOLUME.radiusX, HEAD_VOLUME.radiusY],
@@ -247,59 +251,62 @@ export function MascotCanvas({ frame, width }: Props) {
         </Circle>
         <MascotSceneBack frame={frame} />
       </Group>
-      <Group
-        layer={
-          <Paint>
-            <RuntimeShader source={mascotVolumeShader} uniforms={uniforms} />
-          </Paint>
-        }
-      >
-        <Group transform={rootTransform}>
-          <Group transform={bustTransform} origin={BUST_PIVOT}>
-            <Group transform={bodyTransform}>
-              <Layer name="body" image={images.body} />
-            </Group>
-            <Group transform={headTransform} origin={ART_GEOMETRY.neckPivot}>
-              <Layer name="head" image={images.head} />
-              <Group transform={tuftTransform} origin={ART_GEOMETRY.tuftPivot}>
-                <Layer name="tuft" image={images.tuft} />
+      <Group transform={[{ scale: 1 / pixelDensity }]}>
+        <Group
+          transform={[{ scale: pixelDensity }]}
+          layer={
+            <Paint>
+              <RuntimeShader source={mascotVolumeShader} uniforms={uniforms} />
+            </Paint>
+          }
+        >
+          <Group transform={rootTransform}>
+            <Group transform={bustTransform} origin={BUST_PIVOT}>
+              <Group transform={bodyTransform}>
+                <Layer name="body" image={images.body} />
               </Group>
-              <Group transform={eyesTransform}>
-                <Group clip={leftEyeOpening}>
-                  <Group transform={irisTransform}>
-                    <Layer name="irisLeft" image={images.irisLeft} />
+              <Group transform={headTransform} origin={ART_GEOMETRY.neckPivot}>
+                <Layer name="head" image={images.head} />
+                <Group transform={tuftTransform} origin={ART_GEOMETRY.tuftPivot}>
+                  <Layer name="tuft" image={images.tuft} />
+                </Group>
+                <Group transform={eyesTransform}>
+                  <Group clip={leftEyeOpening}>
+                    <Group transform={irisTransform}>
+                      <Layer name="irisLeft" image={images.irisLeft} />
+                    </Group>
+                  </Group>
+                  <Group clip={rightEyeOpening}>
+                    <Group transform={irisTransform}>
+                      <Layer name="irisRight" image={images.irisRight} />
+                    </Group>
+                  </Group>
+                  <Group clip={leftLidCover}>
+                    <Layer name="eyelidLeft" image={images.eyelidLeft} />
+                  </Group>
+                  <Group clip={rightLidCover}>
+                    <Layer name="eyelidRight" image={images.eyelidRight} />
+                  </Group>
+                  <Group clip={leftLidLineArea}>
+                    <Path path={leftLidLines} color={scene.eyelid} style="stroke" strokeWidth={5} strokeCap="round" />
+                  </Group>
+                  <Group clip={rightLidLineArea}>
+                    <Path path={rightLidLines} color={scene.eyelid} style="stroke" strokeWidth={5} strokeCap="round" />
                   </Group>
                 </Group>
-                <Group clip={rightEyeOpening}>
-                  <Group transform={irisTransform}>
-                    <Layer name="irisRight" image={images.irisRight} />
+                <Group transform={leftBrowTransform} origin={browCenter("browLeft")}>
+                  <Layer name="browLeft" image={images.browLeft} />
+                </Group>
+                <Group transform={rightBrowTransform} origin={browCenter("browRight")}>
+                  <Layer name="browRight" image={images.browRight} />
+                </Group>
+                <Group transform={billTransform}>
+                  <Group transform={lowerBillTransform}>
+                    <Layer name="billLower" image={images.billLower} />
                   </Group>
+                  <Path path={mouthCrease} color={scene.mouth} style="stroke" strokeWidth={mouthWidth} opacity={mouthOpacity} transform={mouthTransform} strokeCap="round" />
+                  <Layer name="billUpper" image={images.billUpper} />
                 </Group>
-                <Group clip={leftLidCover}>
-                  <Layer name="eyelidLeft" image={images.eyelidLeft} />
-                </Group>
-                <Group clip={rightLidCover}>
-                  <Layer name="eyelidRight" image={images.eyelidRight} />
-                </Group>
-                <Group clip={leftLidLineArea}>
-                  <Path path={leftLidLines} color={scene.eyelid} style="stroke" strokeWidth={5} strokeCap="round" />
-                </Group>
-                <Group clip={rightLidLineArea}>
-                  <Path path={rightLidLines} color={scene.eyelid} style="stroke" strokeWidth={5} strokeCap="round" />
-                </Group>
-              </Group>
-              <Group transform={leftBrowTransform} origin={browCenter("browLeft")}>
-                <Layer name="browLeft" image={images.browLeft} />
-              </Group>
-              <Group transform={rightBrowTransform} origin={browCenter("browRight")}>
-                <Layer name="browRight" image={images.browRight} />
-              </Group>
-              <Group transform={billTransform}>
-                <Group transform={lowerBillTransform}>
-                  <Layer name="billLower" image={images.billLower} />
-                </Group>
-                <Path path={mouthCrease} color={scene.mouth} style="stroke" strokeWidth={mouthWidth} opacity={mouthOpacity} transform={mouthTransform} strokeCap="round" />
-                <Layer name="billUpper" image={images.billUpper} />
               </Group>
             </Group>
           </Group>

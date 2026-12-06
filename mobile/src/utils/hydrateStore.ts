@@ -2,8 +2,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { AppDispatch } from "@/redux/store";
 import { hydrateSession, setBootstrapProblem, setHasHydrated } from "@/redux/session-slice";
 import { hydrateProfile } from "@/redux/profile-slice";
-import { hydrateXp } from "@/redux/xp-slice";
-import { hydrateStreak } from "@/redux/streak-slice";
 import { hydrateLearning, type LearningState } from "@/redux/learning-slice";
 import { linkOpened } from "@/redux/play-slice";
 import type { AppLink } from "@/config/appLinks";
@@ -16,8 +14,6 @@ export const REDUX_PERSIST_KEY = "platyko-redux-store";
 type PersistedReduxSnapshot = {
   session?: Record<string, unknown>;
   profile?: Record<string, unknown>;
-  xp?: Record<string, unknown>;
-  streak?: Record<string, unknown>;
   learning?: Partial<LearningState>;
   pendingLink?: AppLink | null;
 };
@@ -34,8 +30,6 @@ export async function hydrateStoreFromStorage(dispatch: AppDispatch): Promise<vo
 
     // Progress first: a keychain hiccup below must never cost a guest their XP.
     dispatch(hydrateProfile(parsed.profile as never));
-    if (parsed.xp) dispatch(hydrateXp(parsed.xp as never));
-    if (parsed.streak) dispatch(hydrateStreak(parsed.streak as never));
     if (parsed.learning) dispatch(hydrateLearning(parsed.learning));
     if (parsed.pendingLink) dispatch(linkOpened(parsed.pendingLink));
     let secure = { accessToken: null as string | null, refreshToken: null as string | null };

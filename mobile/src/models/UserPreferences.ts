@@ -1,6 +1,7 @@
+import type { Language } from "@project/locales";
+
+/** Response from GET and PATCH /user/preferences. */
 export default interface UserPreferences {
-  goal: "JOB" | "WORK" | "FUN" | "PROJECT" | null;
-  experienceLevel: "JUNIOR" | "MID" | "SENIOR";
-  dailyCommitmentMinutes: 10 | 15 | 25;
   notificationsEnabled: boolean;
+  language: Language;
 }

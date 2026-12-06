@@ -22,7 +22,6 @@ import type { Track } from "@project/content-model";
 import { PLAY_SOCKET_URL } from "@/config/network";
 import store from "@/redux/store";
 import UserService from "@/services/auth-aware/UserService";
-import { addXp } from "@/redux/xp-slice";
 import {
   answerResult,
   inviteClosed,
@@ -92,11 +91,7 @@ function playSocket(): Socket {
   created.on("round:end", (event: RoundEndEvent) => dispatch(roundEnded(event)));
   created.on("match:reaction", (event: ReactionEvent) => dispatch(reactionReceived(event)));
   created.on("match:player-left", (event: { userId: string }) => dispatch(playerLeft(event.userId)));
-  created.on("match:end", (event: MatchEndEvent) => {
-    dispatch(matchEnded(event));
-    // The server has already added the game's XP to the account; this keeps the screen in step.
-    dispatch(addXp(event.xpEarned));
-  });
+  created.on("match:end", (event: MatchEndEvent) => dispatch(matchEnded(event)));
   socket = created;
   return created;
 }

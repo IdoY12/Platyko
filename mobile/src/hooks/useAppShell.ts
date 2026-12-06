@@ -6,7 +6,6 @@ import store from "@/redux/store";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { bootstrapSession } from "@/utils/bootstrapSession";
 import { hydrateStoreFromStorage } from "@/utils/hydrateStore";
-import { runStreakAppOpen } from "@/redux/streak-slice";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
 import { logAuth } from "@/utils/logger";
 import { subscribeStoreToHybridStorage } from "@/utils/appShellPersistence";
@@ -44,7 +43,6 @@ export function useAppShell() {
     // Read the token from the store directly: it is only logged here, and selecting
     // it would re-run this bootstrap effect on every token refresh.
     logAuth("bootstrap:start", { isAuthenticated, hasAccessToken: Boolean(store.getState().session.accessToken) });
-    if (isGuest) dispatch(runStreakAppOpen({ today: getStreakCalendarDate() }));
     void bootstrapSession(dispatch);
   }, [dispatch, hasHydrated, isAuthenticated, isGuest]);
 

@@ -77,7 +77,7 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
         <ProgressSegments total={player.progress.total} completed={player.progress.completed} accessibilityLabel={t("lesson.progress", { current: Math.min(player.progress.completed + 1, player.progress.total), total: player.progress.total })} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content, checked ? styles.contentAboveSheet : null]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {slot?.kind === "conceptCard" && player.conceptCard ? <ConceptCardView card={player.conceptCard.card} /> : null}
         {item && draft ? (
           <>
@@ -153,7 +153,9 @@ const styles = StyleSheet.create({
   errorBox: { gap: space.lg, alignItems: "stretch" },
   header: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: SCREEN_MARGIN, paddingVertical: space.md },
   close: { width: MIN_TOUCH_TARGET, height: MIN_TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
-  content: { paddingHorizontal: SCREEN_MARGIN, paddingBottom: 320, gap: space.lg },
+  content: { paddingHorizontal: SCREEN_MARGIN, paddingBottom: space.xl, gap: space.lg },
+  /** Room to scroll the item clear of the feedback sheet, which covers the bottom of the screen. */
+  contentAboveSheet: { paddingBottom: 320 },
   notice: { gap: space.md },
   footer: { paddingHorizontal: SCREEN_MARGIN, paddingTop: space.md, paddingBottom: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.line.subtle, backgroundColor: palette.bg.base },
 });

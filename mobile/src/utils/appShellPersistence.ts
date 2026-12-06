@@ -45,8 +45,6 @@ export function subscribeStoreToHybridStorage(appStore: typeof store): () => voi
     const snapshot = JSON.stringify({
       session: { ...state.session, accessToken: null, refreshToken: null, hasHydrated: false, authChecked: false, bootstrapProblem: null },
       profile: state.profile,
-      xp: state.xp,
-      streak: state.streak,
       // The map and opened lessons stay on disk so lessons keep working offline (PRD 16.10).
       learning: state.learning,
       // A link opened before sign-in survives the restart that adopting the account's language may cause

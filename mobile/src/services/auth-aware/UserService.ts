@@ -1,12 +1,9 @@
 import type { AchievementsResponse, GameRecordResponse, GitHubAuthRequest } from "@project/api-contract";
-import type { Language } from "@project/locales";
 import AuthAware from "./AuthAware";
 import { API_BASE_URL, UPLOAD_TIMEOUT_MS } from "@/config/network";
 import type AvatarPatchResponse from "@/models/AvatarPatchResponse";
 import type ChangePasswordResponse from "@/models/ChangePasswordResponse";
-import type ProgressSummary from "@/models/ProgressSummary";
 import type UserPreferences from "@/models/UserPreferences";
-import type UserPreferencesGet from "@/models/UserPreferencesGet";
 import type AuthMeResponse from "@/models/AuthMeResponse";
 import type UserProfile from "@/models/UserProfile";
 
@@ -33,20 +30,13 @@ export default class UserService extends AuthAware {
     return data;
   }
 
-  async patchPreferences(body: Partial<{
-    goal: string; experienceLevel: string; dailyCommitmentMinutes: number; notificationsEnabled: boolean; language: Language;
-  }>): Promise<UserPreferences> {
+  async patchPreferences(body: Partial<UserPreferences>): Promise<UserPreferences> {
     const { data } = await this.axiosInstance.patch<UserPreferences>("/user/preferences", body);
     return data;
   }
 
-  async getPreferencesGet(): Promise<UserPreferencesGet> {
-    const { data } = await this.axiosInstance.get<UserPreferencesGet>("/user/preferences");
-    return data;
-  }
-
-  async getProgressSummary(localDate: string): Promise<ProgressSummary> {
-    const { data } = await this.axiosInstance.get<ProgressSummary>("/user/progress-summary", { params: { localDate } });
+  async getPreferences(): Promise<UserPreferences> {
+    const { data } = await this.axiosInstance.get<UserPreferences>("/user/preferences");
     return data;
   }
 
