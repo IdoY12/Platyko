@@ -1,4 +1,3 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { AppDispatch } from "@/redux/store";
 import { hydrateSession, setBootstrapProblem, setHasHydrated } from "@/redux/session-slice";
 import { hydrateProfile } from "@/redux/profile-slice";
@@ -7,9 +6,8 @@ import { linkOpened } from "@/redux/play-slice";
 import type { AppLink } from "@/config/appLinks";
 import { logAuth, logError } from "@/utils/logger";
 import { EXPIRED_ACCESS_TOKEN } from "@/constants/secureStorageKeyConstants";
-import { readSecureSessionTokens } from "@/utils/secureSessionTokens";
-
-export const REDUX_PERSIST_KEY = "platyko-redux-store";
+import { clearSecureSessionTokens, readSecureSessionTokens } from "@/utils/secureSessionTokens";
+import { readPersistedSnapshot } from "@/utils/persistedSnapshot";
 
 type PersistedReduxSnapshot = {
   session?: Record<string, unknown>;
@@ -18,15 +16,24 @@ type PersistedReduxSnapshot = {
   pendingLink?: AppLink | null;
 };
 
-export async function hydrateStoreFromStorage(dispatch: AppDispatch): Promise<void> {
+/** Restores the saved state; false means it exists but was not read, so writing over it must not start. */
+export async function hydrateStoreFromStorage(dispatch: AppDispatch): Promise<boolean> {
+  let mayPersist = true;
   try {
-    const raw = await AsyncStorage.getItem(REDUX_PERSIST_KEY);
+    const result = await readPersistedSnapshot();
 
-    if (!raw) return;
+    if (result.kind === "unreadable") {
+      mayPersist = result.backedUp;
+      return mayPersist;
+    }
+    if (result.kind === "missing") {
+      // The keychain outlives an iOS uninstall: with no saved state, a leftover refresh token belongs to no app data.
+      await clearSecureSessionTokens();
+      return mayPersist;
+    }
+    const parsed = result.snapshot as PersistedReduxSnapshot;
 
-    const parsed = JSON.parse(raw) as PersistedReduxSnapshot;
-
-    if (!parsed.profile || !parsed.session) return;
+    if (!parsed.profile || !parsed.session) return mayPersist;
 
     // Progress first: a keychain hiccup below must never cost a guest their XP.
     dispatch(hydrateProfile(parsed.profile as never));
@@ -41,8 +48,10 @@ export async function hydrateStoreFromStorage(dispatch: AppDispatch): Promise<vo
     }
     const accessToken = secure.accessToken ?? (parsed.session.isAuthenticated ? EXPIRED_ACCESS_TOKEN : null);
     dispatch(hydrateSession({ ...parsed.session, ...secure, accessToken }));
+    return mayPersist;
   } catch (error) {
     logError("[APP]", error, { phase: "hydrate-redux" });
+    return mayPersist;
   } finally {
     dispatch(setHasHydrated(true));
     logAuth("storage:hydrated", { value: true });

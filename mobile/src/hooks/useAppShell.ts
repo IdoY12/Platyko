@@ -34,8 +34,10 @@ export function useAppShell() {
 
   useEffect(() => attachAppShellForegroundInfrastructure(setIsConnected), []);
 
+  // Writing starts only after the saved state was read (or safely backed up): never over unread data.
+  const [mayPersist, setMayPersist] = useState(false);
   useEffect(() => {
-    void hydrateStoreFromStorage(dispatch);
+    void hydrateStoreFromStorage(dispatch).then(setMayPersist);
   }, [dispatch]);
 
   useEffect(() => {
@@ -47,9 +49,9 @@ export function useAppShell() {
   }, [dispatch, hasHydrated, isAuthenticated, isGuest]);
 
   useEffect(() => {
-    if (!hasHydrated) return;
+    if (!hasHydrated || !mayPersist) return;
     return subscribeStoreToHybridStorage(store);
-  }, [hasHydrated]);
+  }, [hasHydrated, mayPersist]);
 
   // The game connection opens once the session is confirmed, wherever the learner is, so a game
   // that was running when the app closed resumes (SPEC 7.7). It belongs to the signed-in account:

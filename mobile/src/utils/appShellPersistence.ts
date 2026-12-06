@@ -1,15 +1,16 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState, Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import store from "@/redux/store";
 import type { AppDispatch } from "@/redux/store";
 import UserService from "@/services/auth-aware/UserService";
 import { identityOf, setUserIdentity } from "@/redux/profile-slice";
-import { REDUX_PERSIST_KEY } from "@/utils/hydrateStore";
+import { createSnapshotSplitter, writeSnapshotParts } from "@/utils/persistedSnapshot";
 import { persistTokens, waitForTokenWrites } from "@/utils/secureSessionTokens";
 import { logError } from "@/utils/logger";
 import { discardLocalAccount } from "@/utils/resetStoresAfterLogout";
 import { isAuthFailure } from "@/services/auth";
+
+const logSnapshotWriteFailure = (error: unknown) => logError("[APP]", error, { phase: "persist-snapshot" });
 
 /** Writes the debounced snapshot at once; set while the store is mirrored to disk. */
 let writePendingSnapshot: (() => Promise<void>) | null = null;
@@ -27,14 +28,28 @@ export async function flushPersistedState(): Promise<void> {
  * the session and re-fetches content (server-side content fixes reach installed apps).
  */
 export function subscribeStoreToHybridStorage(appStore: typeof store): () => void {
-  let previousSnapshot = "";
+  const splitSnapshot = createSnapshotSplitter();
+  const lastQueued: Record<string, string> = {};
+  let unwrittenParts: Record<string, string> = {};
   // Seeded with what hydration produced: subscribing must never "write back" an unread (null) pair over the keychain.
   let previousTokens = `${appStore.getState().session.accessToken ?? ""}|${appStore.getState().session.refreshToken ?? ""}`;
   let writeTimer: ReturnType<typeof setTimeout> | null = null;
-  const writeNow = () => { if (writeTimer) clearTimeout(writeTimer); writeTimer = null; return AsyncStorage.setItem(REDUX_PERSIST_KEY, previousSnapshot); };
+  const writeNow = async () => {
+    if (writeTimer) clearTimeout(writeTimer);
+    writeTimer = null;
+    const batch = unwrittenParts;
+    unwrittenParts = {};
+    if (Object.keys(batch).length === 0) return;
+    try {
+      await writeSnapshotParts(batch);
+    } catch (error) {
+      unwrittenParts = { ...batch, ...unwrittenParts }; // the next change writes them again
+      throw error;
+    }
+  };
   writePendingSnapshot = async () => { if (writeTimer) await writeNow(); };
   // A guest's last answer lives only on this device: never lose it to a kill inside the debounce window.
-  const background = AppState.addEventListener("change", (next) => { if (next !== "active" && writeTimer) void writeNow(); });
+  const background = AppState.addEventListener("change", (next) => { if (next !== "active" && writeTimer) void writeNow().catch(logSnapshotWriteFailure); });
   const unsubscribe = appStore.subscribe(() => {
     const state = appStore.getState();
     const tokens = `${state.session.accessToken ?? ""}|${state.session.refreshToken ?? ""}`;
@@ -42,19 +57,21 @@ export function subscribeStoreToHybridStorage(appStore: typeof store): () => voi
       previousTokens = tokens;
       persistTokens(state.session.accessToken, state.session.refreshToken);
     }
-    const snapshot = JSON.stringify({
+    const parts = splitSnapshot({
       session: { ...state.session, accessToken: null, refreshToken: null, hasHydrated: false, authChecked: false, bootstrapProblem: null },
-      profile: state.profile,
+      // The email is private and comes back from /auth/me at every launch, so it never rests in plain storage.
+      profile: { ...state.profile, email: "" },
       // The map and opened lessons stay on disk so lessons keep working offline (SPEC 9.12).
       learning: state.learning,
       // A link opened before sign-in survives the restart that adopting the account's language may cause
       // right after it; a guest's waiting link is not kept, so a later launch does not ask to sign in again.
       pendingLink: state.session.isAuthenticated ? state.play.pendingLink : null,
     });
-    if (snapshot === previousSnapshot) return;
-    previousSnapshot = snapshot;
+    const changedParts = Object.entries(parts).filter(([key, text]) => text !== lastQueued[key]);
+    if (changedParts.length === 0) return;
+    for (const [key, text] of changedParts) { lastQueued[key] = text; unwrittenParts[key] = text; }
     if (writeTimer) clearTimeout(writeTimer);
-    writeTimer = setTimeout(() => void writeNow(), 500);
+    writeTimer = setTimeout(() => void writeNow().catch(logSnapshotWriteFailure), 500);
   });
   return () => { if (writeTimer) { clearTimeout(writeTimer); writeTimer = null; } writePendingSnapshot = null; background.remove(); unsubscribe(); };
 }

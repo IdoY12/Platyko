@@ -4,8 +4,8 @@ import { logError } from "@/utils/logger";
 import * as SecureStore from "expo-secure-store";
 import { EXPIRED_ACCESS_TOKEN, SECURE_STORAGE_ACCESS_TOKEN_KEY, SECURE_STORAGE_REFRESH_TOKEN_KEY } from "@/constants/secureStorageKeyConstants";
 
-/** Readable after the first unlock since boot, so a refresh while the phone is locked can still persist. */
-const KEYCHAIN_OPTIONS = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK };
+/** Readable after the first unlock since boot, so a refresh while the phone is locked can still persist; never copied to another device by a backup. */
+const KEYCHAIN_OPTIONS = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 
 /** Saves or deletes tokens in the device's hardware-encrypted storage. */
 async function writeSecureSessionTokens(accessToken: string | null, refreshToken: string | null): Promise<void> {

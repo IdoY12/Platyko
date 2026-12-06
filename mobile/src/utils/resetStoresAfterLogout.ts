@@ -1,6 +1,5 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { AppDispatch } from "@/redux/store";
-import { REDUX_PERSIST_KEY } from "@/utils/hydrateStore";
+import { removeAllSnapshotRows } from "@/utils/persistedSnapshot";
 import { signOut } from "@/redux/session-slice";
 import { resetProfile, setNotificationsEnabled } from "@/redux/profile-slice";
 import { playSignedOut } from "@/redux/play-slice";
@@ -21,6 +20,6 @@ export function resetStoresAfterLogout(dispatch: AppDispatch): void {
 
 /** The server says this account is gone (401, deleted): drop the on-disk snapshot too, then reset. */
 export async function discardLocalAccount(dispatch: AppDispatch): Promise<void> {
-  await AsyncStorage.removeItem(REDUX_PERSIST_KEY);
+  await removeAllSnapshotRows();
   resetStoresAfterLogout(dispatch);
 }
