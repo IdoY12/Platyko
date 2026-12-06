@@ -9,7 +9,7 @@ to production. It merges the former `SPEC.md`, `PRODUCT_REDESIGN_PRD.md` (revisi
 
 - Feature descriptions were checked against the code on 2026-12-06. Where this file and the code
   disagree, the code is right and this file is wrong: fix the file.
-- Where the old PRD and the code disagree, the code is documented as current and the PRD's intent
+- Where the former PRD (merged into this file) and the code disagree, the code is documented as current and the PRD's intent
   is kept as **Specified, not built** or listed as a conflict for the owner (§15.3).
 - Section numbers are stable: code comments cite them as `SPEC x.y`. Add new sections at the end
   of their parent; never renumber. Decision and item ids (R1–R3, D1–D6, A1–A40, H1–H14, Q1–Q14,
@@ -1176,21 +1176,30 @@ units, about 100 items for B and C and about 200 for D, 15 agents a pass (A24).
 - A **full pass** runs the pre-check and every gate over the **entire** bank (a fix can create a
   duplicate or break a prerequisite elsewhere). Gates B, C and D use fresh agent contexts on every
   pass.
-- **A finding counts only when a second reviewer confirms it.**
-- Every confirmed finding is classed:
+- **Gate C and D findings are claims of one reviewer.** Each claim goes to an independent
+  confirmer agent (`content/verification/prompts/confirmer.md`) that sees the claim and the same
+  input but not the severity given, and tries to refute it. A claim **counts unless the confirmer
+  rejects it**; a claim with no valid confirmer verdict counts as BLOCKING. Pre-check, Gate A and
+  Gate B findings are mechanical: they always count and are always BLOCKING.
+- Every counted finding is classed:
   - **BLOCKING** — any correctness or quality issue: a wrong answer, a revealing or wrong hint, a
-    difficulty error, an originality problem, and the like.
-  - **MINOR** — wording only.
-- **The bank is releasable after three consecutive full passes with zero confirmed BLOCKING
-  findings.** MINOR findings are allowed and logged.
+    difficulty error, an originality problem, and the like. When the reviewer and the confirmer
+    disagree on severity, the stricter one wins. Any doubt is BLOCKING.
+  - **MINOR** — wording or style only; the content is correct and nothing is revealed or
+    misleading. Nine categories are always BLOCKING (`ambiguous-prompt`,
+    `multiple-defensible-answers`, `trick-wording`, `outdated-or-engine-specific`,
+    `misleading-explanation`, `wrong-unit`, `difficulty-mismatch`, `undeclared-prerequisite`,
+    `recipe-mismatch`); only `bad-hint`, `inaccurate-option-feedback` and `other` may be MINOR.
+- **The bank is releasable after three consecutive full passes over the same bank content hash,
+  each with zero counted BLOCKING findings and run with `--complete`.** MINOR findings are allowed
+  and logged. Passes 1-29, written before severities existed, count every finding as BLOCKING.
 - The run log of the releasing pass records the bank content hash; the seed loads items as `LIVE`
   only when the hash of the content being loaded equals it, and the run logs are committed.
 
 This replaces the PRD's rule ("repeat until a full pass has zero findings, then at least two more
 consecutive clean passes; any finding restarts the count"), which 29 passes showed to be
-unreachable as designed (§8.12). The change is being implemented in `tools/content` and
-`content/README.md` on 2026-12-06; the procedure details (how confirmation is recorded, how MINOR
-fixes affect the hash) live in `content/README.md`.
+unreachable as designed (§8.12). The procedure details (how confirmation is recorded, how
+MINOR fixes affect the hash) live in `content/README.md`, "Severity and confirmation".
 
 ### 8.8 Run log and seed
 
