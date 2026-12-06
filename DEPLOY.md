@@ -96,6 +96,10 @@ Values to set (uncomment and fill; the backend refuses to boot on placeholders o
 | `AWS_REGION` | `us-east-1` |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | leave empty (instance role) |
 | `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | optional; defaults ship in `backend/config/default.json` |
+| `APPLE_BUNDLE_ID` | optional; defaults to `com.idoyahav.platyko` |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_TOKEN_ENCRYPTION_KEY` | optional until the Apple key exists (H12); then account deletion revokes the Apple grant. The `.p8` key goes on one line with `\n` for line breaks; the encryption key is `openssl rand -base64 32` |
+| `AI_EXPLAIN_ENABLED`, `AI_PRIMARY_*`, `AI_SECONDARY_*` | optional; "Explain my mistake" stays off unless `true` and a provider is set |
+| `GITHUB_SIGN_IN_ENABLED`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | optional; GitHub sign-in stays off unless `true` and the OAuth app is set |
 | `CADDY_ACME_EMAIL` | `support@platyko.com` |
 
 Resend (dashboard, one time): the sending domain `platyko.com` must show as verified; create the API
@@ -236,7 +240,22 @@ curl -fsS https://api.platyko.com/health && rm /tmp/restore.dump
 ```
 
 Remove the temporary `s3:GetObject` permission afterwards. If the dump predates a migration, run the
-`migrate` service again before starting the apps. Test a restore on a scratch database before launch.
+`migrate` service again before starting the apps.
+
+### Restore test (before launch, then monthly)
+
+A backup nobody restored is not a backup. `infra/backup/pg-restore-test.sh <dump>` restores a dump
+into a throwaway Postgres 16 container (never the production database), checks that the core tables
+exist and prints their row counts, then removes the container. Fetch a recent dump as above (or from
+your own console session), run it on any machine with Docker, and record the date and the counts:
+
+```bash
+infra/backup/pg-restore-test.sh /tmp/restore.dump
+# expected: "restore test passed" and plausible counts for User, ItemAttempt, Item, Match
+rm /tmp/restore.dump
+```
+
+The script exits non-zero if `pg_restore` fails or a core table is missing.
 
 ## 8. Still open (not covered by this file)
 
