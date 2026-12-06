@@ -525,7 +525,7 @@
       "explanation": "The let on line 4 declares a new note that ends at the closing brace. Line 6 reads the outer note, still \"empty\". Removing let makes line 4 assign to the outer variable.",
       "hints": [
         "Line 6 prints the note declared on line 2. Does line 4 change that one?",
-        "A declaration keyword inside braces creates a new variable.",
+        "The topic is block scope: which note a line inside the if braces refers to.",
         "Decide which variable line 4 should change: the outer note or a new one."
       ],
       "reference": {
@@ -536,7 +536,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.scope-and-hoisting.block-scope.write-01",
@@ -921,7 +921,7 @@
       "explanation": "width is a var local to measure, so line 6 cannot read it. The function returns the result instead, and line 5 stores it in area. Print area to get 16.",
       "hints": [
         "Line 6 reads width. Where is width visible?",
-        "A var inside a function cannot be read outside it. The function can return a value instead.",
+        "The topic is where a var declared inside a function can be read.",
         "A bare width outside measure is not a variable there, so any line that reads width on its own fails."
       ],
       "reference": {
@@ -932,7 +932,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.scope-and-hoisting.function-scope-and-var.write-01",
@@ -1654,7 +1654,7 @@
       "explanation": "The let on line 3 declares a new score whose own value is read before it is set, which hits the temporal dead zone. Dropping let updates the outer score: 10 plus 1 plus 2.",
       "hints": [
         "Line 3 declares a score while also reading score.",
-        "The new variable cannot be read until its declaration has finished.",
+        "The topic is the temporal dead zone of a variable declared with let or const.",
         "A different keyword on line 3 still creates a new variable that reads itself."
       ],
       "reference": {
@@ -1665,7 +1665,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.scope-and-hoisting.temporal-dead-zone.write-01",

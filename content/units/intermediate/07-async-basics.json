@@ -490,7 +490,7 @@
       "explanation": "setTimeout needs a function to call later. water by itself is that function. Writing water() would call it immediately, and () => water would return the function without calling it.",
       "hints": [
         "Look at what setTimeout expects as its first argument.",
-        "A callback is a function that is handed over, not a function that has already been called.",
+        "The topic is callbacks and how setTimeout receives one.",
         "The chip in quotes is a string, and setTimeout cannot call a string."
       ],
       "reference": {
@@ -501,7 +501,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.async-basics.callbacks-and-timers.fix-01",
@@ -932,7 +932,7 @@
       "explanation": "A handler with a body in braces needs return to hand a value on. Line 3 computes the double and throws it away, so the next link receives undefined. return passes it along.",
       "hints": [
         "Follow what the first handler gives to the second.",
-        "What one handler passes to the next link is what its function gives back.",
+        "The topic is how a value moves from one then handler to the next.",
         "Line 6 is the only place that should print; check which option prints elsewhere."
       ],
       "reference": {
@@ -943,7 +943,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.promise-basics.write-01",
@@ -1805,7 +1805,7 @@
       "explanation": "checkSoil() returns a rejected promise and the try block ends before it is noticed, so catch cannot see it. await turns the rejection into a throw while the function is still inside try.",
       "hints": [
         "Look at line 6: what does the call give back, and what happens to it before the try block ends?",
-        "try/catch only sees errors thrown while the try block is running.",
+        "The topic is how an error from an async function reaches a try/catch.",
         "Check which options actually call checkSoil."
       ],
       "reference": {
@@ -1816,7 +1816,7 @@
       "duelEligible": true,
       "timeLimitSec": 45,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.async-basics.async-error-handling.write-01",
