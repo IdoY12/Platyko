@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma, runSerializableWithRetry } from "@project/db";
 import { GUEST_MERGE_WINDOW_MINUTES, MAX_GUEST_ATTEMPTS, type SubmitProgressResponse } from "@project/api-contract";
 import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRESS, levelOf, type ProgressSnapshot } from "@project/learning-logic";
-import { calendarDaysBetweenEarlierAndLater, OFFLINE_ATTEMPT_DAYS, trustedCalendarDate, type StreakState } from "@project/streak-logic";
+import { calendarDaysBetweenEarlierAndLater, isWithinOneDay, OFFLINE_ATTEMPT_DAYS, trustedCalendarDate, type StreakState } from "@project/streak-logic";
 import { knownLessonIds } from "../content/contentCatalog.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
 import { judgeAttempts, judgedLessonReport, type JudgedAttempt } from "./judgeAttempts.js";
@@ -14,16 +14,13 @@ import type { GuestProgressBody } from "../../validators/progressValidators.js";
 /** A guest's attempt keeps its device day when that matches the answer time within a day, else the answer's UTC day; never a future one. */
 function guestAttemptDate(attempt: JudgedAttempt, today: string): string {
   const answeredDay = attempt.answeredAt.slice(0, 10);
-  const day = Math.abs(calendarDaysBetweenEarlierAndLater(answeredDay, attempt.localDate)) <= 1 ? attempt.localDate : answeredDay;
+  const day = isWithinOneDay(answeredDay, attempt.localDate) ? attempt.localDate : answeredDay;
   return day > today ? today : day;
 }
 
 /** The streak still alive today: one whose last activity is today or yesterday. */
 function isLive(streak: StreakState, today: string): boolean {
-  if (streak.lastActivityDate === null) return false;
-  const yesterday = new Date(`${today}T00:00:00Z`);
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  return streak.lastActivityDate >= yesterday.toISOString().slice(0, 10);
+  return streak.lastActivityDate !== null && calendarDaysBetweenEarlierAndLater(streak.lastActivityDate, today) <= 1;
 }
 
 /**

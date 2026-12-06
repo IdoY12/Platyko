@@ -10,6 +10,11 @@ export function calendarDaysBetweenEarlierAndLater(earlierDateOnly: string, late
   return (new Date(laterDateOnly).getTime() - new Date(earlierDateOnly).getTime()) / 86_400_000;
 }
 
+/** The drift rule's tolerance: two calendar dates at most one day apart, in either order. */
+export function isWithinOneDay(left: string, right: string): boolean {
+  return Math.abs(calendarDaysBetweenEarlierAndLater(left, right)) <= 1;
+}
+
 /**
  * Server-side guard for a client-supplied calendar date: a device may legitimately sit a day away
  * from UTC, anything further is replaced by the server's date, and a date before the last recorded
@@ -17,15 +22,14 @@ export function calendarDaysBetweenEarlierAndLater(earlierDateOnly: string, late
  */
 export function trustedCalendarDate(clientDate: string, lastActivityDate: string | null, now = new Date()): string {
   const serverDate = now.toISOString().slice(0, 10);
-  const driftDays = Math.abs(calendarDaysBetweenEarlierAndLater(serverDate, clientDate));
-  const candidate = driftDays <= 1 ? clientDate : serverDate;
+  const candidate = isWithinOneDay(serverDate, clientDate) ? clientDate : serverDate;
   return lastActivityDate !== null && candidate < lastActivityDate ? lastActivityDate : candidate;
 }
 
 /** True when a client date is a real date at most one day from the server's UTC date (the drift rule). */
 export function isWithinDateDrift(clientDate: string, now = new Date()): boolean {
   if (!CALENDAR_DATE_PATTERN.test(clientDate)) return false;
-  return Math.abs(calendarDaysBetweenEarlierAndLater(now.toISOString().slice(0, 10), clientDate)) <= 1;
+  return isWithinOneDay(now.toISOString().slice(0, 10), clientDate);
 }
 
 /** How old an offline attempt may be and still count on its own day (SPEC 12.1). */
@@ -41,7 +45,7 @@ export function trustedAttemptDate(localDate: string, answeredAt: string, batchD
   const answered = new Date(answeredAt).getTime();
   if (!CALENDAR_DATE_PATTERN.test(localDate) || Number.isNaN(answered)) return batchDate;
   const inWindow = answered <= now.getTime() + 86_400_000 && answered >= now.getTime() - OFFLINE_ATTEMPT_DAYS * 86_400_000;
-  const matchesAnswer = Math.abs(calendarDaysBetweenEarlierAndLater(new Date(answered).toISOString().slice(0, 10), localDate)) <= 1;
+  const matchesAnswer = isWithinOneDay(new Date(answered).toISOString().slice(0, 10), localDate);
   if (!inWindow || !matchesAnswer) return batchDate;
   return localDate > batchDate ? batchDate : localDate;
 }
