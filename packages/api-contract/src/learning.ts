@@ -1,4 +1,4 @@
-import type { ConceptCard, Item, ItemTrace } from "@project/content-model";
+import type { ConceptCard, Item, ItemAnswer, ItemTrace } from "@project/content-model";
 import type { AttemptRecord, DailyChallengeResult, LessonSession, MapUnit, ProgressSnapshot } from "@project/learning-logic";
 
 /**
@@ -61,6 +61,16 @@ export type ProgressResponse = {
   goals: LearningGoals;
 };
 
+/** What the learner answered: an answer for the shared checker, or `CODE_WRITE` source for the sandbox. */
+export type SubmittedAnswer = ItemAnswer | { kind: "code"; source: string };
+
+/**
+ * One attempt as the device records and sends it. The server judges `answer` again and ignores
+ * the device's own verdict (`correct`, `optionIndex`): XP, mastery and the streak follow only the
+ * server's verdict (SPEC 5.7).
+ */
+export type SubmittedAttempt = AttemptRecord & { answer: SubmittedAnswer };
+
 /**
  * `POST /progress/attempts` — a batch of attempts, sent at the end of a lesson or when the
  * network returns. The server recomputes XP, mastery, review dates and the streak from it;
@@ -69,7 +79,7 @@ export type ProgressResponse = {
 export type SubmitProgressRequest = {
   /** The device's calendar date, YYYY-MM-DD. */
   clientLocalDate: string;
-  attempts: AttemptRecord[];
+  attempts: SubmittedAttempt[];
   completedLessons: CompletedLessonReport[];
   /** Daily challenges finished since the last batch; each pays once per date. */
   dailyChallenges: DailyChallengeResult[];

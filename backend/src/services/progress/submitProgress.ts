@@ -1,11 +1,13 @@
 import { creditLeagueXp, prisma, runSerializableWithRetry } from "@project/db";
-import type { ProgressResponse, SubmitProgressRequest, SubmitProgressResponse } from "@project/api-contract";
+import type { ProgressResponse, SubmitProgressResponse } from "@project/api-contract";
 import { applyAttempt, applyDailyChallenge, applyLessonCompletion, levelOf, type AttemptRecord, type ProgressSnapshot } from "@project/learning-logic";
 import { streakOnAppOpen, trustedCalendarDate } from "@project/streak-logic";
 import { knownLessonIds } from "../content/contentCatalog.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
+import { judgeAttempts, judgedLessonReport } from "./judgeAttempts.js";
 import { recordAchievements } from "./recordAchievements.js";
 import { loadProgress, saveProgress, storedAttemptId, type StoredProgress } from "./progressStore.js";
+import type { SubmitProgressBody } from "../../validators/progressValidators.js";
 
 const toResponse = (stored: StoredProgress, snapshot: ProgressSnapshot): ProgressResponse => ({
   progress: snapshot,
@@ -16,28 +18,26 @@ const toResponse = (stored: StoredProgress, snapshot: ProgressSnapshot): Progres
 
 /**
  * Applies a batch of attempts and finished lessons to a user's progress with the shared rules,
- * in one serialisable transaction. Attempts already stored, or for items the bank does not
- * hold, are skipped; the XP is always computed here and never taken from the client.
+ * in one serialisable transaction. Every answer is judged again here first (the device's verdict
+ * is ignored); attempts already stored, or for items the bank does not hold, are skipped; the XP
+ * is always computed here and never taken from the client.
  */
-export async function submitProgress(userId: string, request: SubmitProgressRequest): Promise<SubmitProgressResponse | null> {
+export async function submitProgress(userId: string, request: SubmitProgressBody): Promise<SubmitProgressResponse | null> {
   const lessonIds = await knownLessonIds();
+  const { judged, itemsById } = await judgeAttempts(request.attempts);
   return runSerializableWithRetry(prisma, async (tx) => {
     const stored = await loadProgress(tx, userId);
     if (!stored) return null;
     const today = trustedCalendarDate(request.clientLocalDate, stored.snapshot.streak.lastActivityDate);
 
-    const submittedIds = request.attempts.map((attempt) => storedAttemptId(userId, attempt.clientAttemptId));
-    const [alreadyStored, items] = await Promise.all([
-      tx.itemAttempt.findMany({ where: { clientAttemptId: { in: submittedIds } }, select: { clientAttemptId: true } }),
-      tx.item.findMany({ where: { id: { in: request.attempts.map((attempt) => attempt.itemId) } }, select: { id: true, concept: true, version: true } }),
-    ]);
+    const submittedIds = judged.map((attempt) => storedAttemptId(userId, attempt.clientAttemptId));
+    const alreadyStored = await tx.itemAttempt.findMany({ where: { clientAttemptId: { in: submittedIds } }, select: { clientAttemptId: true } });
     const storedIds = new Set(alreadyStored.map((row) => row.clientAttemptId));
-    const itemsById = new Map(items.map((item) => [item.id, item]));
     const seen = new Set<string>();
-    const fresh = request.attempts
+    const fresh = judged
       .filter((attempt) => {
         const id = storedAttemptId(userId, attempt.clientAttemptId);
-        if (storedIds.has(id) || seen.has(id) || !itemsById.has(attempt.itemId)) return false;
+        if (storedIds.has(id) || seen.has(id)) return false;
         seen.add(id);
         return true;
       })
@@ -55,7 +55,9 @@ export async function submitProgress(userId: string, request: SubmitProgressRequ
     }
     // A finished lesson always arrives with new attempts from it; one that does not is a re-sent batch.
     const playedLessonIds = new Set(fresh.map((attempt) => attempt.lessonId));
-    const finishedLessons = request.completedLessons.filter((completed) => lessonIds.has(completed.lessonId) && playedLessonIds.has(completed.lessonId));
+    const finishedLessons = request.completedLessons
+      .filter((completed) => lessonIds.has(completed.lessonId) && playedLessonIds.has(completed.lessonId))
+      .map((completed) => judgedLessonReport(completed, fresh));
     for (const lesson of finishedLessons) {
       const applied = applyLessonCompletion(snapshot, lesson, today);
       snapshot = applied.snapshot;

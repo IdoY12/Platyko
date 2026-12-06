@@ -53,7 +53,8 @@ export function FirstItemStep({ onDone }: Props) {
 
   const check = () => {
     if (selected === null) return;
-    const verdict = checkItemAnswer(item, { kind: "option", optionIndex: selected });
+    const answer = { kind: "option" as const, optionIndex: selected };
+    const verdict = checkItemAnswer(item, answer);
     dispatch(
       recordAttempt({
         attempt: {
@@ -67,6 +68,7 @@ export function FirstItemStep({ onDone }: Props) {
           context: "LESSON",
           lessonId: null,
           answeredAt: new Date().toISOString(),
+          answer,
         },
         concept: item.concept,
         today: getStreakCalendarDate(),

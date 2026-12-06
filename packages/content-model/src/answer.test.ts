@@ -82,6 +82,17 @@ describe("checkItemAnswer", () => {
     expect(checkItemAnswer(item, { kind: "bugFix", line: 2, optionIndex: 1 })).toEqual({ correct: false, optionIndex: 1 });
     expect(checkItemAnswer(item, { kind: "bugFix", line: 2, optionIndex: 0 }).correct).toBe(true);
   });
+
+  it("never passes an answer of a kind the item's format does not take (a forged answer, SPEC 5.7)", () => {
+    const codeWrite: AuthoredItem = { ...base, format: "CODE_WRITE", solution: { entry: { kind: "expression", variables: [] }, tests: [] } };
+    expect(checkItemAnswer(codeWrite, { kind: "text", value: "" }).correct).toBe(false);
+    expect(checkItemAnswer(codeWrite, { kind: "outputOrder", lines: [] }).correct).toBe(false);
+    const predict: AuthoredItem = { ...base, format: "PREDICT_OUTPUT", options, solution: { expectedOutput: "3" } };
+    expect(checkItemAnswer(predict, { kind: "outputOrder", lines: ["3"] }).correct).toBe(false);
+    expect(checkItemAnswer(predict, { kind: "bugFix", line: 0, optionIndex: 0 }).correct).toBe(false);
+    const parsons: AuthoredItem = { ...base, format: "PARSONS", solution: { lineOrder: [0], expectedOutput: "1" } };
+    expect(checkItemAnswer(parsons, { kind: "outputOrder", lines: ["1"] }).correct).toBe(false);
+  });
 });
 
 describe("normaliseOutput", () => {

@@ -1,8 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { CompletedLessonReport, ContentMapResponse, LearningGoals, LessonContentResponse, LessonResume, ProgressResponse, WeeklyGoalDays } from "@project/api-contract";
+import type { CompletedLessonReport, ContentMapResponse, LearningGoals, LessonContentResponse, LessonResume, ProgressResponse, SubmittedAttempt, WeeklyGoalDays } from "@project/api-contract";
 import { DEFAULT_WEEKLY_GOAL_DAYS, MAX_GUEST_ATTEMPTS } from "@project/api-contract";
 import type { Track } from "@project/content-model";
-import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRESS, withJumpedTrack, type AttemptRecord, type DailyChallengeResult, type ProgressSnapshot } from "@project/learning-logic";
+import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRESS, withJumpedTrack, type DailyChallengeResult, type ProgressSnapshot } from "@project/learning-logic";
 
 /**
  * Everything the learning screens read. Attempts apply here at once with the same rules the
@@ -28,15 +28,18 @@ export type LearningState = {
    * A guest's every attempt, finished lesson and daily challenge, for the upload on sign-up, and
    * the weekly goal the guest had when signing in (the account's own replaces `goals` on sync).
    */
-  guestHistory: { attempts: AttemptRecord[]; lessons: CompletedLessonReport[]; dailyChallenges: DailyChallengeResult[]; weeklyGoalDays: WeeklyGoalDays | null };
+  guestHistory: { attempts: SubmittedAttempt[]; lessons: CompletedLessonReport[]; dailyChallenges: DailyChallengeResult[]; weeklyGoalDays: WeeklyGoalDays | null };
   lastSyncedAt: string | null;
 };
 
-type PendingAttempt = { attempt: AttemptRecord; concept: string; today: string };
+type PendingAttempt = { attempt: SubmittedAttempt; concept: string; today: string };
 type PendingLesson = { lesson: CompletedLessonReport; today: string };
 type PendingDailyChallenge = { result: DailyChallengeResult; today: string };
 
 const MAX_CACHED_LESSONS = 40;
+
+/** An attempt saved by an older version carries no answer; the server judges answers only, so it is dropped. */
+const hasAnswer = (attempt: SubmittedAttempt) => attempt.answer !== undefined;
 
 /** Applies attempts, finished lessons and challenges that the server has not seen yet, in the order they happened. */
 function replayPending(progress: ProgressSnapshot, state: Pick<LearningState, "pendingAttempts" | "pendingLessons" | "pendingDailyChallenges">): ProgressSnapshot {
@@ -59,7 +62,7 @@ const initialState: LearningState = {
   lastSyncedAt: null,
 };
 
-type RecordAttemptPayload = { attempt: AttemptRecord; concept: string; today: string; isGuest: boolean };
+type RecordAttemptPayload = { attempt: SubmittedAttempt; concept: string; today: string; isGuest: boolean };
 type RecordLessonPayload = { lesson: CompletedLessonReport; today: string; isGuest: boolean };
 
 const learningSlice = createSlice({
@@ -71,8 +74,9 @@ const learningSlice = createSlice({
       ...state,
       ...action.payload,
       progress: { ...EMPTY_PROGRESS, ...action.payload.progress },
+      pendingAttempts: (action.payload.pendingAttempts ?? []).filter((pending) => hasAnswer(pending.attempt)),
       pendingDailyChallenges: action.payload.pendingDailyChallenges ?? [],
-      guestHistory: { ...initialState.guestHistory, ...action.payload.guestHistory },
+      guestHistory: { ...initialState.guestHistory, ...action.payload.guestHistory, attempts: (action.payload.guestHistory?.attempts ?? []).filter(hasAnswer) },
     }),
     resetLearning: () => initialState,
     setContentMap: (state, action: PayloadAction<ContentMapResponse>) => {

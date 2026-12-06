@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_ATTEMPTS_PER_BATCH, MAX_GUEST_ATTEMPTS } from "@project/api-contract";
+import { MAX_ATTEMPTS_PER_BATCH, MAX_GUEST_ATTEMPTS, MAX_JUDGED_SOURCE_LENGTH } from "@project/api-contract";
 import { ATTEMPT_CONTEXTS, DAILY_CHALLENGE_LENGTH, HINT_LEVELS } from "@project/learning-logic";
 import { CALENDAR_DATE_PATTERN } from "@project/streak-logic";
 import { weeklyGoalDaysField } from "./userValidators.js";
@@ -7,13 +7,28 @@ import { weeklyGoalDaysField } from "./userValidators.js";
 const contentId = z.string().min(3).max(120).regex(/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/);
 const calendarDate = z.string().regex(CALENDAR_DATE_PATTERN);
 
+/** Sizes are generous bounds, not authoring rules: a malformed answer is simply judged wrong. */
+const shortList = <Entry extends z.ZodType>(entry: Entry) => z.array(entry).max(50);
+const answerSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("option"), optionIndex: z.number().int().min(-1).max(20) }),
+  z.object({ kind: z.literal("text"), value: z.string().max(1000) }),
+  z.object({ kind: z.literal("order"), order: shortList(z.number().int().min(0).max(50)) }),
+  z.object({ kind: z.literal("outputOrder"), lines: shortList(z.string().max(1000)) }),
+  z.object({ kind: z.literal("blanks"), values: shortList(z.string().max(200)) }),
+  z.object({ kind: z.literal("bugFix"), line: z.number().int().min(0).max(50), optionIndex: z.number().int().min(-1).max(20).nullable() }),
+  z.object({ kind: z.literal("code"), source: z.string().max(MAX_JUDGED_SOURCE_LENGTH) }),
+]);
+
+/**
+ * The device's own verdict (`correct`, `optionIndex`) is not read: unknown keys are stripped, and
+ * the server judges `answer` itself (SPEC 5.7).
+ */
 const attemptSchema = z.object({
   clientAttemptId: z.string().min(8).max(64).regex(/^[A-Za-z0-9-]+$/),
   itemId: contentId,
   itemVersion: z.number().int().min(1).max(10_000),
-  correct: z.boolean(),
+  answer: answerSchema,
   attemptNo: z.number().int().min(1).max(4),
-  optionIndex: z.number().int().min(0).max(5).nullable(),
   usedHint: z.number().int().min(0).max(HINT_LEVELS),
   context: z.enum(ATTEMPT_CONTEXTS),
   lessonId: contentId.nullable(),

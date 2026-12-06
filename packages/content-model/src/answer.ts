@@ -1,4 +1,4 @@
-import type { AuthoredItem } from "./item.js";
+import type { AuthoredItem, ItemFormat } from "./item.js";
 
 /** What a learner submits. `CODE_WRITE` is absent: free code is judged only by the server sandbox. */
 export type ItemAnswer =
@@ -65,8 +65,29 @@ function bugFixVerdict(item: AuthoredItem, line: number, optionIndex: number | n
   return optionIndex === null ? WRONG : optionVerdict(item, optionIndex);
 }
 
-/** Judges an answer against the item. The single checker used by the app, the server and the gates. */
+/** The answer kinds each format takes; `CODE_WRITE` takes none here (the sandbox judges it). */
+const ANSWER_KINDS_BY_FORMAT: Record<ItemFormat, readonly ItemAnswer["kind"][]> = {
+  PREDICT_OUTPUT: ["option", "text"],
+  TRACE: ["option", "text"],
+  CONCEPT_MCQ: ["option", "text"],
+  PARSONS: ["order"],
+  FILL_BLANK: ["blanks"],
+  FIX_BUG: ["bugFix"],
+  CODE_WRITE: [],
+};
+
+function fitsItem(item: AuthoredItem, answer: ItemAnswer): boolean {
+  if (item.variant === "ORDER_OUTPUT") return answer.kind === "outputOrder";
+  return ANSWER_KINDS_BY_FORMAT[item.format].includes(answer.kind);
+}
+
+/**
+ * Judges an answer against the item. The single checker used by the app, the server and the gates.
+ * An answer of a kind the item does not take is wrong: a forged one must never compare an empty
+ * answer with a missing solution field.
+ */
 export function checkItemAnswer(item: AuthoredItem, answer: ItemAnswer): AnswerVerdict {
+  if (!fitsItem(item, answer)) return WRONG;
   switch (answer.kind) {
     case "option":
       return optionVerdict(item, answer.optionIndex);

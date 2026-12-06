@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_PROGRESS, type AttemptRecord } from "@project/learning-logic";
-import type { ProgressResponse } from "@project/api-contract";
-import reducer, { applyServerProgress, recordAttempt, recordLessonCompletion, setContentMap, cacheLesson, setWeeklyGoal, startAccountSession } from "./learning-slice";
+import { EMPTY_PROGRESS } from "@project/learning-logic";
+import type { ProgressResponse, SubmittedAttempt } from "@project/api-contract";
+import reducer, { hydrateLearning, applyServerProgress, recordAttempt, recordLessonCompletion, setContentMap, cacheLesson, setWeeklyGoal, startAccountSession } from "./learning-slice";
 
-const attempt = (clientAttemptId: string, itemId = "item-a"): AttemptRecord => ({
+const attempt = (clientAttemptId: string, itemId = "item-a"): SubmittedAttempt => ({
   clientAttemptId,
   itemId,
   itemVersion: 1,
@@ -14,6 +14,7 @@ const attempt = (clientAttemptId: string, itemId = "item-a"): AttemptRecord => (
   context: "LESSON",
   lessonId: "unit.lesson-1",
   answeredAt: "2026-11-14T10:00:00Z",
+  answer: { kind: "option", optionIndex: 0 },
 });
 
 const serverAnswer = (xpTotal: number): ProgressResponse => ({
@@ -64,5 +65,13 @@ describe("learning slice", () => {
     expect(state.goals.weeklyGoalDays).toBe(7);
     state = reducer(state, applyServerProgress({ response: serverAnswer(0), sentAttemptIds: [], sentLessonIds: [], sentChallengeDates: [] }));
     expect(state.goals.weeklyGoalDays).toBe(3);
+  });
+
+  it("drops queued attempts saved before answers were sent, which the server could never judge", () => {
+    const { answer: _answer, ...withoutAnswer } = attempt("old-1");
+    const pending = [{ attempt: withoutAnswer as SubmittedAttempt, concept: "loops", today: "2026-11-14" }, { attempt: attempt("new-1"), concept: "loops", today: "2026-11-14" }];
+    const state = reducer(undefined, hydrateLearning({ pendingAttempts: pending, guestHistory: { attempts: [withoutAnswer as SubmittedAttempt, attempt("new-2")], lessons: [], dailyChallenges: [], weeklyGoalDays: null } }));
+    expect(state.pendingAttempts.map((queued) => queued.attempt.clientAttemptId)).toEqual(["new-1"]);
+    expect(state.guestHistory.attempts.map((kept) => kept.clientAttemptId)).toEqual(["new-2"]);
   });
 });

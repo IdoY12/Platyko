@@ -24,7 +24,7 @@ import {
   type AttemptOutcome,
   type LessonSession,
 } from "@project/learning-logic";
-import type { JudgeCodeResponse } from "@project/api-contract";
+import type { JudgeCodeResponse, SubmittedAnswer } from "@project/api-contract";
 import { LESSON_SLOTS } from "@project/content-model";
 import ContentService from "@/services/auth-aware/ContentService";
 import ProgressService from "@/services/auth-aware/ProgressService";
@@ -211,6 +211,8 @@ export function useLessonPlayer(lessonId: string) {
       setJudging(false);
     }
     const answered = answerCurrentItem(session, correct);
+    // The server judges this answer again; `correct` is only the device's own feedback (SPEC 5.7).
+    const submitted: SubmittedAnswer = answer ?? { kind: "code", source: draft.kind === "code" ? draft.source : "" };
     const today = getStreakCalendarDate();
     dispatch(
       recordAttempt({
@@ -225,6 +227,7 @@ export function useLessonPlayer(lessonId: string) {
           context: jumpTrack ? "JUMP_TEST" : challengeDate ? "DAILY_CHALLENGE" : revision ? "REVISION" : lessonId === REVIEW_SESSION_ID || (slot?.kind === "item" && slot.review) ? "REVIEW" : "LESSON",
           lessonId: isLesson ? lessonId : null,
           answeredAt: new Date().toISOString(),
+          answer: submitted,
         },
         concept: concepts.get(item.id) ?? item.concept,
         today,
