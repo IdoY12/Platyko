@@ -53,8 +53,13 @@ describe("createTranslator", () => {
   const key = (name: string) => name as keyof Dictionary;
 
   it("interpolates parameters and leaves unknown placeholders visible", () => {
-    expect(translateEnglish(key("greeting"), { name: "Noa" })).toBe("Hi, Noa");
+    expect(translateEnglish(key("greeting"), { name: "Noa" })).toBe("Hi, \u2068Noa\u2069");
     expect(translateEnglish(key("greeting"))).toBe("Hi, {name}");
+  });
+
+  it("isolates text values but leaves numbers and links bare", () => {
+    expect(translateEnglish(key("items"), { count: 3 })).toBe("3 items");
+    expect(translateEnglish(key("greeting"), { name: "https://platyko.com/r/ABC" })).toBe("Hi, https://platyko.com/r/ABC");
   });
 
   it("picks the plural form from the count", () => {
@@ -71,7 +76,7 @@ describe("createTranslator", () => {
 
   it("falls back to English, then to the key", () => {
     const translateHebrew = createTranslator("he", {}, fallback);
-    expect(translateHebrew(key("greeting"), { name: "Noa" })).toBe("Hi, Noa");
+    expect(translateHebrew(key("greeting"), { name: "Noa" })).toBe("Hi, \u2068Noa\u2069");
     expect(translateHebrew(key("missing.key"))).toBe("missing.key");
   });
 });

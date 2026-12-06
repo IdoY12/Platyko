@@ -41,9 +41,22 @@ function pluralForm(language: Language, count: number): PluralForm {
   return language === "he" && count === 2 ? "two" : "other";
 }
 
+const FIRST_STRONG_ISOLATE = "\u2068";
+const POP_DIRECTIONAL_ISOLATE = "\u2069";
+
+/**
+ * Text values (usernames, codes) get a bidi isolate so a Latin name inside a Hebrew sentence cannot
+ * pull the neighbouring punctuation to the wrong side. Links stay bare: a hidden mark glued to the
+ * end of a URL would end up inside the tappable link.
+ */
+function interpolatedText(value: string | number): string {
+  if (typeof value === "number" || /^https?:\/\//.test(value)) return String(value);
+  return `${FIRST_STRONG_ISOLATE}${value}${POP_DIRECTIONAL_ISOLATE}`;
+}
+
 function interpolate(template: string, parameters: MessageParameters): string {
   return template.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
-    name in parameters ? String(parameters[name]) : placeholder,
+    name in parameters ? interpolatedText(parameters[name]) : placeholder,
   );
 }
 
