@@ -35,6 +35,7 @@ function registerUnhandledRejectionLogger(): void {
   hermes?.enablePromiseRejectionTracker?.({ allRejections: true, onUnhandled: (_id, reason) => logError("[APP]", reason, { type: "unhandledrejection" }) });
 }
 
+/** `isConnected` is null until the first reading; only a definite false counts as offline. */
 export function attachAppShellForegroundInfrastructure(setIsConnected: (next: boolean) => void): () => void {
   logApp("launch");
   registerGlobalErrorHandlers();
@@ -51,5 +52,5 @@ export function attachAppShellForegroundInfrastructure(setIsConnected: (next: bo
       }),
   });
   registerUnhandledRejectionLogger();
-  return NetInfo.addEventListener((state) => setIsConnected(Boolean(state.isConnected)));
+  return NetInfo.addEventListener((state) => setIsConnected(state.isConnected !== false));
 }

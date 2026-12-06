@@ -35,13 +35,7 @@ export const googleAuthRequestConfig = {
       : undefined,
 };
 
-/** Null when Google sign-in can run here, otherwise the reason to show the user. */
-export function googleSignInUnavailableReason(): string | null {
-  if (IS_EXPO_GO) {
-    return "Google sign-in needs a development build — Expo Go cannot register Google's redirect scheme. Sign in with email and password instead.";
-  }
-  if (Platform.OS === "android" && !GOOGLE_ANDROID_CLIENT_ID) {
-    return "Google sign-in is not configured for Android yet. Sign in with email and password instead.";
-  }
-  return null;
+/** False in Expo Go (it cannot register Google's redirect scheme) and on Android until its client ID exists. */
+export function isGoogleSignInAvailable(): boolean {
+  return !IS_EXPO_GO && !(Platform.OS === "android" && !GOOGLE_ANDROID_CLIENT_ID);
 }

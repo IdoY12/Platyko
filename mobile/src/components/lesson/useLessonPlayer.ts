@@ -55,6 +55,8 @@ type LoadState = { status: "loading" } | { status: "error" } | { status: "ready"
 
 const MOOD_WINDOW = 5;
 
+const logResumeSyncFailure = (error: unknown) => logError("[LEARN]", error, { phase: "sync-resume" });
+
 function itemHintsUsed(hints: Record<string, number>, itemId: string): number {
   return hints[itemId] ?? 0;
 }
@@ -180,7 +182,7 @@ export function useLessonPlayer(lessonId: string) {
       if (!isLesson) return;
       const resume = { lessonId, session: next };
       dispatch(saveResume(resume));
-      if (!store.getState().session.isGuest) void new ProgressService().saveResume(resume).catch(() => undefined);
+      if (!store.getState().session.isGuest) void new ProgressService().saveResume(resume).catch(logResumeSyncFailure);
     },
     [dispatch, isLesson, lessonId],
   );
@@ -250,7 +252,8 @@ export function useLessonPlayer(lessonId: string) {
       if (challengeDate) dispatch(recordDailyChallenge({ result: { date: challengeDate, grid: challengeGrid }, today: getStreakCalendarDate(), isGuest }));
       if (isLesson) {
         dispatch(recordLessonCompletion({ lesson: { lessonId, flawless: result.flawless, accuracy: result.accuracy }, today: getStreakCalendarDate(), isGuest }));
-        if (!isGuest) void new ProgressService().clearResume().catch(() => undefined);
+        // A failure leaves the server's Continue until the completion below reaches it: the server clears the resume of every lesson it receives as finished.
+        if (!isGuest) void new ProgressService().clearResume().catch(logResumeSyncFailure);
       }
       void syncLearningProgress(dispatch, () => store.getState());
       const practised = [...new Set(Object.keys(finished.items).map((itemId) => concepts.get(itemId) ?? items[itemId]?.concept ?? ""))].filter(Boolean);

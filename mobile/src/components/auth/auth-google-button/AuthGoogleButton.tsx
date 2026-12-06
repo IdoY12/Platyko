@@ -7,7 +7,7 @@ import { dispatchSignInSuccess } from "@/utils/dispatchSignInSuccess";
 import authService from "@/services/auth";
 import { buildGuestLocalState } from "@/services/authGuestState";
 import { logAuth, logError } from "@/utils/logger";
-import { googleAuthRequestConfig, googleSignInUnavailableReason } from "@/config/googleOAuth";
+import { googleAuthRequestConfig, isGoogleSignInAvailable } from "@/config/googleOAuth";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { localizedError } from "@/i18n/localizedMessage";
 import { t } from "@/i18n/translate";
@@ -45,9 +45,8 @@ export function AuthGoogleButton({ dispatch }: { dispatch: AppDispatch }) {
     if (id) void finish(id);
   }, [res, finish]);
   const start = useCallback(() => {
-    const unavailable = googleSignInUnavailableReason();
-    if (unavailable) {
-      logAuth("google:unavailable", { reason: unavailable });
+    if (!isGoogleSignInAvailable()) {
+      logAuth("google:unavailable");
       Alert.alert(t("auth.google"), t("errors.googleUnavailable"));
       return;
     }
