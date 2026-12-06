@@ -1,4 +1,4 @@
-import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
 import { avatarS3Bucket, avatarS3Endpoint, avatarS3Region, s3Client } from "../aws/s3Client.js";
 
 /**
@@ -14,11 +14,6 @@ export function rewriteLocalS3UrlForClient(url: string, clientHostname: string):
   if (endpointUrl.hostname !== "localhost") return url;
 
   return url.replace(`localhost:${endpointUrl.port}`, `${clientHostname}:${endpointUrl.port}`);
-}
-
-/** JPEG files start with the SOI marker FF D8 FF; the client-sent Content-Type is never trusted. */
-export function isJpegBuffer(bytes: Buffer): boolean {
-  return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
 }
 
 export function getAvatarPublicUrl(key: string): string {
@@ -75,4 +70,10 @@ export async function putAvatarObject(key: string, body: Buffer, contentType: st
       ContentType: contentType,
     }),
   );
+}
+
+/** Every stored object under one user's avatar folder (a user holds a handful at most). */
+export async function listAvatarKeys(prefix: string): Promise<string[]> {
+  const listed = await s3Client.send(new ListObjectsV2Command({ Bucket: avatarS3Bucket, Prefix: prefix }));
+  return (listed.Contents ?? []).flatMap((object) => (object.Key ? [object.Key] : []));
 }
