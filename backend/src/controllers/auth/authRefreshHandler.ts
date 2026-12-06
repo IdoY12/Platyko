@@ -1,13 +1,13 @@
 import type { Request, Response } from "express";
 import type { AuthTokenPayload } from "@project/auth-jwt/authTokenPayload";
 import { prisma } from "@project/db";
-import { logError, logInfo } from "../../utils/logger.js";
+import { logError, logInfo, logWarn } from "../../utils/logger.js";
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from "../../utils/sessionJwtTokens.js";
 import { revokeAllSessionsForUser } from "../../utils/revokeAllSessionsForUser.js";
 import { hashRefreshToken } from "../../utils/storeRefreshToken.js";
 import { rotateRefreshToken } from "../../utils/rotateRefreshToken.js";
 import { unexpectedErrorReply } from "../../utils/dbErrors.js";
-import { graceReplaySuccessorId } from "../../utils/refreshTokenGrace.js";
+import { graceReplay } from "../../utils/refreshTokenGrace.js";
 import type { RefreshBody } from "../../validators/authValidators.js";
 
 export async function authRefreshHandler(request: Request, response: Response): Promise<void> {
@@ -40,14 +40,15 @@ export async function authRefreshHandler(request: Request, response: Response): 
     const newRefreshToken = signRefreshToken(tokenPayload);
     // A used token is reuse and revokes every session, unless it is replayed seconds after rotation
     // by the device whose reply was lost: then its orphaned successor is consumed in its place.
-    const claimId = stored.used ? await graceReplaySuccessorId(stored) : stored.id;
-    let rotated = claimId ? await rotateRefreshToken(user.id, claimId, stored.family, newRefreshToken) : false;
-    // Lost a same-instant race for an unused token (a timed-out request still running server-side): the
-    // single-flight client keeps only this reply, so consume the winner's never-delivered successor. The
-    // conditional claim lets at most one loser through; any further parallel copy is reuse.
-    if (!rotated && !stored.used) {
-      const raceSuccessorId = await graceReplaySuccessorId(stored);
-      rotated = raceSuccessorId ? await rotateRefreshToken(user.id, raceSuccessorId, stored.family, newRefreshToken) : false;
+    const replay = stored.used ? await graceReplay(stored) : null;
+    const claimId = stored.used ? (replay !== null && replay !== "concurrent" ? replay.consume : null) : stored.id;
+    const rotated = claimId ? await rotateRefreshToken(user.id, claimId, stored.family, newRefreshToken) : false;
+    // A concurrent copy of a refresh (L-1: exactly one may succeed) is refused without signing anyone
+    // out; a device whose reply was lost retries a moment later through the grace replay above.
+    if (!rotated && (replay === "concurrent" || !stored.used)) {
+      logWarn("[AUTH]", "refresh:concurrent", { userId: user.id });
+      response.status(409).json({ error: "Refresh already in progress" });
+      return;
     }
     if (!rotated) {
       await revokeAllSessionsForUser(user.id);

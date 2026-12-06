@@ -13,7 +13,9 @@ import { answerRegistrationForExistingEmail } from "../../services/auth/registra
  * Stores a pending registration and emails its code. No User row exists until
  * /auth/verify-email succeeds, so an abandoned sign-up never reserves the email
  * or username. A repeat register for the same email replaces the pending row. An address that
- * already has an account gets the same reply as a new one (see registrationForExistingEmail).
+ * already has an account gets the same reply, cooldown and pending row as a new one (see
+ * registrationForExistingEmail). A taken username is refused whoever owns it, so the reply never
+ * links a username to an address.
  */
 export async function authRegisterHandler(request: Request, response: Response): Promise<void> {
   const { email, username, password, ...snapshot } = request.validatedBody as RegisterBody;
@@ -22,23 +24,12 @@ export async function authRegisterHandler(request: Request, response: Response):
     await purgeStalePendingRegistrations();
     const [emailOwner, usernameOwner] = await Promise.all([
       prisma.user.findUnique({ where: { email }, select: { id: true } }),
-      prisma.user.findFirst({ where: { usernameLower: username.toLowerCase() }, select: { email: true } }),
+      prisma.user.findFirst({ where: { usernameLower: username.toLowerCase() }, select: { id: true } }),
     ]);
-    // Usernames are public, so a taken one is said plainly, unless the address's own account holds it.
-    if (usernameOwner && usernameOwner.email !== email) {
+    // Usernames are public, so a taken one is said plainly, whatever address asks.
+    if (usernameOwner) {
       logWarn("[AUTH]", "register:taken", { email, username, field: "username" });
       response.status(409).json({ error: USERNAME_TAKEN_MESSAGE });
-      return;
-    }
-    if (emailOwner) {
-      logWarn("[AUTH]", "register:taken", { email, username, field: "email" });
-      const answer = await answerRegistrationForExistingEmail(email, password);
-      if ("cooldownSeconds" in answer) response.status(429).json(otpCooldownReply(answer.cooldownSeconds));
-      else if (!answer.emailSent) response.status(502).json({ error: EMAIL_SEND_FAILED_MESSAGE });
-      else {
-        response.locals.codeEmailQueued = true;
-        response.status(202).json({ email, registrationToken: answer.registrationToken });
-      }
       return;
     }
     // A repeat register for the same address within the cooldown must not mail again or cancel the
@@ -48,8 +39,17 @@ export async function authRegisterHandler(request: Request, response: Response):
       response.status(429).json(otpCooldownReply(cooldownSeconds));
       return;
     }
-    const { code, registrationToken } = await createPendingRegistration({ email, username, password, snapshot });
-    if (!(await sendVerificationCodeEmail(email, code))) {
+    let registrationToken: string;
+    let emailSent: boolean;
+    if (emailOwner) {
+      logWarn("[AUTH]", "register:taken", { email, field: "email" });
+      ({ registrationToken, emailSent } = await answerRegistrationForExistingEmail({ email, username, password, snapshot }));
+    } else {
+      const pending = await createPendingRegistration({ email, username, password, snapshot });
+      registrationToken = pending.registrationToken;
+      emailSent = await sendVerificationCodeEmail(email, pending.code);
+    }
+    if (!emailSent) {
       response.status(502).json({ error: EMAIL_SEND_FAILED_MESSAGE });
       return;
     }

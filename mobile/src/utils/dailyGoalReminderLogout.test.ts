@@ -53,8 +53,9 @@ describe("logout and account deletion clear the daily reminder", () => {
 
   it("account deletion: disables notifications and leaves nothing scheduled", async () => {
     const dispatch = vi.fn();
-    const user = { deleteAccount: vi.fn(async () => {}) } as unknown as UserService;
-    await deleteAccountRequest(user, dispatch, vi.fn());
+    const deleteAccount = vi.fn(async () => {});
+    await deleteAccountRequest({ deleteAccount } as unknown as UserService, { password: "Correct-horse-9" }, dispatch, vi.fn());
+    expect(deleteAccount).toHaveBeenCalledWith({ password: "Correct-horse-9" });
     await expectReminderCleared(dispatch);
   });
 });

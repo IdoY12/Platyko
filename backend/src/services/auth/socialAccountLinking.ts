@@ -11,7 +11,7 @@ export class SocialSignInBlockedError extends Error {
 }
 
 const PROVIDER: Record<AuthProviderName, AuthProvider> = { google: "GOOGLE", apple: "APPLE", github: "GITHUB" };
-export const PROVIDER_LABEL: Record<AuthProvider, { account: string; signIn: string }> = {
+const PROVIDER_LABEL: Record<AuthProvider, { account: string; signIn: string }> = {
   GOOGLE: { account: "Google account", signIn: "Google" },
   APPLE: { account: "Apple ID", signIn: "Apple" },
   GITHUB: { account: "GitHub account", signIn: "GitHub" },

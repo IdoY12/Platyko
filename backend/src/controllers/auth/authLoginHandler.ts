@@ -5,14 +5,13 @@ import { unexpectedErrorReply } from "../../utils/dbErrors.js";
 import { comparePassword, equalizeCompareTiming } from "../../utils/passwordHashing.js";
 import type { LoginBody } from "../../validators/authValidators.js";
 import { issueSessionForUser } from "../../services/auth/issueSessionForUser.js";
-import { PROVIDER_LABEL } from "../../services/auth/socialAccountLinking.js";
 
 export async function authLoginHandler(request: Request, response: Response): Promise<void> {
   const { email, password } = request.validatedBody as LoginBody;
   logInfo("[AUTH]", "login:attempt", { email });
 
   try {
-    const user = await prisma.user.findUnique({ where: { email }, include: { identities: { select: { provider: true }, orderBy: { createdAt: "asc" } } } });
+    const user = await prisma.user.findUnique({ where: { email } });
 
     if (!user) {
       await equalizeCompareTiming();
@@ -23,7 +22,8 @@ export async function authLoginHandler(request: Request, response: Response): Pr
     if (!user.hashedPassword) {
       await equalizeCompareTiming();
       logWarn("[AUTH]", "login:social-only-account", { userId: user.id });
-      response.status(401).json({ error: `Sign in with ${PROVIDER_LABEL[user.identities[0]?.provider ?? "GOOGLE"].signIn} for this account` });
+      // The same reply as a wrong password: saying "use Google" would reveal that the address has an account.
+      response.status(401).json({ error: "Invalid credentials" });
       return;
     }
     const isPasswordValid = await comparePassword(password, user.hashedPassword);

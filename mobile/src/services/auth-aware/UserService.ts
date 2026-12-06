@@ -45,8 +45,14 @@ export default class UserService extends AuthAware {
     return data;
   }
 
-  async deleteAccount(): Promise<void> {
-    await this.axiosInstance.delete("/user/account", { data: { confirmation: "DELETE" } });
+  /** Deletion needs fresh proof: the password, or for an account without one the emailed code. */
+  async deleteAccount(proof: { password: string } | { code: string }): Promise<void> {
+    await this.axiosInstance.delete("/user/account", { data: { confirmation: "DELETE", ...proof } });
+  }
+
+  /** Emails a social-only account the code that confirms its deletion. */
+  async requestAccountDeletionCode(): Promise<void> {
+    await this.axiosInstance.post("/user/account/deletion-code");
   }
 
   async patchAvatar(avatarUrl: string): Promise<AvatarPatchResponse> {

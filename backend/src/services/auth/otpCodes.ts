@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { comparePassword, hashPassword } from "../../utils/passwordHashing.js";
 
 export const OTP_CODE_TTL_MINUTES = 10;
@@ -31,10 +31,14 @@ export const OTP_OUTCOME_ERRORS: Record<Exclude<OtpOutcome, "ok">, string> = {
   missing: "No active code for this account. Request a new one.",
 };
 
-/** A fresh 6-digit code (plaintext, to email) plus the columns that store it. */
-export async function freshOtpFields(): Promise<{ code: string; fields: OtpFields }> {
+/**
+ * A fresh 6-digit code (plaintext, to email) plus the columns that store it. A decoy row (sign-up
+ * for an address that already has an account) stores the hash of a long random secret instead,
+ * at the same cost, so no 6-digit guess can ever match it.
+ */
+export async function freshOtpFields(options: { decoy?: boolean } = {}): Promise<{ code: string; fields: OtpFields }> {
   const code = randomInt(0, 1_000_000).toString().padStart(6, "0");
-  const codeHash = await hashPassword(code);
+  const codeHash = await hashPassword(options.decoy ? randomBytes(24).toString("base64url") : code);
   const expiresAt = new Date(Date.now() + OTP_CODE_TTL_MINUTES * 60 * 1000);
   return { code, fields: { codeHash, expiresAt, attempts: 0, lastSentAt: new Date() } };
 }

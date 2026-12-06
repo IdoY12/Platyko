@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { prisma } from "@project/db";
 import { logError, logInfo, logWarn } from "../../utils/logger.js";
 import { unexpectedErrorReply } from "../../utils/dbErrors.js";
 import type { ResendVerificationBody } from "../../validators/emailVerificationValidators.js";
@@ -9,8 +10,10 @@ import {
 } from "../../services/auth/pendingRegistrations.js";
 import { otpCooldownReply } from "../../services/auth/otpCodes.js";
 import { EMAIL_SEND_FAILED_MESSAGE, sendVerificationCodeEmail } from "../../services/auth/sendVerificationEmail.js";
+import { sendAccountExistsEmail } from "../../services/auth/sendAccountExistsEmail.js";
 import { PENDING_MISSING_MESSAGE, PENDING_REPLACED_MESSAGE } from "./authVerifyEmailHandler.js";
 
+/** A decoy pending row (the address has an account) gets a fresh decoy code and the owner another notice, never a code. */
 export async function authResendVerificationHandler(request: Request, response: Response): Promise<void> {
   const { email, registrationToken } = request.validatedBody as ResendVerificationBody;
   logInfo("[AUTH]", "resend-verification:attempt", { email });
@@ -27,8 +30,10 @@ export async function authResendVerificationHandler(request: Request, response: 
       response.status(429).json(otpCooldownReply(cooldownSeconds));
       return;
     }
-    const code = await refreshPendingRegistrationCode(email);
-    if (!(await sendVerificationCodeEmail(email, code))) {
+    const hasAccount = (await prisma.user.findUnique({ where: { email }, select: { id: true } })) !== null;
+    const code = await refreshPendingRegistrationCode(email, { decoy: hasAccount });
+    const emailSent = hasAccount ? await sendAccountExistsEmail(email) : await sendVerificationCodeEmail(email, code);
+    if (!emailSent) {
       response.status(502).json({ error: EMAIL_SEND_FAILED_MESSAGE });
       return;
     }

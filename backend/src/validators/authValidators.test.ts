@@ -30,3 +30,17 @@ describe("weekly goal (SPEC 5.7)", () => {
     expect(patchPreferencesBodySchema.safeParse({ weeklyGoalDays: 0 }).success).toBe(false);
   });
 });
+
+describe("credential fields (L-2, L-3)", () => {
+  const signUp = (username: string, password: string) => registerBodySchema.safeParse({ email: "learner@example.test", username, password });
+
+  it("refuse a username with a bidi override or a zero-width character", () => {
+    expect(signUp("ab\u202Ecd", "Correct-horse-9").success).toBe(false);
+    expect(signUp("ab\u200Bcd", "Correct-horse-9").success).toBe(false);
+  });
+
+  it("refuse a password bcrypt would cut at 72 bytes", () => {
+    expect(signUp("learner", String.fromCodePoint(0x05d0).repeat(40)).success).toBe(false);
+    expect(signUp("learner", String.fromCodePoint(0x05d0).repeat(36)).success).toBe(true);
+  });
+});

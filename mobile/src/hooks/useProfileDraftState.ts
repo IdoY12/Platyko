@@ -13,6 +13,9 @@ export function useProfileDraftState(r: ProfileReduxState) {
   const [currentPassword, setCurrentPassword] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [confirmDeleteText, setConfirmDeleteText] = React.useState("");
+  /** The password, or for an account without one the emailed code, that confirms a deletion. */
+  const [deleteProof, setDeleteProof] = React.useState("");
+  const [deletionCodeSent, setDeletionCodeSent] = React.useState(false);
   const [busyAction, setBusyAction] = React.useState<string | null>(null);
 
   return {
@@ -36,6 +39,10 @@ export function useProfileDraftState(r: ProfileReduxState) {
     setNewPassword,
     confirmDeleteText,
     setConfirmDeleteText,
+    deleteProof,
+    setDeleteProof,
+    deletionCodeSent,
+    setDeletionCodeSent,
     busyAction,
     setBusyAction,
   };

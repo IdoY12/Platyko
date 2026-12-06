@@ -10,16 +10,20 @@ import { DEFAULT_LANGUAGE } from "@project/locales";
 /** A pending row nobody re-sent a code for within this window is purged (opportunistically, on register). */
 const PENDING_REGISTRATION_TTL_HOURS = 24;
 
-type PendingInput = { email: string; username: string; password: string; snapshot: GuestSnapshot };
+export type PendingInput = { email: string; username: string; password: string; snapshot: GuestSnapshot };
 
 export function purgeStalePendingRegistrations(): Promise<unknown> {
   const cutoff = new Date(Date.now() - PENDING_REGISTRATION_TTL_HOURS * 60 * 60 * 1000);
   return prisma.pendingRegistration.deleteMany({ where: { lastSentAt: { lt: cutoff } } });
 }
 
-/** Creates or replaces the address's pending registration; returns the plaintext code and the device token. */
-export async function createPendingRegistration(input: PendingInput): Promise<{ code: string; registrationToken: string }> {
-  const { code, fields } = await freshOtpFields();
+/**
+ * Creates or replaces the address's pending registration; returns the plaintext code and the
+ * device token. A decoy (the address already has an account, SPEC 4.3) is stored the same way, but
+ * its code can never verify.
+ */
+export async function createPendingRegistration(input: PendingInput, options: { decoy?: boolean } = {}): Promise<{ code: string; registrationToken: string }> {
+  const { code, fields } = await freshOtpFields(options);
   const registrationToken = randomBytes(24).toString("base64url");
   const data = {
     username: input.username,
@@ -43,9 +47,9 @@ export function pendingResendCooldownSecondsLeft(email: string): Promise<number>
   return otpResendCooldownSecondsLeft(prisma.pendingRegistration, { email });
 }
 
-/** Issues a fresh code on the existing row (resend) and returns the plaintext to email. */
-export async function refreshPendingRegistrationCode(email: string): Promise<string> {
-  const { code, fields } = await freshOtpFields();
+/** Issues a fresh code on the existing row (resend) and returns the plaintext to email; a decoy's code never verifies. */
+export async function refreshPendingRegistrationCode(email: string, options: { decoy?: boolean } = {}): Promise<string> {
+  const { code, fields } = await freshOtpFields(options);
   await prisma.pendingRegistration.update({ where: { email }, data: fields });
   return code;
 }

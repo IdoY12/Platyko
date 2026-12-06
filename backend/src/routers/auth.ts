@@ -22,6 +22,8 @@ import { authResendVerificationHandler } from "../controllers/auth/authResendVer
 import { authVerifyEmailHandler } from "../controllers/auth/authVerifyEmailHandler.js";
 import { authMiddleware } from "../middlewares/auth.js";
 import {
+  authCodeIpRateLimiter,
+  authIpRateLimiter,
   authLoginRateLimiter,
   authLogoutRateLimiter,
   authPasswordResetConfirmRateLimiter,
@@ -29,6 +31,7 @@ import {
   authRefreshRateLimiter,
   authRegisterRateLimiter,
   authResendVerificationRateLimiter,
+  authSocialRateLimiter,
   authVerifyEmailRateLimiter,
   resetCodeLimiter,
   signUpCodeLimiter,
@@ -41,16 +44,17 @@ import { confirmPasswordResetBodySchema, requestPasswordResetBodySchema } from "
 
 export const authRouter = Router();
 
-authRouter.post("/register", authRegisterRateLimiter, validateBody(registerBodySchema), signUpCodeLimiter, authRegisterHandler);
-authRouter.post("/verify-email", authVerifyEmailRateLimiter, validateBody(verifyEmailBodySchema), authVerifyEmailHandler);
-authRouter.post("/verify-email/resend", authResendVerificationRateLimiter, validateBody(resendVerificationBodySchema), signUpCodeLimiter, authResendVerificationHandler);
-authRouter.post("/password-reset/request", authPasswordResetRequestRateLimiter, validateBody(requestPasswordResetBodySchema), resetCodeLimiter, authPasswordResetRequestHandler);
-authRouter.post("/password-reset/confirm", authPasswordResetConfirmRateLimiter, validateBody(confirmPasswordResetBodySchema), authPasswordResetConfirmHandler);
-authRouter.post("/login", authLoginRateLimiter, validateBody(loginBodySchema), authLoginHandler);
-authRouter.post("/google", authLoginRateLimiter, validateBody(googleAuthBodySchema), authGoogleHandler);
+// Routes with an email: a loose per-address cap first, then a tight one per address and email (S-9).
+authRouter.post("/register", authCodeIpRateLimiter, validateBody(registerBodySchema), authRegisterRateLimiter, signUpCodeLimiter, authRegisterHandler);
+authRouter.post("/verify-email", authIpRateLimiter, validateBody(verifyEmailBodySchema), authVerifyEmailRateLimiter, authVerifyEmailHandler);
+authRouter.post("/verify-email/resend", authCodeIpRateLimiter, validateBody(resendVerificationBodySchema), authResendVerificationRateLimiter, signUpCodeLimiter, authResendVerificationHandler);
+authRouter.post("/password-reset/request", authCodeIpRateLimiter, validateBody(requestPasswordResetBodySchema), authPasswordResetRequestRateLimiter, resetCodeLimiter, authPasswordResetRequestHandler);
+authRouter.post("/password-reset/confirm", authIpRateLimiter, validateBody(confirmPasswordResetBodySchema), authPasswordResetConfirmRateLimiter, authPasswordResetConfirmHandler);
+authRouter.post("/login", authIpRateLimiter, validateBody(loginBodySchema), authLoginRateLimiter, authLoginHandler);
+authRouter.post("/google", authSocialRateLimiter, validateBody(googleAuthBodySchema), authGoogleHandler);
 authRouter.get("/github/config", authGitHubConfigHandler);
-authRouter.post("/github", authLoginRateLimiter, validateBody(githubAuthBodySchema), authGitHubHandler);
-authRouter.post("/apple", authLoginRateLimiter, validateBody(appleAuthBodySchema), authAppleHandler);
+authRouter.post("/github", authSocialRateLimiter, validateBody(githubAuthBodySchema), authGitHubHandler);
+authRouter.post("/apple", authSocialRateLimiter, validateBody(appleAuthBodySchema), authAppleHandler);
 authRouter.post("/refresh", authRefreshRateLimiter, validateBody(refreshBodySchema), authRefreshHandler);
 authRouter.get("/me", authMiddleware, authMeHandler);
 authRouter.post("/logout", authLogoutRateLimiter, validateBody(logoutBodySchema), authLogoutHandler);

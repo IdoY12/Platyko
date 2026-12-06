@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { passwordField, usernameField } from "./credentialFields.js";
+import { PASSWORD_MAX_LEN } from "@project/user-credentials";
+import { otpCodeField, passwordField, usernameField } from "./credentialFields.js";
 import { LANGUAGES } from "@project/locales";
 import { isWeeklyGoalDays } from "@project/api-contract";
 
@@ -24,7 +25,12 @@ export const patchPreferencesBodySchema = z
   .partial()
   .refine((body) => Object.keys(body).length > 0, { message: "At least one preference field is required" });
 
-export const deleteAccountBodySchema = z.object({ confirmation: z.literal("DELETE") });
+/** The password for an account that has one, else the emailed code (S-7). */
+export const deleteAccountBodySchema = z.object({
+  confirmation: z.literal("DELETE"),
+  password: z.string().max(PASSWORD_MAX_LEN).optional(),
+  code: otpCodeField.optional(),
+});
 
 export const patchAvatarBodySchema = z.object({ avatarUrl: z.string().max(2048).url() });
 
@@ -32,3 +38,4 @@ export type PatchProfileBody = z.infer<typeof patchProfileBodySchema>;
 export type PostChangePasswordBody = z.infer<typeof postChangePasswordBodySchema>;
 export type PatchPreferencesBody = z.infer<typeof patchPreferencesBodySchema>;
 export type PatchAvatarBody = z.infer<typeof patchAvatarBodySchema>;
+export type DeleteAccountBody = z.infer<typeof deleteAccountBodySchema>;

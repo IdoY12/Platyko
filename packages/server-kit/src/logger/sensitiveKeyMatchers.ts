@@ -24,6 +24,8 @@ export const SENSITIVE_KEY_SUBSTRINGS = [
   "fullname",
   "givenname",
   "familyname",
+  "friendcode",
+  "codeverifier",
 ] as const;
 
 /** Whole-key matches for short names that would over-match as substrings (`code` vs `statusCode`). */

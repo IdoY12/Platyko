@@ -7,7 +7,7 @@
  * Consumers: routers/user.ts
  */
 
-export { deleteAccount } from "./deleteAccountHandler.js";
+export { deleteAccount, postAccountDeletionCode } from "./deleteAccountHandler.js";
 export { getAchievements } from "./getAchievementsHandler.js";
 export { deleteGitHubLink, postGitHubLink } from "./githubLinkHandlers.js";
 export { getGameRecord } from "./getGameRecordHandler.js";

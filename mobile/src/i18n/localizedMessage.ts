@@ -2,8 +2,8 @@ import { SOCIAL_ERRORS } from "@project/api-contract";
 import type { MessageKey } from "@project/locales";
 import {
   EMAIL_INVALID, EMAIL_MAX_LEN, EMAIL_MIN_LEN, EMAIL_TAKEN_MESSAGE, EMAIL_TOO_LONG, EMAIL_TOO_SHORT,
-  PASSWORD_MAX_LEN, PASSWORD_MIN_LEN, PASSWORD_TOO_LONG, PASSWORD_TOO_SHORT,
-  USERNAME_MAX_LEN, USERNAME_MIN_LEN, USERNAME_NOT_ALLOWED, USERNAME_TAKEN_MESSAGE, USERNAME_TOO_LONG, USERNAME_TOO_SHORT,
+  PASSWORD_MAX_LEN, PASSWORD_MIN_LEN, PASSWORD_TOO_LONG, PASSWORD_TOO_MANY_BYTES, PASSWORD_TOO_SHORT,
+  USERNAME_INVISIBLE_CHARACTERS, USERNAME_MAX_LEN, USERNAME_MIN_LEN, USERNAME_NOT_ALLOWED, USERNAME_TAKEN_MESSAGE, USERNAME_TOO_LONG, USERNAME_TOO_SHORT,
 } from "@project/user-credentials";
 import { serverErrorMessage } from "@/services/auth";
 import { t } from "./translate";
@@ -46,6 +46,8 @@ const EXACT_MESSAGES: Record<string, MessageKey> = {
   "This account signs in only with GitHub. Set a password first.": "errors.githubOnlySignIn",
   [EMAIL_INVALID]: "errors.emailInvalid",
   [USERNAME_NOT_ALLOWED]: "errors.usernameNotAllowed",
+  [USERNAME_INVISIBLE_CHARACTERS]: "errors.usernameInvisible",
+  [PASSWORD_TOO_MANY_BYTES]: "errors.passwordTooManyBytes",
   [SOCIAL_ERRORS.userNotFound]: "errors.userNotFound",
   [SOCIAL_ERRORS.cannotAddSelf]: "errors.cannotAddSelf",
   [SOCIAL_ERRORS.codeOnly]: "errors.codeOnly",

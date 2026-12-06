@@ -50,15 +50,27 @@ export async function changePasswordRequest(
 
 export async function deleteAccountRequest(
   user: UserService,
+  proof: { password: string } | { code: string },
   dispatch: AppDispatch,
   onClose: () => void,
 ): Promise<void> {
   try {
-    await user.deleteAccount();
+    await user.deleteAccount(proof);
     await discardLocalAccount(dispatch);
     onClose();
   } catch (error) {
     logError("[PROFILE]", error, { phase: "delete-account" });
-    Alert.alert(t("settings.deleteAccount"), t("errors.generic"));
+    Alert.alert(t("settings.deleteAccount"), localizedError(error));
+  }
+}
+
+/** Emails the code an account without a password types to confirm its deletion. */
+export async function requestDeletionCode(user: UserService, onSent: () => void): Promise<void> {
+  try {
+    await user.requestAccountDeletionCode();
+    onSent();
+  } catch (error) {
+    logError("[PROFILE]", error, { phase: "deletion-code" });
+    Alert.alert(t("settings.deleteAccount"), localizedError(error));
   }
 }

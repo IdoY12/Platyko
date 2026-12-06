@@ -2,6 +2,7 @@ import rateLimit from "express-rate-limit";
 import { raw, Router } from "express";
 import {
   deleteAccount,
+  postAccountDeletionCode,
   deleteGitHubLink,
   postGitHubLink,
   getAchievements,
@@ -47,4 +48,6 @@ userRouter.patch("/avatar", validateBody(patchAvatarBodySchema), patchAvatar);
 userRouter.get("/preferences", getPreferences);
 userRouter.patch("/preferences", validateBody(patchPreferencesBodySchema), patchPreferences);
 userRouter.post("/change-password", changePasswordRateLimiter, validateBody(postChangePasswordBodySchema), postChangePassword);
-userRouter.delete("/account", validateBody(deleteAccountBodySchema), deleteAccount);
+// A password guess like change-password; the emailed code has its own attempt limit and cooldown.
+userRouter.post("/account/deletion-code", changePasswordRateLimiter, postAccountDeletionCode);
+userRouter.delete("/account", changePasswordRateLimiter, validateBody(deleteAccountBodySchema), deleteAccount);

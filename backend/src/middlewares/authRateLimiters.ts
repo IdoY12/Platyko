@@ -8,10 +8,12 @@
  */
 
 import config from "config";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 
 const AUTH_WINDOW_MS = 15 * 60 * 1000;
+const TOO_MANY_ATTEMPTS = { error: "Too many attempts. Please try again later." };
 
+/** Keyed on the client address alone (express-rate-limit's default). */
 const limiter = (max: number) =>
   rateLimit({
     windowMs: AUTH_WINDOW_MS,
@@ -19,12 +21,33 @@ const limiter = (max: number) =>
     standardHeaders: true,
     legacyHeaders: false,
     // Object → JSON 429 body; the plain-text default is unreadable by clients expecting {error}
-    message: { error: "Too many attempts. Please try again later." },
+    message: TOO_MANY_ATTEMPTS,
   });
 
+/**
+ * Keyed on the client address and the email in the body (runs after validateBody): guesses at one
+ * account are capped tightly, while a classroom or a carrier NAT behind one address is not locked
+ * out by its neighbours (S-9). Each route pairs it with a looser per-address cap.
+ */
+const perAccountLimiter = (max: number) =>
+  rateLimit({
+    windowMs: AUTH_WINDOW_MS,
+    max,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (request) => `${ipKeyGenerator(request.ip ?? "")}:${(request.validatedBody as { email: string }).email}`,
+    message: TOO_MANY_ATTEMPTS,
+  });
+
+/** The per-address caps: generous enough for a classroom, tight enough to stop a flood from one host. */
+export const authIpRateLimiter = limiter(200);
+export const authCodeIpRateLimiter = limiter(60);
+
 // Registration is limited more strictly in production to slow enumeration attacks
-export const authRegisterRateLimiter = config.get<string>("env") === "production" ? limiter(8) : limiter(100);
-export const authLoginRateLimiter = limiter(8);
+export const authRegisterRateLimiter = config.get<string>("env") === "production" ? perAccountLimiter(8) : perAccountLimiter(100);
+export const authLoginRateLimiter = perAccountLimiter(8);
+// Social sign-in carries a provider token, not an email: per address, as loose as a classroom needs.
+export const authSocialRateLimiter = limiter(60);
 
 /**
  * Per-address cap on code emails (runs after validateBody, so the key is the normalised address).
@@ -49,13 +72,14 @@ export const signUpCodeLimiter = perAddressCodeLimiter("sign-up");
 export const resetCodeLimiter = perAddressCodeLimiter("reset");
 // A current-password check is a credential guess like login.
 export const changePasswordRateLimiter = limiter(8);
-export const authRefreshRateLimiter = limiter(60);
-export const authLogoutRateLimiter = limiter(40);
+// Every signed-in device refreshes about every 15 minutes: a classroom behind one address needs room.
+export const authRefreshRateLimiter = limiter(300);
+export const authLogoutRateLimiter = limiter(200);
 // Wrong-code attempts are also capped per code in the DB (5); this only stops floods
-export const authVerifyEmailRateLimiter = limiter(30);
+export const authVerifyEmailRateLimiter = perAccountLimiter(30);
 // Resend is additionally throttled per user (60 s cooldown via PendingRegistration.lastSentAt)
-export const authResendVerificationRateLimiter = limiter(10);
+export const authResendVerificationRateLimiter = perAccountLimiter(10);
 // Reset request sends an email; also throttled per user (60 s cooldown via PasswordReset.lastSentAt)
-export const authPasswordResetRequestRateLimiter = limiter(10);
+export const authPasswordResetRequestRateLimiter = perAccountLimiter(10);
 // Wrong-code attempts are also capped per code in the DB (5); this only stops floods
-export const authPasswordResetConfirmRateLimiter = limiter(30);
+export const authPasswordResetConfirmRateLimiter = perAccountLimiter(30);

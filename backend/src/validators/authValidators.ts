@@ -33,7 +33,7 @@ export const refreshBodySchema = z.object({
   refreshToken: z.string().min(1, { message: "Refresh token is required" }).max(4096),
 });
 
-/** Logout accepts either token; the body is optional and may carry an empty refreshToken. */
+/** Logout names the device by its refresh token; the body is optional and may carry an empty one (then nothing is revoked). */
 export const logoutBodySchema = z.object({
   refreshToken: z.string().max(4096).optional(),
 });

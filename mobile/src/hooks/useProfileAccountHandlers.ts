@@ -5,7 +5,7 @@ import { useAppDispatch } from "@/redux/hooks";
 import { useSingleFlight } from "@/hooks/useSingleFlight";
 import type UserService from "@/services/auth-aware/UserService";
 import { resetLearning } from "@/redux/learning-slice";
-import { changePasswordRequest, deleteAccountRequest, updateUsername } from "@/utils/profileAccountMutations";
+import { changePasswordRequest, deleteAccountRequest, requestDeletionCode, updateUsername } from "@/utils/profileAccountMutations";
 import { confirmLogout } from "@/utils/confirmLogout";
 import { localizedMessage } from "@/i18n/localizedMessage";
 import { t } from "@/i18n/translate";
@@ -39,14 +39,23 @@ export function useProfileAccountHandlers(r: ProfileReduxState, d: ProfileDraftS
   }), [r.accessToken, d, dispatch, user, singleFlight]);
 
   const onDeleteAccount = React.useCallback(() => singleFlight(async () => {
-    if (!r.accessToken || d.confirmDeleteText !== DELETE_CONFIRMATION_WORD || d.busyAction) return;
+    if (!r.accessToken || d.confirmDeleteText !== DELETE_CONFIRMATION_WORD || !d.deleteProof || d.busyAction) return;
     d.setBusyAction("delete");
-    await deleteAccountRequest(user, dispatch, () => {
+    await deleteAccountRequest(user, r.hasPassword ? { password: d.deleteProof } : { code: d.deleteProof.trim() }, dispatch, () => {
       d.setDeleteModalVisible(false);
       d.setConfirmDeleteText("");
+      d.setDeleteProof("");
+      d.setDeletionCodeSent(false);
     });
     d.setBusyAction(null);
-  }), [r.accessToken, d, dispatch, user, singleFlight]);
+  }), [r.accessToken, r.hasPassword, d, dispatch, user, singleFlight]);
+
+  const onSendDeletionCode = React.useCallback(() => singleFlight(async () => {
+    if (!r.accessToken || d.busyAction) return;
+    d.setBusyAction("deletion-code");
+    await requestDeletionCode(user, () => d.setDeletionCodeSent(true));
+    d.setBusyAction(null);
+  }), [r.accessToken, d, user, singleFlight]);
 
   const onLogoutPress = React.useCallback(() => {
     Alert.alert(t("settings.signOutTitle"), t("settings.signOutBody"), [
@@ -63,5 +72,5 @@ export function useProfileAccountHandlers(r: ProfileReduxState, d: ProfileDraftS
     ]);
   }, [dispatch]);
 
-  return { onSaveUsername, onChangePassword, onDeleteAccount, onLogoutPress, onResetLearningProgress };
+  return { onSaveUsername, onChangePassword, onDeleteAccount, onSendDeletionCode, onLogoutPress, onResetLearningProgress };
 }
