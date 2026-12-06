@@ -25,12 +25,15 @@ export function isRoomCode(text: string): boolean {
 /**
  * Extra game modes as configurations of the same engine (SPEC 7.9): which item format a game
  * draws, and a fixed round timer when the variant sets one. Bug Hunt is judged on the tapped
- * line alone, so the first to find the bug scores the most.
+ * line alone, so the first to find the bug scores the most. Reverse draws the `CODE_WRITE` items
+ * a Reverse round can be derived from (content-model `reverseItemOf`) and gives the most time,
+ * since three functions are read in a round.
  */
 export const GAME_VARIANTS = {
   classic: { format: null, timerSec: null },
   "bug-hunt": { format: "FIX_BUG", timerSec: null },
   "output-race": { format: "PREDICT_OUTPUT", timerSec: 15 },
+  reverse: { format: "CODE_WRITE", timerSec: 45 },
 } as const;
 export type GameVariant = keyof typeof GAME_VARIANTS;
 

@@ -58,8 +58,8 @@ describe("Glicko-2", () => {
 
 describe("ranked play and rooms", () => {
   it("knows the extra game modes and nothing else", () => {
-    expect(["classic", "bug-hunt", "output-race"].every(isGameVariant)).toBe(true);
-    expect(["reverse", "toString", 3].some(isGameVariant)).toBe(false);
+    expect(["classic", "bug-hunt", "output-race", "reverse"].every(isGameVariant)).toBe(true);
+    expect(["REVERSE", "toString", 3].some(isGameVariant)).toBe(false);
   });
 
   it("cools a leaver down from the third leave in a day, doubling each time", () => {

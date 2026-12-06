@@ -113,6 +113,8 @@ CREATE TABLE "Item" (
     "provenance" JSONB NOT NULL,
     "duelEligible" BOOLEAN NOT NULL,
     "timeLimitSec" INTEGER,
+    "reverseTestIndex" INTEGER,
+    "reverseWrongSolutions" INTEGER[] DEFAULT ARRAY[]::INTEGER[],
     "status" "ItemStatus" NOT NULL DEFAULT 'DRAFT',
     "version" INTEGER NOT NULL,
     "orderInUnit" INTEGER NOT NULL,

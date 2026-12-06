@@ -103,8 +103,11 @@ export type AuthoredItem = {
   /** Concepts the item may rely on, beyond its own. */
   prerequisites: string[];
   format: ItemFormat;
-  /** `PARSONS` only: the learner orders the printed lines instead of the program lines. */
-  variant?: "ORDER_OUTPUT";
+  /**
+   * `ORDER_OUTPUT` (`PARSONS` only): the learner orders the printed lines instead of the program lines.
+   * `REVERSE` (`CODE_WRITE` only): a game round derived from the item, never authored (reverse.ts).
+   */
+  variant?: "ORDER_OUTPUT" | "REVERSE";
   difficulty: Difficulty;
   prompt: string;
   /** Snippet lines. `PARSONS`: shuffled display order. `FILL_BLANK`: contains `BLANK_TOKEN`. */

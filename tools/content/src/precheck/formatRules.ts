@@ -60,7 +60,9 @@ function checkFields(item: AuthoredItem, report: FindingReporter): void {
       report("field-forbidden", `${formatKey} must not have "${field}"`);
     }
   }
-  if (item.variant !== undefined && item.format !== "PARSONS") {
+  if (item.variant === "REVERSE") {
+    report("field-forbidden", `"REVERSE" is derived from a CODE_WRITE item by the seed and is never written by hand`);
+  } else if (item.variant !== undefined && item.format !== "PARSONS") {
     report("field-forbidden", `only PARSONS may have "variant"; this item is ${item.format}`);
   }
 }

@@ -63,7 +63,8 @@ export const itemSchema = matchingModel<AuthoredItem>()(
     concept: z.string(),
     prerequisites: z.array(z.string()),
     format: z.enum(ITEM_FORMATS),
-    variant: z.literal("ORDER_OUTPUT").optional(),
+    // A Reverse round is derived from a verified CODE_WRITE item by the seed, never written by hand (SPEC 7.9).
+    variant: z.enum(["ORDER_OUTPUT", "REVERSE"]).optional(),
     difficulty: z.literal([1, 2, 3, 4, 5]),
     prompt: z.string(),
     code: z.array(z.string()).optional(),

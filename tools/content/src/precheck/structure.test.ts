@@ -217,6 +217,8 @@ describe("per-format rules", () => {
     ["PREDICT_OUTPUT without expectedOutput", "predict-01", (item) => void delete item.solution.expectedOutput, ["field-missing"]],
     ["PREDICT_OUTPUT with lineOrder", "predict-01", (item) => void (item.solution.lineOrder = [1, 0]), ["field-forbidden"]],
     ["PREDICT_OUTPUT with a variant", "predict-01", (item) => void (item.variant = "ORDER_OUTPUT"), ["field-forbidden"]],
+    ["a hand-written REVERSE variant", "write-01", (item) => void (item.variant = "REVERSE"), ["field-forbidden"]],
+    ["PARSONS with the derived REVERSE variant", "parsons-01", (item) => void (item.variant = "REVERSE"), ["field-forbidden"]],
     ["four options", "predict-01", (item) => void item.options!.push({ text: "0", correct: false, feedback: "No.", misconception: "loop-includes-bound" }), ["options-count"]],
     ["two options", "trace-01", (item) => void item.options!.pop(), ["options-count"]],
     ["no correct option", "trace-01", withoutCorrectOption, ["options-correct-count"]],

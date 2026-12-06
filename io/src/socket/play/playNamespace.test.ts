@@ -56,13 +56,13 @@ vi.mock("@project/db", () => {
     item: {
       findMany: async ({ where }: { where: Row }) => {
         const rows = db.items.filter((row) => matches(row, { ...where, status: undefined }));
-        return where.id ? rows.map((row) => ({ payload: row.payload })) : rows.map((row) => ({ id: row.id }));
+        return where.id ? rows.map((row) => ({ payload: row.payload, reverseTestIndex: row.reverseTestIndex, reverseWrongSolutions: row.reverseWrongSolutions })) : rows.map((row) => ({ id: row.id }));
       },
-      groupBy: async () => {
+      groupBy: async ({ by, where }: { by: string[]; where: Row }) => {
         const groups = new Map<string, Row>();
-        for (const row of db.items) {
-          const key = `${row.track as string}/${row.format as string}`;
-          const group = groups.get(key) ?? { track: row.track, format: row.format, _count: { _all: 0 } };
+        for (const row of db.items.filter((item) => matches(item, { ...where, status: undefined }))) {
+          const key = by.map((field) => row[field] as string).join("/");
+          const group = groups.get(key) ?? { ...Object.fromEntries(by.map((field) => [field, row[field]])), _count: { _all: 0 } };
           (group._count as { _all: number })._all += 1;
           groups.set(key, group);
         }
@@ -106,7 +106,17 @@ const mcq = (index: number, track: string): Row => {
     options: [{ text: "right", correct: true, feedback: "" }, { text: "wrong", correct: false, feedback: "" }],
     solution: {}, explanation: "", hints: ["", "", ""], reference: { title: "", url: "", source: "MDN" }, duelEligible: true, timeLimitSec: 30, author: "", version: 1, track, unit: "u",
   } as unknown as Item;
-  return { id: payload.id, track, format: "CONCEPT_MCQ", duelEligible: true, status: "LIVE", payload };
+  return { id: payload.id, track, format: "CONCEPT_MCQ", duelEligible: true, reverseTestIndex: null, reverseWrongSolutions: [], status: "LIVE", payload };
+};
+
+/** A CODE_WRITE item the seed proved fit for Reverse: test 0 is shown, wrong solutions 0 and 1 are offered. */
+const codeWrite = (index: number, track: string): Row => {
+  const payload = {
+    id: `${track}.write-${index}`, format: "CODE_WRITE", difficulty: 1, prompt: `Write the secret task ${index}`, concept: "c", prerequisites: [],
+    solution: { entry: { kind: "function", name: "double", params: ["n"] }, tests: [{ input: [2], expected: 4 }, { input: [0], expected: 0 }], reference: ["return n * 2;"], wrongSolutions: [["return n + 2;"], ["return n * n + 1;"], ["return n;"]] },
+    explanation: "", hints: ["", "", ""], reference: { title: "", url: "", source: "MDN" }, duelEligible: false, author: "", version: 1, track, unit: "u",
+  } as unknown as Item;
+  return { id: payload.id, track, format: "CODE_WRITE", duelEligible: false, reverseTestIndex: 0, reverseWrongSolutions: [0, 1], status: "LIVE", payload };
 };
 
 let server: http.Server;
@@ -167,6 +177,7 @@ async function startedGame(): Promise<{ host: string; guest: string; hostSocket:
 beforeAll(async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   for (let index = 0; index < 12; index += 1) db.items.push(mcq(index, "BEGINNER"));
+  for (let index = 0; index < 6; index += 1) db.items.push(codeWrite(index, "BEGINNER"));
   server = http.createServer();
   ioServer = new Server(server, { pingInterval: 120_000, pingTimeout: 120_000 });
   play = attachPlayNamespace(ioServer);
@@ -191,7 +202,7 @@ describe("a game whose items cannot fill every round (C-1)", () => {
       clients.push(client);
       client.once("play:pools", resolve);
     });
-    expect((await pools).BEGINNER).toEqual({ classic: 12, "bug-hunt": 0, "output-race": 0 });
+    expect((await pools).BEGINNER).toEqual({ classic: 12, "bug-hunt": 0, "output-race": 0, reverse: 6 });
     const socket = clients[clients.length - 1];
     expect(await request(socket, "room:create", { track: "BEGINNER", variant: "bug-hunt", rounds: 5, maxPlayers: 4 })).toEqual({ error: "pool-too-small" });
     await settle(160);
@@ -206,6 +217,31 @@ describe("live play never sends the item's id (H-3)", () => {
     const { roundToken } = await startedGame();
     expect(roundToken).toMatch(/^[0-9a-f-]{36}$/);
     expect(db.items.some((row) => row.id === roundToken)).toBe(false);
+  });
+});
+
+describe("Reverse (SPEC 7.9)", () => {
+  it("shows a call and its result with three functions, judges the reference right, and keeps the task secret", async () => {
+    const [host, guest] = [addUser(), addUser()];
+    const [hostSocket, guestSocket] = [await connect(host), await connect(guest)];
+    const { code } = await request(hostSocket, "room:create", { track: "BEGINNER", variant: "reverse", rounds: 5, maxPlayers: 2 });
+    await request(guestSocket, "room:join", { code });
+    hostSocket.emit("room:ready", { ready: true });
+    guestSocket.emit("room:ready", { ready: true });
+    await settle(400);
+    const started = next<{ matchId: string; variant: string }>(hostSocket, "match:start");
+    const firstRound = next<{ item: { variant: string; code: string[]; options: { text: string }[]; timeLimitSec: number } }>(hostSocket, "round:start");
+    expect((await request(hostSocket, "room:start")).error).toBeNull();
+    const { matchId, variant } = await started;
+    expect(variant).toBe("reverse");
+    await vi.advanceTimersByTimeAsync(3100);
+    const { item } = await firstRound;
+    expect(item).toMatchObject({ variant: "REVERSE", code: ["double(2)", "// → 4"], timeLimitSec: 45 });
+    expect(item.options.map((option) => option.text).sort()).toEqual(["function double(n) {\n  return n * 2;\n}", "function double(n) {\n  return n * n + 1;\n}", "function double(n) {\n  return n + 2;\n}"]);
+    expect(JSON.stringify(item)).not.toContain("secret task");
+    const right = item.options.findIndex((option) => option.text.includes("n * 2"));
+    const result = await request(hostSocket, "match:answer", { matchId, round: 0, attempt: 1, answer: { kind: "option", optionIndex: right } });
+    expect(result.outcome).toBe("correct");
   });
 });
 

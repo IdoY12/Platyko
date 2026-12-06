@@ -78,6 +78,7 @@ const ANSWER_KINDS_BY_FORMAT: Record<ItemFormat, readonly ItemAnswer["kind"][]> 
 
 function fitsItem(item: AuthoredItem, answer: ItemAnswer): boolean {
   if (item.variant === "ORDER_OUTPUT") return answer.kind === "outputOrder";
+  if (item.variant === "REVERSE") return answer.kind === "option";
   return ANSWER_KINDS_BY_FORMAT[item.format].includes(answer.kind);
 }
 

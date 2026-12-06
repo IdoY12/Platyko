@@ -4,8 +4,7 @@ import { PLACEMENT_GAMES, type GameVariant } from "@project/match-engine";
 
 const RECENT_GAMES = 10;
 const MODE: Record<MatchMode, PlayMode> = { RANKED: "ranked", FRIEND: "friend", ROOM: "room", GHOST: "ghost" };
-/** Reverse has no games yet (decision A33); it reads as classic until it does. */
-const VARIANT: Record<MatchVariant, GameVariant> = { CLASSIC: "classic", BUG_HUNT: "bug-hunt", OUTPUT_RACE: "output-race", REVERSE: "classic" };
+const VARIANT: Record<MatchVariant, GameVariant> = { CLASSIC: "classic", BUG_HUNT: "bug-hunt", OUTPUT_RACE: "output-race", REVERSE: "reverse" };
 
 /**
  * A learner's games for their profile (SPEC 6.3): the rating once placed, wins, losses and draws

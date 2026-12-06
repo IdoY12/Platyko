@@ -12,7 +12,7 @@ const TOO_FAST_MS = 400;
 /** The same two players are rated at most this often a day (SPEC 7.8). */
 const RATED_PAIR_GAMES_PER_DAY = 3;
 const MODE: Record<MatchResult["mode"], MatchMode> = { ranked: "RANKED", friend: "FRIEND", room: "ROOM", ghost: "GHOST" };
-const VARIANT: Record<MatchResult["variant"], MatchVariant> = { classic: "CLASSIC", "bug-hunt": "BUG_HUNT", "output-race": "OUTPUT_RACE" };
+const VARIANT: Record<MatchResult["variant"], MatchVariant> = { classic: "CLASSIC", "bug-hunt": "BUG_HUNT", "output-race": "OUTPUT_RACE", reverse: "REVERSE" };
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function ratedTodayBetween(firstId: string, secondId: string): Promise<number> {

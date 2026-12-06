@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import type { Namespace } from "socket.io";
 import type { CreateRoomRequest, LobbyEvent, PlayError, RoomPreview } from "@project/api-contract";
 import { blockedWithAnyone, prisma } from "@project/db";
-import { GAME_VARIANTS, roomCode } from "@project/match-engine";
+import { roomCode } from "@project/match-engine";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
 import { pickPlayItems, poolHasEnough } from "./playItems.js";
@@ -132,7 +132,7 @@ export async function startRoom(play: Namespace, hostId: string): Promise<PlayEr
   const enoughReady = () => room.members.length >= MIN_PLAYERS && room.members.every((member) => member.ready);
   if (!enoughReady()) return "not-enough-players";
   const userIds = room.members.map((member) => member.userId);
-  const [valid, seats, items] = await Promise.all([revalidateSessions(play, userIds), seatsFor(userIds), pickPlayItems(room.track, room.rounds, userIds, GAME_VARIANTS[room.variant].format)]);
+  const [valid, seats, items] = await Promise.all([revalidateSessions(play, userIds), seatsFor(userIds), pickPlayItems(room.track, room.rounds, userIds, room.variant)]);
   // The lobby may have changed while the items were read.
   if (rooms.get(room.code) !== room || room.hostId !== hostId) return "not-host";
   if (!enoughReady() || userIds.some((userId) => !valid.has(userId)) || room.members.some((member) => !userIds.includes(member.userId))) return "not-enough-players";

@@ -10,13 +10,21 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ItemStatus, Prisma } from "@prisma/client";
-import type { Item, ItemProvenance } from "@project/content-model";
+import { judgeCodeWrite } from "@project/code-sandbox";
+import { reverseChoiceOf, type AuthoredItem, type Item, type ItemProvenance, type ReverseChoice } from "@project/content-model";
 import { computeBankHash, CONTENT_ROOT, loadBank, releaseStatus, tracesDirectory, type ReleaseStatus, type RunLog, type UnitTraces } from "@project/content-tools";
 
 const EMPTY_TRACES: Omit<UnitTraces, "unit"> = { items: {}, conceptCards: {} };
 
 function readJson<Shape>(path: string): Shape | null {
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Shape) : null;
+}
+
+/** The Reverse round a `CODE_WRITE` item allows (SPEC 7.9), proven in the same sandbox that judges learners. */
+async function reverseChoiceInSandbox(item: AuthoredItem): Promise<ReverseChoice | null> {
+  const entry = item.solution.entry;
+  if (item.format !== "CODE_WRITE" || !entry) return null;
+  return reverseChoiceOf(item, async (source, test) => (await judgeCodeWrite(entry, source, [test])).failure);
 }
 
 /** The line the seed prints: how the items were loaded, and why. */
@@ -46,6 +54,7 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
     };
     await prisma.contentUnit.upsert({ where: { unit: unit.unit }, create: { unit: unit.unit, ...unitRow }, update: unitRow });
 
+    const reverseChoices = await Promise.all(unit.items.map(reverseChoiceInSandbox));
     for (const [orderInUnit, authored] of unit.items.entries()) {
       const payload: Item = { ...authored, track: unit.track, unit: unit.unit, trace: traces.items[authored.id] };
       const originality = releaseRun?.originality[authored.id];
@@ -69,6 +78,8 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
         provenance: provenance as Prisma.InputJsonValue,
         duelEligible: authored.duelEligible,
         timeLimitSec: authored.timeLimitSec ?? null,
+        reverseTestIndex: reverseChoices[orderInUnit]?.testIndex ?? null,
+        reverseWrongSolutions: reverseChoices[orderInUnit]?.wrongSolutionIndexes ?? [],
         status,
         version: authored.version,
         orderInUnit,

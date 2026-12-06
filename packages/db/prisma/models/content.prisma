@@ -2,25 +2,30 @@
 // an item is never deleted, only retired, so answer history always resolves.
 model Item {
   /// Stable id from the content file, e.g. `int.closures.loop-var.predict-01`.
-  id           String     @id
-  track        Track
-  unit         String
-  concept      String
-  lessonId     String?
-  format       ItemFormat
-  variant      String?
-  difficulty   Int
+  id                    String     @id
+  track                 Track
+  unit                  String
+  concept               String
+  lessonId              String?
+  format                ItemFormat
+  variant               String?
+  difficulty            Int
   /// Prompt, code, options, solution, hints, trace and reference.
-  payload      Json
+  payload               Json
   /// Author, originality result and verification run id.
-  provenance   Json
-  duelEligible Boolean
-  timeLimitSec Int?
-  status       ItemStatus @default(DRAFT)
-  version      Int
-  orderInUnit  Int
-  flaggedAt    DateTime?
-  updatedAt    DateTime   @updatedAt
+  provenance            Json
+  duelEligible          Boolean
+  timeLimitSec          Int?
+  /// Reverse mode (SPEC 7.9): the test a Reverse round shows. Set by the seed only when the sandbox
+  /// proves the `CODE_WRITE` item qualifies (reverseChoiceOf); null for every other item.
+  reverseTestIndex      Int?
+  /// The two wrong solutions a Reverse round offers beside the reference.
+  reverseWrongSolutions Int[]      @default([])
+  status                ItemStatus @default(DRAFT)
+  version               Int
+  orderInUnit           Int
+  flaggedAt             DateTime?
+  updatedAt             DateTime   @updatedAt
 
   contentUnit ContentUnit    @relation(fields: [unit], references: [unit], onDelete: Restrict)
   attempts    ItemAttempt[]
@@ -35,17 +40,17 @@ model Item {
 // One row per unit, so the skill map is served without loading item payloads.
 model ContentUnit {
   /// Slug, unique across the bank: "closures".
-  unit         String @id
-  track        Track
-  orderInTrack Int
-  title        String
-  summary      String
+  unit              String @id
+  track             Track
+  orderInTrack      Int
+  title             String
+  summary           String
   /// Concept ids, titles and prerequisites.
-  concepts     Json
+  concepts          Json
   /// Lesson ids, titles, concept cards and item ids.
-  lessons      Json
+  lessons           Json
   /// Execution trace of each lesson's worked example, by lesson id.
-  conceptCardTraces Json @default("{}")
+  conceptCardTraces Json   @default("{}")
 
   items Item[]
 }

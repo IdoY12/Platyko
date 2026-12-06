@@ -1,10 +1,12 @@
 import type { Item, PlayItem, Track } from "@project/content-model";
+import { t } from "@/i18n/translate";
 
 /**
  * A multiplayer item shaped for the lesson's answer inputs. The server sends no right answer, so
  * the fields only a lesson uses (feedback, hints, explanation) are left empty and an option is
  * marked right only once the round has ended and revealed it. An `ORDER_OUTPUT` item's lines
- * become its "expected output" only so the input can lay them out.
+ * become its "expected output" only so the input can lay them out. A Reverse round carries no
+ * prompt of its own: its one question is asked in the app's language.
  */
 export function itemOfPlay(playItem: PlayItem, track: Track, rightOptionIndex: number | null): Item {
   return {
@@ -13,7 +15,7 @@ export function itemOfPlay(playItem: PlayItem, track: Track, rightOptionIndex: n
     format: playItem.format,
     variant: playItem.variant,
     difficulty: playItem.difficulty,
-    prompt: playItem.prompt,
+    prompt: playItem.variant === "REVERSE" ? t("play.reversePrompt") : playItem.prompt,
     code: playItem.code,
     dom: playItem.dom,
     options: playItem.options?.map((option, index) => ({ text: option.text, correct: index === rightOptionIndex, feedback: "" })),

@@ -1,8 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
 import ivm from "isolated-vm";
-import type { CodeWriteEntry, CodeWriteTest } from "@project/content-model";
+import type { CodeWriteEntry, CodeWriteFailure, CodeWriteTest } from "@project/content-model";
 
-export type SandboxFailure = "wrong-result" | "runtime-error" | "timeout" | "syntax-error";
+export type SandboxFailure = CodeWriteFailure;
 export type SandboxVerdict = { passed: boolean; failedTestIndex: number | null; failure: SandboxFailure | null };
 
 const ISOLATE_MEMORY_MB = 32;
