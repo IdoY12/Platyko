@@ -5,7 +5,7 @@ import { GAME_VARIANTS, roomCode } from "@project/match-engine";
 import { pickPlayItems } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
 
-type Member = { userId: string; ready: boolean; joinedAt: number; pingMs: number };
+type Member = { userId: string; ready: boolean; joinedAt: number };
 type Room = CreateRoomRequest & { code: string; hostId: string; members: Member[]; lastActivity: number };
 
 const rooms = new Map<string, Room>();
@@ -27,21 +27,21 @@ export async function broadcastLobby(play: Namespace, room: Room): Promise<void>
   for (const member of room.members) play.to(`user:${member.userId}`).emit("room:lobby", lobby);
 }
 
-export async function createRoom(play: Namespace, hostId: string, settings: CreateRoomRequest, pingMs: number): Promise<string> {
+export async function createRoom(play: Namespace, hostId: string, settings: CreateRoomRequest): Promise<string> {
   let code = roomCode(cryptoRandom);
   while (rooms.has(code)) code = roomCode(cryptoRandom);
-  const room: Room = { ...settings, code, hostId, members: [{ userId: hostId, ready: false, joinedAt: Date.now(), pingMs }], lastActivity: Date.now() };
+  const room: Room = { ...settings, code, hostId, members: [{ userId: hostId, ready: false, joinedAt: Date.now() }], lastActivity: Date.now() };
   rooms.set(code, room);
   await broadcastLobby(play, room);
   return code;
 }
 
-export async function joinRoom(play: Namespace, userId: string, code: string, pingMs: number): Promise<PlayError | null> {
+export async function joinRoom(play: Namespace, userId: string, code: string): Promise<PlayError | null> {
   const room = rooms.get(code);
   if (!room) return "room-not-found";
   if (room.members.some((member) => member.userId === userId)) return null;
   if (room.members.length >= room.maxPlayers) return "room-full";
-  room.members.push({ userId, ready: false, joinedAt: Date.now(), pingMs });
+  room.members.push({ userId, ready: false, joinedAt: Date.now() });
   await broadcastLobby(play, room);
   return null;
 }
@@ -84,7 +84,7 @@ export async function startRoom(play: Namespace, hostId: string): Promise<PlayEr
   const userIds = room.members.map((member) => member.userId);
   const [seats, items] = await Promise.all([seatsFor(userIds), pickPlayItems(room.track, room.rounds, userIds, GAME_VARIANTS[room.variant].format)]);
   const game = { mode: "room" as const, variant: room.variant, track: room.track, roomCode: room.code };
-  startMatch(play, game, seats.map((seat) => ({ ...seat, pingMs: room.members.find((member) => member.userId === seat.userId)?.pingMs ?? 0 })), items, (result) => reopenRoom(play, room, result.state.players));
+  startMatch(play, game, seats, items, (result) => reopenRoom(play, room, result.state.players));
   return null;
 }
 

@@ -62,6 +62,8 @@ function playSocket(): Socket {
     // The inbox is read again on every connection: invitations may have arrived while offline.
     void request("invite:list").then((reply) => dispatch(invitesListed(reply.invites ?? [])), () => undefined);
   });
+  // The server times this echo for the latency credit (SPEC 7.2); answering at once is all it needs.
+  created.on("play:ping", (echo?: () => void) => echo?.());
   created.on("presence:snapshot", (events: PresenceEvent[]) => dispatch(presenceSnapshot(events)));
   created.on("presence:update", (event: PresenceEvent) => dispatch(presenceUpdated(event)));
   created.on("invite:received", (event: InviteEvent) => dispatch(inviteReceived(event)));

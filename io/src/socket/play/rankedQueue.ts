@@ -7,7 +7,7 @@ import type { GhostScript } from "./liveMatch.js";
 import { loadPlayItems, pickPlayItems } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
 
-type Waiting = { userId: string; track: Track; rating: number; joinedAt: number; pingMs: number };
+type Waiting = { userId: string; track: Track; rating: number; joinedAt: number };
 const queue = new Map<string, Waiting>();
 const TICK_MS = 1000;
 const ROUNDS = GAME_MODES.ranked.rounds[0];
@@ -25,10 +25,10 @@ async function inLeaverCooldown(userId: string): Promise<boolean> {
   return leaves.length > 0 && leaves[0].match.endedAt.getTime() + leaverCooldownMs(leaves.length) > Date.now();
 }
 
-export async function joinRankedQueue(userId: string, track: Track, pingMs: number): Promise<PlayError | null> {
+export async function joinRankedQueue(userId: string, track: Track): Promise<PlayError | null> {
   if (await inLeaverCooldown(userId)) return "cooldown";
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { rating: true } });
-  queue.set(userId, { userId, track, rating: user?.rating ?? 1500, joinedAt: Date.now(), pingMs });
+  queue.set(userId, { userId, track, rating: user?.rating ?? 1500, joinedAt: Date.now() });
   return null;
 }
 
@@ -59,7 +59,7 @@ export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
           queue.delete(second.userId);
           const seats = await seatsFor([first.userId, second.userId]);
           const items = await pickPlayItems(first.track, ROUNDS, [first.userId, second.userId]);
-          startMatch(play, { mode: "ranked", variant: "classic", track: first.track, roomCode: null }, seats.map((seat) => ({ ...seat, pingMs: seat.userId === first.userId ? first.pingMs : second.pingMs })), items);
+          startMatch(play, { mode: "ranked", variant: "classic", track: first.track, roomCode: null }, seats, items);
           break;
         }
       }
@@ -94,8 +94,8 @@ export async function startGhostMatch(play: Namespace, userId: string): Promise<
   const ordered = recording.match.itemIds.flatMap((itemId) => items.filter((item) => item.id === itemId));
   const ghost: GhostScript = { participantId: recording.id, answers: recording.answers as GhostScript["answers"] };
   startMatch(play, { mode: "ghost", variant: "classic", track: waiting.track, roomCode: null }, [
-    { ...human, pingMs: waiting.pingMs },
-    { ...recorded, userId: `ghost:${recording.id}`, isGhost: true, pingMs: 0, ghost },
+    human,
+    { ...recorded, userId: `ghost:${recording.id}`, isGhost: true, ghost },
   ], ordered);
   return true;
 }

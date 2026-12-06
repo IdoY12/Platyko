@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMatch, countedResponseMs, GAME_MODES, INITIAL_RATING, isGameVariant, isRoomCode, leaverCooldownMs, placements, pointsForAnswer, roomCode, searchWindow, tierOf, updateRating } from "./index.js";
+import { canMatch, countedResponseMs, measuredPingMs, MAX_LATENCY_CREDIT_MS, GAME_MODES, INITIAL_RATING, isGameVariant, isRoomCode, leaverCooldownMs, placements, pointsForAnswer, roomCode, searchWindow, tierOf, updateRating } from "./index.js";
 
 describe("scoring", () => {
   it("pays 1,000 to 500 by speed, half on the second attempt, nothing when wrong", () => {
@@ -15,6 +15,14 @@ describe("scoring", () => {
     expect(countedResponseMs(5000, 200)).toBe(4900);
     expect(countedResponseMs(5000, 2000)).toBe(4750);
     expect(countedResponseMs(100, 400)).toBe(0);
+  });
+
+  it("takes the ping the server measured: the median of recent round trips, bounded so the credit never exceeds its cap", () => {
+    expect(measuredPingMs([])).toBe(0);
+    expect(measuredPingMs([80, 90, 4000])).toBe(90);
+    expect(measuredPingMs([60, 100])).toBe(80);
+    expect(measuredPingMs([9000, 9000, 9000])).toBe(2 * MAX_LATENCY_CREDIT_MS);
+    expect(measuredPingMs([Number.NaN, -5, 40])).toBe(40);
   });
 
   it("breaks ties by right answers, then time; equal players share a place; a leaver is last", () => {

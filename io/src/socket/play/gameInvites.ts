@@ -84,14 +84,14 @@ export async function openInvitesFor(userId: string): Promise<InviteEvent[]> {
 }
 
 /** Accepting a duel starts it at once; accepting a room invitation joins the lobby. */
-export async function answerInvite(play: Namespace, userId: string, inviteId: string, accept: boolean, pingMs: number): Promise<PlayError | null> {
+export async function answerInvite(play: Namespace, userId: string, inviteId: string, accept: boolean): Promise<PlayError | null> {
   const invite = await prisma.gameInvite.findUnique({ where: { id: inviteId } });
   if (!invite || invite.toUserId !== userId || invite.status !== "PENDING" || invite.expiresAt.getTime() <= Date.now()) return "invite-gone";
   const close = (status: "ACCEPTED" | "DECLINED") => prisma.gameInvite.update({ where: { id: inviteId }, data: { status } }).then(() => closeFor(play, inviteId, [invite.fromUserId, userId]));
   if (!accept) return close("DECLINED").then(() => null);
   if (busy(userId)) return "in-another-game";
   if (invite.kind === "ROOM") {
-    const refused = await joinRoom(play, userId, invite.roomCode ?? "", pingMs);
+    const refused = await joinRoom(play, userId, invite.roomCode ?? "");
     if (!refused) await close("ACCEPTED");
     return refused;
   }
@@ -99,6 +99,6 @@ export async function answerInvite(play: Namespace, userId: string, inviteId: st
   await close("ACCEPTED");
   const userIds = [invite.fromUserId, userId];
   const [seats, items] = await Promise.all([seatsFor(userIds), pickPlayItems(invite.track, GAME_MODES.friends.rounds[0], userIds)]);
-  startMatch(play, { mode: "friend", variant: "classic", track: invite.track, roomCode: null }, seats.map((seat) => ({ ...seat, pingMs: seat.userId === userId ? pingMs : 0 })), items);
+  startMatch(play, { mode: "friend", variant: "classic", track: invite.track, roomCode: null }, seats, items);
   return null;
 }

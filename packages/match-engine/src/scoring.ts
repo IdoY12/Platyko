@@ -1,8 +1,8 @@
 /**
  * Scoring for every multiplayer mode (SPEC 7.2), after Kahoot's documented formula: a right
  * answer earns 500 to 1,000 points by speed, half that on the second attempt, nothing for a
- * wrong or missing answer. Time is measured on the server and forgiven half the player's ping,
- * up to a cap, so a slow connection does not cost points.
+ * wrong or missing answer. Time is measured on the server and forgiven half the player's ping
+ * (measured by the server, too), up to a cap, so a slow connection does not cost points.
  */
 
 export const MAX_ATTEMPTS_PER_ROUND = 2;
@@ -12,6 +12,19 @@ export const MAX_LATENCY_CREDIT_MS = 250;
 /** The response time that counts: server time minus half the ping, never below zero. */
 export function countedResponseMs(serverResponseMs: number, pingMs: number): number {
   return Math.max(0, serverResponseMs - Math.min(pingMs / 2, MAX_LATENCY_CREDIT_MS));
+}
+
+/**
+ * A player's ping as the server measured it (SPEC 7.2, G8): the median of recent round trips of
+ * the server's own `play:ping`, so one slow sample does not count, and never more than the ping
+ * whose half is the largest credit. A player can only delay their echo, which gains at most the cap.
+ */
+export function measuredPingMs(roundTripsMs: readonly number[]): number {
+  const valid = roundTripsMs.filter((sample) => Number.isFinite(sample) && sample >= 0).sort((left, right) => left - right);
+  if (valid.length === 0) return 0;
+  const middle = Math.floor(valid.length / 2);
+  const median = valid.length % 2 === 1 ? valid[middle] : (valid[middle - 1] + valid[middle]) / 2;
+  return Math.min(median, 2 * MAX_LATENCY_CREDIT_MS);
 }
 
 export function pointsForAnswer(answer: { correct: boolean; attemptNo: number; responseMs: number; timerMs: number }): number {

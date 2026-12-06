@@ -10,6 +10,7 @@ import { broadcastLobby, createRoom, joinRoom, kickFromRoom, leaveRoom, roomOf, 
 import { joinRankedQueue, leaveRankedQueue, startGhostMatch, startRankedMatchmaking } from "./rankedQueue.js";
 import { answerInvite, cancelDuelInvites, inviteToDuel, inviteToRoom, openInvitesFor } from "./gameInvites.js";
 import { presenceSnapshotFor, startPresenceSweep } from "./presence.js";
+import { startLatencyProbe } from "./latency.js";
 
 /** A lobby keeps a disconnected player this long (SPEC 7.7). */
 const LOBBY_GRACE_MS = 15_000;
@@ -41,7 +42,7 @@ export function attachPlayNamespace(io: Server): void {
 
   play.on("connection", (socket: AuthenticatedSocket) => {
     const userId = socket.data.authenticatedUserId ?? "";
-    const pingMs = () => Number(socket.handshake.query.ping ?? 0) || 0;
+    const stopLatencyProbe = startLatencyProbe(socket, userId);
     void socket.join(`user:${userId}`);
     clearTimeout(lobbyGrace.get(userId));
     activeMatchOf(userId)?.reconnected(userId);
@@ -63,7 +64,7 @@ export function attachPlayNamespace(io: Server): void {
     on("queue:join", async (payload, reply) => {
       if (!isRecord(payload) || !isTrack(payload.track)) return;
       if (busy()) return reply({ error: "in-another-game" });
-      const refused = await joinRankedQueue(userId, payload.track, pingMs());
+      const refused = await joinRankedQueue(userId, payload.track);
       reply(refused ? { error: refused } : { ok: true });
     });
     on("queue:leave", () => leaveRankedQueue(userId));
@@ -77,12 +78,12 @@ export function attachPlayNamespace(io: Server): void {
       const variant = payload.variant === undefined ? "classic" : payload.variant;
       if (!isGameVariant(variant)) return;
       if (busy()) return reply({ error: "in-another-game" });
-      reply({ code: await createRoom(play, userId, { track: payload.track, variant, rounds, maxPlayers }, pingMs()) });
+      reply({ code: await createRoom(play, userId, { track: payload.track, variant, rounds, maxPlayers }) });
     });
     on("room:join", async (payload, reply) => {
       if (!isRecord(payload) || typeof payload.code !== "string" || !isRoomCode(payload.code.toUpperCase())) return reply({ error: "room-not-found" });
       if (activeMatchOf(userId)) return reply({ error: "in-another-game" });
-      const error = await joinRoom(play, userId, payload.code.toUpperCase(), pingMs());
+      const error = await joinRoom(play, userId, payload.code.toUpperCase());
       reply(error ? { error } : { ok: true });
     });
     on("room:ready", (payload) => (isRecord(payload) && typeof payload.ready === "boolean" ? setReady(play, userId, payload.ready) : undefined));
@@ -111,10 +112,11 @@ export function attachPlayNamespace(io: Server): void {
     on("invite:list", async (_payload, reply) => reply({ invites: await openInvitesFor(userId) }));
     on("invite:answer", async (payload, reply) => {
       if (!isRecord(payload) || typeof payload.inviteId !== "string" || typeof payload.accept !== "boolean") return;
-      reply({ error: await answerInvite(play, userId, payload.inviteId, payload.accept, pingMs()) });
+      reply({ error: await answerInvite(play, userId, payload.inviteId, payload.accept) });
     });
 
     socket.on("disconnect", () => {
+      stopLatencyProbe();
       leaveRankedQueue(userId);
       activeMatchOf(userId)?.disconnected(userId);
       if (roomOf(userId)) lobbyGrace.set(userId, setTimeout(() => void leaveRoom(play, userId), LOBBY_GRACE_MS));
