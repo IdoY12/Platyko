@@ -647,7 +647,7 @@
       "explanation": "joined.push(...extra) spreads the array into two arguments, so joined gets two values. boxed.push(extra) passes one array, so boxed gets one value.",
       "hints": [
         "Compare the two push calls on lines 3 and 5.",
-        "Spread in a call and a plain array argument are different things.",
+        "The topic is what push receives from each of its two calls.",
         "Line 5 passes extra to push as a single argument."
       ],
       "reference": {
@@ -658,7 +658,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.objects-in-depth.spread-and-rest.concept-01",
@@ -700,7 +700,7 @@
       "explanation": "A rest parameter written with ... gathers every argument that has no name of its own into one array. label takes \"quiz\", and scores becomes [4, 7], so its length is 2 and the function returns \"quiz2\".",
       "hints": [
         "Look at the parameter list of tally on line 1.",
-        "A parameter written with three dots behaves differently from a normal parameter.",
+        "The topic is the parameter written with three dots on line 1.",
         "The call passes three arguments; the first goes to label. Where do the others go?"
       ],
       "reference": {
@@ -711,7 +711,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.objects-in-depth.spread-and-rest.trace-01",
@@ -1021,7 +1021,7 @@
       },
       "explanation": "Line 2 copies the reference, not the object. mug and gift point to the same object, so the change made through gift is visible through mug as well. Both names read \"blue\".",
       "hints": [
-        "Count how many objects are created in the first two lines.",
+        "Look at line 2, which assigns mug to gift.",
         "The topic is how a variable holds an object.",
         "Line 4 prints gift.color right after line 3 assigned to it."
       ],
@@ -1033,7 +1033,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.objects-in-depth.reference-vs-value.concept-01",
@@ -1075,7 +1075,7 @@
       },
       "explanation": "=== on two objects is true only when both names refer to the very same object. cardA and cardB were created separately, so the result is false even though their contents match. cardC is a second name for cardA, so that comparison is true.",
       "hints": [
-        "Look at lines 1 to 3: which names were given braces, and which was not?",
+        "Look at lines 4 and 5: each compares two names with ===.",
         "The topic is how === compares two objects.",
         "Count how many pairs of braces create an object in lines 1 to 3."
       ],
@@ -1087,7 +1087,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "int.objects-in-depth.reference-vs-value.trace-01",
@@ -1479,7 +1479,7 @@
       },
       "explanation": "Spread copies each top-level property. For sides that value is a reference to an array, so draft.sides and menu.sides lead to one array. The push on line 4 therefore changes both, and menu.sides has length 2.",
       "hints": [
-        "Look at lines 2 and 3: what does sides hold in menu and in draft?",
+        "Look at line 4, which pushes onto draft.sides, and line 5, which reads menu.sides.",
         "The topic is copying an object with spread.",
         "Look at the braces and the spread on line 3."
       ],
@@ -1491,7 +1491,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "int.objects-in-depth.shallow-copy.trace-01",

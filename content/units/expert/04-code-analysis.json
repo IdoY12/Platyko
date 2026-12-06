@@ -605,7 +605,7 @@
       "explanation": "A setter in a subclass replaces the parent's setter for that subclass only. The Box stores 20, but the Bin caps it at 9, so the swap is not a safe refactor: the output changed.",
       "hints": [
         "Look at which class each object in the array comes from.",
-        "The topic is which setter runs for an object of the parent class and which for an object of the subclass.",
+        "The topic is a setter defined in a class and another defined in its subclass.",
         "The first object comes from new Box() on line 9, and line 2 holds the only setter that Box has."
       ],
       "reference": {
@@ -615,7 +615,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 11
+      "version": 12
     },
     {
       "id": "exp.code-analysis.refactoring-equivalence.concept-01",
@@ -659,7 +659,7 @@
       },
       "explanation": "A refactor must give the same output for every input, including 0 and undefined. old keeps only truthy values, so 0 is dropped and it counts 1. ok rejects only undefined, so it counts 2. The two are not equivalent.",
       "hints": [
-        "Run both tests by hand on each value of ps, one at a time.",
+        "Look at the functions on lines 2 and 3 and the filter calls on lines 4 and 5.",
         "The topic is keeping behaviour the same while code is rewritten.",
         "Check whether ps still holds two values when line 5 runs."
       ],
@@ -670,7 +670,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 10
+      "version": 11
     },
     {
       "id": "exp.code-analysis.refactoring-equivalence.fix-01",

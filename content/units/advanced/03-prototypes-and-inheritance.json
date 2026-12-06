@@ -306,7 +306,7 @@
       "explanation": "hasOwnProperty tests only the object it is called on, so it is false for id, which s inherits. A normal read follows the chain from s to Shelf.prototype and finds A4.",
       "hints": [
         "Line 4 writes one property on s; line 2 writes another on Shelf.prototype.",
-        "The topic is the difference between checking a property and reading it.",
+        "The topic is what hasOwnProperty asks about and where a plain read looks.",
         "Line 3 builds s from Shelf, so Shelf.prototype is where a read of id on s looks next."
       ],
       "reference": {
@@ -317,7 +317,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "adv.prototypes-and-inheritance.prototype-chain.concept-01",
@@ -1039,7 +1039,7 @@
       },
       "explanation": "a.add() finds add on visits but runs it with this equal to a. It reads the inherited 0, adds 1 and stores 1 as an own property of a. b and visits keep 0.",
       "hints": [
-        "What is this when add runs on line 7?",
+        "Look at line 7, where add is called, and at line 3, where it writes.",
         "The topic is which object a method found on a prototype writes to.",
         "Line 7 calls add once, and line 3 adds 1 to this.n."
       ],
@@ -1051,7 +1051,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.prototypes-and-inheritance.object-create-and-delegation.concept-01",
