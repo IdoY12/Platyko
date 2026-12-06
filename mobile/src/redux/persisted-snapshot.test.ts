@@ -10,7 +10,7 @@ const { rows, storage } = vi.hoisted(() => { const rows = new Map<string, string
 }; return { rows, storage }; });
 vi.mock("@react-native-async-storage/async-storage", () => ({ default: storage }));
 
-import { createSnapshotSplitter, readPersistedSnapshot, writeSnapshotParts } from "@/utils/persistedSnapshot";
+import { createSnapshotSplitter, readPersistedSnapshot, writeSnapshotParts } from "@/redux/persisted-snapshot";
 
 const MAX_ROW_CHARACTERS = 2_000_000;
 const attempt = (index: number) => ({ clientAttemptId: `attempt-${index}-aaaaaaaaaaaaaaaaaaaa`, itemId: `item-${index}`, lessonId: "lesson-1", answer: "a fairly typical answer", answeredAt: "2026-12-06T10:00:00.000Z", hintsUsed: 0 });

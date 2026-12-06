@@ -7,7 +7,7 @@ import type { AppLink } from "@/config/appLinks";
 import { logAuth, logError } from "@/utils/logger";
 import { EXPIRED_ACCESS_TOKEN } from "@/constants/secureStorageKeyConstants";
 import { clearSecureSessionTokens, readSecureSessionTokens } from "@/utils/secureSessionTokens";
-import { readPersistedSnapshot } from "@/utils/persistedSnapshot";
+import { readPersistedSnapshot } from "@/redux/persisted-snapshot";
 
 type PersistedReduxSnapshot = {
   session?: Record<string, unknown>;

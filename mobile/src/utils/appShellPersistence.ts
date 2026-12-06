@@ -4,7 +4,7 @@ import store from "@/redux/store";
 import type { AppDispatch } from "@/redux/store";
 import UserService from "@/services/auth-aware/UserService";
 import { identityOf, setUserIdentity } from "@/redux/profile-slice";
-import { createSnapshotSplitter, writeSnapshotParts } from "@/utils/persistedSnapshot";
+import { createSnapshotSplitter, writeSnapshotParts } from "@/redux/persisted-snapshot";
 import { persistTokens, waitForTokenWrites } from "@/utils/secureSessionTokens";
 import { logError } from "@/utils/logger";
 import { discardLocalAccount } from "@/utils/resetStoresAfterLogout";

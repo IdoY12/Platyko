@@ -2,7 +2,7 @@ import { Alert } from "react-native";
 import store from "@/redux/store";
 import { t } from "@/i18n/translate";
 import type { AppDispatch } from "@/redux/store";
-import { removeAllSnapshotRows } from "@/utils/persistedSnapshot";
+import { removeAllSnapshotRows } from "@/redux/persisted-snapshot";
 import { signOut } from "@/redux/session-slice";
 import { resetProfile, setNotificationsEnabled } from "@/redux/profile-slice";
 import { playSignedOut } from "@/redux/play-slice";
