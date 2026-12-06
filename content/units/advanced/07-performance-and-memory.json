@@ -1572,43 +1572,45 @@
       ],
       "format": "FIX_BUG",
       "difficulty": 4,
-      "prompt": "The search should stop at room b and print 2, but it keeps going. Tap the buggy line and pick the fix.",
+      "prompt": "Each row should be checked only up to its first 0, so the program prints 5, but every box is checked. Tap the buggy line and pick the fix.",
       "code": [
         "let steps = 0;",
-        "const rooms = ['a', 'b', 'c', 'd'];",
-        "for (const room of rooms) {",
-        "  steps++;",
-        "  if (room === 'b') continue;",
+        "const rows = [[4, 0, 6], [7, 8, 0]];",
+        "for (const row of rows) {",
+        "  for (const box of row) {",
+        "    steps++;",
+        "    if (box === 0) continue;",
+        "  }",
         "}",
         "console.log(steps);"
       ],
       "options": [
         {
-          "text": "if (room === 'b') break;",
+          "text": "    if (box === 0) break;",
           "correct": true,
-          "feedback": "Right. break leaves the loop at once, so the later rooms are never visited."
+          "feedback": "Right. break leaves only the inner loop, so each row stops at its 0 and the next row still starts."
         },
         {
-          "text": "if (room !== 'b') break;",
+          "text": "    if (box !== 0) break;",
           "correct": false,
-          "feedback": "This leaves the loop at the first room that is not b, which is room a, so steps ends at 1.",
+          "feedback": "You flipped the test. This leaves the inner loop at the first box that is not 0, so each row stops after its first box and steps ends at 2.",
           "misconception": "early-exit-confused"
         },
         {
-          "text": "if (room === 'b') steps = 2;",
+          "text": "    if (row.includes(0)) break;",
           "correct": false,
-          "feedback": "This sets the counter but the loop still visits c and d, so steps goes on to 4."
+          "feedback": "You thought row.includes(0) asks about the current box. It asks about the whole row, which holds a 0 from the start, so each row stops at its first box and steps ends at 2."
         }
       ],
       "solution": {
-        "bugLine": 5,
-        "expectedOutput": "2"
+        "bugLine": 6,
+        "expectedOutput": "5"
       },
-      "explanation": "continue only skips the rest of the current pass, and nothing follows it. The loop still visits c and d. break ends the loop, so the work stops at room b.",
+      "explanation": "continue only ends the current pass, so every box is checked. break leaves only the inner loop: the first row stops at its 0 after 2 boxes, then the outer loop starts the second row, which stops at its 0 after 3. That is 5 steps.",
       "hints": [
-        "Compare what line 5 does at room b with what you want.",
-        "The topic is what continue does inside a loop.",
-        "Line 5 must act only when room is b."
+        "Look at line 6, which runs once for every box.",
+        "The topic is how many times a loop body runs when something can stop a loop early.",
+        "Line 2 shows that both rows hold a 0 from the start, before any box is checked."
       ],
       "reference": {
         "title": "break statement",
@@ -1618,7 +1620,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.write-01",

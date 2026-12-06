@@ -459,7 +459,7 @@
       "hints": [
         "Look at the start of line 1 and the start of line 4.",
         "Line 1 introduces a named block of code; line 4 runs it by that name.",
-        "Line 4 can only call a name the code declares, and call is not declared anywhere."
+        "The word hey on line 2 sits inside quotes, so it is text to print, not the name of anything."
       ],
       "reference": {
         "title": "function declaration",
@@ -469,7 +469,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "beg.functions.function-declaration.parsons-01",
@@ -877,8 +877,8 @@
       },
       "explanation": "The body computes tax from price, then adds it to price, then prints. The call receipt(50) supplies the price.",
       "hints": [
-        "Which line opens the function?",
-        "Each line of the body uses a variable made by the line before.",
+        "Look at line 2, which opens the function.",
+        "A parameter takes the value of the argument passed in the call.",
         "The line that creates tax comes before the line that creates total."
       ],
       "reference": {
@@ -889,7 +889,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.functions.parameters-and-arguments.write-01",
@@ -899,7 +899,7 @@
       ],
       "format": "CODE_WRITE",
       "difficulty": 2,
-      "prompt": "The function gap returns later minus earlier. Without calling gap, write an expression in x and y for the result of gap(y, x) minus the result of gap(x, y).",
+      "prompt": "gap prints later minus earlier. Without calling gap, write an expression in x and y for the number gap(y, x) prints minus the number gap(x, y) prints.",
       "solution": {
         "entry": {
           "kind": "expression",
@@ -953,11 +953,11 @@
           ]
         ]
       },
-      "explanation": "Arguments fill the parameters by position. In gap(x, y), x fills later, so the result is x - y. In gap(y, x), y fills later, so the result is y - x. The second result minus the first is (y - x) - (x - y).",
+      "explanation": "Arguments fill the parameters by position. In gap(x, y), x fills later, so it prints x - y. In gap(y, x), y fills later, so it prints y - x. The number from gap(y, x) minus the number from gap(x, y) is (y - x) - (x - y).",
       "hints": [
         "Look at the two calls in the prompt and at which argument comes first in each.",
         "Arguments fill the parameters by position, and each call starts fresh.",
-        "One step: each call returns its first argument minus its second."
+        "One step: each call prints its first argument minus its second."
       ],
       "reference": {
         "title": "Functions: arguments and parameters",
@@ -966,10 +966,10 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6,
+      "version": 7,
       "code": [
         "function gap(later, earlier) {",
-        "  return later - earlier;",
+        "  console.log(later - earlier);",
         "}"
       ]
     },
@@ -1595,9 +1595,9 @@
       },
       "explanation": "The arrow function must be defined before it is used. Each call needs the value made by the line before, and the print comes last.",
       "hints": [
-        "Which line must exist before any call?",
-        "Each line uses the value created by the one before it.",
-        "The line that creates first comes right before the line that creates second."
+        "Look at line 2, where markUp is made, and at the lines that call it.",
+        "An arrow function stored in a const is called by its name, like any function.",
+        "The line that creates first comes before the line that creates second."
       ],
       "reference": {
         "title": "Arrow function expressions",
@@ -1607,7 +1607,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "beg.functions.function-expressions.write-01",

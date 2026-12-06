@@ -899,7 +899,7 @@
       },
       "explanation": "Work from the inside out: cost[k] gives a price or undefined, ?? 0 turns a missing one into 0, map prices every key and reduce adds them. Pie is missing, so it adds 0; adding pie to cost would price it.",
       "hints": [
-        "Start with line 2: what does priceOf return for a key that is not in cost?",
+        "Start at line 7 and follow each call inward.",
         "The topic is reading nested calls from the inside out.",
         "Line 5 is the whole body of bill, and it holds a map and a reduce."
       ],
@@ -910,7 +910,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "exp.code-analysis.reading-unfamiliar-code.fix-01",
@@ -1340,7 +1340,7 @@
       },
       "explanation": "The new object gets its own apples value computed from the old one. Reading a value is safe, but writing back with += or ++ changes the original while computing the result.",
       "hints": [
-        "Check which chips write to the original object.",
+        "Look at line 4, where the new object's apples value is written.",
         "The topic is side effects: changes a function makes to things outside its own result.",
         "The new count has to depend on the old count, not on n alone."
       ],
@@ -1352,7 +1352,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     }
   ]
 }

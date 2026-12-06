@@ -5407,15 +5407,17 @@
   "adv.performance-and-memory.algorithmic-cost.fix-01": {
    "code": [
     "let steps = 0;",
-    "const rooms = ['a', 'b', 'c', 'd'];",
-    "for (const room of rooms) {",
-    "  steps++;",
-    "  if (room === 'b') break;",
+    "const rows = [[4, 0, 6], [7, 8, 0]];",
+    "for (const row of rows) {",
+    "  for (const box of row) {",
+    "    steps++;",
+    "    if (box === 0) break;",
+    "  }",
     "}",
     "console.log(steps);"
    ],
    "output": [
-    "2"
+    "5"
    ],
    "steps": [
     {
@@ -5453,9 +5455,9 @@
        "value": "0"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       }
      ],
      "outputCount": 0,
@@ -5474,14 +5476,14 @@
        "value": "0"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       },
       {
-       "name": "room",
+       "name": "row",
        "scope": "global",
-       "value": "'a'"
+       "value": "[4, 0, 6]"
       }
      ],
      "outputCount": 0,
@@ -5500,14 +5502,45 @@
        "value": "0"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       },
       {
-       "name": "room",
+       "name": "row",
        "scope": "global",
-       "value": "'a'"
+       "value": "[4, 0, 6]"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "0"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[4, 0, 6]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "4"
       }
      ],
      "outputCount": 0,
@@ -5523,17 +5556,22 @@
       {
        "name": "steps",
        "scope": "global",
-       "value": "1"
+       "value": "0"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       },
       {
-       "name": "room",
+       "name": "row",
        "scope": "global",
-       "value": "'a'"
+       "value": "[4, 0, 6]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "4"
       }
      ],
      "outputCount": 0,
@@ -5544,7 +5582,7 @@
      "microtasks": []
     },
     {
-     "line": 3,
+     "line": 6,
      "variables": [
       {
        "name": "steps",
@@ -5552,14 +5590,19 @@
        "value": "1"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       },
       {
-       "name": "room",
+       "name": "row",
        "scope": "global",
-       "value": "'b'"
+       "value": "[4, 0, 6]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "4"
       }
      ],
      "outputCount": 0,
@@ -5578,14 +5621,164 @@
        "value": "1"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       },
       {
-       "name": "room",
+       "name": "row",
        "scope": "global",
-       "value": "'b'"
+       "value": "[4, 0, 6]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "0"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 5,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "1"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[4, 0, 6]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "0"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 6,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "2"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[4, 0, 6]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "0"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 3,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "2"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "2"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "2"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "7"
       }
      ],
      "outputCount": 0,
@@ -5604,14 +5797,19 @@
        "value": "2"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       },
       {
-       "name": "room",
+       "name": "row",
        "scope": "global",
-       "value": "'b'"
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "7"
       }
      ],
      "outputCount": 0,
@@ -5622,17 +5820,234 @@
      "microtasks": []
     },
     {
-     "line": 7,
+     "line": 6,
      "variables": [
       {
        "name": "steps",
        "scope": "global",
-       "value": "2"
+       "value": "3"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "7"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "3"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "8"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 5,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "3"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "8"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 6,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "4"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "8"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "4"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "0"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 5,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "4"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "0"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 6,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "5"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
+      },
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "[7, 8, 0]"
+      },
+      {
+       "name": "box",
+       "scope": "global",
+       "value": "0"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 9,
+     "variables": [
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "5"
+      },
+      {
+       "name": "rows",
+       "scope": "global",
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       }
      ],
      "outputCount": 0,
@@ -5648,12 +6063,12 @@
       {
        "name": "steps",
        "scope": "global",
-       "value": "2"
+       "value": "5"
       },
       {
-       "name": "rooms",
+       "name": "rows",
        "scope": "global",
-       "value": "['a', 'b', 'c', 'd']"
+       "value": "[[4, 0, 6], [7, 8, 0]]"
       }
      ],
      "outputCount": 1,
