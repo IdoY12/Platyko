@@ -3,6 +3,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Track } from "@project/content-model";
+import { DEFAULT_WEEKLY_GOAL_DAYS, isWeeklyGoalDays, WEEKLY_GOAL_DAYS_CHOICES, type WeeklyGoalDays } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
@@ -38,11 +39,11 @@ export function OnboardingFlow({ onFinished }: Props) {
   const dispatch = useAppDispatch();
   const [step, setStep] = useState(0);
   const [level, setLevel] = useState<LevelKey | null>(null);
-  const [goalDays, setGoalDays] = useState<"3" | "5" | "7">("5");
+  const [goalDays, setGoalDays] = useState<WeeklyGoalDays>(DEFAULT_WEEKLY_GOAL_DAYS);
 
   const finish = useCallback(
     async (notifications: boolean, openSignIn = false) => {
-      dispatch(setOnboardingChoices({ startingTrack: STARTING_TRACK[level ?? "never"], weeklyGoalDays: Number(goalDays) }));
+      dispatch(setOnboardingChoices({ startingTrack: STARTING_TRACK[level ?? "never"], weeklyGoalDays: goalDays }));
       dispatch(setNotificationsEnabled(notifications));
       await AsyncStorage.setItem(ONBOARDING_SEEN_STORAGE_KEY, "1");
       // Asks for the notification permission only now, when a reminder is about to be scheduled.
@@ -112,9 +113,12 @@ export function OnboardingFlow({ onFinished }: Props) {
               {t("onboarding.goalTitle")}
             </AppText>
             <ChoiceList
-              choices={(["3", "5", "7"] as const).map((days) => ({ key: days, title: t("onboarding.goalDays", { count: days }), subtitle: t(`onboarding.goal.${days}`), icon: "calendar-check-outline" as const }))}
-              selected={goalDays}
-              onSelect={setGoalDays}
+              choices={WEEKLY_GOAL_DAYS_CHOICES.map((days) => ({ key: String(days), title: t("onboarding.goalDays", { count: days }), subtitle: t(`onboarding.goal.${days}`), icon: "calendar-check-outline" as const }))}
+              selected={String(goalDays)}
+              onSelect={(key) => {
+                const days = Number(key);
+                if (isWeeklyGoalDays(days)) setGoalDays(days);
+              }}
             />
             <LipButton label={t("common.continue")} onPress={() => setStep(4)} />
           </>

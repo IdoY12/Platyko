@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { emailField, passwordField, usernameField } from "./credentialFields.js";
 import { LANGUAGES } from "@project/locales";
+import { weeklyGoalDaysField } from "./userValidators.js";
 
 /**
  * The guest's preferences, shared by register, Google, Apple and GitHub sign-up bodies. Progress is
@@ -10,6 +11,7 @@ import { LANGUAGES } from "@project/locales";
 export const guestSnapshotShape = {
   notificationsEnabled: z.boolean().optional(),
   language: z.enum(LANGUAGES).optional(),
+  weeklyGoalDays: weeklyGoalDaysField.optional(),
 };
 
 /** The guest's preferences carried into a newly created account; progress arrives through the guest merge. */

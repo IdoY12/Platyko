@@ -1,6 +1,6 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { CompletedLessonReport, ContentMapResponse, LearningGoals, LessonContentResponse, LessonResume, ProgressResponse } from "@project/api-contract";
-import { MAX_GUEST_ATTEMPTS } from "@project/api-contract";
+import type { CompletedLessonReport, ContentMapResponse, LearningGoals, LessonContentResponse, LessonResume, ProgressResponse, WeeklyGoalDays } from "@project/api-contract";
+import { DEFAULT_WEEKLY_GOAL_DAYS, MAX_GUEST_ATTEMPTS } from "@project/api-contract";
 import type { Track } from "@project/content-model";
 import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRESS, withJumpedTrack, type AttemptRecord, type DailyChallengeResult, type ProgressSnapshot } from "@project/learning-logic";
 
@@ -24,8 +24,11 @@ export type LearningState = {
   pendingAttempts: PendingAttempt[];
   pendingLessons: PendingLesson[];
   pendingDailyChallenges: PendingDailyChallenge[];
-  /** A guest's every attempt, finished lesson and daily challenge, for the upload on sign-up. */
-  guestHistory: { attempts: AttemptRecord[]; lessons: CompletedLessonReport[]; dailyChallenges: DailyChallengeResult[] };
+  /**
+   * A guest's every attempt, finished lesson and daily challenge, for the upload on sign-up, and
+   * the weekly goal the guest had when signing in (the account's own replaces `goals` on sync).
+   */
+  guestHistory: { attempts: AttemptRecord[]; lessons: CompletedLessonReport[]; dailyChallenges: DailyChallengeResult[]; weeklyGoalDays: WeeklyGoalDays | null };
   lastSyncedAt: string | null;
 };
 
@@ -47,12 +50,12 @@ const initialState: LearningState = {
   lessons: {},
   progress: EMPTY_PROGRESS,
   resume: null,
-  goals: { weeklyGoalDays: 5, dailyGoalLessons: 1 },
+  goals: { weeklyGoalDays: DEFAULT_WEEKLY_GOAL_DAYS, dailyGoalLessons: 1 },
   startingTrack: null,
   pendingAttempts: [],
   pendingLessons: [],
   pendingDailyChallenges: [],
-  guestHistory: { attempts: [], lessons: [], dailyChallenges: [] },
+  guestHistory: { attempts: [], lessons: [], dailyChallenges: [], weeklyGoalDays: null },
   lastSyncedAt: null,
 };
 
@@ -95,9 +98,13 @@ const learningSlice = createSlice({
       if (isGuest) state.guestHistory.lessons.push(lesson);
       if (state.resume?.lessonId === lesson.lessonId) state.resume = null;
     },
-    setOnboardingChoices: (state, action: PayloadAction<{ startingTrack: Track; weeklyGoalDays: number }>) => {
+    setOnboardingChoices: (state, action: PayloadAction<{ startingTrack: Track; weeklyGoalDays: WeeklyGoalDays }>) => {
       state.startingTrack = action.payload.startingTrack;
       state.goals.weeklyGoalDays = action.payload.weeklyGoalDays;
+    },
+    /** A guest's goal lives here; an account's is saved on the server first (SPEC 5.7). */
+    setWeeklyGoal: (state, action: PayloadAction<WeeklyGoalDays>) => {
+      state.goals.weeklyGoalDays = action.payload;
     },
     /** A finished daily challenge pays once per day; an account's is queued for the server. */
     recordDailyChallenge: (state, action: PayloadAction<{ result: DailyChallengeResult; today: string; isGuest: boolean }>) => {
@@ -133,6 +140,7 @@ const learningSlice = createSlice({
      * whether to bring it into the account.
      */
     startAccountSession: (state) => {
+      state.guestHistory.weeklyGoalDays = state.goals.weeklyGoalDays;
       state.progress = EMPTY_PROGRESS;
       state.resume = null;
       state.pendingAttempts = [];
@@ -155,6 +163,7 @@ export const {
   recordAttempt,
   recordLessonCompletion,
   setOnboardingChoices,
+  setWeeklyGoal,
   recordDailyChallenge,
   recordJumpTestPass,
   saveResume,

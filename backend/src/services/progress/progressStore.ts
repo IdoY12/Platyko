@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import type { LearningGoals, LessonResume } from "@project/api-contract";
+import type { LearningGoals, LessonResume, WeeklyGoalDays } from "@project/api-contract";
 import {
   PRACTICE_DAYS_KEPT,
   type AttemptRecord,
@@ -70,7 +70,8 @@ export async function loadProgress(tx: Transaction, userId: string): Promise<Sto
       dailyChallenges: dailyChallenges.map((row) => ({ date: row.date, grid: row.resultGrid as boolean[] })).reverse(),
     },
     resume: resume ? { lessonId: resume.lessonId, session: resume.state as unknown as LessonSession } : null,
-    goals: { weeklyGoalDays: user.weeklyGoalDays, dailyGoalLessons: user.dailyGoalLessons },
+    // Only 3, 5 or 7 is ever written (sign-up, settings and the guest merge validate it).
+    goals: { weeklyGoalDays: user.weeklyGoalDays as WeeklyGoalDays, dailyGoalLessons: user.dailyGoalLessons },
   };
 }
 

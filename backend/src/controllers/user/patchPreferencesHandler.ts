@@ -1,7 +1,7 @@
 /**
- * PATCH /api/user/preferences — updates the reminder switch and the UI language.
+ * PATCH /api/user/preferences — updates the reminder switch, the UI language and the weekly goal.
  *
- * Responsibility: write notificationsEnabled and language on User.
+ * Responsibility: write notificationsEnabled, language and weeklyGoalDays on User.
  * Layer: backend user HTTP handlers
  * Consumers: user router
  */
@@ -19,7 +19,7 @@ export async function patchPreferences(req: AuthenticatedRequest, res: Response)
   const user = await prisma.user.update({
     where: { id: req.user!.userId },
     data,
-    select: { notificationsEnabled: true, language: true },
+    select: { notificationsEnabled: true, language: true, weeklyGoalDays: true },
   });
 
   return res.json(user);

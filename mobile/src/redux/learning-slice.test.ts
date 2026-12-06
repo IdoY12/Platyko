@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_PROGRESS, type AttemptRecord } from "@project/learning-logic";
 import type { ProgressResponse } from "@project/api-contract";
-import reducer, { applyServerProgress, recordAttempt, recordLessonCompletion, setContentMap, cacheLesson } from "./learning-slice";
+import reducer, { applyServerProgress, recordAttempt, recordLessonCompletion, setContentMap, cacheLesson, setWeeklyGoal, startAccountSession } from "./learning-slice";
 
 const attempt = (clientAttemptId: string, itemId = "item-a"): AttemptRecord => ({
   clientAttemptId,
@@ -55,5 +55,14 @@ describe("learning slice", () => {
     expect(Object.keys(state.lessons)).toEqual(["unit.lesson-1"]);
     expect(Object.keys(reducer(state, setContentMap({ bankHash: "one", units: [] })).lessons)).toEqual(["unit.lesson-1"]);
     expect(reducer(state, setContentMap({ bankHash: "two", units: [] })).lessons).toEqual({});
+  });
+
+  it("keeps the weekly goal chosen as a guest until the account's own arrives from the server", () => {
+    let state = reducer(undefined, setWeeklyGoal(7));
+    expect(state.goals.weeklyGoalDays).toBe(7);
+    state = reducer(state, startAccountSession());
+    expect(state.goals.weeklyGoalDays).toBe(7);
+    state = reducer(state, applyServerProgress({ response: serverAnswer(0), sentAttemptIds: [], sentLessonIds: [], sentChallengeDates: [] }));
+    expect(state.goals.weeklyGoalDays).toBe(3);
   });
 });

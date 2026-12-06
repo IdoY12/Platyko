@@ -45,6 +45,7 @@ export async function createSocialUser(
             hashedPassword: null,
             notificationsEnabled: snapshot.notificationsEnabled ?? true,
             language: snapshot.language ?? DEFAULT_LANGUAGE,
+            weeklyGoalDays: snapshot.weeklyGoalDays,
           },
         });
         await tx.authIdentity.create({ data: { ...identity, userId: created.id } });

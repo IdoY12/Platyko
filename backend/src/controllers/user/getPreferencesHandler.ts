@@ -1,7 +1,7 @@
 /**
  * GET /api/user/preferences — returns the account's settings for the settings UI.
  *
- * Responsibility: read the reminder switch and UI language from User.
+ * Responsibility: read the reminder switch, UI language and weekly goal from User.
  * Layer: backend user HTTP handlers
  * Consumers: user router
  */
@@ -13,7 +13,7 @@ import type { AuthenticatedRequest } from "../../@types/auth.js";
 export async function getPreferences(req: AuthenticatedRequest, res: Response) {
   const user = await prisma.user.findUnique({
     where: { id: req.user!.userId },
-    select: { notificationsEnabled: true, language: true },
+    select: { notificationsEnabled: true, language: true, weeklyGoalDays: true },
   });
 
   if (!user) {

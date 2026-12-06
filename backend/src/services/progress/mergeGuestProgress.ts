@@ -33,7 +33,7 @@ function mergedStreak(account: StreakState, guest: StreakState, today: string): 
  * Brings a guest's device history into the account they signed in to, by any method (SPEC 4.2,
  * 20.4). Only attempts arrive, never an XP number: the server recomputes XP with the shared
  * rules, so an item already done on the account pays nothing again. Completed items are the
- * union of both, and the streak is the higher of the two live ones.
+ * union of both, and the streak is the higher of the two live ones. The device's weekly goal comes along.
  */
 export async function mergeGuestProgress(userId: string, upload: GuestProgressUpload): Promise<SubmitProgressResponse | null> {
   const lessonIds = await knownLessonIds();
@@ -86,6 +86,10 @@ export async function mergeGuestProgress(userId: string, upload: GuestProgressUp
 
     await saveProgress(tx, userId, stored.snapshot, account, recorded);
     await recordAchievements(tx, userId, account);
-    return { progress: account, level: levelOf(account), resume: stored.resume, goals: stored.goals, xpEarned };
+    // The goal chosen on the device is the learner's latest choice (SPEC 5.7).
+    const { weeklyGoalDays } = upload;
+    if (weeklyGoalDays !== undefined) await tx.user.update({ where: { id: userId }, data: { weeklyGoalDays } });
+    const goals = weeklyGoalDays === undefined ? stored.goals : { ...stored.goals, weeklyGoalDays };
+    return { progress: account, level: levelOf(account), resume: stored.resume, goals, xpEarned };
   });
 }

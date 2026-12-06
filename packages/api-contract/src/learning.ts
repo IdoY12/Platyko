@@ -42,7 +42,14 @@ export type CompletedLessonReport = { lessonId: string; flawless: boolean; accur
 /** A lesson left half-way, so "Continue" returns to the same item (SPEC 12.1). */
 export type LessonResume = { lessonId: string; session: LessonSession };
 
-export type LearningGoals = { weeklyGoalDays: number; dailyGoalLessons: number };
+/** The weekly goal's choices: practice days a week (SPEC 5.7, R3). The account's choice lives on `User`. */
+export const WEEKLY_GOAL_DAYS_CHOICES = [3, 5, 7] as const;
+export type WeeklyGoalDays = (typeof WEEKLY_GOAL_DAYS_CHOICES)[number];
+export const isWeeklyGoalDays = (value: unknown): value is WeeklyGoalDays => (WEEKLY_GOAL_DAYS_CHOICES as readonly unknown[]).includes(value);
+/** Until the learner chooses; matches the `User.weeklyGoalDays` column default. */
+export const DEFAULT_WEEKLY_GOAL_DAYS: WeeklyGoalDays = 5;
+
+export type LearningGoals = { weeklyGoalDays: WeeklyGoalDays; dailyGoalLessons: number };
 
 /** `GET /progress` — a registered learner's progress. */
 export type ProgressResponse = {
@@ -76,7 +83,10 @@ export type SaveResumeRequest = LessonResume;
  * the attempts and finished lessons, never an XP number. The server recomputes everything and
  * merges it into the account.
  */
-export type GuestProgressUpload = SubmitProgressRequest;
+export type GuestProgressUpload = SubmitProgressRequest & {
+  /** The weekly goal chosen on the device; it replaces the account's (SPEC 5.7). */
+  weeklyGoalDays?: WeeklyGoalDays;
+};
 export const MAX_GUEST_ATTEMPTS = 3000;
 
 /** `POST /content/items/:itemId/feedback` — a vote after the explanation, or a report (SPEC 8.11). Registered users. */

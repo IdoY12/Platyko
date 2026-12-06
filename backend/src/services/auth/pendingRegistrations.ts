@@ -63,6 +63,7 @@ export async function consumePendingRegistration(pending: PendingRegistration, c
         hashedPassword: pending.passwordHash,
         notificationsEnabled: snapshot.notificationsEnabled ?? true,
         language: snapshot.language ?? DEFAULT_LANGUAGE,
+        weeklyGoalDays: snapshot.weeklyGoalDays,
       },
     });
     await tx.pendingRegistration.delete({ where: { email: pending.email } });

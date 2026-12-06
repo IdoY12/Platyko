@@ -2,6 +2,7 @@ import { z } from "zod";
 import { MAX_ATTEMPTS_PER_BATCH, MAX_GUEST_ATTEMPTS } from "@project/api-contract";
 import { ATTEMPT_CONTEXTS, DAILY_CHALLENGE_LENGTH, HINT_LEVELS } from "@project/learning-logic";
 import { CALENDAR_DATE_PATTERN } from "@project/streak-logic";
+import { weeklyGoalDaysField } from "./userValidators.js";
 
 const contentId = z.string().min(3).max(120).regex(/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/);
 const calendarDate = z.string().regex(CALENDAR_DATE_PATTERN);
@@ -35,7 +36,7 @@ const progressBatch = (maximumAttempts: number) =>
   });
 
 export const submitProgressBodySchema = progressBatch(MAX_ATTEMPTS_PER_BATCH);
-export const guestProgressSchema = progressBatch(MAX_GUEST_ATTEMPTS);
+export const guestProgressSchema = progressBatch(MAX_GUEST_ATTEMPTS).extend({ weeklyGoalDays: weeklyGoalDaysField.optional() });
 
 export const progressQuerySchema = z.object({ date: calendarDate.optional() });
 

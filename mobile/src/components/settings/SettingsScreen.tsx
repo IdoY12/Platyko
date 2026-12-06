@@ -17,8 +17,9 @@ import { LanguageSwitch } from "./LanguageSwitch";
 import { LeagueSetting } from "./LeagueSetting";
 import { SetPasswordDialog } from "./SetPasswordDialog";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
+import { WeeklyGoalSetting } from "./WeeklyGoalSetting";
 
-/** Settings (SPEC 6.1): language, the reminder, the account, and the legal pages. */
+/** Settings (SPEC 6.1): language, the weekly goal, the reminder, the account, and the legal pages. */
 export function SettingsScreen() {
   const isGuest = useAppSelector((state) => state.session.isGuest);
   const account = useAccountSettings();
@@ -28,11 +29,16 @@ export function SettingsScreen() {
     <Screen scrollable contentStyle={styles.content}>
       <ScreenHeader title={t("settings.title")} />
       <SettingsSection title={t("settings.language")}>
-        <View style={styles.language}>
+        <View style={styles.choice}>
           <LanguageSwitch confirmRestart />
           <AppText variant="label" color={palette.text.muted}>
             {t("settings.languageRestart")}
           </AppText>
+        </View>
+      </SettingsSection>
+      <SettingsSection title={t("settings.weeklyGoal")}>
+        <View style={styles.choice}>
+          <WeeklyGoalSetting />
         </View>
       </SettingsSection>
       <SettingsSection>
@@ -70,5 +76,5 @@ export function SettingsScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: space.xl },
-  language: { gap: space.md, paddingVertical: space.md },
+  choice: { gap: space.md, paddingVertical: space.md },
 });
