@@ -126,6 +126,9 @@ How to count. A **second idea** is one the learner must get right for the answer
   replacement lines and CODE_WRITE solutions, indentation included.
 - **A proxy appears in the execution player as `Proxy`**: its traps are not run to show it. Printing
   a proxy with `console.log` still runs them, so print the values read through it instead.
+- **CODE_WRITE context is not run.** The answer runs without the item's `code`, so a prompt never
+  invites calling a function the context declares; when the context shows one, the prompt says
+  the answer cannot call it.
 - **CODE_WRITE tests are JSON**: `NaN`, `Infinity` and `undefined` cannot be inputs or expected
   values; build numeric edge cases from finite inputs.
 - **Each FILL_BLANK blank is checked on its own**: give every blank exactly one right chip.
@@ -141,8 +144,9 @@ How to count. A **second idea** is one the learner must get right for the answer
   reveal the correct answer, because the learner gets a second attempt: it may state the one fact
   the thought missed, but not the printed result, the correct option's text or rule, or a
   calculation carried through to the end.
-- Hint 1 points at a place ("Look at line 3"). Hint 2 states the concept. Hint 3 narrows the
-  choice without naming the answer: it may point at the exact line or the rule to apply there,
+- Hint 1 points at a place ("Look at line 3"). Hint 2 states the concept and never rules out an
+  option or chip; only hint 3 narrows. Hint 3 narrows the choice without naming the answer: it
+  may point at the exact line or the rule to apply there,
   but not state the result, the chip or line to use, or the text of an option. Hints 1 and 2
   read together must not give the answer either. In a `CONCEPT_MCQ` the options are rules, so
   hint 2 names the topic only and hint 3 points at the part of the code that decides between
@@ -160,7 +164,9 @@ How to count. A **second idea** is one the learner must get right for the answer
   pair of lines, and nothing more; that is the one narrowing step, not a statement of the result.
   Where there are options or chips, hint 3 rules out exactly one wrong choice: of three options,
   two remain possible after it (for a `FILL_BLANK` blank, at least two chips stay possible), so
-  the learner still decides.
+  the learner still decides. This is counted per blank, after the chips that cannot work in that
+  blank for syntax reasons are removed; a blank left with only two real choices takes no
+  ruling-out hint 3, so hint 3 then points at the rule to apply instead.
 - **Taught means on a card or in an earlier unit.** Every operator, built-in method or rule an
   item needs is the item's own concept, a declared prerequisite, the subject of an earlier unit,
   or stated on the concept card of its lesson or an earlier lesson of the unit. A hint or an
