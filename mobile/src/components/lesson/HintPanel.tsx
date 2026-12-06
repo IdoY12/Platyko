@@ -15,7 +15,7 @@ type Props = {
   onOpenNext: () => void;
 };
 
-/** Three hints of rising strength, opened one at a time on request. A hint never costs XP (PRD 6.5). */
+/** Three hints of rising strength, opened one at a time on request. A hint never costs XP (SPEC 5.5). */
 export function HintPanel({ hints, opened, disabled, onOpenNext }: Props) {
   return (
     <View style={styles.panel}>

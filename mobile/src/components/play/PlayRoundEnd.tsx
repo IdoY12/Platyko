@@ -12,7 +12,7 @@ import { ReactionBar } from "./ReactionBar";
 const RIGHT_ANSWER_LINES = 4;
 
 /**
- * The few seconds between rounds (PRD 11.7): the right answer and everyone's standing, pinned to
+ * The few seconds between rounds (SPEC 7.6): the right answer and everyone's standing, pinned to
  * the bottom so they are seen without scrolling, whatever the length of the item above.
  */
 export function PlayRoundEnd({ match, roundEnd }: { match: MatchStartEvent; roundEnd: RoundEndEvent }) {

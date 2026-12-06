@@ -12,7 +12,7 @@ import { dispatchSignInSuccess } from "@/utils/dispatchSignInSuccess";
 import { logAuth, logError } from "@/utils/logger";
 import { useGitHubAuthorization } from "./useGitHubAuthorization";
 
-/** Sign in or sign up with GitHub (PRD 14.3); hidden while the server has it off. */
+/** Sign in or sign up with GitHub (SPEC 6.9); hidden while the server has it off. */
 export function AuthGitHubButton({ dispatch }: { dispatch: AppDispatch }) {
   const github = useGitHubAuthorization();
   const [busy, setBusy] = useState(false);

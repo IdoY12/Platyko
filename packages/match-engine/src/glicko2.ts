@@ -1,5 +1,5 @@
 /**
- * Glicko-2 (Glickman, "Example of the Glicko-2 system", public domain; PRD 11.6), for rated
+ * Glicko-2 (Glickman, "Example of the Glicko-2 system", public domain; SPEC 7.3), for rated
  * two-player games. Ratings are on the Glicko scale (start 1500, deviation 350, volatility 0.06).
  */
 

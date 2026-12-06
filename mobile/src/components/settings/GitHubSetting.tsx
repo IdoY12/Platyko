@@ -8,7 +8,7 @@ import UserService from "@/services/auth-aware/UserService";
 import { SettingsRow } from "./SettingsRow";
 
 /**
- * GitHub on the account (PRD 14.3): connect it, or see the linked username and disconnect, which
+ * GitHub on the account (SPEC 6.9): connect it, or see the linked username and disconnect, which
  * deletes every piece of GitHub data. Hidden while GitHub is off and nothing is linked.
  */
 export function GitHubSetting() {

@@ -14,7 +14,7 @@ import { getStreakCalendarDate } from "@/utils/streakCalendar";
 
 /**
  * Shown once after a guest signs in by any method while the device still holds guest progress
- * (PRD 10.2): "We found progress on this device. Add it to your account?". Accepting sends the
+ * (SPEC 4.2): "We found progress on this device. Add it to your account?". Accepting sends the
  * attempts, never numbers; the server merges them and returns the account's progress.
  */
 export function GuestMergePrompt() {

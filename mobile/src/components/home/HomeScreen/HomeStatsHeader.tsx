@@ -7,7 +7,7 @@ import { palette, radii, space } from "@/theme/tokens";
 
 type Props = { greeting: string; streak: number; xpTotal: number };
 
-/** Greeting, streak and XP with the level bar: the three numbers a learner checks first (PRD 16.9). */
+/** Greeting, streak and XP with the level bar: the three numbers a learner checks first (SPEC 9.11). */
 export function HomeStatsHeader({ greeting, streak, xpTotal }: Props) {
   const level = levelProgress(xpTotal);
   const share = level.xpForNextLevel === 0 ? 0 : level.xpIntoLevel / level.xpForNextLevel;

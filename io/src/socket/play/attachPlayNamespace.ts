@@ -11,7 +11,7 @@ import { joinRankedQueue, leaveRankedQueue, startGhostMatch, startRankedMatchmak
 import { answerInvite, cancelDuelInvites, inviteToDuel, inviteToRoom, openInvitesFor } from "./gameInvites.js";
 import { presenceSnapshotFor, startPresenceSweep } from "./presence.js";
 
-/** A lobby keeps a disconnected player this long (PRD 11.8). */
+/** A lobby keeps a disconnected player this long (SPEC 7.7). */
 const LOBBY_GRACE_MS = 15_000;
 const MIN_EVENT_INTERVAL_MS = 150;
 const REACTION_INTERVAL_MS = 2000;
@@ -27,7 +27,7 @@ function isAnswer(value: unknown): value is ItemAnswer {
 }
 
 /**
- * The `/play` namespace (PRD 11.4–11.9): ranked queue with ghost practice, private rooms, and the
+ * The `/play` namespace (SPEC 7.1–7.3, 7.6–7.8): ranked queue with ghost practice, private rooms, and the
  * game itself. Each user joins a room named after them, so a reconnect on a new socket keeps
  * receiving their game. Every payload is checked; anything malformed is ignored.
  */

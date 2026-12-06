@@ -11,7 +11,7 @@ const MAP_CACHE_MS = 30_000;
 let cachedMap: { value: ContentMapResponse; expiresAt: number } | null = null;
 
 /**
- * Items a learner may see. Only `LIVE` items are released by a clean verification run (PRD 8.1);
+ * Items a learner may see. Only `LIVE` items are released by a clean verification run (SPEC 8.7);
  * a development server may also serve drafts so that work in progress can be played.
  */
 function servedStatuses(): ItemStatus[] {

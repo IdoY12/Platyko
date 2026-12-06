@@ -4,7 +4,7 @@ import { reporterFor } from "../bank/finding.js";
 import type { Finding } from "../bank/finding.js";
 import { readJsonFile } from "../runLog/jsonFile.js";
 
-/** The gates worked by agents (PRD 8.3): B blind solver, C clarity reviewer, D difficulty and fit reviewer. */
+/** The gates worked by agents (SPEC 8.6): B blind solver, C clarity reviewer, D difficulty and fit reviewer. */
 export type AgentGate = "B" | "C" | "D";
 
 function gateFilePath(passDirectory: string, gate: AgentGate, unit: string, kind: "input" | "output"): string {

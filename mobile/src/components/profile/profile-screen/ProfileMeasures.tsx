@@ -26,7 +26,7 @@ function Measure({ icon, colour, value, label, detail }: MeasureProps) {
 }
 
 /**
- * The three separate measures (PRD 6.8): activity (XP and level), the streak, and competitive skill
+ * The three separate measures (SPEC 5.7): activity (XP and level), the streak, and competitive skill
  * (the rating and its tier once the placement games are played; how many remain until then).
  */
 export function ProfileMeasures({ progress, rating, placementGamesLeft }: { progress: ProgressSnapshot; rating: number | null; placementGamesLeft: number | null }) {

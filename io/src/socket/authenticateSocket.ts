@@ -8,7 +8,7 @@ export type AuthenticatedSocket = Socket<DefaultEventsMap, DefaultEventsMap, Def
 
 /**
  * Accepts a connection only with a valid access token whose `tokenVersion` still matches the
- * user (PRD 11.9: a revoked session cannot keep playing). Used by every namespace.
+ * user (SPEC 7.8: a revoked session cannot keep playing). Used by every namespace.
  */
 export function attachSocketAuthentication(namespace: Namespace, logTag: string): void {
   // authenticate handles every outcome itself, so the returned promise is intentionally not awaited.

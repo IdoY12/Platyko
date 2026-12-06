@@ -14,10 +14,10 @@ import SocialService from "@/services/auth-aware/SocialService";
 import { palette, space } from "@/theme/tokens";
 import { logError } from "@/utils/logger";
 
-/** The Markdown that shows a learner's public badge in a GitHub README, linking to Platyko (PRD 14.3). */
+/** The Markdown that shows a learner's public badge in a GitHub README, linking to Platyko (SPEC 6.9). */
 const readmeBadgeMarkdown = (username: string) => `[![Platyko](${API_BASE_URL}/badge/${encodeURIComponent(username)}.svg)](${LINK_ORIGIN})`;
 
-/** Privacy settings (PRD 11.2) and the public README badge (PRD 14.3), with the defaults until the server's arrive. */
+/** Privacy settings (SPEC 6.4) and the public README badge (SPEC 6.9), with the defaults until the server's arrive. */
 export function PrivacySection() {
   const [settings, setSettings] = useState<PrivacySettings | null>(null);
   const username = useAppSelector((state) => state.profile.username);

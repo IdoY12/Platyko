@@ -1,4 +1,4 @@
-// One row per pair of users, from the first request on (PRD 11.1).
+// One row per pair of users, from the first request on (SPEC 6.5).
 model Friendship {
   id            String           @id @default(cuid())
   requesterId   String
@@ -28,7 +28,7 @@ model Block {
   @@index([blockedId])
 }
 
-// Manual review queue (PRD 11.2). A report outlives both accounts involved.
+// Manual review queue (SPEC 6.4). A report outlives both accounts involved.
 model Report {
   id           String           @id @default(cuid())
   reporterId   String?

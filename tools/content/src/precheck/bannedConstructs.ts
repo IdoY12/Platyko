@@ -8,7 +8,7 @@ import type { ExecutableProgram } from "../bank/programs.js";
 
 type Violation = { check: string; reason: string; line: number };
 
-/** Globals a snippet must not read (PRD 7.3): not deterministic, not ECMAScript, or not in the runner. */
+/** Globals a snippet must not read (SPEC 8.4): not deterministic, not ECMAScript, or not in the runner. */
 const BANNED_GLOBALS = new Map([
   ["Date", "banned-date"],
   ["Intl", "banned-intl"],
@@ -146,7 +146,7 @@ function checkPrograms(programs: ExecutableProgram[], allowVar: boolean, report:
 }
 
 /**
- * Static scan (PRD 7.3) of every program a unit would execute: each item's programs and each
+ * Static scan (SPEC 8.4) of every program a unit would execute: each item's programs and each
  * lesson's worked example. Every program must parse as a script and use none of the banned constructs.
  */
 export function checkBannedConstructs(unit: UnitFile): Finding[] {

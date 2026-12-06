@@ -15,7 +15,7 @@ const ROUNDS = GAME_MODES.ranked.rounds[0];
 const blockedBetween = async (first: string, second: string) =>
   (await prisma.block.count({ where: { OR: [{ blockerId: first, blockedId: second }, { blockerId: second, blockedId: first }] } })) > 0;
 
-/** Whether recent leaves of ranked games still keep this player out of the queue (PRD 11.8). */
+/** Whether recent leaves of ranked games still keep this player out of the queue (SPEC 7.7). */
 async function inLeaverCooldown(userId: string): Promise<boolean> {
   const leaves = await prisma.matchParticipant.findMany({
     where: { userId, left: true, match: { mode: "RANKED", endedAt: { gte: new Date(Date.now() - LEAVE_WINDOW_MS) } } },
@@ -38,7 +38,7 @@ export function leaveRankedQueue(userId: string): void {
 
 /**
  * Pairs waiting players of the same track inside each other's widening window, never across a
- * block (PRD 11.6); reports the wait to each player and offers a ghost after 25 seconds.
+ * block (SPEC 7.3); reports the wait to each player and offers a ghost after 25 seconds.
  */
 export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
   let busy = false;
@@ -75,7 +75,7 @@ export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
 
 /**
  * A practice game against a recording of another player's real ranked game: the same items, that
- * player's answers and times; clearly labelled, unrated, participation XP only (PRD 11.6).
+ * player's answers and times; clearly labelled, unrated, participation XP only (SPEC 7.3).
  * Returns false when no recording of the track exists yet.
  */
 export async function startGhostMatch(play: Namespace, userId: string): Promise<boolean> {

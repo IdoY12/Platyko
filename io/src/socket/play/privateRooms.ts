@@ -9,7 +9,7 @@ type Member = { userId: string; ready: boolean; joinedAt: number; pingMs: number
 type Room = CreateRoomRequest & { code: string; hostId: string; members: Member[]; lastActivity: number };
 
 const rooms = new Map<string, Room>();
-/** A lobby closes after 10 minutes without activity (PRD 11.7). */
+/** A lobby closes after 10 minutes without activity (SPEC 7.6). */
 const IDLE_CLOSE_MS = 10 * 60_000;
 const MIN_PLAYERS = 2;
 
@@ -19,7 +19,7 @@ export function roomOf(userId: string): Room | undefined {
   return [...rooms.values()].find((room) => room.members.some((member) => member.userId === userId));
 }
 
-/** Sends the room's current state to everyone in it, also after one of them reconnects (PRD 11.8). */
+/** Sends the room's current state to everyone in it, also after one of them reconnects (SPEC 7.7). */
 export async function broadcastLobby(play: Namespace, room: Room): Promise<void> {
   room.lastActivity = Date.now();
   const seats = await seatsFor(room.members.map((member) => member.userId));
@@ -90,7 +90,7 @@ export async function startRoom(play: Namespace, hostId: string): Promise<PlayEr
 
 /**
  * After a room's game, the same room opens again for everyone who stayed, nobody ready, so the
- * results screen can lead "back to lobby" (PRD 11.7). The host stays host if they stayed.
+ * results screen can lead "back to lobby" (SPEC 7.6). The host stays host if they stayed.
  */
 async function reopenRoom(play: Namespace, room: Room, players: { id: string; left: boolean }[]): Promise<void> {
   const stayed = room.members.filter((member) => players.some((player) => player.id === member.userId && !player.left) && !roomOf(member.userId));

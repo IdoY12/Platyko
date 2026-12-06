@@ -39,7 +39,7 @@ async function _run(dispatch: AppDispatch): Promise<void> {
     dispatch(setBootstrapProblem(null));
     const me = await userService.getMe();
     dispatch(setUserIdentity(identityOf(me)));
-    // The account's language wins over this device's: it follows the learner (PRD 12.10).
+    // The account's language wins over this device's: it follows the learner (SPEC 9.10).
     void adoptAccountLanguage(me.language);
     const { notificationsEnabled } = await userService.getPreferences();
     dispatch(setNotificationsEnabled(notificationsEnabled));

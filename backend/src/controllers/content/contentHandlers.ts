@@ -40,7 +40,7 @@ export async function postJudgeCode(request: Request, response: Response): Promi
   response.json(verdict);
 }
 
-/** "Explain my mistake" (PRD 15.9): an explanation, or null for the pre-written one; never an error. */
+/** "Explain my mistake" (SPEC 5.13): an explanation, or null for the pre-written one; never an error. */
 export async function postExplainMistake(request: AuthenticatedRequest, response: Response): Promise<void> {
   const { itemId } = request.validatedParams as ItemParams;
   const { source } = request.validatedBody as JudgeCodeBody;

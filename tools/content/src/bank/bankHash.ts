@@ -27,7 +27,7 @@ function jsonFilesUnder(directory: string): string[] {
 }
 
 /**
- * Identity of the bank's content (PRD 8.5): sha256 over every unit file, every generated trace and
+ * Identity of the bank's content (SPEC 8.7): sha256 over every unit file, every generated trace and
  * the construct map, each as `content/<path>` followed by its canonical JSON, in sorted path order.
  * The same content gives the same hash on every machine, wherever the repository is checked out.
  */

@@ -50,7 +50,7 @@ function scanAllConstructs(contentRoot: string, items: Item[], curriculum: Curri
   return findings;
 }
 
-/** The whole pre-check (PRD 8.2) plus the Gate D construct scan, over the bank under `contentRoot`. */
+/** The whole pre-check (SPEC 8.6) plus the Gate D construct scan, over the bank under `contentRoot`. */
 export async function runPrecheck(options: PrecheckOptions = {}): Promise<PrecheckResult> {
   const { contentRoot = CONTENT_ROOT, curriculum = CURRICULUM, offline = false, fetchFunction } = options;
   const cacheDir = options.cacheDir ?? defaultCacheDirectory(contentRoot);

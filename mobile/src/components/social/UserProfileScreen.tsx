@@ -25,7 +25,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "UserProfile">;
 const REPORT_LABEL = { USERNAME: "user.reportUsername", AVATAR: "user.reportAvatar", BIO: "user.reportBio", BEHAVIOUR: "user.reportBehaviour" } as const;
 
 /**
- * Another learner (PRD 11.1, 11.2, 14.1): what their privacy allows, the friendship action, and for
+ * Another learner (SPEC 6.5, 6.4, 6.3): what their privacy allows, the friendship action, and for
  * a friend a duel invitation and the Friend Streak; block and report.
  */
 export function UserProfileScreen({ route }: Props) {

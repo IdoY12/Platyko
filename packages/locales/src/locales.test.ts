@@ -33,7 +33,7 @@ describe("locale files", () => {
 
   it("start every Hebrew sentence that opens with a Latin word with a right-to-left mark", () => {
     // Without it, a line beginning with "Google" or "JavaScript" is laid out left to right and its
-    // punctuation lands on the wrong side (criterion 20.3). Placeholders and isolates do not count.
+    // punctuation lands on the wrong side (SPEC 13.3). Placeholders and isolates do not count.
     const firstStrong = (message: string) => /[A-Za-z\u0590-\u05FF]/.exec(message.replace(/\{[^}]*\}|\u2066[^\u2069]*\u2069/g, ""))?.[0] ?? "";
     for (const [key, message] of Object.entries(hebrew)) {
       if (/[A-Za-z]/.test(firstStrong(message)) && /[\u0590-\u05FF]/.test(message)) expect(message.startsWith("\u200F"), key).toBe(true);

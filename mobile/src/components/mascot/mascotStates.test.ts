@@ -3,7 +3,7 @@ import { MASCOT_POSES } from "./mascotPoses";
 import { canTransitionDirectly, clampMood, MASCOT_STATES, mascotTransitionPath, streakWarmth } from "./mascotStates";
 
 describe("mascot state machine", () => {
-  it("defines exactly the twelve PRD states", () => {
+  it("defines exactly the twelve SPEC 10.4 states", () => {
     expect([...MASCOT_STATES].sort()).toEqual(
       ["cheer", "comfort", "defeat", "dive", "glow", "hide", "idle", "sense", "sleep", "think", "victory", "wave"],
     );

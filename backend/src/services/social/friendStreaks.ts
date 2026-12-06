@@ -13,13 +13,13 @@ export async function friendStreaksFor(viewerId: string, friendIds: readonly str
   const datesOf = (userId: string) => days.filter((day) => day.userId === userId).map((day) => day.date);
   const own = datesOf(viewerId);
   const streaks = Object.fromEntries(friendIds.map((friendId) => [friendId, friendStreakDays(own, datesOf(friendId), today)]));
-  // The 14-day Friend Streak badge (PRD 14.2) is recorded the moment a streak is seen to reach it.
+  // The 14-day Friend Streak badge (SPEC 6.1) is recorded the moment a streak is seen to reach it.
   const codes = earnedAchievements(playFacts({ rankedWins: 0, bestTier: 0, bigRoomWins: 0, bestFriendStreak: Math.max(0, ...Object.values(streaks)) }));
   if (codes.length > 0) await prisma.achievement.createMany({ data: codes.map((code) => ({ userId: viewerId, code })), skipDuplicates: true });
   return streaks;
 }
 
-/** Starts or stops a Friend Streak; each of the two keeps one with at most five friends (PRD 11.1). */
+/** Starts or stops a Friend Streak; each of the two keeps one with at most five friends (SPEC 6.5). */
 export async function setFriendStreak(viewerId: string, friendId: string, enabled: boolean): Promise<SocialResult> {
   const friendship = await prisma.friendship.findFirst({ where: acceptedBetween(viewerId, friendId), select: { id: true, streakEnabled: true } });
   if (!friendship) return { ok: false, error: SOCIAL_ERRORS.notFriends, status: 404 };

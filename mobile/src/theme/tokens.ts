@@ -1,5 +1,5 @@
 /**
- * "The river at night" design system (PRD section 12): deep navy water, the warm orange of the
+ * "The river at night" design system (SPEC 9): deep navy water, the warm orange of the
  * platypus's bill for the primary action, JavaScript yellow for XP, and a cyan glow kept for
  * special moments. Every colour, size and duration used by a screen comes from this file.
  */
@@ -99,7 +99,7 @@ const fontFamily = {
   code: { medium: "JetBrainsMono_500Medium", bold: "JetBrainsMono_700Bold" },
 } as const;
 
-/** Type scale (PRD 12.3). Sizes scale with the system setting up to `MAX_FONT_SCALE`. */
+/** Type scale (SPEC 9.3). Sizes scale with the system setting up to `MAX_FONT_SCALE`. */
 export const typography = {
   display: { fontFamily: fontFamily.ui.extraBold, fontSize: 34, lineHeight: 40 },
   screenTitle: { fontFamily: fontFamily.ui.extraBold, fontSize: 28, lineHeight: 34 },
@@ -117,7 +117,7 @@ export type TypographyVariant = keyof typeof typography;
 
 export const MAX_FONT_SCALE = 1.3;
 
-/** Spacing on a scale of 4 (PRD 12.4). */
+/** Spacing on a scale of 4 (SPEC 9.4). */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
 export const SCREEN_MARGIN = 20;
@@ -157,7 +157,7 @@ export function glowShadow(color: string) {
   return { shadowColor: color, shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 0 }, elevation: 8 };
 }
 
-/** Motion language (PRD 12.7): four durations, and springs only where a finger is involved. */
+/** Motion language (SPEC 9.7): four durations, and springs only where a finger is involved. */
 export const duration = { micro: 120, transition: 220, emphasis: 360, celebration: 1200 } as const;
 
 export const springs = {

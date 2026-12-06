@@ -20,7 +20,7 @@ const TAB_ICONS: Record<string, { idle: TabIconName; active: TabIconName }> = {
 
 /**
  * The tab bar: a floating raised strip on the water. Tabs are peers, so switching never slides
- * (PRD 12.7); the active tab is shown by colour, a filled icon and a small pill, not by motion.
+ * (SPEC 9.7); the active tab is shown by colour, a filled icon and a small pill, not by motion.
  * It follows the layout direction, so in Hebrew the tab order is mirrored. A running game takes
  * the whole screen, like a lesson, so the bar steps aside while it is on screen.
  */

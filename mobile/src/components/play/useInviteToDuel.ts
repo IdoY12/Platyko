@@ -8,11 +8,11 @@ import { playService } from "@/services/playSocket";
 import type { RootNavigation } from "@/types/rootNavigation.types";
 import { playRequest } from "./playRequest";
 
-/** A duel invitation is open for a minute (PRD 11.3). */
+/** A duel invitation is open for a minute (SPEC 6.6). */
 const DUEL_INVITE_MS = 60_000;
 
 /**
- * Invites a friend to a friends duel (PRD 11.4): the inviter picks the track, then waits on the
+ * Invites a friend to a friends duel (SPEC 7.1): the inviter picks the track, then waits on the
  * Play tab until the friend answers or the minute runs out.
  */
 export function useInviteToDuel(): (friend: { id: string; username: string }) => void {

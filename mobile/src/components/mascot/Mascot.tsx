@@ -6,7 +6,7 @@ import type { MascotState } from "./mascotStates";
 import { useMascotRig } from "./useMascotRig";
 
 type Props = {
-  /** One of the twelve states of the PRD 13.4 state machine. */
+  /** One of the twelve states of the SPEC 10.4 state machine. */
   state: MascotState;
   /** Days in the current streak; warms the halo and lifts the tuft. */
   streakLength: number;
@@ -26,7 +26,7 @@ function useAppIsActive(): boolean {
 /**
  * The Platyko mascot: the logo platypus, alive. It fills the width of its parent and keeps the
  * artwork's proportions. The interface is the state and the two inputs and nothing else, so a
- * rigged 3D model can replace the layered artwork without touching any screen (PRD 13.2).
+ * rigged 3D model can replace the layered artwork without touching any screen (SPEC 10.2).
  */
 export function Mascot({ state, streakLength, mood }: Props) {
   const [width, setWidth] = useState(0);

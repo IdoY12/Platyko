@@ -17,7 +17,7 @@ import { usePlayClock } from "./usePlayClock";
 const NOT_CHECKED = { optionIndex: null, wrongLine: false, codeVerdict: null } as const;
 
 /**
- * One round (PRD 11.4–11.7): the item, a countdown from the server's deadline, who has answered
+ * One round (SPEC 7.1–7.3, 7.6): the item, a countdown from the server's deadline, who has answered
  * (never whether they were right) and two tries. Once the round ends the item shows the revealed
  * option; PlayMatch adds the standings. Mounted afresh for every round.
  */
@@ -45,7 +45,7 @@ export function PlayRound({ match, round }: { match: MatchStartEvent; round: Rou
   const checked: CheckedAnswer | null =
     finalOutcome === "correct" ? { ...NOT_CHECKED, outcome: "correct", correct: true } : finalOutcome || ended ? { ...NOT_CHECKED, outcome: ended ? "reveal" : "retry", correct: false } : null;
   const answer = () => {
-    // Bug Hunt is judged on the tapped line alone (PRD 11.10).
+    // Bug Hunt is judged on the tapped line alone (SPEC 7.9).
     const built = bugHunt && draft.kind === "bugFix" ? { kind: "bugFix" as const, line: draft.line ?? 0, optionIndex: null } : draftToAnswer(item, draft);
     if (!built) return;
     setWaiting(true);

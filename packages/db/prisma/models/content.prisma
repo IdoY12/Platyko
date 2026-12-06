@@ -1,4 +1,4 @@
-// The unified question bank (PRD 7.2, 15.3). Rows are loaded from the verified content files;
+// The unified question bank (SPEC 8.2, 11.5). Rows are loaded from the verified content files;
 // an item is never deleted, only retired, so answer history always resolves.
 model Item {
   /// Stable id from the content file, e.g. `int.closures.loop-var.predict-01`.
@@ -50,7 +50,7 @@ model ContentUnit {
   items Item[]
 }
 
-// A learner's thumbs up/down and problem report on one item (PRD 7.6).
+// A learner's thumbs up/down and problem report on one item (SPEC 8.11).
 model ItemFeedback {
   itemId       String
   userId       String
@@ -67,7 +67,7 @@ model ItemFeedback {
   @@index([userId])
 }
 
-// Post-launch item statistics recomputed from ItemAttempt (PRD 7.6); derived data only.
+// Post-launch item statistics recomputed from ItemAttempt (SPEC 8.11); derived data only.
 model ItemAnalysis {
   itemId              String   @id
   itemVersion         Int
@@ -81,7 +81,7 @@ model ItemAnalysis {
 }
 
 // Which bank is loaded: one row, written by the seed. The app drops cached lessons when the
-// hash changes, and the hash ties the served items to a verification run (PRD 8.6).
+// hash changes, and the hash ties the served items to a verification run (SPEC 8.8).
 model ContentBank {
   id                Int      @id @default(1)
   bankHash          String

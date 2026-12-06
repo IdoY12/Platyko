@@ -2,7 +2,7 @@
 
 `cut_layers.py` cuts the logo platypus (`mobile/assets/splash-icon.png`) into the transparent
 layers the animated mascot draws (`mobile/assets/mascot/layers/`) and writes `manifest.json`
-with each layer's position and the geometry the rig needs (PRD 13.2, decision D5).
+with each layer's position and the geometry the rig needs (SPEC 10.2, decision D5).
 
 Run it again only when the logo artwork changes:
 

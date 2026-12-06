@@ -1,5 +1,5 @@
 /**
- * The unified question-bank item (PRD 7.2). One shape serves lessons, review, the daily
+ * The unified question-bank item (SPEC 8.2). One shape serves lessons, review, the daily
  * challenge and multiplayer. Authored fields live in `content/units`; `trace`, `status` and
  * `provenance` are attached by tooling and the seed, never written by hand.
  */
@@ -31,14 +31,14 @@ export type ItemStatus = (typeof ITEM_STATUSES)[number];
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
-/** Authoring limits enforced by the pre-check (PRD 7.3, 12.5, 15.8). */
+/** Authoring limits enforced by the pre-check (SPEC 8.4, 9.5, 11.10). */
 export const CODE_MAX_LINES = 12;
 export const CODE_MAX_LINE_LENGTH = 36;
 export const PARSONS_MAX_LINES = 8;
 export const TRACE_MAX_STEPS = 60;
 export const OPTIONS_PER_ITEM = 3;
 
-/** Formats that may appear in multiplayer (PRD 6.3), and the per-item time limit there. */
+/** Formats that may appear in multiplayer (SPEC 5.3), and the per-item time limit there. */
 export const DUEL_ELIGIBLE_FORMATS: readonly ItemFormat[] = ["PREDICT_OUTPUT", "PARSONS", "FILL_BLANK", "FIX_BUG", "CONCEPT_MCQ"];
 export const DUEL_TIME_LIMIT_SECONDS = { minimum: 15, maximum: 45 } as const;
 
@@ -114,7 +114,7 @@ export type AuthoredItem = {
   options?: ItemOption[];
   solution: ItemSolution;
   explanation: string;
-  /** 1 pointer, 2 concept, 3 near-solution (PRD 6.5). */
+  /** 1 pointer, 2 concept, 3 near-solution (SPEC 5.5). */
   hints: [string, string, string];
   reference: ItemReference;
   duelEligible: boolean;

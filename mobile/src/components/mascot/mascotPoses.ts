@@ -7,7 +7,7 @@ import type { MascotState } from "./mascotStates";
  * nothing moves; with motion on, the rig eases into the pose and adds the state's motion on top.
  *
  * The artwork is a bust, so states that would need limbs are expressed with the head, brows,
- * eyes and the whole bust (PRD 13.4): `wave` is a greeting tilt, `victory` a dance, `defeat` a
+ * eyes and the whole bust (SPEC 10.4): `wave` is a greeting tilt, `victory` a dance, `defeat` a
  * shrug of the shoulders.
  */
 export type MascotPose = {

@@ -1,4 +1,4 @@
-// Every answer to an item, right or wrong (PRD 15.3).
+// Every answer to an item, right or wrong (SPEC 11.5).
 model ItemAttempt {
   id              String         @id @default(cuid())
   userId          String
@@ -50,7 +50,7 @@ model LessonResume {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// Mastery score and SM-2 review schedule per concept (PRD 6.7).
+// Mastery score and SM-2 review schedule per concept (SPEC 5.8).
 model ConceptMastery {
   userId         String
   concept        String
@@ -79,7 +79,7 @@ model PracticeDay {
   lessonsCompleted     Int    @default(0)
   itemsAnswered        Int    @default(0)
   xpEarned             Int    @default(0)
-  /// Unrated games that already paid XP today (capped per day, PRD 11.4).
+  /// Unrated games that already paid XP today (capped per day, SPEC 7.1).
   unratedMatchXpGames  Int    @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -93,7 +93,7 @@ model DailyChallengeResult {
   date         String
   correctCount Int
   totalCount   Int
-  /// Shareable grid of squares that does not reveal the questions (PRD 14.4).
+  /// Shareable grid of squares that does not reveal the questions (SPEC 6.8).
   resultGrid   Json
   completedAt  DateTime @default(now())
 

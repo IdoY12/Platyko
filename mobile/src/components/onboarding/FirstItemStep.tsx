@@ -14,7 +14,7 @@ import { t } from "@/i18n/translate";
 import { palette, space } from "@/theme/tokens";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
 
-/** The very first lesson of the bank; its first output question is the learner's first taste (PRD 16.2). */
+/** The very first lesson of the bank; its first output question is the learner's first taste (SPEC 3.1). */
 const FIRST_LESSON_ID = "values-and-types.lesson-1";
 
 type Props = { onDone: () => void };

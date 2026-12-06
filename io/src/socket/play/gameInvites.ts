@@ -8,7 +8,7 @@ import { activeMatchOf, seatsFor, startMatch } from "./playRegistry.js";
 import { isOnline } from "./presence.js";
 import { joinRoom, roomOf } from "./privateRooms.js";
 
-/** A duel invitation expires after 60 seconds (PRD 11.3). */
+/** A duel invitation expires after 60 seconds (SPEC 6.6). */
 const DUEL_INVITE_MS = 60_000;
 /** A room invitation lasts while the lobby can stay open without activity. */
 const ROOM_INVITE_MS = 10 * 60_000;
@@ -18,7 +18,7 @@ const KIND: Record<"DUEL" | "ROOM", InviteKind> = { DUEL: "duel", ROOM: "room" }
 const busy = (userId: string) => activeMatchOf(userId) !== undefined || roomOf(userId) !== undefined;
 
 /**
- * Only an accepted friend who allows game invitations and has not blocked either way (PRD 11.2).
+ * Only an accepted friend who allows game invitations and has not blocked either way (SPEC 6.4).
  * One answer for every refusal, so the sender never learns which setting stopped them.
  */
 async function canInvite(fromId: string, toId: string): Promise<boolean> {
@@ -56,7 +56,7 @@ export async function cancelDuelInvites(play: Namespace, fromId: string): Promis
   for (const invite of open) closeFor(play, invite.id, [fromId, invite.toUserId]);
 }
 
-/** A friends duel: 2 players, 5 rounds, the inviter's track, unrated (PRD 11.4). One open duel invitation per sender. */
+/** A friends duel: 2 players, 5 rounds, the inviter's track, unrated (SPEC 7.1). One open duel invitation per sender. */
 export async function inviteToDuel(play: Namespace, fromId: string, toId: string, track: Track): Promise<{ inviteId: string } | { error: PlayError }> {
   if (busy(fromId)) return { error: "in-another-game" };
   if (fromId === toId || !(await canInvite(fromId, toId))) return { error: "cannot-invite" };
@@ -73,7 +73,7 @@ export async function inviteToRoom(play: Namespace, fromId: string, toId: string
   return null;
 }
 
-/** The invitations inbox (PRD 11.3): what is still open for this user, newest first. */
+/** The invitations inbox (SPEC 6.6): what is still open for this user, newest first. */
 export async function openInvitesFor(userId: string): Promise<InviteEvent[]> {
   const rows = await prisma.gameInvite.findMany({ where: { toUserId: userId, status: "PENDING", expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
   const seats = await seatsFor([...new Set(rows.map((row) => row.fromUserId))]);

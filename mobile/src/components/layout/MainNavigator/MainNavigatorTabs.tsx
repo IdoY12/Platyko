@@ -15,7 +15,7 @@ import { TabBar } from "./TabBar";
 
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 
-// Tabs are peers: switching never animates (PRD 12.7).
+// Tabs are peers: switching never animates (SPEC 9.7).
 const TABS_OPTIONS = { headerShown: false as const, animation: "none" as const };
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
@@ -27,7 +27,7 @@ export function MainTabs() {
   const focusedTab = getFocusedRouteNameFromRoute(useRoute()) ?? "Home";
   const matchId = useAppSelector((state) => state.play.match?.matchId);
   useOpenedLinks();
-  // A game that starts, or resumes after the app was closed, opens the Play tab (PRD 11.8).
+  // A game that starts, or resumes after the app was closed, opens the Play tab (SPEC 7.7).
   useEffect(() => {
     const front = navigation.getState()?.routes.at(-1)?.name ?? "";
     if (matchId && !KEEP_IN_FRONT.has(front)) navigation.navigate("MainTabs", { screen: "PlayTab" });

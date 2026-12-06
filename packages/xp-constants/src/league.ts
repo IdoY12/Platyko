@@ -1,5 +1,5 @@
 /**
- * The weekly league (PRD 14.5): groups of up to 30 learners ranked by the XP they earn in one
+ * The weekly league (SPEC 6.7): groups of up to 30 learners ranked by the XP they earn in one
  * week, grouped by how active they were the week before so a beginner does not race a heavy user.
  */
 

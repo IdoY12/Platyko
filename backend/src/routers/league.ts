@@ -4,7 +4,7 @@ import { authMiddleware } from "../middlewares/auth.js";
 import { validateBody, validateQuery } from "../middlewares/validateBody.js";
 import { leagueMembershipBodySchema, leagueQuerySchema } from "../validators/leagueValidators.js";
 
-/** The weekly league (PRD 14.5): the learner's group this week, and leaving or rejoining it. */
+/** The weekly league (SPEC 6.7): the learner's group this week, and leaving or rejoining it. */
 export const leagueRouter = Router();
 leagueRouter.use(authMiddleware);
 

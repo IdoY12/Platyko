@@ -3,7 +3,7 @@ import { TRACKS } from "@project/content-model";
 import { isMastered } from "./mastery.js";
 
 /**
- * The skill map (PRD 6.2): track, unit, lesson. Every lesson shows one of five states, units
+ * The skill map (SPEC 5.2): track, unit, lesson. Every lesson shows one of five states, units
  * unlock in order inside a track, and a jump test can open a later track directly.
  */
 
@@ -86,7 +86,7 @@ export function lessonStatesOf(map: readonly MapUnit[], unit: MapUnit, progress:
 }
 
 /**
- * The lesson "Continue" opens (PRD 16.3): the one left half-way, otherwise the first lesson in
+ * The lesson "Continue" opens (SPEC 3.2): the one left half-way, otherwise the first lesson in
  * map order that is open and not completed. Null when everything open is done.
  */
 export function nextLessonId(map: readonly MapUnit[], progress: LearnerProgress): string | null {

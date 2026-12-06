@@ -47,5 +47,5 @@ function getApiBaseUrl(): string {
 
 export const API_BASE_URL = getApiBaseUrl();
 
-/** The multiplayer namespace (PRD 11.4). */
+/** The multiplayer namespace (SPEC 7.1). */
 export const PLAY_SOCKET_URL = __DEV__ ? `http://${getExpoHost() ?? "localhost"}:${DEV_IO_PORT}/play` : PROD_PLAY_SOCKET_URL;

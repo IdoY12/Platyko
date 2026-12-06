@@ -36,7 +36,7 @@ function blockedReason(existing: { hashedPassword: string | null; identities: { 
  * Returning users match by the provider subject alone (Apple only shares the email on the first
  * authorization; private-relay addresses are ordinary emails). The guest snapshot is applied only
  * when a NEW user is created; existing server data always wins. Identities live in AuthIdentity,
- * several providers per account (PRD 14.3).
+ * several providers per account (SPEC 6.9).
  */
 export async function findOrCreateSocialUser(
   provider: AuthProviderName,

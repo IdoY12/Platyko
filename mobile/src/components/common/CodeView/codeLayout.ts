@@ -11,7 +11,7 @@ export const CODE_PADDING = 10;
 /**
  * The largest font size, up to the design size, at which the longest line fits the view without
  * wrapping or horizontal scrolling. The bank caps lines at 36 characters, so on a 360-point
- * screen every snippet fits (PRD 12.5).
+ * screen every snippet fits (SPEC 9.5).
  */
 export function fitCodeFontSize(viewWidth: number, longestLineLength: number, lineNumbersShown: boolean): number {
   const available = viewWidth - CODE_PADDING * 2 - (lineNumbersShown ? CODE_GUTTER_WIDTH : 0);

@@ -12,7 +12,7 @@ import { playRequest } from "./playRequest";
 let launchLinkRead = false;
 
 /**
- * Room and friend links (PRD 11.1, 11.7, criterion 20.4). A guest is sent to sign in first and the
+ * Room and friend links (SPEC 6.5, 7.6, SPEC 13.4). A guest is sent to sign in first and the
  * link waits; once signed in and connected, a room link joins the lobby and opens the Play tab,
  * and a friend link opens Friends with the code filled in. Nobody types the code again.
  */

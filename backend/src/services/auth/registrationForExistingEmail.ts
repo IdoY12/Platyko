@@ -7,7 +7,7 @@ import { sendAccountExistsEmail } from "./sendAccountExistsEmail.js";
 const noticeSentAt = new Map<string, number>();
 
 /**
- * Sign-up for an address that already has an account (PRD 15.7: no user enumeration). The reply
+ * Sign-up for an address that already has an account (SPEC 11.9: no user enumeration). The reply
  * looks like a new sign-up's: the same work (a password hash and one email), the same cooldown,
  * and a token that matches no pending registration, so its code can never verify. The owner
  * gets a notice instead of a code. Returns the seconds left in the cooldown, or the token.

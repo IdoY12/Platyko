@@ -18,7 +18,7 @@ function Count({ value, label, colour }: { value: number; label: string; colour:
   );
 }
 
-/** Games on the profile (PRD 14.1): wins, losses and draws, then the last games with their opponents. */
+/** Games on the profile (SPEC 6.3): wins, losses and draws, then the last games with their opponents. */
 export function ProfileGames({ record }: { record: GameRecordResponse }) {
   const dateFormat = new Intl.DateTimeFormat(getActiveLanguage(), { day: "numeric", month: "short" });
   return (

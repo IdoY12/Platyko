@@ -45,7 +45,7 @@ export function subscribeStoreToHybridStorage(appStore: typeof store): () => voi
     const snapshot = JSON.stringify({
       session: { ...state.session, accessToken: null, refreshToken: null, hasHydrated: false, authChecked: false, bootstrapProblem: null },
       profile: state.profile,
-      // The map and opened lessons stay on disk so lessons keep working offline (PRD 16.10).
+      // The map and opened lessons stay on disk so lessons keep working offline (SPEC 9.12).
       learning: state.learning,
       // A link opened before sign-in survives the restart that adopting the account's language may cause
       // right after it; a guest's waiting link is not kept, so a later launch does not ask to sign in again.

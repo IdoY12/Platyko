@@ -52,7 +52,7 @@ export function useAppShell() {
   }, [hasHydrated]);
 
   // The game connection opens once the session is confirmed, wherever the learner is, so a game
-  // that was running when the app closed resumes (PRD 11.8). It belongs to the signed-in account:
+  // that was running when the app closed resumes (SPEC 7.7). It belongs to the signed-in account:
   // signing out, by any path, closes it.
   useEffect(() => {
     if (!authChecked) return;

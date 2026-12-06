@@ -1,5 +1,5 @@
 /**
- * A small JavaScript lexer for syntax highlighting (PRD 12.5). It classifies what a learner
+ * A small JavaScript lexer for syntax highlighting (SPEC 9.5). It classifies what a learner
  * needs to tell apart: keywords, strings, numbers, comments, operators and function names.
  * State carries across lines, so block comments and template literals may span several lines.
  */

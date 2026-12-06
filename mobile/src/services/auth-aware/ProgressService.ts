@@ -13,7 +13,7 @@ export default class ProgressService extends AuthAware {
     return data;
   }
 
-  /** Brings a guest's device history into the signed-in account (PRD 10.2). */
+  /** Brings a guest's device history into the signed-in account (SPEC 4.2). */
   async mergeGuestHistory(upload: GuestProgressUpload): Promise<SubmitProgressResponse> {
     const { data } = await this.axiosInstance.post<SubmitProgressResponse>("/progress/guest-merge", upload);
     return data;

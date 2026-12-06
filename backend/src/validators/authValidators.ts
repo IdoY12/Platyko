@@ -5,7 +5,7 @@ import { LANGUAGES } from "@project/locales";
 /**
  * The guest's preferences, shared by register, Google, Apple and GitHub sign-up bodies. Progress is
  * never taken from the client here: the guest's attempts are merged after sign-in and the server
- * computes XP and streak from them (PRD 10.2, criterion 20.4).
+ * computes XP and streak from them (SPEC 4.2, SPEC 13.4).
  */
 export const guestSnapshotShape = {
   notificationsEnabled: z.boolean().optional(),
@@ -36,7 +36,7 @@ export const logoutBodySchema = z.object({
   refreshToken: z.string().max(4096).optional(),
 });
 
-/** GitHub's authorization code, exchanged on the server with the PKCE verifier (PRD 14.3). */
+/** GitHub's authorization code, exchanged on the server with the PKCE verifier (SPEC 6.9). */
 export const githubAuthBodySchema = z.object({
   code: z.string().min(1).max(512),
   codeVerifier: z.string().min(43).max(128),

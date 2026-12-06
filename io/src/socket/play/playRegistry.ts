@@ -6,7 +6,7 @@ import { prisma } from "@project/db";
 import { LiveMatch, type GameSetup, type LiveSeat, type MatchResult } from "./liveMatch.js";
 import { persistMatch } from "./persistMatch.js";
 
-/** The one game each user is in (PRD 11.9: one active game per user). In memory on the io process. */
+/** The one game each user is in (SPEC 7.8: one active game per user). In memory on the io process. */
 const matchByUser = new Map<string, LiveMatch>();
 
 export function activeMatchOf(userId: string): LiveMatch | undefined {

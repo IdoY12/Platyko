@@ -21,7 +21,7 @@ export function RecentReaction({ reactions, userId, now }: { reactions: Record<s
   return <MaterialCommunityIcons name={REACTION_ICON[latest.reaction]} size={20} color={palette.brand.js} accessibilityLabel={t(`play.reaction.${latest.reaction}`)} />;
 }
 
-/** The six preset reactions, the only way to talk in a game (PRD 11.2). */
+/** The six preset reactions, the only way to talk in a game (SPEC 6.4). */
 export function ReactionBar() {
   return (
     <View style={styles.bar} accessibilityRole="toolbar" accessibilityLabel={t("play.react")}>

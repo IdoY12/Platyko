@@ -22,7 +22,7 @@ model User {
   language               String            @default("en")
   termsAcceptedAt        DateTime?
 
-  // XP, level and streak live on the user, not on a per-level progress row (PRD 6.8).
+  // XP, level and streak live on the user, not on a per-level progress row (SPEC 5.7).
   xpTotal                Int               @default(0)
   level                  Int               @default(1)
   streakCurrent          Int               @default(0)
@@ -33,24 +33,24 @@ model User {
   weeklyGoalDays         Int               @default(5)
   dailyGoalLessons       Int               @default(1)
   startingTrack          Track?
-  /// Tracks opened by a passed jump test (PRD 6.2).
+  /// Tracks opened by a passed jump test (SPEC 5.2).
   jumpedTracks           Track[]           @default([])
 
-  // Privacy (PRD 11.2).
+  // Privacy (SPEC 6.4).
   profileVisibility      ProfileVisibility   @default(EVERYONE)
   friendRequestPolicy    FriendRequestPolicy @default(EVERYONE)
   searchable             Boolean             @default(true)
   presenceVisibility     PresenceVisibility  @default(FRIENDS)
   gameInvitePolicy       GameInvitePolicy    @default(FRIENDS)
 
-  // Glicko-2 duel rating (PRD 11.6) and the leaver cooldown (PRD 11.8).
+  // Glicko-2 duel rating (SPEC 7.3) and the leaver cooldown (SPEC 7.7).
   rating                 Float             @default(1500)
   ratingDeviation        Float             @default(350)
   ratingVolatility       Float             @default(0.06)
   ratedGamesPlayed       Int               @default(0)
   queueCooldownUntil     DateTime?
 
-  // GitHub (PRD 14.3): public data only, shown with explicit consent.
+  // GitHub (SPEC 6.9): public data only, shown with explicit consent.
   githubLogin            String?
   githubPublicRepos      Int?
   githubFollowers        Int?
@@ -63,7 +63,7 @@ model User {
   notifyFriendRequests   Boolean           @default(true)
   notifyStreakRisk       Boolean           @default(true)
   notifyLeagueResults    Boolean           @default(true)
-  /// Local calendar date of the last retention push; at most one a day (PRD 11.3).
+  /// Local calendar date of the last retention push; at most one a day (SPEC 6.6).
   lastRetentionPushDate  String?
   pinnedAchievementCodes String[]          @default([])
   aiExplainDateKey       String?

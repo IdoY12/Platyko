@@ -4,7 +4,7 @@ import { reviewDueDate } from "@project/learning-logic";
 import { noLaterThanTomorrow } from "@project/streak-logic";
 import { leagueWeekStart } from "@project/xp-constants";
 
-/** The learner's league this week (PRD 14.5): their group ranked by weekly XP; equal XP shares a rank. */
+/** The learner's league this week (SPEC 6.7): their group ranked by weekly XP; equal XP shares a rank. */
 export async function currentLeagueOf(userId: string, localDate: string): Promise<LeagueResponse> {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { leagueOptOut: true } });
   if (user.leagueOptOut) return { status: "left" };

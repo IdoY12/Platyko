@@ -3,7 +3,7 @@ import { EXPLANATION_MAX_WORDS } from "@project/api-contract";
 import type { Item } from "@project/content-model";
 import { logError } from "../../utils/logger.js";
 
-/** An OpenAI-compatible chat endpoint, described only by configuration (PRD 15.9). */
+/** An OpenAI-compatible chat endpoint, described only by configuration (SPEC 5.13). */
 type Provider = { baseUrl: string; apiKey: string; model: string };
 type AiExplainConfig = { enabled: boolean; primary: Provider; secondary: Provider };
 
@@ -15,7 +15,7 @@ const SHORTEST_CHECKED_LINE = 10;
 const collapse = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /**
- * The automated check on a reply (PRD 15.9): at most the word limit, and no reference solution in
+ * The automated check on a reply (SPEC 5.13): at most the word limit, and no reference solution in
  * it, whole or any meaningful line of it, compared after normalising whitespace.
  */
 export function isSafeExplanation(reply: string, referenceLines: readonly string[]): boolean {
@@ -60,7 +60,7 @@ async function ask(provider: Provider, messages: ReturnType<typeof messagesFor>)
 }
 
 /**
- * "Explain my mistake" for a `CODE_WRITE` item (PRD 15.9, owner decision D6): each configured
+ * "Explain my mistake" for a `CODE_WRITE` item (SPEC 5.13, owner decision D6): each configured
  * provider in turn until one answers; a reply that fails the check is dropped. Null in every other
  * case (flag off, no provider, provider errors or timeouts), and the app shows the pre-written
  * explanation and hints instead, with no error message.

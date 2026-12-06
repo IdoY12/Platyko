@@ -9,7 +9,7 @@ import { palette, radii, space, wash } from "@/theme/tokens";
 type State = "idle" | "asking" | "done";
 
 /**
- * "Explain my mistake" (PRD 15.9): one live explanation of a wrong `CODE_WRITE` answer. When none
+ * "Explain my mistake" (SPEC 5.13): one live explanation of a wrong `CODE_WRITE` answer. When none
  * comes back (flag off, no provider, quota, failure or a rejected reply) nothing is added: the
  * pre-written explanation above it stays, with no error message.
  */

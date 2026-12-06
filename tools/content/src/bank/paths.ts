@@ -17,7 +17,7 @@ export function constructsPath(contentRoot: string): string {
   return join(contentRoot, "constructs.json");
 }
 
-/** Fetched source text and link-check results live here and are never committed (PRD 9.3). */
+/** Fetched source text and link-check results live here and are never committed (SPEC 8.10). */
 export function defaultCacheDirectory(contentRoot: string): string {
   return join(contentRoot, ".cache");
 }

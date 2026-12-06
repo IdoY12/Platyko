@@ -1,5 +1,5 @@
 /**
- * The mascot's state machine (PRD 13.4): twelve named states and the transitions allowed between
+ * The mascot's state machine (SPEC 10.4): twelve named states and the transitions allowed between
  * them. Screens ask for a state; a request that is not a direct transition passes through `idle`,
  * so the character never snaps between unrelated poses.
  */

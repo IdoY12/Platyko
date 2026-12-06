@@ -1,5 +1,5 @@
 /**
- * Game modes as configurations of one engine (PRD 11.4) and private-room codes (PRD 11.7).
+ * Game modes as configurations of one engine (SPEC 7.1) and private-room codes (SPEC 7.6).
  */
 
 export const GAME_MODES = {
@@ -23,7 +23,7 @@ export function isRoomCode(text: string): boolean {
 }
 
 /**
- * Extra game modes as configurations of the same engine (PRD 11.10): which item format a game
+ * Extra game modes as configurations of the same engine (SPEC 7.9): which item format a game
  * draws, and a fixed round timer when the variant sets one. Bug Hunt is judged on the tapped
  * line alone, so the first to find the bug scores the most.
  */

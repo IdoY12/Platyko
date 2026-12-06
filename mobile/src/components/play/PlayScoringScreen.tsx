@@ -18,7 +18,7 @@ const EXAMPLES: { label: MessageKey; attemptNo: number; timerShare: number }[] =
 ];
 const TIE_BREAKERS: MessageKey[] = ["play.scoringTieOne", "play.scoringTieTwo", "play.scoringTieThree", "play.scoringTieFour"];
 
-/** "How scoring works" (PRD 11.5): the points formula with examples, the tie-breakers and what ranked games change. */
+/** "How scoring works" (SPEC 7.2): the points formula with examples, the tie-breakers and what ranked games change. */
 export function PlayScoringScreen() {
   const numberFormat = new Intl.NumberFormat(getActiveLanguage());
   return (

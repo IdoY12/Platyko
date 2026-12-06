@@ -22,7 +22,7 @@ function candidatesOf(lessons: readonly MapLessonOf[], progress: ProgressSnapsho
 
 /**
  * Review candidates for a lesson's free slots: the items of lessons the learner has finished,
- * other than this one, with their concept's mastery and review date (PRD 6.4, 6.7).
+ * other than this one, with their concept's mastery and review date (SPEC 5.4, 5.8).
  */
 export function reviewCandidatesFor(map: ContentMapResponse | null, progress: ProgressSnapshot, excludedLessonId: string, today: string): ReviewCandidate[] {
   const finished = new Set(progress.completedLessons.map((lesson) => lesson.lessonId));
@@ -30,7 +30,7 @@ export function reviewCandidatesFor(map: ContentMapResponse | null, progress: Pr
   return candidatesOf(lessons, progress, today);
 }
 
-/** Revision candidates: every teaching item of the chosen units, finished or not (PRD 5.1 L9). */
+/** Revision candidates: every teaching item of the chosen units, finished or not (SPEC 5.10 (L9)). */
 export function revisionCandidates(map: ContentMapResponse | null, progress: ProgressSnapshot, units: readonly string[], today: string): ReviewCandidate[] {
   const lessons = (map?.units ?? []).filter((unit) => units.includes(unit.unit)).flatMap((unit) => unit.lessons.filter((lesson) => lesson.concept !== null));
   return candidatesOf(lessons, progress, today);

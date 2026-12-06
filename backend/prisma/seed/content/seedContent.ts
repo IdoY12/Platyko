@@ -1,5 +1,5 @@
 /**
- * Loads the question bank from `content/` into the database (PRD 7.4, 8.6).
+ * Loads the question bank from `content/` into the database (SPEC 8.5, 8.8).
  *
  * Items become `LIVE` only when the bank is releasable: the latest verification run is the third
  * consecutive clean full pass (no counted BLOCKING finding; counted MINOR findings are allowed) and
@@ -54,7 +54,7 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
         version: authored.version,
         ...(releaseRun && originality ? { originality, verificationRunId: releaseRun.runId } : {}),
       };
-      // A flagged item returns to service only as a new version released by a new clean run (PRD 7.6).
+      // A flagged item returns to service only as a new version released by a new clean run (SPEC 8.11).
       const staysFlagged = flagged.get(authored.id) === authored.version;
       const status: ItemStatus = authored.retired ? "RETIRED" : staysFlagged ? "FLAGGED" : releaseRun ? "LIVE" : "DRAFT";
       const itemRow = {

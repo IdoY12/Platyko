@@ -11,7 +11,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const countFriends = (userId: string) => prisma.friendship.count({ where: { status: "ACCEPTED", OR: [{ requesterId: userId }, { addresseeId: userId }] } });
 
 /**
- * Sends a friend request (PRD 11.1). A request to someone who already asked the sender accepts
+ * Sends a friend request (SPEC 6.5). A request to someone who already asked the sender accepts
  * theirs; a request inside the cooldown after a decline is answered as sent but not delivered,
  * so the sender never learns of the decline.
  */

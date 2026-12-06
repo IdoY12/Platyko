@@ -5,7 +5,7 @@ export type UnitConcept = { id: string; title: string; prerequisites: string[] }
 
 export type UnitMisconception = { id: string; description: string };
 
-/** Source ledger entry (PRD 9.3): the URL and a hash of the fetched text, never the text itself. */
+/** Source ledger entry (SPEC 8.10): the URL and a hash of the fetched text, never the text itself. */
 export type UnitSource = { url: string; retrievedAt: string; sha256: string };
 
 /** Ungraded opening card of a lesson: a short explanation and a worked example that is executed. */
@@ -23,7 +23,7 @@ export type UnitLesson = {
 export const LESSONS_PER_UNIT = 4;
 export const LESSON_SLOTS = 8;
 
-/** Number of authored items in each unit of a track (PRD 7.5). */
+/** Number of authored items in each unit of a track (SPEC 8.3). */
 export const ITEMS_PER_UNIT: Record<Track, number> = {
   BEGINNER: 24,
   INTERMEDIATE: 24,

@@ -177,7 +177,7 @@ async function checkCodeWrite(item: Item, context: GateAContext, report: Finding
   }
 }
 
-/** Runs the format's own execution checks (PRD 8.3, Gate A). `trace` is the item's generated trace, when it has one. */
+/** Runs the format's own execution checks (SPEC 8.6, Gate A). `trace` is the item's generated trace, when it has one. */
 export async function checkItemByExecution(item: Item, trace: ItemTrace | null, context: GateAContext, report: FindingReporter): Promise<void> {
   switch (item.format) {
     case "PREDICT_OUTPUT":

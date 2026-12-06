@@ -1,9 +1,9 @@
 /**
- * Usernames and bios are the only free text another user sees (there is no chat, PRD 11.2), so
+ * Usernames and bios are the only free text another user sees (there is no chat, SPEC 6.4), so
  * they are checked against word lists. Matching undoes common letter swaps (`a$$` -> `ass`) and
  * ignores separators. Words that only offend on their own ("ass", "cock") must stand alone, so
  * names like "classic" or "peacock" pass. The Hebrew list waits for the owner's decision on where
- * it is stored (PRD Q13).
+ * it is stored (SPEC 16.3, Q13).
  */
 
 /** Offensive wherever they appear inside a name. */

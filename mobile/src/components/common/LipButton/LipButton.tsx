@@ -27,7 +27,7 @@ const TONES: Record<Tone, { face: string; lip: string; text: string }> = {
 
 /**
  * The app's main button. Its face sits on a darker lip and sinks into it while pressed, which
- * gives a tactile, physical feel without any 3D rendering (PRD 12.4, 12.8). It sizes to its
+ * gives a tactile, physical feel without any 3D rendering (SPEC 9.4, 9.8). It sizes to its
  * label, so long translations never overflow.
  */
 export function LipButton({ label, onPress, tone = "primary", disabled = false, loading = false, style, accessibilityHint }: Props) {

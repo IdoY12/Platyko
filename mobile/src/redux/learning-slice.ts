@@ -9,11 +9,11 @@ import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRES
  * server uses, so feedback is instant and works offline; the queue is sent when the network
  * allows, and the server's answer then replaces the local progress (it is the source of truth
  * for a registered learner). A guest keeps the full attempt history, which is uploaded when the
- * guest registers or logs in (PRD 10.2).
+ * guest registers or logs in (SPEC 4.2).
  */
 export type LearningState = {
   map: ContentMapResponse | null;
-  /** Lessons opened before, kept for offline use (PRD 16.10). */
+  /** Lessons opened before, kept for offline use (SPEC 9.12). */
   lessons: Record<string, LessonContentResponse>;
   progress: ProgressSnapshot;
   resume: LessonResume | null;

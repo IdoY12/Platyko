@@ -3,7 +3,7 @@ import type { PublicUser, Relationship } from "@project/api-contract";
 import { PLACEMENT_GAMES } from "@project/match-engine";
 
 /**
- * The only way another user leaves the server (PRD 15.7): every social route builds its users
+ * The only way another user leaves the server (SPEC 11.9): every social route builds its users
  * here, so blocks and privacy are applied in one place. A block in either direction hides a user
  * completely. A profile the viewer may not see keeps only the username and avatar: a "friends
  * only" profile everywhere, a "nobody" profile only where a friendship or a request links the two.
@@ -66,7 +66,7 @@ export async function publicUsersFor(viewerId: string, rows: readonly PublicUser
     if (blocked.has(row.id)) return [];
     const relationship = relationships.get(row.id) ?? "none";
     const visible = canSeeProfile(row, relationship);
-    // A "friends only" profile still shows a stranger its username and avatar (PRD 11.2); "nobody" shows nothing.
+    // A "friends only" profile still shows a stranger its username and avatar (SPEC 6.4); "nobody" shows nothing.
     if (!visible && listing === "discovery" && row.profileVisibility === "NOBODY") return [];
     return [
       {

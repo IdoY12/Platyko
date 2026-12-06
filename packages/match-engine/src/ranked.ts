@@ -1,5 +1,5 @@
 /**
- * Ranked play (PRD 11.6): river-themed tiers for the shown rating, the widening search window,
+ * Ranked play (SPEC 7.3): river-themed tiers for the shown rating, the widening search window,
  * and when a ghost opponent is offered.
  */
 
@@ -30,7 +30,7 @@ export function canMatch(first: { rating: number; waitedMs: number }, second: { 
   return !blockedEitherWay && gap <= searchWindow(first.waitedMs) && gap <= searchWindow(second.waitedMs);
 }
 
-/** Leaving ranked games (PRD 11.8): from the third leave in a day, a queue cooldown that doubles with each one. */
+/** Leaving ranked games (SPEC 7.7): from the third leave in a day, a queue cooldown that doubles with each one. */
 const LEAVES_BEFORE_COOLDOWN = 3;
 const FIRST_COOLDOWN_MS = 5 * 60_000;
 export const LEAVE_WINDOW_MS = 24 * 60 * 60_000;

@@ -10,7 +10,7 @@ import { itemFeedbackBodySchema, itemParamsSchema, itemsQuerySchema, judgeCodeBo
 const readLimiter = rateLimit({ windowMs: 60_000, max: 120, standardHeaders: true, legacyHeaders: false });
 // Each judged answer runs learner code in an isolate: a tighter cap than plain reads.
 const judgeLimiter = rateLimit({ windowMs: 60_000, max: 20, standardHeaders: true, legacyHeaders: false });
-// "Explain my mistake": 10 a day per user (PRD 15.9). Past it the answer is "no explanation", not an error.
+// "Explain my mistake": 10 a day per user (SPEC 5.13). Past it the answer is "no explanation", not an error.
 const explainLimiter = rateLimit({
   windowMs: 24 * 60 * 60_000,
   max: EXPLANATIONS_PER_DAY,

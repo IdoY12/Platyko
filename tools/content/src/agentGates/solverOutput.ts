@@ -101,7 +101,7 @@ function finalGlobalsOf(trace: ItemTrace): Map<string, string> {
   return new Map(finalVariables.filter((variable) => variable.scope === "global" && !UNDEFINED_PRINTED_FORM.test(variable.value)).map(({ name, value }) => [name, value]));
 }
 
-/** The solver's hand-derived facts against the trace of the same program (PRD 8.3, Gate B). */
+/** The solver's hand-derived facts against the trace of the same program (SPEC 8.6, Gate B). */
 function compareTracedFacts(solver: TracedFacts, trace: ItemTrace, report: FindingReporter): void {
   const derivedOutput = normaliseOutput(solver.printedOutput.join("\n"));
   const actualOutput = normaliseOutput(trace.output.join("\n"));

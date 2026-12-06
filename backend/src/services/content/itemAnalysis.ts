@@ -9,7 +9,7 @@ const FIRST_RUN_DELAY_MS = 60_000;
 type Option = { correct?: boolean };
 
 /**
- * Recomputes the item analysis (PRD 7.6) for every item with enough first answers on its current
+ * Recomputes the item analysis (SPEC 8.11) for every item with enough first answers on its current
  * version, and stores the indexes and review flags in `ItemAnalysis`. A learner's score is their
  * share of right first answers across the bank, which ranks learners for the discrimination index.
  */

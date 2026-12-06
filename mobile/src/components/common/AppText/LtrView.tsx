@@ -7,7 +7,7 @@ export const PinnedLeftToRightContext = createContext(false);
 /**
  * A container that always lays out left to right, whatever the interface language: code, the
  * execution player, Parsons lines, token chips, code input and option cards that hold code
- * (PRD 12.10). Text inside it aligns left without the right-to-left compensation `AppText`
+ * (SPEC 9.10). Text inside it aligns left without the right-to-left compensation `AppText`
  * applies elsewhere.
  */
 export function LtrView({ style, ...viewProps }: ViewProps) {

@@ -68,7 +68,7 @@ function checkDuplicateProse(items: Item[], findings: Finding[]): void {
   }
 }
 
-/** Duplicate check (PRD 8.2) over the whole bank: the same program twice, or the same wording twice. */
+/** Duplicate check (SPEC 8.6) over the whole bank: the same program twice, or the same wording twice. */
 export function checkDuplicates(items: Item[]): Finding[] {
   const findings: Finding[] = [];
   checkDuplicateCode(items, findings);

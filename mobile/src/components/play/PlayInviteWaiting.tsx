@@ -9,7 +9,7 @@ import { playService } from "@/services/playSocket";
 import { palette, space } from "@/theme/tokens";
 import { usePlayClock } from "./usePlayClock";
 
-/** A duel invitation is open for a minute (PRD 11.3). */
+/** A duel invitation is open for a minute (SPEC 6.6). */
 const LONGEST_DUEL_INVITE_MS = 60_000;
 
 /** Waiting for a friend to answer a duel invitation; the game opens the moment they accept. */

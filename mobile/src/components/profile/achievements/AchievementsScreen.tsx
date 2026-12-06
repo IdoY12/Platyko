@@ -13,7 +13,7 @@ import { palette, space } from "@/theme/tokens";
 import { BadgeEmblem } from "./BadgeEmblem";
 import { useEarnedAchievements } from "./useEarnedAchievements";
 
-/** Every badge by group: earned ones in colour with a share button (PRD 14.4), the rest as silhouettes with how to earn them (PRD 14.2). */
+/** Every badge by group: earned ones in colour with a share button (SPEC 6.8), the rest as silhouettes with how to earn them (SPEC 6.1). */
 export function AchievementsScreen() {
   const earned = useEarnedAchievements();
   return (

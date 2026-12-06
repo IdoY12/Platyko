@@ -2,7 +2,7 @@ import { XP_REWARDS } from "@project/xp-constants";
 import type { AttemptContext } from "./attempts.js";
 
 /**
- * XP for one attempt (PRD 6.8). An item pays once in its lifetime: re-solving it pays only
+ * XP for one attempt (SPEC 5.7). An item pays once in its lifetime: re-solving it pays only
  * through review. A wrong answer and a jump-test answer pay nothing.
  */
 export function xpForAttempt(attempt: { correct: boolean; attemptNo: number; context: AttemptContext }, itemAlreadyPaid: boolean): number {

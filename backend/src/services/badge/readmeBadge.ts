@@ -8,7 +8,7 @@ const TRACK_NAME = { BEGINNER: "Beginner", INTERMEDIATE: "Intermediate", ADVANCE
 const tierName = (tier: string) => tier.charAt(0).toUpperCase() + tier.slice(1);
 
 /**
- * The facts for a user's README badge (PRD 14.3), or null unless they turned the badge on. The
+ * The facts for a user's README badge (SPEC 6.9), or null unless they turned the badge on. The
  * track is the one of their latest finished lesson, or the one they started on.
  */
 export async function badgeFactsFor(username: string): Promise<BadgeFacts | null> {

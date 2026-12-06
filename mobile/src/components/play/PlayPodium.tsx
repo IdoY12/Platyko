@@ -10,7 +10,7 @@ const STEP_HEIGHT: Record<number, number> = { 1: 96, 2: 64, 3: 40 };
 const STEP_COLOUR: Record<number, string> = { 1: wash.js, 2: wash.glow, 3: wash.primary };
 
 /**
- * The top three of a game (PRD 11.7) on steps, second and third beside the winner. Shared places
+ * The top three of a game (SPEC 7.6) on steps, second and third beside the winner. Shared places
  * share a step height; the full table follows on the results screen.
  */
 export function PlayPodium({ standings, seats }: { standings: Standing[]; seats: PlaySeat[] }) {

@@ -32,7 +32,7 @@ const LINE_HEIGHT_RATIO = typography.code.lineHeight / typography.code.fontSize;
 /**
  * Shows a snippet: real syntax colours, line numbers, a height that fits the content and a font
  * sized so the longest line needs no wrapping or horizontal scrolling. Code is always laid out
- * left to right, whatever the interface language (PRD 12.5, 12.10).
+ * left to right, whatever the interface language (SPEC 9.5, 9.10).
  */
 export function CodeView({ lines, markedLines = {}, onPressLine, lineNumbersShown = true }: Props) {
   const [width, setWidth] = useState(0);

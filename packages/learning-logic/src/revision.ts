@@ -1,5 +1,5 @@
 /**
- * Revision mode (PRD 5.1 L9): before an exam or an interview the learner picks units and a
+ * Revision mode (SPEC 5.10 (L9)): before an exam or an interview the learner picks units and a
  * length, and gets one mixed session from them, weakest concepts first. Its id carries the
  * choice, so the session needs no other state; the items come from `pickReviewItems`.
  */

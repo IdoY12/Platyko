@@ -13,7 +13,7 @@ const CONCEPTS_SHOWN = 3;
 
 /**
  * Track progress and, for the owner only, the strongest and weakest concepts by mastery
- * (PRD 14.1). Concept titles are English content, so they read left to right.
+ * (SPEC 6.3). Concept titles are English content, so they read left to right.
  */
 export function ProfileLearning({ map, progress }: { map: ContentMapResponse | null; progress: ProgressSnapshot }) {
   const learner = learnerProgressOf(progress, null);

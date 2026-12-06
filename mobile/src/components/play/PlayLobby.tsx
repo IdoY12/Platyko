@@ -17,7 +17,7 @@ import { roomLink } from "@/config/appLinks";
 import { LobbyInvites } from "./LobbyInvites";
 import { playRequest } from "./playRequest";
 
-/** A private room before the game (PRD 11.7): the code to share, who is in and ready, and the host's controls. */
+/** A private room before the game (SPEC 7.6): the code to share, who is in and ready, and the host's controls. */
 export function PlayLobby({ lobby }: { lobby: LobbyEvent }) {
   const dispatch = useAppDispatch();
   const selfId = useAppSelector((state) => state.session.userId);

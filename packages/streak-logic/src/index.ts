@@ -29,7 +29,7 @@ export function noLaterThanTomorrow(date: string, now = new Date()): string {
 }
 
 /**
- * Streak with freezes (PRD 6.8): one qualifying action a day extends the streak; a freeze is
+ * Streak with freezes (SPEC 5.7): one qualifying action a day extends the streak; a freeze is
  * earned at every seventh consecutive day, at most two are held, and a held freeze covers a
  * missed day automatically. The best streak is never rewritten by a freeze or a reset.
  */

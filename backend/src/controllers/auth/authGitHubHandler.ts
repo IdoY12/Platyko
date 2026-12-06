@@ -12,7 +12,7 @@ export function authGitHubConfigHandler(_request: Request, response: Response): 
   response.json({ clientId: githubClientId() });
 }
 
-/** Sign in or sign up with GitHub (PRD 14.3): the code is exchanged here, with the secret the app never holds. */
+/** Sign in or sign up with GitHub (SPEC 6.9): the code is exchanged here, with the secret the app never holds. */
 export async function authGitHubHandler(request: Request, response: Response): Promise<void> {
   const { code, codeVerifier, redirectUri, ...guestSnapshot } = request.validatedBody as GitHubAuthBody;
   try {

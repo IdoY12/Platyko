@@ -4,7 +4,7 @@ import type { PublicUser } from "./social.js";
 export type LeagueStanding = Pick<PublicUser, "id" | "username" | "avatarUrl"> & { weeklyXp: number; rank: number };
 
 /**
- * `GET /api/league/current` (PRD 14.5). "left": the learner turned the league off; "waiting": not
+ * `GET /api/league/current` (SPEC 6.7). "left": the learner turned the league off; "waiting": not
  * in a group yet this week (the first XP enrols them); "active": their group, best first.
  */
 export type LeagueResponse =

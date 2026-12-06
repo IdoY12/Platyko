@@ -11,7 +11,7 @@ import { xpForAttempt, xpForLessonCompletion } from "./xpAwards.js";
  * A learner's whole progress as plain data, and the two functions that change it. The server
  * loads this from its tables, applies a batch and stores the result; a guest's device keeps it
  * locally and applies the same functions. Because both run this code, XP, mastery, review dates
- * and the streak can never be computed differently in the two places (PRD 6.7, 6.8, 10.2).
+ * and the streak can never be computed differently in the two places (SPEC 5.8, 5.7, 4.2).
  */
 
 export type ConceptProgress = {

@@ -20,7 +20,7 @@ import type {
 export type OutgoingInvite = { inviteId: string; username: string; expiresAt: number };
 
 /**
- * Multiplayer as the server tells it (PRD 11.4–11.8). Nothing here is persisted: a game lives on
+ * Multiplayer as the server tells it (SPEC 7.1–7.3, 7.6, 7.7). Nothing here is persisted: a game lives on
  * the io server, which sends the whole picture again after a reconnect.
  */
 type PlayState = {
@@ -36,7 +36,7 @@ type PlayState = {
   leftUserIds: string[];
   /** The server lost the game the app was showing (it restarted); the Play tab says so once. */
   interrupted: boolean;
-  /** Open invitations to this learner, newest first (the inbox, PRD 11.3). */
+  /** Open invitations to this learner, newest first (the inbox, SPEC 6.6). */
   invites: InviteEvent[];
   outgoingInvite: OutgoingInvite | null;
   /** Friends who share their status and are not offline. */

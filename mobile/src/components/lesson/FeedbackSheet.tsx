@@ -42,7 +42,7 @@ const TITLE_KEY = { correct: "feedback.correctTitle", retry: "feedback.almostTit
 const MASCOT_STATE = { correct: "cheer", retry: "idle", reveal: "comfort" } as const;
 const TONE = { correct: palette.state.success, retry: palette.brand.js, reveal: palette.brand.glow } as const;
 
-/** The answer card turns over to show the right answer (PRD 12.8): a 3D flip that says "the other side". */
+/** The answer card turns over to show the right answer (SPEC 9.8): a 3D flip that says "the other side". */
 function FlipCard({ answer, isCode }: { answer: string; isCode: boolean }) {
   const turn = useSharedValue(0);
   useEffect(() => {
@@ -67,13 +67,13 @@ function FlipCard({ answer, isCode }: { answer: string; isCode: boolean }) {
   );
 }
 
-/** The sheet that rises after "Check" (PRD 16.4). The mascot sits small in the corner; the screen above stays visible. */
+/** The sheet that rises after "Check" (SPEC 3.3). The mascot sits small in the corner; the screen above stays visible. */
 export function FeedbackSheet(props: Props) {
   const { outcome, message, correctAnswer, answerIsCode, mood, canShowRun, canGiveFeedback } = props;
   const [reporting, setReporting] = useState(false);
   const [feedbackGiven, setFeedbackGiven] = useState(false);
   const [thinking, setThinking] = useState(false);
-  // PRD 13.4: `think` while an explanation is on its way, `sense` at a bug-fix item's hint.
+  // SPEC 10.4: `think` while an explanation is on its way, `sense` at a bug-fix item's hint.
   const mascotState = thinking ? "think" : outcome === "retry" && props.bugHunt ? "sense" : MASCOT_STATE[outcome];
 
   return (

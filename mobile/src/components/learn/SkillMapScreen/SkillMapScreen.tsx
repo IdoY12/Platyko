@@ -22,12 +22,12 @@ import { LessonNode } from "./LessonNode";
 
 /**
  * Each node sits centre, then towards the end side, centre, the start side, in turn, so the path
- * winds down the unit. In Hebrew the path flows from the right (PRD 12.10).
+ * winds down the unit. In Hebrew the path flows from the right (SPEC 9.10).
  */
 const FLOW = I18nManager.isRTL ? -1 : 1;
 const NODE_OFFSETS = [0, 0.32, 0, -0.32, 0].map((offset) => offset * FLOW);
 const ROW_HEIGHT = 150;
-/** The far layer moves slowest; together the three layers give depth without 3D rendering (PRD 12.8). */
+/** The far layer moves slowest; together the three layers give depth without 3D rendering (SPEC 9.8). */
 const FAR_LAYER_SPEED = 0.25;
 const MIDDLE_LAYER_SPEED = 0.55;
 
@@ -86,7 +86,7 @@ function UnitSection({ unit, width, onOpen }: { unit: MapUnit; width: number; on
   );
 }
 
-/** The Learn tab (PRD 6.2, 16.1): one continuous map of four tracks, units in order, five lesson states. */
+/** The Learn tab (SPEC 5.2, 3.12): one continuous map of four tracks, units in order, five lesson states. */
 export function SkillMapScreen() {
   const navigation = useNavigation<RootNavigation>();
   const dispatch = useAppDispatch();

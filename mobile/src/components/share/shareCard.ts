@@ -5,7 +5,7 @@ import { palette } from "@/theme/tokens";
 import { logError } from "@/utils/logger";
 import logo from "../../../assets/icon.png";
 
-/** What a card says (PRD 14.4): a headline, a line under it, and for a daily challenge its squares. */
+/** What a card says (SPEC 6.8): a headline, a line under it, and for a daily challenge its squares. */
 export type ShareCardContent = { title: string; subtitle: string; squares?: boolean[] };
 
 const WIDTH = 1080;
@@ -27,7 +27,7 @@ function drawText(canvas: SkCanvas, text: string, y: number, fontSize: number, c
 }
 
 /**
- * Draws the card on the device with no network (PRD 14.4): the logo, the headline and line, the
+ * Draws the card on the device with no network (SPEC 6.8): the logo, the headline and line, the
  * daily challenge's squares (right or wrong only, never the questions) and the site name. Returns
  * the PNG file's address.
  */
@@ -66,7 +66,7 @@ async function renderShareCard(content: ShareCardContent): Promise<string> {
 }
 
 /**
- * Opens the system share sheet (PRD 14.4) with the card as an image on iOS. Android's share sheet
+ * Opens the system share sheet (SPEC 6.8) with the card as an image on iOS. Android's share sheet
  * in React Native takes text only, so there, and if drawing fails, the same result goes as text.
  */
 export async function shareCard(content: ShareCardContent, text: string): Promise<void> {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cumulativeXpForLevel, levelForXp, levelProgress } from "./xpModel.js";
 
 describe("level curve", () => {
-  it("matches the PRD anchors: level 2 at 150 XP and level 10 at 2,750 XP", () => {
+  it("matches the SPEC 5.7 anchors: level 2 at 150 XP and level 10 at 2,750 XP", () => {
     expect(cumulativeXpForLevel(2)).toBe(150);
     expect(cumulativeXpForLevel(10)).toBe(2750);
     expect(levelForXp(0)).toBe(1);

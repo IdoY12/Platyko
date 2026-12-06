@@ -1,7 +1,7 @@
 import { countedResponseMs, MAX_ATTEMPTS_PER_ROUND, placements, pointsForAnswer, type Placement } from "./scoring.js";
 
 /**
- * One match as plain data (PRD 11.4, 11.5, 11.8): the same rules for a duel and a room of four.
+ * One match as plain data (SPEC 7.1, 7.2, 7.7): the same rules for a duel and a room of four.
  * The server owns the clock: every function takes `now` in milliseconds, and an answer's time is
  * measured from when the round started on the server. Answers are checked by the caller.
  */
@@ -67,7 +67,7 @@ export function isLastRound(state: MatchState): boolean {
   return state.round >= state.itemIds.length - 1;
 }
 
-/** A leaver is ranked last; the game goes on while two players remain (PRD 11.8). */
+/** A leaver is ranked last; the game goes on while two players remain (SPEC 7.7). */
 export function markLeft(state: MatchState, playerId: string): MatchState {
   return { ...state, players: state.players.map((player) => (player.id === playerId ? { ...player, left: true } : player)) };
 }
@@ -76,7 +76,7 @@ export function playersRemaining(state: MatchState): number {
   return state.players.filter((player) => !player.left).length;
 }
 
-/** Points, right answers and time on right answers so far, placed with the PRD tie-breakers. */
+/** Points, right answers and time on right answers so far, placed with the SPEC 7.2 tie-breakers. */
 export function standings(state: MatchState): Placement[] {
   return placements(
     state.players.map((player) => {

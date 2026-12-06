@@ -30,7 +30,7 @@ const STARTING_TRACK: Record<LevelKey, Track> = { never: "BEGINNER", basics: "BE
 const STEPS_AFTER_WELCOME = 4;
 
 /**
- * First launch (PRD 16.2): welcome with the waving mascot and the language switch, what the
+ * First launch (SPEC 3.1): welcome with the waving mascot and the language switch, what the
  * learner knows, one real item at once, the weekly goal, and an optional reminder. No sign-up is
  * asked for at any step. The mascot is not shown while the first item is being answered.
  */

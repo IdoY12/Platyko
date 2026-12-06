@@ -25,7 +25,7 @@ const ROOM_ROUNDS = GAME_MODES.room.rounds;
 const ROOM_PLAYERS = [2, 3, 4] as const;
 const VARIANTS = Object.keys(GAME_VARIANTS) as GameVariant[];
 
-/** The Play tab's start (PRD 11.3–11.7): open invitations, a ranked duel on a track, or a private room by code. */
+/** The Play tab's start (SPEC 6.6, 7.1–7.3, 7.6): open invitations, a ranked duel on a track, or a private room by code. */
 export function PlayHome() {
   const dispatch = useAppDispatch();
   const navigation = useNavigation<RootNavigation>();

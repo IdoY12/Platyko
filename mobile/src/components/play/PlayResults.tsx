@@ -19,7 +19,7 @@ import { PlayStandings } from "./PlayStandings";
 import { useInviteToDuel } from "./useInviteToDuel";
 
 /**
- * The end of a game (PRD 11.4, 11.7): the podium of a room, the full table, the rating change of a
+ * The end of a game (SPEC 7.1, 7.6): the podium of a room, the full table, the rating change of a
  * ranked game and the XP; then the same game again, or back to the room or the Play tab.
  */
 export function PlayResults({ match, end }: { match: MatchStartEvent; end: MatchEndEvent }) {
@@ -28,7 +28,7 @@ export function PlayResults({ match, end }: { match: MatchStartEvent; end: Match
   const own = end.standings.find((standing) => standing.userId === selfId);
   const sharedFirst = end.standings.filter((standing) => standing.place === 1).length > 1;
   const headline = own?.place === 1 ? t(sharedFirst ? "play.draw" : "play.youWon") : t("play.place", { place: own?.place ?? end.standings.length });
-  // PRD 13.4: a win dances, a loss shrugs; a shared first place is neither, and cheers.
+  // SPEC 10.4: a win dances, a loss shrugs; a shared first place is neither, and cheers.
   const mascotState = own?.place === 1 ? (sharedFirst ? "cheer" : "victory") : "defeat";
   const signedChange = end.ratingChange === null ? null : `${end.ratingChange > 0 ? "+" : ""}${end.ratingChange}`;
   const lobby = useAppSelector((state) => state.play.lobby);

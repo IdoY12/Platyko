@@ -17,7 +17,7 @@ import { usePlayClock } from "./usePlayClock";
 /** A room invitation has no visible clock; a duel's runs for at most a minute. */
 const LONGEST_DUEL_INVITE_MS = 60_000;
 
-/** One game invitation (PRD 11.3): who, which game, the time left on a duel, and the two answers. */
+/** One game invitation (SPEC 6.6): who, which game, the time left on a duel, and the two answers. */
 export function InviteCard({ invite }: { invite: InviteEvent }) {
   const dispatch = useAppDispatch();
   const navigation = useNavigation<RootNavigation>();

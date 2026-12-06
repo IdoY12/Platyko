@@ -1,7 +1,7 @@
 import { isRoomCode, ROOM_CODE_ALPHABET } from "@project/match-engine";
 
 /**
- * Shareable links (PRD 11.1, 11.7): `https://platyko.com/r/<room code>` opens a room's lobby and
+ * Shareable links (SPEC 6.5, 7.6): `https://platyko.com/r/<room code>` opens a room's lobby and
  * `https://platyko.com/f/<friend code>` a friend request. The app's own scheme carries the same
  * paths (`com.idoyahav.platyko://r/<code>`), for when the website is not involved.
  */

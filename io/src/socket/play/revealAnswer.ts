@@ -1,7 +1,7 @@
 import { BLANK_TOKEN, type Item, type OptionOrder } from "@project/content-model";
 
 /**
- * What a round end shows as the right answer (PRD 11.9: only when the round is over): the right
+ * What a round end shows as the right answer (SPEC 7.8: only when the round is over): the right
  * option's position in this player's order, or the right text for formats without options.
  */
 export function revealFor(item: Item, optionOrder: OptionOrder): { rightOptionIndex: number | null; rightText: string | null } {

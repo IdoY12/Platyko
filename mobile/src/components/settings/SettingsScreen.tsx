@@ -18,7 +18,7 @@ import { LeagueSetting } from "./LeagueSetting";
 import { SetPasswordDialog } from "./SetPasswordDialog";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
 
-/** Settings (PRD 14.2): language, the reminder, the account, and the legal pages. */
+/** Settings (SPEC 6.1): language, the reminder, the account, and the legal pages. */
 export function SettingsScreen() {
   const isGuest = useAppSelector((state) => state.session.isGuest);
   const account = useAccountSettings();

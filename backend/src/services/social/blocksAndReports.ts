@@ -3,7 +3,7 @@ import { prisma } from "@project/db";
 import type { SocialResult } from "./friendRequests.js";
 
 /**
- * Blocking (PRD 11.2) ends any friendship or request between the two at once; from then on the
+ * Blocking (SPEC 6.4) ends any friendship or request between the two at once; from then on the
  * blocked user cannot find, see, ask or invite the blocker, and neither sees the other.
  */
 export async function blockUser(userId: string, blockedId: string): Promise<SocialResult> {

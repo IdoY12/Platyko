@@ -12,7 +12,7 @@ You are the author of ONE unit of the Platyko JavaScript question bank, in the m
 3. `content/concept-catalog.json` — find your unit: its four concepts (id, title, prerequisites) are fixed. Declare exactly these in the unit file, one lesson per concept in catalog order. An item's `concept` is its lesson's concept; `prerequisites` may list only concepts that appear EARLIER in the catalog (earlier units, or earlier concepts of your unit).
 4. `tools/content/src/fixtures/content/units/beginner/09-fixture-unit.json` — a small valid unit showing every format. Copy the shape, never the content.
 5. `content/constructs.json` — language construct → unit that teaches it. Your snippets may use only constructs whose unit is yours or earlier in the curriculum (`tools/content/src/bank/curriculum.ts` has the order). The verify command reports violations as "Gate D construct scan" findings; fix them by simplifying the snippet.
-6. PRODUCT_REDESIGN_PRD.md sections 6.1–6.5 (pedagogy: predict before write, one misconception per distractor, elaborated feedback) — search for "### 6.1".
+6. SPEC.md sections 5.2–5.8 (pedagogy: predict before write, one misconception per distractor, elaborated feedback) — search for "### 5.2".
 
 ## Unit specification you must produce inside the file
 - `title`, `summary` (one sentence), `concepts` (from the catalog, verbatim).

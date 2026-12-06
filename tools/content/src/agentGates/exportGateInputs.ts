@@ -35,7 +35,7 @@ function shuffled<Value>(values: Value[], seed: string): Value[] {
 }
 
 /**
- * An item as the blind solver sees it (PRD 8.3, Gate B): what a learner sees, and nothing that
+ * An item as the blind solver sees it (SPEC 8.6, Gate B): what a learner sees, and nothing that
  * states or hints at the answer. Fields are picked one by one so that a new item field stays hidden.
  */
 function blindItemOf(item: Item, runId: string) {

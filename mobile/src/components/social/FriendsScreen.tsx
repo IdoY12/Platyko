@@ -28,7 +28,7 @@ const SEARCH_DELAY_MS = 300;
 const QR_SIZE = 160;
 
 /**
- * Friends (PRD 11.1): your code to share, search, add by code, requests both ways, the list by
+ * Friends (SPEC 6.5): your code to share, search, add by code, requests both ways, the list by
  * presence with duel invitations, and the people you played recently.
  */
 export function FriendsScreen() {
@@ -81,7 +81,7 @@ export function FriendsScreen() {
           <AppText align="center" style={styles.code} accessibilityLabel={friends.friendCode.split("").join(" ")}>
             {friends.friendCode}
           </AppText>
-          {/* Scanned by a friend's camera: opens the app on the friend link (PRD 11.1). */}
+          {/* Scanned by a friend's camera: opens the app on the friend link (SPEC 6.5). */}
           <View style={styles.qr} accessible accessibilityLabel={t("friends.qr")}>
             <QRCode value={friendLink(friends.friendCode)} size={QR_SIZE} color={palette.bg.base} backgroundColor={palette.text.primary} quietZone={space.sm} />
           </View>
@@ -165,7 +165,7 @@ export function FriendsScreen() {
 
 const PRESENCE_ORDER: Record<PresenceStatus, number> = { online: 0, "in-game": 1, offline: 2 };
 
-/** Friends sorted by presence: online, in a game, offline (PRD 11.1); the server order breaks ties. */
+/** Friends sorted by presence: online, in a game, offline (SPEC 6.5); the server order breaks ties. */
 function byPresence(users: PublicUser[], presence: Record<string, PresenceStatus>): PublicUser[] {
   return [...users].sort((left, right) => PRESENCE_ORDER[presence[left.id] ?? "offline"] - PRESENCE_ORDER[presence[right.id] ?? "offline"]);
 }

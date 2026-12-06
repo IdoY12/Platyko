@@ -1,5 +1,5 @@
 /**
- * Post-launch item analysis (PRD 7.6), from each learner's first answer to an item. The
+ * Post-launch item analysis (SPEC 8.11), from each learner's first answer to an item. The
  * thresholds come from medical education (S58) and are to be recalibrated once data exists.
  */
 

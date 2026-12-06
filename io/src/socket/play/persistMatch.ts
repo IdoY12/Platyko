@@ -7,9 +7,9 @@ import { recordGameAchievements } from "./gameAchievements.js";
 
 type Reward = Omit<MatchEndEvent, "matchId" | "standings">;
 
-/** A right answer faster than this is flagged for review (PRD 11.9). */
+/** A right answer faster than this is flagged for review (SPEC 7.8). */
 const TOO_FAST_MS = 400;
-/** The same two players are rated at most this often a day (PRD 11.9). */
+/** The same two players are rated at most this often a day (SPEC 7.8). */
 const RATED_PAIR_GAMES_PER_DAY = 3;
 const MODE: Record<MatchResult["mode"], MatchMode> = { ranked: "RANKED", friend: "FRIEND", room: "ROOM", ghost: "GHOST" };
 const VARIANT: Record<MatchResult["variant"], MatchVariant> = { classic: "CLASSIC", "bug-hunt": "BUG_HUNT", "output-race": "OUTPUT_RACE" };
@@ -21,7 +21,7 @@ async function ratedTodayBetween(firstId: string, secondId: string): Promise<num
   });
 }
 
-/** Unrated games that already paid XP today: the cap stops farming between two accounts (PRD 11.4). */
+/** Unrated games that already paid XP today: the cap stops farming between two accounts (SPEC 7.1). */
 async function paidUnratedToday(userId: string): Promise<number> {
   return prisma.matchParticipant.count({ where: { userId, xpAwarded: { gt: 0 }, match: { mode: { not: "RANKED" }, endedAt: { gte: new Date(Date.now() - DAY_MS) } } } });
 }

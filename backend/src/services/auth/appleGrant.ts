@@ -4,7 +4,7 @@ import { prisma } from "@project/db";
 import { logError, logInfo } from "../../utils/logger.js";
 
 /**
- * Sign in with Apple grants (App Store guideline 5.1.1(v), PRD 15.7): at sign-in the one-time
+ * Sign in with Apple grants (App Store guideline 5.1.1(v), SPEC 11.9): at sign-in the one-time
  * authorization code is exchanged for Apple's refresh token, which is stored encrypted; deleting
  * the account revokes it. Without the Apple key configuration both steps are skipped and logged,
  * and sign-in works as before.

@@ -25,10 +25,10 @@ import type { RootStackParamList } from "@/types/rootNavigation.types";
 type Props = NativeStackScreenProps<RootStackParamList, "LessonPlayer">;
 
 /**
- * A lesson (PRD 16.3, 16.4): the progress bar, the concept card, then each item with its answer
+ * A lesson (SPEC 3.2, 3.3): the progress bar, the concept card, then each item with its answer
  * input, hints and a "Check" button; the feedback sheet after checking; the execution player on
  * request. There is no timer, and the mascot appears only in the feedback sheet, never while an
- * item is being answered (PRD 13.5).
+ * item is being answered (SPEC 10.5).
  */
 export function LessonPlayerScreen({ route, navigation }: Props) {
   const { lessonId } = route.params;

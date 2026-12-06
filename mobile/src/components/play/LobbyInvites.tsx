@@ -14,7 +14,7 @@ import { logError } from "@/utils/logger";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
 import { playRequest } from "./playRequest";
 
-/** Friends who are online and not yet in the room, each with an invitation (PRD 11.7). */
+/** Friends who are online and not yet in the room, each with an invitation (SPEC 7.6). */
 export function LobbyInvites({ lobby }: { lobby: LobbyEvent }) {
   const presence = useAppSelector((state) => state.play.presence);
   const [friends, setFriends] = useState<PublicUser[]>([]);

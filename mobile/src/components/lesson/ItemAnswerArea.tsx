@@ -35,7 +35,7 @@ function optionVerdicts(item: Item, checked: CheckedAnswer | null, selected: num
   return verdicts;
 }
 
-/** One item: its prompt, its code and the answer input of its format (PRD 6.3). */
+/** One item: its prompt, its code and the answer input of its format (SPEC 5.3). */
 export function ItemAnswerArea({ item, draft, checked, review, outputLines, onDraftChange }: Props) {
   const locked = checked !== null;
   const verdict = checked ? (checked.correct ? "correct" : "wrong") : null;

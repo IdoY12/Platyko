@@ -4,16 +4,16 @@ import { answerFromPlay, checkItemAnswer, playItemOf, type Item, type ItemAnswer
 import { createMatch, GAME_VARIANTS, isLastRound, isRoundOver, markLeft, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound, type GameVariant, type MatchState } from "@project/match-engine";
 import { revealFor, shuffledOptionOrder, shuffledOutputLines } from "./revealAnswer.js";
 
-/** A recorded player's answers, replayed by a ghost seat (PRD 11.6). */
+/** A recorded player's answers, replayed by a ghost seat (SPEC 7.3). */
 export type GhostScript = { participantId: string; answers: ({ correct: boolean; responseMs: number } | null)[] };
 export type LiveSeat = PlaySeat & { pingMs: number; ghost?: GhostScript };
-/** What kind of game it is: the mode, the variant (PRD 11.10), the track and the room it came from. */
+/** What kind of game it is: the mode, the variant (SPEC 7.9), the track and the room it came from. */
 export type GameSetup = { mode: PlayMode; variant: GameVariant; track: Track; roomCode: string | null };
 export type MatchResult = GameSetup & { matchId: string; items: Item[]; state: MatchState; seats: LiveSeat[]; startedAt: Date };
 
 const COUNTDOWN_MS = 3000;
 const BETWEEN_ROUNDS_MS = 3500;
-/** A disconnected player keeps their seat this long; the game does not pause (PRD 11.8). */
+/** A disconnected player keeps their seat this long; the game does not pause (SPEC 7.7). */
 const RECONNECT_GRACE_MS = 20_000;
 
 /**
@@ -141,7 +141,7 @@ export class LiveMatch {
     else if (this.state.roundStartedAt !== null && isRoundOver(this.state, Date.now())) this.endRound(this.state.round);
   }
 
-  /** A preset reaction goes to every human in the game, the sender included (PRD 11.2). */
+  /** A preset reaction goes to every human in the game, the sender included (SPEC 6.4). */
   react(userId: string, reaction: Reaction): void {
     if (this.finished || !this.seats.some((seat) => seat.userId === userId)) return;
     const event: ReactionEvent = { matchId: this.id, userId, reaction };
@@ -153,7 +153,7 @@ export class LiveMatch {
     this.graceTimers.set(userId, setTimeout(() => this.leave(userId), RECONNECT_GRACE_MS));
   }
 
-  /** On reconnect the server sends the full picture again; it is the source of truth (PRD 11.8). */
+  /** On reconnect the server sends the full picture again; it is the source of truth (SPEC 7.7). */
   reconnected(userId: string): void {
     const grace = this.graceTimers.get(userId);
     if (grace) clearTimeout(grace);

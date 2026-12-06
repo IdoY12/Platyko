@@ -1,5 +1,5 @@
 /**
- * The rules of answering one item (PRD 6.5): two attempts, an explanation of the chosen mistake
+ * The rules of answering one item (SPEC 5.5): two attempts, an explanation of the chosen mistake
  * after the first wrong one, the solution after the second. Hints never cost XP; they only stop
  * the answer from counting as a clean first attempt for mastery.
  */
@@ -49,7 +49,7 @@ export function isCleanFirstAttempt(attempt: Pick<AttemptRecord, "correct" | "at
 }
 
 /**
- * Lesson accuracy (PRD 20.1, L6): items answered correctly on the first attempt divided by all
+ * Lesson accuracy (SPEC 13.1, 5.7 (L6)): items answered correctly on the first attempt divided by all
  * items answered, as a whole percentage. A lesson with one mistake never shows 100%.
  */
 export function lessonAccuracy(firstAttemptCorrect: number, itemsAnswered: number): number {

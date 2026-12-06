@@ -21,7 +21,7 @@ function isLive(streak: StreakState, today: string): boolean {
   return streak.lastActivityDate >= yesterday.toISOString().slice(0, 10);
 }
 
-/** The higher of the two live streaks, and the higher best (PRD 10.2). */
+/** The higher of the two live streaks, and the higher best (SPEC 4.2). */
 function mergedStreak(account: StreakState, guest: StreakState, today: string): StreakState {
   const accountCurrent = isLive(account, today) ? account.current : 0;
   const guestCurrent = isLive(guest, today) ? guest.current : 0;
@@ -30,7 +30,7 @@ function mergedStreak(account: StreakState, guest: StreakState, today: string): 
 }
 
 /**
- * Brings a guest's device history into the account they signed in to, by any method (PRD 10.2,
+ * Brings a guest's device history into the account they signed in to, by any method (SPEC 4.2,
  * 20.4). Only attempts arrive, never an XP number: the server recomputes XP with the shared
  * rules, so an item already done on the account pays nothing again. Completed items are the
  * union of both, and the streak is the higher of the two live ones.

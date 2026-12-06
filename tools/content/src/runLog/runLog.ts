@@ -10,7 +10,7 @@ import { readJsonFile, writeJsonFile } from "./jsonFile.js";
 /** A refusal that is an ordinary answer, not a crash: a void pass, an unknown run, a second finish. */
 export class PassRefusal extends Error {}
 
-/** The exit condition (PRD 8.5): the final run is the third consecutive clean full pass. */
+/** The exit condition (SPEC 8.7): the final run is the third consecutive clean full pass. */
 const CLEAN_PASSES_TO_RELEASE = 3;
 
 const severitySchema = z.enum(SEVERITIES);
@@ -65,7 +65,7 @@ export function findingCounts(finding: LoggedFinding): boolean {
   return finding.confirmation?.status !== "unconfirmed";
 }
 
-/** A counted BLOCKING finding: the only kind that keeps a pass from being clean (PRD 8.5). */
+/** A counted BLOCKING finding: the only kind that keeps a pass from being clean (SPEC 8.7). */
 export function findingBlocks(finding: LoggedFinding): boolean {
   return findingCounts(finding) && (finding.severity ?? "BLOCKING") === "BLOCKING";
 }
@@ -100,7 +100,7 @@ const runLogSchema = z.strictObject({
   findings: z.array(loggedFindingSchema),
 });
 
-/** The log of one full pass (PRD 8.6), stored as `content/verification/runs/<runId>.json`. */
+/** The log of one full pass (SPEC 8.8), stored as `content/verification/runs/<runId>.json`. */
 export type RunLog = z.infer<typeof runLogSchema>;
 
 function runsDirectory(contentRoot: string): string {
@@ -134,7 +134,7 @@ function storedRunLog(contentRoot: string, runId: string): RunLog {
  * Stores the log of a finished pass and returns it with its bookkeeping. A pass is clean when it has
  * no counted BLOCKING finding. A clean pass continues the count of the pass before it only when that
  * pass was clean over the same bank hash: a counted BLOCKING finding, and any edit to any item,
- * starts the count again (PRD 8.4, 8.6).
+ * starts the count again (SPEC 8.7, 8.8).
  */
 export function recordRun(contentRoot: string, run: Omit<RunLog, "passNumber" | "consecutiveCleanPasses" | "clean">): RunLog {
   const earlierLogs = readRunLogs(contentRoot);
@@ -153,7 +153,7 @@ export function recordRun(contentRoot: string, run: Omit<RunLog, "passNumber" | 
 }
 
 /**
- * Records how findings of a past run were fixed (PRD 8.6): `resolutions` maps the index of a
+ * Records how findings of a past run were fixed (SPEC 8.8): `resolutions` maps the index of a
  * finding in that log to a sentence. Nothing else in the log changes.
  */
 export function resolveFindings(request: { contentRoot: string; runId: string; resolutions: Record<string, string> }): RunLog {
@@ -177,7 +177,7 @@ export type ReleaseStatus = {
 };
 
 /**
- * Whether the bank under `contentRoot` may be released (PRD 8.5): the latest pass is clean (no
+ * Whether the bank under `contentRoot` may be released (SPEC 8.7): the latest pass is clean (no
  * counted BLOCKING finding), ran over the complete bank, is at least the third consecutive clean
  * pass, and logged the hash the content has now. Its counted MINOR findings do not stop a release.
  */

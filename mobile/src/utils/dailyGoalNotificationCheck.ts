@@ -13,7 +13,7 @@ const REMINDER_HOUR = 19;
 const REMINDER_DAYS = 7;
 
 /**
- * The smart daily reminder (PRD 15.6): one evening reminder per day for the next week, and none
+ * The smart daily reminder (SPEC 11.8): one evening reminder per day for the next week, and none
  * today once the day's lesson goal is met. On a device this is a local notification, so it works
  * for guests and without a push service; the server push for accounts uses the same rule.
  */

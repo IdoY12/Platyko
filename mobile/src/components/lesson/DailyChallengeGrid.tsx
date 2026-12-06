@@ -10,7 +10,7 @@ const SQUARE_TEXT = { right: "\u{1F7E9}", wrong: "\u{1F7E5}" };
 
 /**
  * A daily challenge as a row of squares, right in green and wrong in red, in the order played;
- * it shows how it went without showing a question (PRD 14.4). The order is time, so it is not
+ * it shows how it went without showing a question (SPEC 6.8). The order is time, so it is not
  * mirrored in Hebrew. `date` adds a button that shares the squares as an image card.
  */
 export function DailyChallengeGrid({ grid, date }: { grid: readonly boolean[]; date?: string }) {

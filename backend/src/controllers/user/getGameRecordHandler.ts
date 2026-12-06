@@ -4,7 +4,7 @@ import { gameRecordOf } from "../../services/play/gameRecord.js";
 import { unexpectedErrorReply } from "../../utils/dbErrors.js";
 import { logError } from "../../utils/logger.js";
 
-/** GET /api/user/game-record — the profile's rating, record and recent games (PRD 14.1). */
+/** GET /api/user/game-record — the profile's rating, record and recent games (SPEC 6.3). */
 export async function getGameRecord(req: AuthenticatedRequest, res: Response) {
   try {
     return res.json(await gameRecordOf(req.user!.userId));

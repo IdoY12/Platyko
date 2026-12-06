@@ -17,7 +17,7 @@ export async function postGitHubLink(req: AuthenticatedRequest, res: Response) {
   }
 }
 
-/** `DELETE /api/user/github`: disconnects GitHub and deletes all of its data (criterion 20.8). */
+/** `DELETE /api/user/github`: disconnects GitHub and deletes all of its data (SPEC 13.8). */
 export async function deleteGitHubLink(req: AuthenticatedRequest, res: Response) {
   if ((await unlinkGitHub(req.user!.userId)) === "only-sign-in") res.status(409).json({ error: "This account signs in only with GitHub. Set a password first." });
   else res.status(204).send();

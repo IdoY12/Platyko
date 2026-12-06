@@ -1,6 +1,6 @@
 """Cuts the logo platypus (mobile/assets/splash-icon.png) into the layers the animated mascot uses.
 
-The mascot must be identical to the logo at rest (PRD 13.2, decision D5), so every layer is made of
+The mascot must be identical to the logo at rest (SPEC 10.2, decision D5), so every layer is made of
 the logo's own pixels. The script removes the background, separates the moving parts, fills in what
 each part hides, generates fur-textured eyelids, and writes a manifest with every layer's position
 and the geometry the animation rig needs. Run it again whenever the logo artwork changes:

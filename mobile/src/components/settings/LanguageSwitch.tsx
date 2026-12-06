@@ -12,7 +12,7 @@ import { getActiveLanguage, t } from "@/i18n/translate";
 const LANGUAGE_NAME_KEY = { en: "language.english", he: "language.hebrew" } as const;
 
 /**
- * English or Hebrew (PRD 12.10, 16.8), for guests and registered users alike. Choosing the other
+ * English or Hebrew (SPEC 9.10, 3.11), for guests and registered users alike. Choosing the other
  * language restarts the app so the text and the layout direction change together; the lesson
  * position, progress and sign-in are kept.
  */
@@ -21,7 +21,7 @@ export function LanguageSwitch({ confirmRestart = false }: { confirmRestart?: bo
   const isSignedIn = useAppSelector((state) => state.session.isAuthenticated);
   const user = useAuthenticatedService(UserService);
   const switchTo = async (language: Language) => {
-    // A registered learner's language lives on the account (PRD 12.10); a failed save keeps the
+    // A registered learner's language lives on the account (SPEC 9.10); a failed save keeps the
     // current language, so the next launch does not switch back to the old one.
     if (isSignedIn) {
       try {
@@ -34,7 +34,7 @@ export function LanguageSwitch({ confirmRestart = false }: { confirmRestart?: bo
     }
     await changeLanguage(language);
   };
-  /** Settings asks first, because the app restarts (PRD 16.8); onboarding switches at once. */
+  /** Settings asks first, because the app restarts (SPEC 3.11); onboarding switches at once. */
   const choose = (language: Language) => {
     if (language === active) return;
     if (!confirmRestart) {

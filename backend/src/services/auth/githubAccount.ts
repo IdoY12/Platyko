@@ -3,7 +3,7 @@ import type { GitHubProfile } from "./githubOAuth.js";
 
 export type GitHubLinkOutcome = "linked" | "taken" | "only-sign-in";
 
-/** Links a GitHub account to a signed-in account (PRD 14.3); one GitHub account belongs to one Platyko account. */
+/** Links a GitHub account to a signed-in account (SPEC 6.9); one GitHub account belongs to one Platyko account. */
 export async function linkGitHub(userId: string, profile: GitHubProfile): Promise<Exclude<GitHubLinkOutcome, "only-sign-in">> {
   const owner = await prisma.authIdentity.findUnique({ where: { provider_subject: { provider: "GITHUB", subject: profile.subject } }, select: { userId: true } });
   if (owner && owner.userId !== userId) return "taken";
@@ -15,7 +15,7 @@ export async function linkGitHub(userId: string, profile: GitHubProfile): Promis
 }
 
 /**
- * Disconnecting deletes every piece of GitHub data (criterion 20.8). It is refused when GitHub is
+ * Disconnecting deletes every piece of GitHub data (SPEC 13.8). It is refused when GitHub is
  * the account's only way to sign in, which would lock the learner out.
  */
 export async function unlinkGitHub(userId: string): Promise<Exclude<GitHubLinkOutcome, "taken">> {

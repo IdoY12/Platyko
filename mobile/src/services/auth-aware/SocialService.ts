@@ -1,7 +1,7 @@
 import type { FriendsResponse, PrivacySettings, PublicUser, ReportRequest, SendFriendRequest, UsersResponse } from "@project/api-contract";
 import AuthAware from "./AuthAware";
 
-/** Friends, search, privacy, block and report (PRD 11.1, 11.2). Registered users only. */
+/** Friends, search, privacy, block and report (SPEC 6.5, 6.4). Registered users only. */
 export default class SocialService extends AuthAware {
   async search(query: string): Promise<PublicUser[]> {
     const { data } = await this.axiosInstance.get<UsersResponse>("/social/search", { params: { q: query } });

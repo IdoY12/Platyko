@@ -2,7 +2,7 @@ import config from "config";
 import { prisma, type ItemFormat, type ItemStatus } from "@project/db";
 import type { Item, Track } from "@project/content-model";
 
-/** Items a player saw in this many recent games are not picked again (PRD 11.9). */
+/** Items a player saw in this many recent games are not picked again (SPEC 7.8). */
 const RECENT_GAMES = 20;
 
 function servedStatuses(): ItemStatus[] {
@@ -21,7 +21,7 @@ async function recentItemIds(userIds: string[]): Promise<Set<string>> {
 
 /**
  * `count` duel-eligible items of the track in a random order, avoiding what the players saw lately;
- * only items of `format` when a game variant asks for one (PRD 11.10).
+ * only items of `format` when a game variant asks for one (SPEC 7.9).
  */
 export async function pickPlayItems(track: Track, count: number, userIds: string[], format: ItemFormat | null = null): Promise<Item[]> {
   const [rows, seen] = await Promise.all([

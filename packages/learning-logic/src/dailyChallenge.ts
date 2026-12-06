@@ -4,10 +4,10 @@ import type { MapUnit } from "./skillMap.js";
 import { withPracticeDay, type ProgressSnapshot } from "./progress.js";
 
 /**
- * The daily challenge (PRD 5.1 L8, 6.8): five items a day, one attempt each, from lessons the
+ * The daily challenge (SPEC 5.9 (L8), 5.7): five items a day, one attempt each, from lessons the
  * learner has finished (a newcomer gets the first lessons of the map). The day picks the items,
  * so the same learner sees the same five all day. Finishing pays its XP once per day; the result
- * is kept as a grid of squares that does not reveal the questions (PRD 14.4).
+ * is kept as a grid of squares that does not reveal the questions (SPEC 6.8).
  */
 
 export const DAILY_CHALLENGE_LENGTH = 5;

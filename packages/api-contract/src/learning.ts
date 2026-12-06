@@ -6,7 +6,7 @@ import type { AttemptRecord, DailyChallengeResult, LessonSession, MapUnit, Progr
  * cannot drift. Paths are relative to `/api`.
  */
 
-/** `GET /content/map` — the whole skill map without item content (PRD 15.8). Public. */
+/** `GET /content/map` — the whole skill map without item content (SPEC 11.10). Public. */
 export type ContentMapResponse = {
   /** Hash of the loaded bank; the app drops its cached lessons when it changes. */
   bankHash: string;
@@ -39,7 +39,7 @@ export const MAX_JUDGED_SOURCE_LENGTH = 4000;
 
 export type CompletedLessonReport = { lessonId: string; flawless: boolean; accuracy: number };
 
-/** A lesson left half-way, so "Continue" returns to the same item (PRD 17.1). */
+/** A lesson left half-way, so "Continue" returns to the same item (SPEC 12.1). */
 export type LessonResume = { lessonId: string; session: LessonSession };
 
 export type LearningGoals = { weeklyGoalDays: number; dailyGoalLessons: number };
@@ -72,19 +72,19 @@ export const MAX_ATTEMPTS_PER_BATCH = 200;
 export type SaveResumeRequest = LessonResume;
 
 /**
- * `POST /progress/guest-merge` — what a guest's device sends after the guest registers or logs in by any method (PRD 10.2):
+ * `POST /progress/guest-merge` — what a guest's device sends after the guest registers or logs in by any method (SPEC 4.2):
  * the attempts and finished lessons, never an XP number. The server recomputes everything and
  * merges it into the account.
  */
 export type GuestProgressUpload = SubmitProgressRequest;
 export const MAX_GUEST_ATTEMPTS = 3000;
 
-/** `POST /content/items/:itemId/feedback` — a vote after the explanation, or a report (PRD 7.6). Registered users. */
+/** `POST /content/items/:itemId/feedback` — a vote after the explanation, or a report (SPEC 8.11). Registered users. */
 export const ITEM_REPORT_REASONS = ["WRONG_ANSWER", "UNCLEAR", "TYPO", "OTHER"] as const;
 export type ItemReportReason = (typeof ITEM_REPORT_REASONS)[number];
 /** `POST /content/items/:itemId/explain` (body: JudgeCodeRequest): null means "show the pre-written explanation". */
 export type ExplainMistakeResponse = { explanation: string | null };
-/** "Explain my mistake" limits (PRD 15.9). */
+/** "Explain my mistake" limits (SPEC 5.13). */
 export const EXPLANATION_MAX_WORDS = 80;
 export const EXPLANATIONS_PER_DAY = 10;
 

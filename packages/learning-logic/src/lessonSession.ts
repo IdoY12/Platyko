@@ -2,7 +2,7 @@ import { attemptOutcome, lessonAccuracy, MAX_ATTEMPTS_PER_ITEM, type AttemptOutc
 import type { LessonSlot } from "./lessonPlan.js";
 
 /**
- * The state of a lesson being played (PRD 6.4, 6.5, 16.3). It is plain data, so it can be saved
+ * The state of a lesson being played (SPEC 5.4, 5.5, 3.2). It is plain data, so it can be saved
  * when the learner leaves and restored on "Continue". An item answered wrongly on its first
  * attempt comes back once at the end of the lesson.
  */

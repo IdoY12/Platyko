@@ -1,7 +1,7 @@
 import { prisma } from "@project/db";
 import type { ItemFeedbackRequest } from "@project/api-contract";
 
-/** Reports from this many different users inside the window take an item out of service (PRD 7.6). */
+/** Reports from this many different users inside the window take an item out of service (SPEC 8.11). */
 const REPORTS_TO_FLAG = 3;
 const REPORT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 

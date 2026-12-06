@@ -38,7 +38,7 @@ async function linkProblem(url: string, fetchFunction?: FetchFunction): Promise<
 }
 
 /**
- * Reference-link check (PRD 8.2): every reference URL must end, after redirects, in a 200.
+ * Reference-link check (SPEC 8.6): every reference URL must end, after redirects, in a 200.
  * A link that worked within the last 24 hours is not requested again.
  */
 export async function checkReferenceLinks(
