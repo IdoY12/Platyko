@@ -470,7 +470,7 @@
         {
           "text": "this",
           "correct": false,
-          "feedback": "Here this does not stand for oat, so info would not read the label of oat."
+          "feedback": "You thought this on line 6 means oat. Outside a method call this is not oat, so this.info() does not read oat's label."
         },
         {
           "text": "label",
@@ -500,7 +500,7 @@
       "duelEligible": true,
       "timeLimitSec": 38,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.this-and-classes.this-in-methods.fix-01",
@@ -738,7 +738,7 @@
         {
           "text": "The arrow function gets its own this, so this.name is undefined.",
           "correct": false,
-          "feedback": "You gave the arrow function a this of its own, which then points at nothing useful. Check whether an arrow function makes a this at all.",
+          "feedback": "You thought calling hi() on line 5 hands the arrow function a this of its own. Only functions written with the function keyword or as methods receive a this when called.",
           "misconception": "arrow-gets-own-this"
         },
         {
@@ -764,7 +764,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.trace-01",
@@ -921,7 +921,7 @@
         {
           "text": "const pour = mug.fill.bind();",
           "correct": false,
-          "feedback": "bind without an argument fixes nothing useful. this is still not mug, so size is not found."
+          "feedback": "You thought bind with no argument still ties fill to mug. Only the object passed to bind becomes this, so nothing here connects the call to mug."
         }
       ],
       "solution": {
@@ -942,7 +942,7 @@
       "duelEligible": true,
       "timeLimitSec": 44,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.this-and-classes.this-lost-and-bound.write-01",

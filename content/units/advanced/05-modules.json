@@ -1119,7 +1119,7 @@
         {
           "text": "hallway.press",
           "correct": false,
-          "feedback": "This is the press function, not the module, so porch.press is undefined and the call fails."
+          "feedback": "You took the module's press function for the module. porch then holds that function, which has no press property, so porch.press() throws a TypeError."
         },
         {
           "text": "lamp.press()",
@@ -1129,7 +1129,7 @@
         {
           "text": "{}",
           "correct": false,
-          "feedback": "A new empty object is not the module. It has no press, so the call fails.",
+          "feedback": "You thought a new empty object stands for the module, as if each use got its own copy. {} is a separate object with no press, so porch.press() throws a TypeError.",
           "misconception": "import-makes-copy"
         }
       ],
@@ -1155,7 +1155,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.modules.module-singletons.fix-01",
@@ -1531,13 +1531,13 @@
         {
           "text": "var fare = (km) => km * 2;",
           "correct": false,
-          "feedback": "A var name exists early but holds undefined until its line runs, so the call fails.",
+          "feedback": "You thought var makes fare ready early. A var name exists early but holds undefined until its line runs, so line 2 calls undefined and throws a TypeError.",
           "misconception": "unready-reads-undefined"
         },
         {
           "text": "let fare = (km) => km * 2;",
           "correct": false,
-          "feedback": "A let name cannot be read before its line has run, so the call on line 2 still fails.",
+          "feedback": "You thought let makes fare ready earlier than const. A let name cannot be read before its line has run either, so line 2 throws a ReferenceError.",
           "misconception": "cycle-values-ready"
         }
       ],
@@ -1559,7 +1559,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "adv.modules.dependency-direction.write-01",

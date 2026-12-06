@@ -574,7 +574,7 @@
         {
           "text": "20\n20",
           "correct": false,
-          "feedback": "The order matters here: dividing then subtracting is not the same as subtracting then dividing.",
+          "feedback": "You thought swapping the two rules gives the same result. Each rule works on the number the other one hands it, so the order of the rules changes the result.",
           "misconception": "composition-order-irrelevant"
         },
         {
@@ -601,7 +601,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "exp.patterns-and-architecture.strategy-and-composition.concept-01",
@@ -748,12 +748,12 @@
         {
           "text": "x",
           "correct": false,
-          "feedback": "x holds a number, and a number cannot be called, so the program fails."
+          "feedback": "You thought x could be the function to call. x holds the number 10, and calling a number throws a TypeError."
         },
         {
           "text": "n",
           "correct": false,
-          "feedback": "n exists only inside the small helper functions, so using it here fails."
+          "feedback": "You thought n is visible here. n is a parameter of fee and half only, so reading it on line 2 throws a ReferenceError."
         }
       ],
       "solution": {
@@ -781,7 +781,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "exp.patterns-and-architecture.factory-and-singleton.predict-01",
@@ -926,7 +926,7 @@
         {
           "text": "  jar = jar && { cookies: 0 };",
           "correct": false,
-          "feedback": "jar starts as null, and && then stays null. The first call returns null and reading cookies from it fails."
+          "feedback": "You thought && builds the jar when jar is empty. jar starts as null and && then keeps null, so line 6 reads cookies from null and throws a TypeError."
         },
         {
           "text": "  jar = jar ?? { cookies: 0 };",
@@ -952,7 +952,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.patterns-and-architecture.factory-and-singleton.write-01",
@@ -1104,7 +1104,7 @@
         {
           "text": "['b']",
           "correct": false,
-          "feedback": "push adds to the end of the array and does not replace what is already there.",
+          "feedback": "You thought add replaces the stored list with the new note. push adds to the end of the array and keeps the items already in it.",
           "misconception": "add-replaces-store"
         },
         {
@@ -1129,7 +1129,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "exp.patterns-and-architecture.dependency-inversion.concept-01",
@@ -1291,7 +1291,7 @@
         {
           "text": "fixedClock()",
           "correct": false,
-          "feedback": "This passes the number 9, and report then tries to call a number, which fails."
+          "feedback": "You thought report wants the clock's value. report calls now itself on line 2, and calling the number 9 throws a TypeError."
         }
       ],
       "solution": {
@@ -1322,7 +1322,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     }
   ]
 }

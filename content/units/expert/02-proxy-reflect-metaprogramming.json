@@ -364,7 +364,7 @@
         {
           "text": "get: (t, k, p) => p[k] || 0,",
           "correct": false,
-          "feedback": "You changed the operator, but line 3 still reads from the same object as before, so the crash remains.",
+          "feedback": "You thought the crash comes from ??. It comes from reading p[k]: p is the proxy, so the read runs this trap again, and the trap keeps calling itself until the stack overflows.",
           "misconception": "trap-lookup-target-confusion"
         },
         {
@@ -392,7 +392,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.proxy-traps.write-01",
