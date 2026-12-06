@@ -9,19 +9,19 @@ const tierName = (tier: string) => tier.charAt(0).toUpperCase() + tier.slice(1);
 
 /**
  * The facts for a user's README badge (SPEC 6.9), or null unless they turned the badge on. The
- * track is the one of their latest finished lesson, or the one they started on.
+ * track is the one of their latest finished lesson, Beginner before the first.
  */
 export async function badgeFactsFor(username: string): Promise<BadgeFacts | null> {
   const user = await prisma.user.findFirst({
     where: { usernameLower: username.toLowerCase(), readmeBadgeEnabled: true },
-    select: { id: true, username: true, streakCurrent: true, startingTrack: true, rating: true, ratedGamesPlayed: true },
+    select: { id: true, username: true, streakCurrent: true, rating: true, ratedGamesPlayed: true },
   });
   if (!user) return null;
   const [latest, map] = await Promise.all([
     prisma.lessonCompletion.findFirst({ where: { userId: user.id }, orderBy: { lastCompletedAt: "desc" }, select: { lessonId: true } }),
     loadContentMap(),
   ]);
-  const track = map.units.find((unit) => unit.lessons.some((lesson) => lesson.id === latest?.lessonId))?.track ?? user.startingTrack ?? "BEGINNER";
+  const track = map.units.find((unit) => unit.lessons.some((lesson) => lesson.id === latest?.lessonId))?.track ?? "BEGINNER";
   return {
     username: user.username,
     track: TRACK_NAME[track],

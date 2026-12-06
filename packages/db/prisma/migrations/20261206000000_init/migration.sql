@@ -458,7 +458,6 @@ CREATE TABLE "User" (
     "streakLastCheckedDate" TEXT,
     "weeklyGoalDays" INTEGER NOT NULL DEFAULT 5,
     "dailyGoalLessons" INTEGER NOT NULL DEFAULT 1,
-    "startingTrack" "Track",
     "jumpedTracks" "Track"[] DEFAULT ARRAY[]::"Track"[],
     "profileVisibility" "ProfileVisibility" NOT NULL DEFAULT 'EVERYONE',
     "friendRequestPolicy" "FriendRequestPolicy" NOT NULL DEFAULT 'EVERYONE',
