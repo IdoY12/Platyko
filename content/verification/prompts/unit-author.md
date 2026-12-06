@@ -21,10 +21,6 @@ You are the author of ONE unit of the Platyko JavaScript question bank, in the m
 - `lessons`: 4, ids `{{UNIT}}.lesson-1` … `-4`, each with a `conceptCard` (title, body ≤ 60 words that teaches the concept in plain words, a worked example of 3–8 lines, and its exact output) and `itemIds` in recipe order.
 - `reference` on every item: the most specific MDN page (en-US URL) or ECMA-262 section for that item's concept; vary them where a more specific page exists.
 
-## Legacy items to convert into this unit
-{{LEGACY_BLOCK}}
-For each legacy key listed: read the legacy item at its `source` file, then write a NEW item on the same concept in the new format (restyled to all the rules here: three options, per-option feedback, hints, invented snippet — do not keep its wording or code), and set `"legacyKeys": ["<key>"]` on that item so learners' progress carries over. A legacy item marked `rewrite` is replaced by a code-based item on the same idea. Converted items count toward your {{ITEM_COUNT}} and take a recipe slot of a fitting lesson. If a listed legacy item truly does not belong to any of your four concepts, attach its key to the closest item anyway and tell me in the report.
-
 ## Quality bar for items
 - Each item tests ONE idea, anchored in code. No trick wording, no ambiguity: exactly one defensible answer.
 - Snippets are small and realistic: ≤ 12 lines, ≤ 36 characters per line, 2-space indentation. Loops run a handful of iterations (a trace may not exceed 60 steps).
@@ -50,4 +46,4 @@ Finally re-read every item once as a learner: is the prompt unambiguous, does ea
 English only. Do not run git commands that change state. Do not edit any file other than your unit file. Do not create other files (use the scratch directory {{SCRATCH_DIRECTORY}} if you need a temporary script).
 
 ## Final report (under 15 lines)
-Item count per format, number of duel-eligible items, the final verify output summary (finding counts per section, listing any remaining finding verbatim), legacy keys converted, and anything in README/catalog/constructs that blocked a good item (so the rules can be improved).
+Item count per format, number of duel-eligible items, the final verify output summary (finding counts per section, listing any remaining finding verbatim), and anything in README/catalog/constructs that blocked a good item (so the rules can be improved).
