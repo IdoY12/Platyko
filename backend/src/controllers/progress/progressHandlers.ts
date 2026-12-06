@@ -6,6 +6,7 @@ import { readProgress, submitProgress } from "../../services/progress/submitProg
 import type { GuestProgressBody, ProgressQuery, SaveResumeBody, SubmitProgressBody } from "../../validators/progressValidators.js";
 
 const USER_NOT_FOUND = { error: "User not found" };
+const GUEST_MERGE_CLOSED_MESSAGE = "This account can no longer take progress from a device.";
 
 export async function getProgress(request: AuthenticatedRequest, response: Response): Promise<void> {
   const { date } = request.validatedQuery as ProgressQuery;
@@ -37,5 +38,6 @@ export async function postGuestMerge(request: AuthenticatedRequest, response: Re
   const body = request.validatedBody as GuestProgressBody;
   const result = await mergeGuestProgress(request.user!.userId, body);
   if (!result) response.status(404).json(USER_NOT_FOUND);
+  else if (result === "closed") response.status(409).json({ error: GUEST_MERGE_CLOSED_MESSAGE });
   else response.json(result);
 }

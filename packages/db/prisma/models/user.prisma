@@ -9,6 +9,10 @@ model User {
   createdAt              DateTime          @default(now())
   updatedAt              DateTime          @updatedAt
   lastActiveAt           DateTime?
+  /// The last sign-in by any method; the guest merge is open only shortly after it (SPEC 4.2).
+  lastSignInAt           DateTime?
+  /// Set by the one guest merge an account may receive (SPEC 4.2).
+  guestMergedAt          DateTime?
   notificationsEnabled   Boolean           @default(true)
 
   /// Always `lower(username)`, for case-insensitive uniqueness and prefix search. Kept in step by

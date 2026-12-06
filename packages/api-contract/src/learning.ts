@@ -69,7 +69,11 @@ export type SubmittedAnswer = ItemAnswer | { kind: "code"; source: string };
  * the device's own verdict (`correct`, `optionIndex`): XP, mastery and the streak follow only the
  * server's verdict (SPEC 5.7).
  */
-export type SubmittedAttempt = AttemptRecord & { answer: SubmittedAnswer };
+export type SubmittedAttempt = AttemptRecord & {
+  answer: SubmittedAnswer;
+  /** The device's calendar day when it was answered, YYYY-MM-DD: an offline attempt counts on its own day (SPEC 12.1). */
+  localDate: string;
+};
 
 /**
  * `POST /progress/attempts` — a batch of attempts, sent at the end of a lesson or when the
@@ -81,11 +85,19 @@ export type SubmitProgressRequest = {
   clientLocalDate: string;
   attempts: SubmittedAttempt[];
   completedLessons: CompletedLessonReport[];
-  /** Daily challenges finished since the last batch; each pays once per date. */
+  /**
+   * Daily challenges finished since the last batch. One counts only for a date within a day of the
+   * server's, once per date, and only with its own attempts (sent now or before); the server
+   * rebuilds the grid from its own verdicts.
+   */
   dailyChallenges: DailyChallengeResult[];
 };
 export type SubmitProgressResponse = ProgressResponse & { xpEarned: number };
+/** Per `/progress/attempts` request: the device sends a longer queue in chunks within these caps. */
 export const MAX_ATTEMPTS_PER_BATCH = 200;
+export const MAX_CODE_ANSWERS_PER_BATCH = 50;
+export const MAX_LESSONS_PER_BATCH = 200;
+export const MAX_DAILY_CHALLENGES_PER_BATCH = 31;
 
 /** `PUT /progress/resume` stores the lesson in progress; `DELETE /progress/resume` clears it. */
 export type SaveResumeRequest = LessonResume;
@@ -93,13 +105,16 @@ export type SaveResumeRequest = LessonResume;
 /**
  * `POST /progress/guest-merge` — what a guest's device sends after the guest registers or logs in by any method (SPEC 4.2):
  * the attempts and finished lessons, never an XP number. The server recomputes everything and
- * merges it into the account.
+ * merges it into the account. One request carries the whole history (finished lessons and
+ * challenges only with their attempts); an account takes one merge, within
+ * `GUEST_MERGE_WINDOW_MINUTES` of signing in (409 otherwise).
  */
 export type GuestProgressUpload = SubmitProgressRequest & {
   /** The weekly goal chosen on the device; it replaces the account's (SPEC 5.7). */
   weeklyGoalDays?: WeeklyGoalDays;
 };
 export const MAX_GUEST_ATTEMPTS = 3000;
+export const GUEST_MERGE_WINDOW_MINUTES = 30;
 
 /** `POST /content/items/:itemId/feedback` — a vote after the explanation, or a report (SPEC 8.11). Registered users. */
 export const ITEM_REPORT_REASONS = ["WRONG_ANSWER", "UNCLEAR", "TYPO", "OTHER"] as const;

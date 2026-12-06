@@ -22,8 +22,9 @@ let userCount = 0;
 
 async function newLearner(): Promise<{ id: string; token: string }> {
   userCount += 1;
-  const user = await prisma.user.create({ data: { username: `${PREFIX}${userCount}`, email: `${PREFIX}${userCount}@example.test` }, select: { id: true, email: true, tokenVersion: true } });
-  return { id: user.id, token: signAccessToken({ userId: user.id, email: user.email, tokenVersion: user.tokenVersion }) };
+  // Just signed in: the guest merge is open (SPEC 4.2).
+  const user = await prisma.user.create({ data: { username: `${PREFIX}${userCount}`, email: `${PREFIX}${userCount}@example.test`, lastSignInAt: new Date() }, select: { id: true, tokenVersion: true } });
+  return { id: user.id, token: signAccessToken({ userId: user.id, tokenVersion: user.tokenVersion }) };
 }
 
 async function post(token: string, path: string, body: unknown): Promise<Record<string, unknown>> {
@@ -44,6 +45,7 @@ const claimedRight = (optionIndex: number) => ({
   context: "LESSON",
   lessonId: item.lessonId,
   answeredAt: new Date().toISOString(),
+  localDate: TODAY,
   answer: { kind: "option", optionIndex },
 });
 

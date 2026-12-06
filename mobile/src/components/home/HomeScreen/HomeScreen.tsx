@@ -41,7 +41,7 @@ export function HomeScreen() {
   const dispatch = useAppDispatch();
   const username = useAppSelector((state) => state.profile.username);
   const isGuest = useAppSelector((state) => state.session.isGuest);
-  const { map, progress, resume, goals } = useAppSelector((state) => state.learning);
+  const { map, progress, resume, goals, syncRejected } = useAppSelector((state) => state.learning);
   const today = getStreakCalendarDate();
   const firstVisitToday = wavedOnDate !== today;
 
@@ -83,6 +83,11 @@ export function HomeScreen() {
         </AppText>
       ) : null}
       <HomeWeekRow practisedDates={practisedDates} today={today} goalDays={goals.weeklyGoalDays} />
+      {syncRejected && !isGuest ? (
+        <AppText variant="label" color={palette.state.danger} align="center" accessibilityRole="alert">
+          {t("home.syncRejected")}
+        </AppText>
+      ) : null}
 
       <Surface level="raised" style={styles.continueCard}>
         <AppText variant="label" color={palette.brand.primary}>

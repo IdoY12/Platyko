@@ -24,7 +24,7 @@ describe.skipIf(!RUN)("item analysis", () => {
       const user = await prisma.user.create({ data: { username: `${PREFIX}${index}`, email: `${PREFIX}${index}@example.test`, hashedPassword: "hash" } });
       const correct = index < 60;
       await prisma.itemAttempt.create({
-        data: { userId: user.id, itemId: item.id, itemVersion: item.version, correct, attemptNo: 1, optionIndex: correct ? right : wrong, context: "LESSON", clientAttemptId: `${PREFIX}${index}` },
+        data: { userId: user.id, itemId: item.id, itemVersion: item.version, correct, attemptNo: 1, optionIndex: correct ? right : wrong, context: "LESSON", localDate: "2026-12-06", clientAttemptId: `${PREFIX}${index}` },
       });
     }
     expect(await runItemAnalysis()).toBeGreaterThanOrEqual(1);

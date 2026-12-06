@@ -13,6 +13,8 @@ model ItemAttempt {
   context         AttemptContext
   lessonId        String?
   xpAwarded       Int            @default(0)
+  /// The learner's calendar day the attempt counted on ("YYYY-MM-DD"), within the drift rules (SPEC 12.1).
+  localDate       String
   /// Idempotency key: an offline batch or a second device re-sending the same attempt merges safely.
   clientAttemptId String         @unique
   createdAt       DateTime       @default(now())

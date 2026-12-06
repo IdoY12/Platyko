@@ -8,6 +8,7 @@ declare global {
       validateSecurity: boolean;
       trustProxy: boolean;
       bodyParserJsonLimit: string;
+      guestMergeJsonLimit: string;
       jwtAccessSecret: string;
       jwtRefreshSecret: string;
       cors: {

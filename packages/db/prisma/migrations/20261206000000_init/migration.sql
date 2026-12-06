@@ -222,6 +222,7 @@ CREATE TABLE "ItemAttempt" (
     "context" "AttemptContext" NOT NULL,
     "lessonId" TEXT,
     "xpAwarded" INTEGER NOT NULL DEFAULT 0,
+    "localDate" TEXT NOT NULL,
     "clientAttemptId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -441,6 +442,8 @@ CREATE TABLE "User" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
     "lastActiveAt" TIMESTAMP(3),
+    "lastSignInAt" TIMESTAMP(3),
+    "guestMergedAt" TIMESTAMP(3),
     "notificationsEnabled" BOOLEAN NOT NULL DEFAULT true,
     "usernameLower" TEXT NOT NULL DEFAULT '',
     "friendCode" TEXT NOT NULL DEFAULT generate_friend_code(),

@@ -75,6 +75,17 @@ export async function loadProgress(tx: Transaction, userId: string): Promise<Sto
   };
 }
 
+/** An attempt as stored: the XP it earned and the day it counted on. */
+export type RecordedAttempt = { attempt: AttemptRecord; xpAwarded: number; localDate: string };
+
+/**
+ * The item version an attempt answered (SPEC 12.1: old attempts stay tied to the old version):
+ * the device's, never above the bank's current one.
+ */
+export function answeredVersion(deviceVersion: number, currentVersion: number): number {
+  return Math.min(deviceVersion, currentVersion);
+}
+
 const changed = <Row>(before: readonly Row[], after: readonly Row[]): Row[] => after.filter((row) => !before.includes(row));
 
 /** Stores the difference between two snapshots, plus the new attempts with the XP each one earned. */
@@ -83,7 +94,7 @@ export async function saveProgress(
   userId: string,
   before: ProgressSnapshot,
   after: ProgressSnapshot,
-  newAttempts: { attempt: AttemptRecord; xpAwarded: number }[],
+  newAttempts: RecordedAttempt[],
 ): Promise<void> {
   await tx.user.update({
     where: { id: userId },
@@ -101,7 +112,7 @@ export async function saveProgress(
   });
   if (newAttempts.length > 0) {
     await tx.itemAttempt.createMany({
-      data: newAttempts.map(({ attempt, xpAwarded }) => ({
+      data: newAttempts.map(({ attempt, xpAwarded, localDate }) => ({
         userId,
         itemId: attempt.itemId,
         itemVersion: attempt.itemVersion,
@@ -112,6 +123,7 @@ export async function saveProgress(
         context: attempt.context,
         lessonId: attempt.lessonId,
         xpAwarded,
+        localDate,
         clientAttemptId: storedAttemptId(userId, attempt.clientAttemptId),
       })),
     });

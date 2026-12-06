@@ -1,12 +1,13 @@
 import { creditLeagueXp, prisma, runSerializableWithRetry } from "@project/db";
 import type { ProgressResponse, SubmitProgressResponse } from "@project/api-contract";
-import { applyAttempt, applyDailyChallenge, applyLessonCompletion, levelOf, type AttemptRecord, type ProgressSnapshot } from "@project/learning-logic";
-import { streakOnAppOpen, trustedCalendarDate } from "@project/streak-logic";
+import { applyAttempt, applyDailyChallenge, applyLessonCompletion, levelOf, type ProgressSnapshot } from "@project/learning-logic";
+import { isWithinDateDrift, streakOnAppOpen, trustedAttemptDate, trustedCalendarDate } from "@project/streak-logic";
 import { knownLessonIds } from "../content/contentCatalog.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
-import { judgeAttempts, judgedLessonReport } from "./judgeAttempts.js";
+import { judgeAttempts, judgedLessonReport, type JudgedAttempt } from "./judgeAttempts.js";
+import { addDayXp, freshAttempts, verifiedDailyChallenges } from "./progressBatch.js";
 import { recordAchievements } from "./recordAchievements.js";
-import { loadProgress, saveProgress, storedAttemptId, type StoredProgress } from "./progressStore.js";
+import { answeredVersion, loadProgress, saveProgress, type RecordedAttempt, type StoredProgress } from "./progressStore.js";
 import type { SubmitProgressBody } from "../../validators/progressValidators.js";
 
 const toResponse = (stored: StoredProgress, snapshot: ProgressSnapshot): ProgressResponse => ({
@@ -20,7 +21,8 @@ const toResponse = (stored: StoredProgress, snapshot: ProgressSnapshot): Progres
  * Applies a batch of attempts and finished lessons to a user's progress with the shared rules,
  * in one serialisable transaction. Every answer is judged again here first (the device's verdict
  * is ignored); attempts already stored, or for items the bank does not hold, are skipped; the XP
- * is always computed here and never taken from the client.
+ * is always computed here and never taken from the client. Each attempt counts on its own device
+ * day within the drift rules (`trustedAttemptDate`), and keeps the item version it answered.
  */
 export async function submitProgress(userId: string, request: SubmitProgressBody): Promise<SubmitProgressResponse | null> {
   const lessonIds = await knownLessonIds();
@@ -29,54 +31,47 @@ export async function submitProgress(userId: string, request: SubmitProgressBody
     const stored = await loadProgress(tx, userId);
     if (!stored) return null;
     const today = trustedCalendarDate(request.clientLocalDate, stored.snapshot.streak.lastActivityDate);
-
-    const submittedIds = judged.map((attempt) => storedAttemptId(userId, attempt.clientAttemptId));
-    const alreadyStored = await tx.itemAttempt.findMany({ where: { clientAttemptId: { in: submittedIds } }, select: { clientAttemptId: true } });
-    const storedIds = new Set(alreadyStored.map((row) => row.clientAttemptId));
-    const seen = new Set<string>();
-    const fresh = judged
-      .filter((attempt) => {
-        const id = storedAttemptId(userId, attempt.clientAttemptId);
-        if (storedIds.has(id) || seen.has(id)) return false;
-        seen.add(id);
-        return true;
-      })
-      .sort((left, right) => (left.answeredAt < right.answeredAt ? -1 : left.answeredAt > right.answeredAt ? 1 : left.attemptNo - right.attemptNo));
+    const fresh = await freshAttempts(tx, userId, judged);
+    const dayOf = (attempt: JudgedAttempt) => trustedAttemptDate(attempt.localDate, attempt.answeredAt, today);
 
     let snapshot = stored.snapshot;
-    let xpEarned = 0;
-    const recorded: { attempt: AttemptRecord; xpAwarded: number }[] = [];
+    const xpByDay = new Map<string, number>();
+    const recorded: RecordedAttempt[] = [];
     for (const attempt of fresh) {
       const item = itemsById.get(attempt.itemId)!;
-      const applied = applyAttempt(snapshot, { ...attempt, itemVersion: item.version }, item.concept, today);
+      const versioned = { ...attempt, itemVersion: answeredVersion(attempt.itemVersion, item.version) };
+      const day = dayOf(attempt);
+      const applied = applyAttempt(snapshot, versioned, item.concept, day);
       snapshot = applied.snapshot;
-      xpEarned += applied.xpEarned;
-      recorded.push({ attempt: { ...attempt, itemVersion: item.version }, xpAwarded: applied.xpEarned });
+      addDayXp(xpByDay, day, applied.xpEarned);
+      recorded.push({ attempt: versioned, xpAwarded: applied.xpEarned, localDate: day });
     }
     // A finished lesson always arrives with new attempts from it; one that does not is a re-sent batch.
-    const playedLessonIds = new Set(fresh.map((attempt) => attempt.lessonId));
+    const lastDayOfLesson = new Map(fresh.map((attempt) => [attempt.lessonId, dayOf(attempt)]));
     const finishedLessons = request.completedLessons
-      .filter((completed) => lessonIds.has(completed.lessonId) && playedLessonIds.has(completed.lessonId))
+      .filter((completed) => lessonIds.has(completed.lessonId) && lastDayOfLesson.has(completed.lessonId))
       .map((completed) => judgedLessonReport(completed, fresh));
     for (const lesson of finishedLessons) {
-      const applied = applyLessonCompletion(snapshot, lesson, today);
+      const day = lastDayOfLesson.get(lesson.lessonId) ?? today;
+      const applied = applyLessonCompletion(snapshot, lesson, day);
       snapshot = applied.snapshot;
-      xpEarned += applied.xpEarned;
+      addDayXp(xpByDay, day, applied.xpEarned);
     }
 
-    // A challenge counts only with its answers in the same batch and never for a future day.
-    const answeredChallenge = fresh.some((attempt) => attempt.context === "DAILY_CHALLENGE");
-    for (const challenge of request.dailyChallenges.filter((result) => answeredChallenge && result.date <= today)) {
-      const applied = applyDailyChallenge(snapshot, challenge, today);
+    // A challenge counts only for a date within a day of the server's (never a past or future day), once.
+    const challengeDates = request.dailyChallenges.map((result) => result.date).filter((date) => isWithinDateDrift(date));
+    for (const challenge of await verifiedDailyChallenges(tx, userId, challengeDates, fresh, dayOf)) {
+      const applied = applyDailyChallenge(snapshot, challenge, challenge.date);
       snapshot = applied.snapshot;
-      xpEarned += applied.xpEarned;
+      addDayXp(xpByDay, challenge.date, applied.xpEarned);
     }
     snapshot = await withPassedJumpTests(tx, userId, snapshot, fresh);
     await saveProgress(tx, userId, stored.snapshot, snapshot, recorded);
     await recordAchievements(tx, userId, snapshot);
-    await creditLeagueXp(tx, userId, xpEarned, today);
+    for (const [day, xp] of xpByDay) await creditLeagueXp(tx, userId, xp, day);
     const finishedResume = stored.resume !== null && finishedLessons.some((lesson) => lesson.lessonId === stored.resume?.lessonId);
     if (finishedResume) await tx.lessonResume.delete({ where: { userId } });
+    const xpEarned = [...xpByDay.values()].reduce((sum, xp) => sum + xp, 0);
     return { ...toResponse({ ...stored, resume: finishedResume ? null : stored.resume }, snapshot), xpEarned };
   });
 }

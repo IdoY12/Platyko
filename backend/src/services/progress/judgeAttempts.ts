@@ -1,22 +1,17 @@
-import type { CompletedLessonReport, SubmittedAttempt } from "@project/api-contract";
+import { MAX_CODE_ANSWERS_PER_BATCH, type CompletedLessonReport, type SubmittedAttempt } from "@project/api-contract";
 import { judgeCodeWrite } from "@project/code-sandbox";
 import { checkItemAnswer, type Item } from "@project/content-model";
 import { prisma } from "@project/db";
 import { lessonAccuracy, type AttemptRecord } from "@project/learning-logic";
 
-/**
- * Each `CODE_WRITE` answer runs learner code in an isolate. An honest device makes at most one per
- * `/content/items/:id/judge` call (20 a minute), so a request never needs more; any beyond are
- * skipped (not recorded), which keeps a forged batch from turning into thousands of sandbox runs.
- */
-const MAX_CODE_ANSWERS_JUDGED_PER_REQUEST = 50;
-
 export type JudgedItem = { id: string; concept: string; version: number };
 /** An attempt as received: the device's own verdict never reaches the server's rules. */
 type ReceivedAttempt = Omit<SubmittedAttempt, "correct" | "optionIndex">;
+/** The server's verdict, with the device's day of the answer (checked later against the drift rules). */
+export type JudgedAttempt = AttemptRecord & { localDate: string };
 
 /** The server's verdict on one attempt (SPEC 5.7): the shared checker, or the sandbox for `CODE_WRITE`. */
-export async function judgeAttempt(item: Item, attempt: ReceivedAttempt): Promise<AttemptRecord> {
+export async function judgeAttempt(item: Item, attempt: ReceivedAttempt): Promise<JudgedAttempt> {
   const { answer, ...record } = attempt;
   if (answer.kind !== "code") {
     const verdict = checkItemAnswer(item, answer);
@@ -29,20 +24,26 @@ export async function judgeAttempt(item: Item, attempt: ReceivedAttempt): Promis
 
 /**
  * Judges a batch before it touches progress: attempts for items the bank does not hold are
- * dropped, and the device's own `correct` is replaced by the server's verdict.
+ * dropped, and the device's own `correct` is replaced by the server's verdict. Each `CODE_WRITE`
+ * answer runs learner code in an isolate: the device sends at most `MAX_CODE_ANSWERS_PER_BATCH`
+ * per request, and any beyond `maximumCodeAnswers` are skipped (not recorded), so a forged batch
+ * cannot turn into thousands of sandbox runs. The guest merge raises the cap to its attempt cap.
  */
-export async function judgeAttempts(attempts: readonly ReceivedAttempt[]): Promise<{ judged: AttemptRecord[]; itemsById: Map<string, JudgedItem> }> {
+export async function judgeAttempts(
+  attempts: readonly ReceivedAttempt[],
+  maximumCodeAnswers = MAX_CODE_ANSWERS_PER_BATCH,
+): Promise<{ judged: JudgedAttempt[]; itemsById: Map<string, JudgedItem> }> {
   const rows = await prisma.item.findMany({
     where: { id: { in: [...new Set(attempts.map((attempt) => attempt.itemId))] } },
     select: { id: true, concept: true, version: true, payload: true },
   });
   const payloads = new Map(rows.map((row) => [row.id, row.payload as unknown as Item]));
-  const judged: AttemptRecord[] = [];
+  const judged: JudgedAttempt[] = [];
   let codeAnswers = 0;
   for (const attempt of attempts) {
     const item = payloads.get(attempt.itemId);
     if (!item) continue;
-    if (attempt.answer.kind === "code" && ++codeAnswers > MAX_CODE_ANSWERS_JUDGED_PER_REQUEST) continue;
+    if (attempt.answer.kind === "code" && ++codeAnswers > maximumCodeAnswers) continue;
     judged.push(await judgeAttempt(item, attempt));
   }
   return { judged, itemsById: new Map(rows.map(({ id, concept, version }) => [id, { id, concept, version }])) };

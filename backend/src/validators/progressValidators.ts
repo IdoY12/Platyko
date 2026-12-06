@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_ATTEMPTS_PER_BATCH, MAX_GUEST_ATTEMPTS, MAX_JUDGED_SOURCE_LENGTH } from "@project/api-contract";
+import { MAX_ATTEMPTS_PER_BATCH, MAX_DAILY_CHALLENGES_PER_BATCH, MAX_GUEST_ATTEMPTS, MAX_JUDGED_SOURCE_LENGTH, MAX_LESSONS_PER_BATCH } from "@project/api-contract";
 import { ATTEMPT_CONTEXTS, DAILY_CHALLENGE_LENGTH, HINT_LEVELS } from "@project/learning-logic";
 import { CALENDAR_DATE_PATTERN } from "@project/streak-logic";
 import { weeklyGoalDaysField } from "./userValidators.js";
@@ -33,25 +33,26 @@ const attemptSchema = z.object({
   context: z.enum(ATTEMPT_CONTEXTS),
   lessonId: contentId.nullable(),
   answeredAt: z.iso.datetime(),
+  localDate: calendarDate,
 });
 
 const completedLessonSchema = z.object({ lessonId: contentId, flawless: z.boolean(), accuracy: z.number().int().min(0).max(100) });
 
 const dailyChallengeSchema = z.object({ date: calendarDate, grid: z.array(z.boolean()).min(1).max(DAILY_CHALLENGE_LENGTH) });
 
-/** A month of daily challenges at most: what a guest's device keeps. */
-const MAX_DAILY_CHALLENGES = 31;
-
-const progressBatch = (maximumAttempts: number) =>
+const progressBatch = (caps: { attempts: number; lessons: number; dailyChallenges: number }) =>
   z.object({
     clientLocalDate: calendarDate,
-    attempts: z.array(attemptSchema).max(maximumAttempts),
-    completedLessons: z.array(completedLessonSchema).max(200),
-    dailyChallenges: z.array(dailyChallengeSchema).max(MAX_DAILY_CHALLENGES).default([]),
+    attempts: z.array(attemptSchema).max(caps.attempts),
+    completedLessons: z.array(completedLessonSchema).max(caps.lessons),
+    dailyChallenges: z.array(dailyChallengeSchema).max(caps.dailyChallenges).default([]),
   });
 
-export const submitProgressBodySchema = progressBatch(MAX_ATTEMPTS_PER_BATCH);
-export const guestProgressSchema = progressBatch(MAX_GUEST_ATTEMPTS).extend({ weeklyGoalDays: weeklyGoalDaysField.optional() });
+export const submitProgressBodySchema = progressBatch({ attempts: MAX_ATTEMPTS_PER_BATCH, lessons: MAX_LESSONS_PER_BATCH, dailyChallenges: MAX_DAILY_CHALLENGES_PER_BATCH });
+/** A guest's whole history in one request: every finished lesson and challenge comes with its own attempts, so the attempt cap bounds all three. */
+export const guestProgressSchema = progressBatch({ attempts: MAX_GUEST_ATTEMPTS, lessons: MAX_GUEST_ATTEMPTS, dailyChallenges: MAX_GUEST_ATTEMPTS }).extend({
+  weeklyGoalDays: weeklyGoalDaysField.optional(),
+});
 
 export const progressQuerySchema = z.object({ date: calendarDate.optional() });
 

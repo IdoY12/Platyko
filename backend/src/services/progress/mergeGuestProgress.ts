@@ -1,17 +1,20 @@
+import type { Prisma } from "@prisma/client";
 import { prisma, runSerializableWithRetry } from "@project/db";
-import type { SubmitProgressResponse } from "@project/api-contract";
+import { GUEST_MERGE_WINDOW_MINUTES, MAX_GUEST_ATTEMPTS, type SubmitProgressResponse } from "@project/api-contract";
 import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRESS, levelOf, type ProgressSnapshot } from "@project/learning-logic";
-import { trustedCalendarDate, type StreakState } from "@project/streak-logic";
+import { calendarDaysBetweenEarlierAndLater, OFFLINE_ATTEMPT_DAYS, trustedCalendarDate, type StreakState } from "@project/streak-logic";
 import { knownLessonIds } from "../content/contentCatalog.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
-import { judgeAttempts, judgedLessonReport } from "./judgeAttempts.js";
+import { judgeAttempts, judgedLessonReport, type JudgedAttempt } from "./judgeAttempts.js";
+import { freshAttempts, verifiedDailyChallenges } from "./progressBatch.js";
 import { recordAchievements } from "./recordAchievements.js";
-import { loadProgress, saveProgress, storedAttemptId } from "./progressStore.js";
+import { answeredVersion, loadProgress, saveProgress, type RecordedAttempt } from "./progressStore.js";
 import type { GuestProgressBody } from "../../validators/progressValidators.js";
 
-/** A guest's attempt keeps its own day (so past practice days and the guest's streak are rebuilt), never a future one. */
-function attemptDate(answeredAt: string, today: string): string {
-  const day = answeredAt.slice(0, 10);
+/** A guest's attempt keeps its device day when that matches the answer time within a day, else the answer's UTC day; never a future one. */
+function guestAttemptDate(attempt: JudgedAttempt, today: string): string {
+  const answeredDay = attempt.answeredAt.slice(0, 10);
+  const day = Math.abs(calendarDaysBetweenEarlierAndLater(answeredDay, attempt.localDate)) <= 1 ? attempt.localDate : answeredDay;
   return day > today ? today : day;
 }
 
@@ -23,62 +26,70 @@ function isLive(streak: StreakState, today: string): boolean {
   return streak.lastActivityDate >= yesterday.toISOString().slice(0, 10);
 }
 
-/** The higher of the two live streaks, and the higher best (SPEC 4.2). */
+/**
+ * The higher of the two live streaks, and the higher best (SPEC 4.2). The server cannot check a
+ * guest's past days, so a guest streak counts for at most the offline window
+ * (`OFFLINE_ATTEMPT_DAYS`), the same bound an account's offline attempts have.
+ */
 function mergedStreak(account: StreakState, guest: StreakState, today: string): StreakState {
+  const verifiable = { ...guest, current: Math.min(guest.current, OFFLINE_ATTEMPT_DAYS), best: Math.min(guest.best, OFFLINE_ATTEMPT_DAYS) };
   const accountCurrent = isLive(account, today) ? account.current : 0;
-  const guestCurrent = isLive(guest, today) ? guest.current : 0;
-  const winner = guestCurrent > accountCurrent ? guest : account;
-  return { ...winner, best: Math.max(account.best, guest.best), freezes: Math.max(account.freezes, guest.freezes) };
+  const guestCurrent = isLive(verifiable, today) ? verifiable.current : 0;
+  const winner = guestCurrent > accountCurrent ? verifiable : account;
+  return { ...winner, best: Math.max(account.best, verifiable.best), freezes: Math.max(account.freezes, verifiable.freezes) };
+}
+
+/**
+ * Claims the account's one guest merge (SPEC 4.2): only within `GUEST_MERGE_WINDOW_MINUTES` of a
+ * sign-in and only once, so a backdated history cannot be uploaded again and again.
+ */
+async function claimGuestMerge(tx: Prisma.TransactionClient, userId: string): Promise<boolean> {
+  const signedInSince = new Date(Date.now() - GUEST_MERGE_WINDOW_MINUTES * 60_000);
+  const claimed = await tx.user.updateMany({ where: { id: userId, guestMergedAt: null, lastSignInAt: { gte: signedInSince } }, data: { guestMergedAt: new Date() } });
+  return claimed.count === 1;
 }
 
 /**
  * Brings a guest's device history into the account they signed in to, by any method (SPEC 4.2,
  * 20.4). Only attempts arrive, never an XP number: the server judges every answer again and
- * recomputes XP with the shared rules, so an item already done on the account pays nothing again. Completed items are the
- * union of both, and the streak is the higher of the two live ones. The device's weekly goal comes along.
+ * recomputes XP with the shared rules, so an item already done on the account pays nothing again.
+ * Finished lessons and daily challenges count only with their own attempts. Completed items are
+ * the union of both, and the streak is the higher of the two live ones. The device's weekly goal
+ * comes along. "closed" when the account's merge was used or its window has passed.
  */
-export async function mergeGuestProgress(userId: string, upload: GuestProgressBody): Promise<SubmitProgressResponse | null> {
+export async function mergeGuestProgress(userId: string, upload: GuestProgressBody): Promise<SubmitProgressResponse | "closed" | null> {
   const lessonIds = await knownLessonIds();
-  const { judged, itemsById } = await judgeAttempts(upload.attempts);
+  const { judged, itemsById } = await judgeAttempts(upload.attempts, MAX_GUEST_ATTEMPTS);
   return runSerializableWithRetry(prisma, async (tx) => {
     const stored = await loadProgress(tx, userId);
     if (!stored) return null;
+    if (!(await claimGuestMerge(tx, userId))) return "closed";
     const today = trustedCalendarDate(upload.clientLocalDate, null);
-
-    const submittedIds = judged.map((attempt) => storedAttemptId(userId, attempt.clientAttemptId));
-    const alreadyStored = await tx.itemAttempt.findMany({ where: { clientAttemptId: { in: submittedIds } }, select: { clientAttemptId: true } });
-    const storedIds = new Set(alreadyStored.map((row) => row.clientAttemptId));
-    const fresh = judged
-      .filter((attempt) => !storedIds.has(storedAttemptId(userId, attempt.clientAttemptId)))
-      .sort((left, right) => (left.answeredAt < right.answeredAt ? -1 : 1));
-    const lastDayOfLesson = new Map(fresh.map((attempt) => [attempt.lessonId, attemptDate(attempt.answeredAt, today)]));
+    const fresh = await freshAttempts(tx, userId, judged);
+    const dayOf = (attempt: JudgedAttempt) => guestAttemptDate(attempt, today);
+    const lastDayOfLesson = new Map(fresh.map((attempt) => [attempt.lessonId, dayOf(attempt)]));
 
     let account = stored.snapshot;
     let guest: ProgressSnapshot = EMPTY_PROGRESS;
-    let xpEarned = 0;
-    const recorded = [];
+    const recorded: RecordedAttempt[] = [];
     for (const attempt of fresh) {
       const item = itemsById.get(attempt.itemId)!;
-      const versioned = { ...attempt, itemVersion: item.version };
-      const day = attemptDate(attempt.answeredAt, today);
+      const versioned = { ...attempt, itemVersion: answeredVersion(attempt.itemVersion, item.version) };
+      const day = dayOf(attempt);
       const applied = applyAttempt(account, versioned, item.concept, day);
       account = applied.snapshot;
-      xpEarned += applied.xpEarned;
       guest = applyAttempt(guest, versioned, item.concept, day).snapshot;
-      recorded.push({ attempt: versioned, xpAwarded: applied.xpEarned });
+      recorded.push({ attempt: versioned, xpAwarded: applied.xpEarned, localDate: day });
     }
     for (const completed of upload.completedLessons.filter((report) => lessonIds.has(report.lessonId) && lastDayOfLesson.has(report.lessonId))) {
       const lesson = judgedLessonReport(completed, fresh);
       const day = lastDayOfLesson.get(lesson.lessonId) ?? today;
-      const applied = applyLessonCompletion(account, lesson, day);
-      account = applied.snapshot;
-      xpEarned += applied.xpEarned;
+      account = applyLessonCompletion(account, lesson, day).snapshot;
       guest = applyLessonCompletion(guest, lesson, day).snapshot;
     }
-    for (const challenge of upload.dailyChallenges.filter((result) => result.date <= today)) {
-      const applied = applyDailyChallenge(account, challenge, challenge.date);
-      account = applied.snapshot;
-      xpEarned += applied.xpEarned;
+    const challengeDates = upload.dailyChallenges.map((result) => result.date).filter((date) => date <= today);
+    for (const challenge of await verifiedDailyChallenges(tx, userId, challengeDates, fresh, dayOf)) {
+      account = applyDailyChallenge(account, challenge, challenge.date).snapshot;
       guest = applyDailyChallenge(guest, challenge, challenge.date).snapshot;
     }
     account = { ...account, streak: mergedStreak(stored.snapshot.streak, guest.streak, today) };
@@ -90,6 +101,7 @@ export async function mergeGuestProgress(userId: string, upload: GuestProgressBo
     const { weeklyGoalDays } = upload;
     if (weeklyGoalDays !== undefined) await tx.user.update({ where: { id: userId }, data: { weeklyGoalDays } });
     const goals = weeklyGoalDays === undefined ? stored.goals : { ...stored.goals, weeklyGoalDays };
-    return { progress: account, level: levelOf(account), resume: stored.resume, goals, xpEarned };
+    // Merged XP never counts toward the weekly league (SPEC 4.2).
+    return { progress: account, level: levelOf(account), resume: stored.resume, goals, xpEarned: account.xpTotal - stored.snapshot.xpTotal };
   });
 }

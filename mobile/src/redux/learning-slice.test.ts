@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_PROGRESS } from "@project/learning-logic";
 import type { ProgressResponse, SubmittedAttempt } from "@project/api-contract";
-import reducer, { hydrateLearning, applyServerProgress, recordAttempt, recordLessonCompletion, setContentMap, cacheLesson, setWeeklyGoal, startAccountSession } from "./learning-slice";
+import reducer, { hydrateLearning, applyServerProgress, recordAttempt, recordLessonCompletion, saveResume, setContentMap, cacheLesson, setWeeklyGoal, startAccountSession } from "./learning-slice";
 
 const attempt = (clientAttemptId: string, itemId = "item-a"): SubmittedAttempt => ({
   clientAttemptId,
@@ -14,6 +14,7 @@ const attempt = (clientAttemptId: string, itemId = "item-a"): SubmittedAttempt =
   context: "LESSON",
   lessonId: "unit.lesson-1",
   answeredAt: "2026-11-14T10:00:00Z",
+  localDate: "2026-11-14",
   answer: { kind: "option", optionIndex: 0 },
 });
 
@@ -73,5 +74,23 @@ describe("learning slice", () => {
     const state = reducer(undefined, hydrateLearning({ pendingAttempts: pending, guestHistory: { attempts: [withoutAnswer as SubmittedAttempt, attempt("new-2")], lessons: [], dailyChallenges: [], weeklyGoalDays: null } }));
     expect(state.pendingAttempts.map((queued) => queued.attempt.clientAttemptId)).toEqual(["new-1"]);
     expect(state.guestHistory.attempts.map((kept) => kept.clientAttemptId)).toEqual(["new-2"]);
+  });
+
+  it("stamps each queued attempt with the day it was answered on, and fills it in for an older device's queue", () => {
+    const { localDate: _ignored, ...withoutDay } = attempt("a-1");
+    const state = reducer(undefined, recordAttempt({ attempt: withoutDay, concept: "loops", today: "2026-11-15", isGuest: false }));
+    expect(state.pendingAttempts[0].attempt.localDate).toBe("2026-11-15");
+    const hydrated = reducer(undefined, hydrateLearning({ pendingAttempts: [{ attempt: withoutDay as typeof state.pendingAttempts[0]["attempt"], concept: "loops", today: "2026-11-13" }] }));
+    expect(hydrated.pendingAttempts[0].attempt.localDate).toBe("2026-11-13");
+  });
+
+  it("drops a place the server no longer holds, unless this device has unsent work in that lesson", () => {
+    const resume = { lessonId: "unit.lesson-1", session: { lessonId: "unit.lesson-1", slots: [], position: 0, items: {} } };
+    let state = reducer(undefined, saveResume(resume));
+    state = reducer(state, applyServerProgress({ response: serverAnswer(0), sentAttemptIds: [], sentLessonIds: [], sentChallengeDates: [] }));
+    expect(state.resume).toBeNull();
+    state = reducer(reducer(undefined, saveResume(resume)), recordAttempt({ attempt: attempt("a-1"), concept: "loops", today: "2026-11-14", isGuest: false }));
+    state = reducer(state, applyServerProgress({ response: serverAnswer(10), sentAttemptIds: ["a-1"], sentLessonIds: [], sentChallengeDates: [] }));
+    expect(state.resume).toEqual(resume);
   });
 });

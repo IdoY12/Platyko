@@ -14,7 +14,7 @@ progressRouter.use(progressLimiter);
 progressRouter.use(authMiddleware);
 progressRouter.get("/", validateQuery(progressQuerySchema), getProgress);
 progressRouter.post("/attempts", validateBody(submitProgressBodySchema), postProgressAttempts);
-// Large: a guest may bring weeks of attempts. The body limit and the schema cap the size.
+// Large: a guest may bring weeks of attempts. Its own body limit (app.ts) and the schema cap the size.
 progressRouter.post("/guest-merge", validateBody(guestProgressSchema), postGuestMerge);
 progressRouter.put("/resume", validateBody(saveResumeBodySchema), putLessonResume);
 progressRouter.delete("/resume", deleteLessonResume);

@@ -22,6 +22,30 @@ export function trustedCalendarDate(clientDate: string, lastActivityDate: string
   return lastActivityDate !== null && candidate < lastActivityDate ? lastActivityDate : candidate;
 }
 
+/** True when a client date is a real date at most one day from the server's UTC date (the drift rule). */
+export function isWithinDateDrift(clientDate: string, now = new Date()): boolean {
+  if (!CALENDAR_DATE_PATTERN.test(clientDate)) return false;
+  return Math.abs(calendarDaysBetweenEarlierAndLater(now.toISOString().slice(0, 10), clientDate)) <= 1;
+}
+
+/** How old an offline attempt may be and still count on its own day (SPEC 12.1). */
+export const OFFLINE_ATTEMPT_DAYS = 7;
+
+/**
+ * The day an attempt counts on (streak, practice day, league week). An offline attempt keeps the
+ * device's day when that day matches the answer time within a day, the answer is no older than
+ * the offline window and not in the future; anything else counts on the batch's trusted day.
+ * Never later than the batch's day.
+ */
+export function trustedAttemptDate(localDate: string, answeredAt: string, batchDate: string, now = new Date()): string {
+  const answered = new Date(answeredAt).getTime();
+  if (!CALENDAR_DATE_PATTERN.test(localDate) || Number.isNaN(answered)) return batchDate;
+  const inWindow = answered <= now.getTime() + 86_400_000 && answered >= now.getTime() - OFFLINE_ATTEMPT_DAYS * 86_400_000;
+  const matchesAnswer = Math.abs(calendarDaysBetweenEarlierAndLater(new Date(answered).toISOString().slice(0, 10), localDate)) <= 1;
+  if (!inWindow || !matchesAnswer) return batchDate;
+  return localDate > batchDate ? batchDate : localDate;
+}
+
 /** Guest snapshots arrive from the client: a date after tomorrow (server UTC) is pulled back to tomorrow. */
 export function noLaterThanTomorrow(date: string, now = new Date()): string {
   const tomorrow = new Date(now.getTime() + 86_400_000).toISOString().slice(0, 10);

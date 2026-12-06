@@ -48,7 +48,8 @@ describe.skipIf(!RUN)("weekly goal", () => {
   });
 
   it("bringing a guest's history into an existing account brings the goal too", async () => {
-    const user = await prisma.user.create({ data: { username: `${PREFIX}b`, email: `${PREFIX}b@example.test` } });
+    // Just signed in: the guest merge is open (SPEC 4.2).
+    const user = await prisma.user.create({ data: { username: `${PREFIX}b`, email: `${PREFIX}b@example.test`, lastSignInAt: new Date() } });
     const token = await tokenFor(user.id);
     expect(await goalsOf(token)).toBe(5);
     const merged = await call(token, "POST", "/progress/guest-merge", { clientLocalDate: "2026-12-06", attempts: [], completedLessons: [], weeklyGoalDays: 7 });

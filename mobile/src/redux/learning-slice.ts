@@ -30,6 +30,8 @@ export type LearningState = {
    */
   guestHistory: { attempts: SubmittedAttempt[]; lessons: CompletedLessonReport[]; dailyChallenges: DailyChallengeResult[]; weeklyGoalDays: WeeklyGoalDays | null };
   lastSyncedAt: string | null;
+  /** The server refused part of the queue: it stays queued and Home says so (it is not lost silently). */
+  syncRejected: boolean;
 };
 
 type PendingAttempt = { attempt: SubmittedAttempt; concept: string; today: string };
@@ -40,6 +42,8 @@ const MAX_CACHED_LESSONS = 40;
 
 /** An attempt saved by an older version carries no answer; the server judges answers only, so it is dropped. */
 const hasAnswer = (attempt: SubmittedAttempt) => attempt.answer !== undefined;
+/** An attempt saved by an older version carries no device day: the day it was queued for, else the day of its answer time. */
+const withLocalDate = (attempt: SubmittedAttempt, today?: string): SubmittedAttempt => ({ ...attempt, localDate: attempt.localDate ?? today ?? attempt.answeredAt.slice(0, 10) });
 
 /** Applies attempts, finished lessons and challenges that the server has not seen yet, in the order they happened. */
 function replayPending(progress: ProgressSnapshot, state: Pick<LearningState, "pendingAttempts" | "pendingLessons" | "pendingDailyChallenges">): ProgressSnapshot {
@@ -60,9 +64,11 @@ const initialState: LearningState = {
   pendingDailyChallenges: [],
   guestHistory: { attempts: [], lessons: [], dailyChallenges: [], weeklyGoalDays: null },
   lastSyncedAt: null,
+  syncRejected: false,
 };
 
-type RecordAttemptPayload = { attempt: SubmittedAttempt; concept: string; today: string; isGuest: boolean };
+/** The attempt takes `today` as its device day (SPEC 12.1: an offline attempt counts on its own day). */
+type RecordAttemptPayload = { attempt: Omit<SubmittedAttempt, "localDate">; concept: string; today: string; isGuest: boolean };
 type RecordLessonPayload = { lesson: CompletedLessonReport; today: string; isGuest: boolean };
 
 const learningSlice = createSlice({
@@ -74,9 +80,9 @@ const learningSlice = createSlice({
       ...state,
       ...action.payload,
       progress: { ...EMPTY_PROGRESS, ...action.payload.progress },
-      pendingAttempts: (action.payload.pendingAttempts ?? []).filter((pending) => hasAnswer(pending.attempt)),
+      pendingAttempts: (action.payload.pendingAttempts ?? []).filter((pending) => hasAnswer(pending.attempt)).map((pending) => ({ ...pending, attempt: withLocalDate(pending.attempt, pending.today) })),
       pendingDailyChallenges: action.payload.pendingDailyChallenges ?? [],
-      guestHistory: { ...initialState.guestHistory, ...action.payload.guestHistory, attempts: (action.payload.guestHistory?.attempts ?? []).filter(hasAnswer) },
+      guestHistory: { ...initialState.guestHistory, ...action.payload.guestHistory, attempts: (action.payload.guestHistory?.attempts ?? []).filter(hasAnswer).map((attempt) => withLocalDate(attempt)) },
     }),
     resetLearning: () => initialState,
     setContentMap: (state, action: PayloadAction<ContentMapResponse>) => {
@@ -90,7 +96,8 @@ const learningSlice = createSlice({
       for (const staleId of cachedIds.slice(0, Math.max(0, cachedIds.length - MAX_CACHED_LESSONS))) delete state.lessons[staleId];
     },
     recordAttempt: (state, action: PayloadAction<RecordAttemptPayload>) => {
-      const { attempt, concept, today, isGuest } = action.payload;
+      const { concept, today, isGuest } = action.payload;
+      const attempt = { ...action.payload.attempt, localDate: today };
       state.progress = applyAttempt(state.progress, attempt, concept, today).snapshot;
       state.pendingAttempts.push({ attempt, concept, today });
       if (isGuest && state.guestHistory.attempts.length < MAX_GUEST_ATTEMPTS) state.guestHistory.attempts.push(attempt);
@@ -129,12 +136,14 @@ const learningSlice = createSlice({
       const { response, sentAttemptIds, sentLessonIds, sentChallengeDates } = action.payload;
       const sentAttempts = new Set(sentAttemptIds);
       const sentLessons = new Set(sentLessonIds);
+      // The local place survives only while this device holds work of that lesson the server has not seen.
+      const localResumeWork = state.resume !== null && state.pendingAttempts.some((pending) => pending.attempt.lessonId === state.resume?.lessonId);
       state.pendingAttempts = state.pendingAttempts.filter((pending) => !sentAttempts.has(pending.attempt.clientAttemptId));
       state.pendingLessons = state.pendingLessons.filter((pending) => !sentLessons.has(pending.lesson.lessonId));
       state.pendingDailyChallenges = state.pendingDailyChallenges.filter((pending) => !sentChallengeDates.includes(pending.result.date));
       // Attempts made while the request was in flight are applied again on top of the server's state.
       state.progress = replayPending({ ...EMPTY_PROGRESS, ...response.progress }, state);
-      state.resume = response.resume ?? state.resume;
+      state.resume = localResumeWork ? state.resume : response.resume;
       state.goals = response.goals;
       state.lastSyncedAt = new Date().toISOString();
     },
@@ -151,6 +160,9 @@ const learningSlice = createSlice({
       state.pendingLessons = [];
       state.pendingDailyChallenges = [];
       state.lastSyncedAt = null;
+    },
+    setSyncRejected: (state, action: PayloadAction<boolean>) => {
+      state.syncRejected = action.payload;
     },
     /** After a guest's history reached the account, or the learner declined, it is no longer needed. */
     clearGuestHistory: (state) => {
@@ -172,6 +184,7 @@ export const {
   recordJumpTestPass,
   saveResume,
   applyServerProgress,
+  setSyncRejected,
   startAccountSession,
   clearGuestHistory,
 } = learningSlice.actions;

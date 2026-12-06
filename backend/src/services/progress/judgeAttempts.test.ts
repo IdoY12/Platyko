@@ -25,6 +25,7 @@ const attempt = (itemId: string, answer: SubmittedAttempt["answer"], correct: bo
   context: "LESSON",
   lessonId: null,
   answeredAt: "2026-12-06T10:00:00.000Z",
+  localDate: "2026-12-06",
   answer,
 });
 
