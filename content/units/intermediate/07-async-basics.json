@@ -875,7 +875,7 @@
       "explanation": "The plain calls print first: gate open, then gate closed. The handlers then run in chain order: the first prints the value it received, and the second runs after the first has finished.",
       "hints": [
         "Find the lines that are not inside a then handler.",
-        "Handlers run after all the plain code has finished.",
+        "The topic is when a then handler runs.",
         "The second handler cannot start before the first one is done."
       ],
       "reference": {
@@ -886,7 +886,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 1
+      "version": 2
     },
     {
       "id": "int.async-basics.promise-basics.fix-01",
@@ -1744,7 +1744,7 @@
       },
       "explanation": "The plain calls print first. The rejection skips the first then handler and catch handles it. catch returns normally, so the last then runs after it. The first then never prints.",
       "hints": [
-        "Start with the lines that are not inside a handler.",
+        "Look at lines 1 and 6, the two logs outside the chain.",
         "The topic is how a rejection moves through a promise chain.",
         "The handler on line 5 runs after the handler on line 4 has finished."
       ],
@@ -1756,7 +1756,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.async-basics.async-error-handling.fix-01",

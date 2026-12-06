@@ -837,7 +837,7 @@
       "explanation": "mins must exist before filter reads it, long must exist before map reads it, and first is taken from the mapped result. The filter keeps 12 and 20, map turns them into 3 and 5, and the first is 3.",
       "hints": [
         "Look at the line that prints first: it reads a name that must already exist.",
-        "A const exists only after its own line has run, so a line that reads a name comes after the line that creates it.",
+        "filter keeps the items for which the callback returns true.",
         "The line that creates isLong must come before the line that calls filter with it."
       ],
       "reference": {
@@ -848,7 +848,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.array-methods.array-filter.fix-01",
@@ -1598,7 +1598,7 @@
       "explanation": "km must exist before find reads it, and far must exist before it is printed or searched for. find returns 11, the first distance over 10, and includes finds that value in km.",
       "hints": [
         "Look at the line with km.find: it reads one name and creates another.",
-        "A const exists only after its own line has run, so a line that reads a name comes after the line that creates it.",
+        "find returns the first item that passes the test, and includes says whether a value is in the array.",
         "The line that declares km comes before every other line."
       ],
       "reference": {
@@ -1609,7 +1609,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.array-methods.array-find-and-search.fix-01",

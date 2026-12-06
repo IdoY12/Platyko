@@ -411,8 +411,8 @@
       },
       "explanation": "The check reads has before add, so the first call reports a miss and stores the key. Only then can the second call find it. The set may be created before or after the function, but both must come before the calls.",
       "hints": [
-        "Find the line that reads has and the line that stores the key. Which must come first?",
-        "A cache lookup asks the question first and stores the answer afterwards.",
+        "Look at lines 2 and 6: one reads the Set and one stores the key.",
+        "The topic is a cache that remembers which keys it has already seen.",
         "The line const first = check(7); comes after the line that closes check."
       ],
       "reference": {
@@ -423,7 +423,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.performance-and-memory.memoization.fix-01",

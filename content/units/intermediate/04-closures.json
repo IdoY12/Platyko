@@ -871,9 +871,9 @@
       },
       "explanation": "makeShelf must be defined first. Inside it, the returned function lowers n before it returns n, so each call hands back the new value. take comes from calling makeShelf(3), and console.log then calls it twice.",
       "hints": [
-        "Start with the line that opens makeShelf.",
+        "Look at line 4, which opens makeShelf.",
         "The inner function reads and changes n, which belongs to makeShelf.",
-        "Find which lines must exist before console.log can call take."
+        "The line const take = makeShelf(3); comes after the line that closes makeShelf."
       ],
       "reference": {
         "title": "Closures",
@@ -883,7 +883,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "int.closures.closure-private-state.fix-01",
@@ -1657,7 +1657,7 @@
       "explanation": "scale must exist before triple is made from it, and triple must exist before base and next use it. base is needed to build next, and the result is printed last.",
       "hints": [
         "Look at the line that prints: it reads next.",
-        "A const must be created before a later line reads it.",
+        "scale returns a new function that remembers k.",
         "Of the two lines that call triple, one uses the result of the other."
       ],
       "reference": {
@@ -1668,7 +1668,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.closures.closure-factories.fix-01",
