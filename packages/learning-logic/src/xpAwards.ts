@@ -3,11 +3,16 @@ import type { AttemptContext } from "./attempts.js";
 
 /**
  * XP for one attempt (SPEC 5.7). An item pays once in its lifetime: re-solving it pays only
- * through review. A wrong answer and a jump-test answer pay nothing.
+ * through review, and a review answer pays only when it settles its concept's due review
+ * (`settlesDueReview`), so once per due cycle. A wrong answer and a jump-test answer pay nothing.
  */
-export function xpForAttempt(attempt: { correct: boolean; attemptNo: number; context: AttemptContext }, itemAlreadyPaid: boolean): number {
+export function xpForAttempt(
+  attempt: { correct: boolean; attemptNo: number; context: AttemptContext },
+  itemAlreadyPaid: boolean,
+  settlesDueReview: boolean,
+): number {
   if (!attempt.correct) return 0;
-  if (attempt.context === "REVIEW") return XP_REWARDS.reviewItemCorrect;
+  if (attempt.context === "REVIEW") return settlesDueReview ? XP_REWARDS.reviewItemCorrect : 0;
   if (attempt.context === "JUMP_TEST" || attempt.context === "DAILY_CHALLENGE") return 0;
   if (itemAlreadyPaid) return 0;
   return attempt.attemptNo === 1 ? XP_REWARDS.itemCorrectFirstAttempt : XP_REWARDS.itemCorrectSecondAttempt;

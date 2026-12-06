@@ -36,11 +36,23 @@ describe("applyAttempt", () => {
     expect(right.snapshot.timesAnswered["item-a"]).toBe(1);
   });
 
-  it("pays a review answer every time, without marking the item as paid", () => {
-    const review = apply(EMPTY_PROGRESS, { context: "REVIEW" });
+  it("pays a review answer only for a due concept, once per due cycle, without marking the item as paid", () => {
+    const learned = apply(EMPTY_PROGRESS, {}, "2026-11-14");
+    expect(apply(learned.snapshot, { itemId: "item-b", context: "REVIEW" }, "2026-11-14").xpEarned).toBe(0);
+    const review = apply(learned.snapshot, { itemId: "item-b", context: "REVIEW" }, "2026-11-15");
     expect(review.xpEarned).toBe(5);
-    expect(review.snapshot.paidItemIds).toEqual([]);
-    expect(apply(review.snapshot, { context: "REVIEW" }).xpEarned).toBe(5);
+    expect(review.snapshot.paidItemIds).toEqual(["item-a"]);
+    expect(apply(review.snapshot, { itemId: "item-c", context: "REVIEW" }, "2026-11-15").xpEarned).toBe(0);
+    expect(apply(review.snapshot, { itemId: "item-c", context: "REVIEW" }, "2026-11-21").xpEarned).toBe(5);
+  });
+
+  it("pays nothing for a review answer of a concept never practised", () => {
+    expect(apply(EMPTY_PROGRESS, { context: "REVIEW" }).xpEarned).toBe(0);
+  });
+
+  it("pays nothing for a review answer that does not move the due date, such as a forged later visit", () => {
+    const learned = apply(EMPTY_PROGRESS, {}, "2026-11-14");
+    expect(apply(learned.snapshot, { itemId: "item-b", context: "REVIEW", attemptNo: 3 }, "2026-11-15").xpEarned).toBe(0);
   });
 
   it("ignores hints for XP but not for mastery", () => {

@@ -64,10 +64,11 @@ describe("XP awards", () => {
     expect(xpForAttempt(lesson(1, false), false)).toBe(0);
   });
 
-  it("pays review answers every time and nothing for jump-test or daily-challenge answers", () => {
-    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "REVIEW" }, true)).toBe(5);
-    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "JUMP_TEST" }, false)).toBe(0);
-    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "DAILY_CHALLENGE" }, false)).toBe(0);
+  it("pays a review answer only when it settles a due review, and nothing for jump-test or daily-challenge answers", () => {
+    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "REVIEW" }, true, true)).toBe(5);
+    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "REVIEW" }, false, false)).toBe(0);
+    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "JUMP_TEST" }, false, false)).toBe(0);
+    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "DAILY_CHALLENGE" }, false, false)).toBe(0);
   });
 
   it("uses hints without reducing XP", () => {

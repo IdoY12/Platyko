@@ -95,6 +95,17 @@ describe.skipIf(!RUN)("what a progress batch may claim", () => {
     expect(stored.map((row) => row.localDate)).toEqual([dayOffset(-2), TODAY]);
   });
 
+  it("pays a review answer only for a concept the server holds as due, once per due cycle", async () => {
+    const learner = await newLearner();
+    const forged = await post(learner.token, "/attempts", batch([rightAnswer(0), rightAnswer(0)]));
+    expect(forged.body.xpEarned).toBe(0);
+    const other = await newLearner();
+    const learnedThenReviewed = [rightAnswer(2, { context: "LESSON" }), rightAnswer(0), rightAnswer(0), rightAnswer(0)];
+    const response = await post(other.token, "/attempts", batch(learnedThenReviewed));
+    expect(response.body.xpEarned).toBe(XP_REWARDS.itemCorrectFirstAttempt + XP_REWARDS.reviewItemCorrect);
+    expect((await post(other.token, "/attempts", batch([rightAnswer(0)]))).body.xpEarned).toBe(0);
+  });
+
   it("keeps the item version answered, never above the bank's", async () => {
     const learner = await newLearner();
     await post(learner.token, "/attempts", batch([rightAnswer(0, { itemVersion: item.version + 5 })]));

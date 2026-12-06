@@ -3,7 +3,7 @@ import { EMPTY_STREAK, streakOnActivity, type StreakState } from "@project/strea
 import { levelForXp } from "@project/xp-constants";
 import { isCleanFirstAttempt, MAX_ATTEMPTS_PER_ITEM, type AttemptRecord } from "./attempts.js";
 import { conceptMasteryScore, MASTERY_WINDOW_ITEMS, type FirstAttempt } from "./mastery.js";
-import { INITIAL_REVIEW_STATE, reviewDueDate, reviewQualityOf, scheduleReview, type ReviewState } from "./spacedReview.js";
+import { INITIAL_REVIEW_STATE, isReviewDue, reviewDueDate, reviewQualityOf, scheduleReview, type ReviewState } from "./spacedReview.js";
 import type { DailyChallengeResult } from "./dailyChallenge.js";
 import { xpForAttempt, xpForLessonCompletion } from "./xpAwards.js";
 
@@ -109,12 +109,18 @@ function withConceptResult(concepts: ConceptProgress[], concept: string, attempt
  * this attempt earned.
  */
 export function applyAttempt(snapshot: ProgressSnapshot, attempt: AttemptRecord, concept: string, today: string): { snapshot: ProgressSnapshot; xpEarned: number } {
-  const alreadyPaid = snapshot.paidItemIds.includes(attempt.itemId);
-  const xpEarned = xpForAttempt(attempt, alreadyPaid);
-  const paysOnce = xpEarned > 0 && attempt.context !== "REVIEW";
   const visitEnded = attempt.correct || attempt.attemptNo % MAX_ATTEMPTS_PER_ITEM === 0;
   const startsVisit = attempt.attemptNo % MAX_ATTEMPTS_PER_ITEM === 1;
   const feedsLearning = attempt.context !== "JUMP_TEST";
+  const conceptBefore = snapshot.concepts.find((candidate) => candidate.concept === concept);
+  const concepts = feedsLearning ? withConceptResult(snapshot.concepts, concept, attempt, visitEnded, today) : snapshot.concepts;
+  // Due before this answer, and rescheduled by it: the next review of the concept pays only when it is due again.
+  const settlesDueReview =
+    conceptBefore?.dueDate != null &&
+    isReviewDue(conceptBefore.dueDate, today) &&
+    concepts.find((candidate) => candidate.concept === concept)?.review !== conceptBefore.review;
+  const xpEarned = xpForAttempt(attempt, snapshot.paidItemIds.includes(attempt.itemId), settlesDueReview);
+  const paysOnce = xpEarned > 0 && attempt.context !== "REVIEW";
   return {
     xpEarned,
     snapshot: {
@@ -122,7 +128,7 @@ export function applyAttempt(snapshot: ProgressSnapshot, attempt: AttemptRecord,
       xpTotal: snapshot.xpTotal + xpEarned,
       paidItemIds: paysOnce ? [...snapshot.paidItemIds, attempt.itemId] : snapshot.paidItemIds,
       timesAnswered: startsVisit ? { ...snapshot.timesAnswered, [attempt.itemId]: (snapshot.timesAnswered[attempt.itemId] ?? 0) + 1 } : snapshot.timesAnswered,
-      concepts: feedsLearning ? withConceptResult(snapshot.concepts, concept, attempt, visitEnded, today) : snapshot.concepts,
+      concepts,
       practiceDays: withPracticeDay(snapshot.practiceDays, today, { itemsAnswered: startsVisit ? 1 : 0, xpEarned }),
       streak: attempt.correct && feedsLearning ? streakOnActivity(snapshot.streak, today) : snapshot.streak,
     },
