@@ -2,7 +2,8 @@
  * Loads the question bank from `content/` into the database (PRD 7.4, 8.6).
  *
  * Items become `LIVE` only when the bank is releasable: the latest verification run is the third
- * consecutive clean full pass and its hash equals the hash of the files being loaded. Otherwise
+ * consecutive clean full pass (no counted BLOCKING finding; counted MINOR findings are allowed) and
+ * its hash equals the hash of the files being loaded. Otherwise
  * every item is loaded as `DRAFT`, which production never serves. An item is never deleted: one
  * that left the files is retired, so answer history always resolves.
  */
@@ -10,12 +11,19 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ItemStatus, Prisma } from "@prisma/client";
 import type { Item, ItemProvenance } from "@project/content-model";
-import { computeBankHash, CONTENT_ROOT, loadBank, releaseStatus, tracesDirectory, type RunLog, type UnitTraces } from "@project/content-tools";
+import { computeBankHash, CONTENT_ROOT, loadBank, releaseStatus, tracesDirectory, type ReleaseStatus, type RunLog, type UnitTraces } from "@project/content-tools";
 
 const EMPTY_TRACES: Omit<UnitTraces, "unit"> = { items: {}, conceptCards: {} };
 
 function readJson<Shape>(path: string): Shape | null {
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Shape) : null;
+}
+
+/** The line the seed prints: how the items were loaded, and why. */
+export function contentSeedMessage(itemCount: number, release: ReleaseStatus, releaseRunId: string | null): string {
+  if (releaseRunId === null) return `Content: ${itemCount} items loaded as DRAFT — the bank is not releasable (${release.reason}).`;
+  const minor = release.minorFindingCount === 0 ? "no MINOR finding" : `${release.minorFindingCount} confirmed MINOR finding(s) to fix in a later pass`;
+  return `Content: ${itemCount} items loaded as LIVE from verification run ${releaseRunId} — ${release.reason}; ${minor}.`;
 }
 
 export async function seedContent(prisma: Prisma.TransactionClient): Promise<void> {
@@ -73,9 +81,5 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
   await prisma.item.updateMany({ where: { id: { notIn: loadedItemIds } }, data: { status: "RETIRED" } });
   const bank = { bankHash: computeBankHash(CONTENT_ROOT), verificationRunId: releaseRun?.runId ?? null, loadedAt: new Date() };
   await prisma.contentBank.upsert({ where: { id: 1 }, create: { id: 1, ...bank }, update: bank });
-  console.log(
-    releaseRun
-      ? `Content: ${loadedItemIds.length} items loaded as LIVE from verification run ${releaseRun.runId}.`
-      : `Content: ${loadedItemIds.length} items loaded as DRAFT — the bank is not releasable (${release.reason}).`,
-  );
+  console.log(contentSeedMessage(loadedItemIds.length, release, releaseRun?.runId ?? null));
 }

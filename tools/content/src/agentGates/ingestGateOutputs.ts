@@ -10,6 +10,7 @@ import type { UnitTraces } from "../gateA/runGateA.js";
 import { readJsonFile } from "../runLog/jsonFile.js";
 import { gateCheck, readGateOutput } from "./gateFiles.js";
 import { ingestClarityReview, ingestFitReview } from "./reviewOutput.js";
+import type { ReviewIngest } from "./reviewOutput.js";
 import { compareSolverOutput } from "./solverOutput.js";
 
 type GateOutputsRequest = {
@@ -36,10 +37,11 @@ async function ingestSolverOutput(request: GateOutputsRequest, loaded: LoadedUni
 }
 
 /**
- * Reads what the agents of gates B, C and D wrote into the pass folder and turns it into findings,
- * gate by gate. Bad agent output never throws: it is a finding like any other.
+ * Reads what the agents of gates B, C and D wrote into the pass folder, gate by gate. Gate B and
+ * any malformed output become findings; the defects the C and D reviewers report become claims for
+ * the confirmation step. Bad agent output never throws: it is a finding like any other.
  */
-export async function ingestGateOutputs(request: GateOutputsRequest): Promise<Finding[]> {
+export async function ingestGateOutputs(request: GateOutputsRequest): Promise<ReviewIngest> {
   const findings: Finding[] = [];
   const units = request.units.flatMap((loaded) => (loaded.unit ? [{ loaded, unit: loaded.unit }] : []));
   for (const { loaded, unit } of units) await ingestSolverOutput(request, loaded, unit.unit, findings);
@@ -48,7 +50,8 @@ export async function ingestGateOutputs(request: GateOutputsRequest): Promise<Fi
     itemIds: allItems([loaded]).map((item) => item.id),
     lessonIds: unit.lessons.map((lesson) => lesson.id),
   }));
-  for (const reviewedUnit of reviewedUnits) ingestClarityReview(request.passDirectory, reviewedUnit, findings);
-  for (const reviewedUnit of reviewedUnits) ingestFitReview(request.passDirectory, reviewedUnit, findings);
-  return findings;
+  const ingest: ReviewIngest = { findings, claims: [] };
+  for (const reviewedUnit of reviewedUnits) ingestClarityReview(request.passDirectory, reviewedUnit, ingest);
+  for (const reviewedUnit of reviewedUnits) ingestFitReview(request.passDirectory, reviewedUnit, ingest);
+  return ingest;
 }

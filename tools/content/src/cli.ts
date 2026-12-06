@@ -12,14 +12,20 @@
  *       Starts a full pass (PRD 8.4): pre-check and Gate A over the whole bank, traces stored, and
  *       the uncommitted working folder content/verification/work/<runId>/ written with the input
  *       files of gates B, C and D. Prints the run id, the folder and the mechanical finding count.
- *   pass finish <runId> --solver "<agent>/<model>" --clarity "<agent>/<model>" --fit "<agent>/<model>"
- *       Ingests the gate output files the agents wrote into the working folder and stores the run
- *       log content/verification/runs/<runId>.json (PRD 8.6). Refuses when the bank changed since
- *       the pass started. Exits with 1 when the pass is not clean.
+ *   pass confirm <runId>
+ *       After the gate agents wrote their outputs: writes every Gate C/D claim into
+ *       confirm/<unit>.input.json of the working folder for an independent confirmer agent
+ *       (content/verification/prompts/confirmer.md). Prints the claim count and the units.
+ *   pass finish <runId> --solver "<agent>/<model>" --clarity "<agent>/<model>" --fit "<agent>/<model>" [--confirmer "<agent>/<model>"]
+ *       Ingests the gate and confirmation output files the agents wrote into the working folder
+ *       and stores the run log content/verification/runs/<runId>.json (PRD 8.6). --confirmer is
+ *       required when there are claims. Refuses when the bank changed since the pass started, or
+ *       when `pass confirm` was not run. Exits with 1 when the pass has a counted BLOCKING finding.
  *   pass resolve <runId> <resolutions.json>
  *       Records how findings of that run were fixed: { "<finding index>": "<sentence>" }.
  *   status
- *       Says whether the bank may be released (PRD 8.5). Exits with 1 when it may not.
+ *       Says whether the bank may be released (PRD 8.5): the latest three consecutive passes over
+ *       the current bank have no counted BLOCKING finding. Exits with 1 when it may not.
  */
 import { relative } from "node:path";
 import { parseArgs } from "node:util";
@@ -34,8 +40,8 @@ import { runGateA, staleTraceFindings, writeTraces } from "./gateA/runGateA.js";
 import { fetchSources, updateLedgerHashes } from "./originality/sourceCache.js";
 import { runPrecheck } from "./precheck/runPrecheck.js";
 import { readJsonFile } from "./runLog/jsonFile.js";
-import { finishPass, passDirectory, startPass } from "./runLog/pass.js";
-import { PassRefusal, releaseStatus, resolveFindings, runLogPath } from "./runLog/runLog.js";
+import { confirmPass, finishPass, passDirectory, startPass } from "./runLog/pass.js";
+import { findingBlocks, findingCounts, findingIsMinor, PassRefusal, releaseStatus, resolveFindings, runLogPath } from "./runLog/runLog.js";
 
 function printFindings(title: string, findings: Finding[]): void {
   console.log(`\n${title}: ${findings.length === 0 ? "clean" : `${findings.length} finding(s)`}`);
@@ -88,7 +94,18 @@ async function passStart(complete: boolean): Promise<number> {
   return 0;
 }
 
-/** `<agent>/<model>`, as given to --solver, --clarity and --fit. */
+async function passConfirm(runId: string): Promise<number> {
+  const { claimCount, units } = await confirmPass({ contentRoot: CONTENT_ROOT, runId, judgeCodeWrite });
+  if (claimCount === 0) {
+    console.log(`Pass ${runId}: the Gate C and D reviewers made no claim; there is nothing to confirm.`);
+    return 0;
+  }
+  console.log(`Pass ${runId}: ${claimCount} Gate C/D claim(s) to confirm in ${units.length} unit(s): ${units.join(", ")}`);
+  console.log(`Confirmation inputs: ${repositoryPath(passDirectory(CONTENT_ROOT, runId))}/confirm/<unit>.input.json`);
+  return 0;
+}
+
+/** `<agent>/<model>`, as given to --solver, --clarity, --fit and --confirmer. */
 function agentIdentity(flag: string, value: string | undefined): { agent: string; model: string } {
   const [agent, ...modelParts] = (value ?? "").split("/");
   const model = modelParts.join("/");
@@ -96,13 +113,17 @@ function agentIdentity(flag: string, value: string | undefined): { agent: string
   return { agent, model };
 }
 
-async function passFinish(runId: string, flags: { solver?: string; clarity?: string; fit?: string }): Promise<number> {
+async function passFinish(runId: string, flags: { solver?: string; clarity?: string; fit?: string; confirmer?: string }): Promise<number> {
   const agents = { B: agentIdentity("solver", flags.solver), C: agentIdentity("clarity", flags.clarity), D: agentIdentity("fit", flags.fit) };
-  const log = await finishPass({ contentRoot: CONTENT_ROOT, runId, agents, judgeCodeWrite });
+  const confirmer = flags.confirmer === undefined ? undefined : agentIdentity("confirmer", flags.confirmer);
+  const log = await finishPass({ contentRoot: CONTENT_ROOT, runId, agents, confirmer, judgeCodeWrite });
   const gates: FindingGate[] = ["PRECHECK", "A", "B", "C", "D"];
-  const countOf = (gate: FindingGate) => log.findings.filter((finding) => finding.gate === gate).length;
-  console.log(`Pass ${log.passNumber} (${runId}): ${log.clean ? "clean" : `${log.findings.length} finding(s)`}`);
-  console.log(`  findings per gate: ${gates.map((gate) => `${gate} ${countOf(gate)}`).join(", ")}`);
+  const blocking = log.findings.filter(findingBlocks);
+  const minor = log.findings.filter(findingIsMinor);
+  const countOf = (gate: FindingGate) => blocking.filter((finding) => finding.gate === gate).length;
+  console.log(`Pass ${log.passNumber} (${runId}): ${log.clean ? "clean" : `${blocking.length} counted BLOCKING finding(s)`}`);
+  console.log(`  BLOCKING per gate: ${gates.map((gate) => `${gate} ${countOf(gate)}`).join(", ")}`);
+  console.log(`  MINOR (allowed, fix in a later pass): ${minor.length}; not confirmed (ignored): ${log.findings.filter((finding) => !findingCounts(finding)).length}`);
   console.log(`  consecutive clean passes: ${log.consecutiveCleanPasses}`);
   console.log(`  run log: ${repositoryPath(runLogPath(CONTENT_ROOT, runId))}`);
   return log.clean ? 0 : 1;
@@ -118,9 +139,9 @@ function passResolve(runId: string, resolutionsFile: string): number {
 }
 
 function status(): number {
-  const { releasable, reason, runId, consecutiveCleanPasses } = releaseStatus(CONTENT_ROOT);
+  const { releasable, reason, runId, consecutiveCleanPasses, minorFindingCount } = releaseStatus(CONTENT_ROOT);
   console.log(`${releasable ? "Releasable" : "Not releasable"}: ${reason}.`);
-  console.log(`  latest run: ${runId ?? "none"}; consecutive clean passes: ${consecutiveCleanPasses}`);
+  console.log(`  latest run: ${runId ?? "none"}; consecutive clean passes: ${consecutiveCleanPasses}; MINOR findings in it: ${minorFindingCount}`);
   return releasable ? 0 : 1;
 }
 
@@ -137,6 +158,7 @@ async function main(): Promise<number> {
       solver: { type: "string" },
       clarity: { type: "string" },
       fit: { type: "string" },
+      confirmer: { type: "string" },
     },
   });
   const [command, action, runId, resolutionsFile] = positionals;
@@ -145,10 +167,11 @@ async function main(): Promise<number> {
   }
   if (command === "sources") return sources(values["update-ledger"]);
   if (command === "pass" && action === "start") return passStart(values.complete);
+  if (command === "pass" && action === "confirm" && runId) return passConfirm(runId);
   if (command === "pass" && action === "finish" && runId) return passFinish(runId, values);
   if (command === "pass" && action === "resolve" && runId && resolutionsFile) return passResolve(runId, resolutionsFile);
   if (command === "status") return status();
-  console.error("Usage: cli <verify|sources|pass start|pass finish|pass resolve|status> [options] — see the header of tools/content/src/cli.ts");
+  console.error("Usage: cli <verify|sources|pass start|pass confirm|pass finish|pass resolve|status> [options] — see the header of tools/content/src/cli.ts");
   return 2;
 }
 

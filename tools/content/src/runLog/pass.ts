@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import type { Track } from "@project/content-model";
+import { confirmClaims, exportConfirmationInputs, unitsWithoutConfirmationInput } from "../agentGates/confirmation.js";
 import { exportGateInputs } from "../agentGates/exportGateInputs.js";
 import type { AgentGate } from "../agentGates/gateFiles.js";
 import { ingestGateOutputs } from "../agentGates/ingestGateOutputs.js";
@@ -16,7 +17,7 @@ import type { GateAContext, JudgeCodeWrite } from "../gateA/itemChecks.js";
 import { runGateA, writeTraces } from "../gateA/runGateA.js";
 import { runPrecheck } from "../precheck/runPrecheck.js";
 import { readJsonFile, writeJsonFile } from "./jsonFile.js";
-import { PassRefusal, findingSchema, originalitySchema, recordRun } from "./runLog.js";
+import { PassRefusal, findingBlocks, findingSchema, originalitySchema, recordRun } from "./runLog.js";
 import type { RunLog } from "./runLog.js";
 
 type AgentIdentity = RunLog["agents"][FindingGate];
@@ -104,6 +105,8 @@ type FinishPassRequest = {
   runId: string;
   /** Who worked gates B, C and D in this pass. */
   agents: Record<AgentGate, AgentIdentity>;
+  /** Who confirmed the claims of gates C and D; needed only when there are claims. */
+  confirmer?: AgentIdentity;
   judgeCodeWrite: JudgeCodeWrite;
   now?: () => Date;
 };
@@ -111,10 +114,13 @@ type FinishPassRequest = {
 function startedPass(contentRoot: string, runId: string): PassState {
   const parsed = passStateSchema.safeParse(readJsonFile(passStatePath(contentRoot, runId)));
   if (!parsed.success) throw new PassRefusal(`There is no started pass ${runId}: content/verification/work/${runId}/pass.json is missing or damaged.`);
+  if (computeBankHash(contentRoot) !== parsed.data.bankHash) {
+    throw new PassRefusal(`The bank changed after pass ${runId} started, so the pass is void. Start a new pass.`);
+  }
   return parsed.data;
 }
 
-/** An item fails a gate when a finding of that gate names it. */
+/** An item fails a gate when one of `findings` (the counted BLOCKING ones) of that gate names it. */
 function itemResultsOf(itemIds: string[], findings: Finding[]): RunLog["itemResults"] {
   const failures = new Set(findings.map((finding) => `${finding.gate} ${finding.itemId}`));
   const resultOf = (gate: FindingGate, itemId: string) => (failures.has(`${gate} ${itemId}`) ? "FAIL" : "PASS");
@@ -126,19 +132,49 @@ function itemResultsOf(itemIds: string[], findings: Finding[]): RunLog["itemResu
   );
 }
 
+/** What the agents of gates B, C and D wrote, read against the bank the pass started on. */
+async function ingestPassOutputs(request: { contentRoot: string; runId: string; judgeCodeWrite: JudgeCodeWrite }) {
+  const { contentRoot, runId } = request;
+  const pass = startedPass(contentRoot, runId);
+  const { units } = loadBank(contentRoot);
+  const ingest = await ingestGateOutputs({ passDirectory: passDirectory(contentRoot, runId), contentRoot, units, judgeCodeWrite: request.judgeCodeWrite });
+  return { pass, units, ...ingest };
+}
+
 /**
- * Finishes a pass: ingests what the agents of gates B, C and D wrote and stores the run log.
- * Refuses when the bank is no longer the one the pass started on.
+ * The confirmation step (after the gate agents, before `finishPass`): writes the claims of the Gate C
+ * and D reviewers into `confirm/<unit>.input.json` for an independent confirmer. Returns the claim
+ * count and the units to confirm.
+ */
+export async function confirmPass(request: { contentRoot: string; runId: string; judgeCodeWrite: JudgeCodeWrite }): Promise<{ claimCount: number; units: string[] }> {
+  const { claims } = await ingestPassOutputs(request);
+  return { claimCount: claims.length, units: exportConfirmationInputs(passDirectory(request.contentRoot, request.runId), request.runId, claims) };
+}
+
+/** The confirmer must not be the agent that made the claims. */
+function checkedConfirmer(request: FinishPassRequest, claimCount: number): AgentIdentity | null {
+  if (claimCount === 0) return null;
+  const { confirmer, agents } = request;
+  if (!confirmer) throw new PassRefusal(`Pass ${request.runId} has ${claimCount} Gate C/D claim(s): name the agent that confirmed them.`);
+  if (confirmer.agent === agents.C.agent || confirmer.agent === agents.D.agent) throw new PassRefusal("The confirmer must be another agent than the Gate C and D reviewers.");
+  return confirmer;
+}
+
+/**
+ * Finishes a pass: ingests what the agents of gates B, C and D and the confirmer wrote, and stores
+ * the run log. Mechanical and Gate B findings always count as BLOCKING; a Gate C or D claim counts
+ * unless the confirmer rejected it. Refuses when the bank is no longer the one the pass started on,
+ * and when claims were never exported for confirmation.
  */
 export async function finishPass(request: FinishPassRequest): Promise<RunLog> {
   const { contentRoot, runId, now = () => new Date() } = request;
-  const pass = startedPass(contentRoot, runId);
-  if (computeBankHash(contentRoot) !== pass.bankHash) {
-    throw new PassRefusal(`The bank changed after pass ${runId} started, so the pass is void. Start a new pass.`);
-  }
-  const { units } = loadBank(contentRoot);
-  const agentFindings = await ingestGateOutputs({ passDirectory: passDirectory(contentRoot, runId), contentRoot, units, judgeCodeWrite: request.judgeCodeWrite });
-  const findings = [...pass.findings, ...agentFindings];
+  const { pass, units, findings: agentFindings, claims } = await ingestPassOutputs(request);
+  const directory = passDirectory(contentRoot, runId);
+  const unconfirmedUnits = unitsWithoutConfirmationInput(directory, claims);
+  if (unconfirmedUnits.length > 0) throw new PassRefusal(`Run \`pass confirm ${runId}\` first: the claims of ${unconfirmedUnits.join(", ")} were never sent for confirmation.`);
+  const confirmer = checkedConfirmer(request, claims.length);
+  const mechanical = [...pass.findings, ...agentFindings].map((finding) => ({ ...finding, severity: "BLOCKING" as const, confirmation: { status: "not-required" as const } }));
+  const findings = [...mechanical, ...confirmClaims(directory, claims)].map((finding) => ({ ...finding, resolution: null }));
   return recordRun(contentRoot, {
     runId,
     startedAt: pass.startedAt,
@@ -147,8 +183,9 @@ export async function finishPass(request: FinishPassRequest): Promise<RunLog> {
     bankHash: pass.bankHash,
     itemCount: pass.itemCount,
     agents: { PRECHECK: PIPELINE_IDENTITY, A: PIPELINE_IDENTITY, ...request.agents },
-    itemResults: itemResultsOf(allItems(units).map((item) => item.id), findings),
+    confirmer,
+    itemResults: itemResultsOf(allItems(units).map((item) => item.id), findings.filter(findingBlocks)),
     originality: pass.originality,
-    findings: findings.map((finding) => ({ ...finding, resolution: null })),
+    findings,
   });
 }

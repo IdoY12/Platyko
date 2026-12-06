@@ -108,7 +108,7 @@ describe("gate input export", () => {
 
 type Outputs = ReturnType<typeof passingGateOutputs>;
 
-async function ingest(change: (outputs: Outputs) => void = () => undefined, rawFiles: Partial<Record<AgentGate, string>> = {}): Promise<Finding[]> {
+async function ingestAll(change: (outputs: Outputs) => void = () => undefined, rawFiles: Partial<Record<AgentGate, string>> = {}) {
   const passDirectory = mkdtempSync(join(tmpdir(), "gate-outputs-"));
   const outputs = passingGateOutputs(unit, traces, items);
   change(outputs);
@@ -120,6 +120,12 @@ async function ingest(change: (outputs: Outputs) => void = () => undefined, rawF
   const contentRoot = mkdtempSync(join(tmpdir(), "gate-root-"));
   writeTraces(contentRoot, [traces]);
   return ingestGateOutputs({ passDirectory, contentRoot, units, judgeCodeWrite: judgeWithRunner });
+}
+
+/** The findings about the outputs and the reviewers' claims, together. */
+async function ingest(change?: (outputs: Outputs) => void, rawFiles?: Partial<Record<AgentGate, string>>): Promise<Finding[]> {
+  const { findings, claims } = await ingestAll(change, rawFiles);
+  return [...findings, ...claims];
 }
 
 const checksOf = (findings: Finding[]): string[] => findings.map((finding) => `${finding.gate}:${finding.check}`).sort();
@@ -173,17 +179,33 @@ describe("gate B ingest", () => {
 });
 
 describe("gate C and D ingest", () => {
-  it("turns every reported defect into a finding named by its category", async () => {
-    const findings = await ingest((outputs) => {
-      outputs.C.reviews[0].findings.push({ category: "bad-hint", detail: "hint 3 gives the answer away" } as never);
-      outputs.C.conceptCards[1].findings.push({ category: "other", detail: "the card is unclear" } as never);
-      outputs.D.reviews[2].findings.push({ category: "wrong-unit", detail: "teaches closures" } as never);
+  it("turns every reported defect into a claim named by its category, with its severity", async () => {
+    const { findings, claims } = await ingestAll((outputs) => {
+      outputs.C.reviews[0].findings.push({ category: "bad-hint", severity: "BLOCKING", detail: "hint 3 gives the answer away" } as never);
+      outputs.C.conceptCards[1].findings.push({ category: "other", severity: "MINOR", detail: "the card is unclear" } as never);
+      outputs.D.reviews[2].findings.push({ category: "wrong-unit", severity: "BLOCKING", detail: "teaches closures" } as never);
     });
-    expect(findings).toMatchObject([
-      { gate: "C", check: "bad-hint", itemId: items[0].id, message: "hint 3 gives the answer away" },
-      { gate: "C", check: "other", itemId: null, message: "fixture-unit.lesson-2: the card is unclear" },
-      { gate: "D", check: "wrong-unit", itemId: items[2].id },
+    expect(findings).toEqual([]);
+    expect(claims).toMatchObject([
+      { gate: "C", check: "bad-hint", itemId: items[0].id, subjectId: items[0].id, severity: "BLOCKING", message: "hint 3 gives the answer away" },
+      { gate: "C", check: "other", itemId: null, subjectId: "fixture-unit.lesson-2", severity: "MINOR", message: "fixture-unit.lesson-2: the card is unclear" },
+      { gate: "D", check: "wrong-unit", itemId: items[2].id, severity: "BLOCKING" },
     ]);
+    expect(claims[0].claimId).toMatch(new RegExp(`^C:${items[0].id.replaceAll(".", "\\.")}:[0-9a-f]{12}$`));
+  });
+
+  it("requires a severity on every defect and allows MINOR only where wording alone can be at fault", async () => {
+    const { findings, claims } = await ingestAll((outputs) => {
+      outputs.C.reviews[0].findings.push({ category: "bad-hint", detail: "no severity" } as never);
+      outputs.C.reviews[1].findings.push({ category: "bad-hint", severity: "LOW", detail: "unknown severity" } as never);
+      outputs.C.reviews[2].findings.push({ category: "multiple-defensible-answers", severity: "MINOR", detail: "two answers" } as never);
+      outputs.D.reviews[0].findings.push({ category: "difficulty-mismatch", severity: "MINOR", detail: "too easy" } as never);
+      outputs.C.reviews[3].findings.push({ category: "inaccurate-option-feedback", severity: "MINOR", detail: "clumsy sentence" } as never);
+      outputs.D.reviews[1].findings.push({ category: "other", severity: "MINOR", detail: "awkward title" } as never);
+    });
+    expect(checksOf(findings)).toEqual(["C:gate-c-output-invalid", "C:gate-c-output-invalid", "C:gate-c-output-invalid", "D:gate-d-output-invalid"]);
+    expect(findings.find((finding) => finding.itemId === items[2].id)?.message).toContain("this category is always BLOCKING");
+    expect(claims.map((claim) => `${claim.check}:${claim.severity}`)).toEqual(["inaccurate-option-feedback:MINOR", "other:MINOR"]);
   });
 
   it("requires a verdict for every item and every lesson", async () => {
@@ -197,8 +219,8 @@ describe("gate C and D ingest", () => {
 
   it("rejects an unknown category, a category of the other gate and an id outside the unit", async () => {
     const findings = await ingest((outputs) => {
-      outputs.C.reviews[0].findings.push({ category: "wrong-unit", detail: "x" } as never);
-      outputs.D.reviews[0].findings.push({ category: "bad-hint", detail: "x" } as never);
+      outputs.C.reviews[0].findings.push({ category: "wrong-unit", severity: "BLOCKING", detail: "x" } as never);
+      outputs.D.reviews[0].findings.push({ category: "bad-hint", severity: "BLOCKING", detail: "x" } as never);
       outputs.D.reviews.push({ id: "elsewhere", findings: [] });
     });
     expect(checksOf(findings)).toEqual(["C:gate-c-output-invalid", "D:gate-d-output-invalid", "D:gate-d-output-invalid"]);
