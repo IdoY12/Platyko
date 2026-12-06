@@ -483,9 +483,9 @@
       },
       "explanation": "Class methods live on the prototype, not on each instance, so hasOwnProperty says false. The in operator checks the object and its whole chain, so it finds open.",
       "hints": [
-        "Where does a class keep the methods you declare in its body?",
-        "hasOwnProperty skips the prototype. Another test covers the whole chain.",
-        "Object.keys lists only the properties stored on the object itself."
+        "Look at line 5 and at where line 2 puts open.",
+        "The topic is the prototype chain: methods declared in a class are stored on the prototype, not on each instance.",
+        "Object.keys lists only bakery's own properties, and line 4 gives bakery none."
       ],
       "reference": {
         "title": "in operator",
@@ -495,7 +495,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.prototypes-and-inheritance.prototype-chain.write-01",

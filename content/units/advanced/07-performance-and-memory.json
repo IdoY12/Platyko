@@ -372,7 +372,7 @@
         "map-collection"
       ],
       "format": "PARSONS",
-      "difficulty": 4,
+      "difficulty": 3,
       "prompt": "Order the lines so the visit log prints miss hit: the first check of 7 stores it, the second finds it.",
       "code": [
         "const first = check(7);",
@@ -423,7 +423,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.memoization.fix-01",
@@ -753,7 +753,7 @@
         ],
         "expectedOutput": "y"
       },
-      "explanation": "A debounce needs a cancellable delayed call. setTimeout schedules fn(...args) after wait and returns the id that the next call clears. The arrow keeps args, so the latest arguments reach fn.",
+      "explanation": "A debounce needs a cancellable delayed call. setTimeout schedules fn(...args) after 100 ms and returns the id that the next call clears. The arrow keeps args, so the latest arguments reach fn.",
       "hints": [
         "Look at what the line must store in t so line 4 can clear it.",
         "Debounce needs a call that waits for a delay and that a later call can cancel.",
@@ -766,7 +766,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.performance-and-memory.debounce-and-throttle.fix-01",
