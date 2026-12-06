@@ -60,6 +60,7 @@ packages/
   learning-logic/  attempts, XP, mastery, SM-2, skill map, lessons, challenges, achievements
   locales/         en.json and he.json, used by the app and the servers
   match-engine/    game rules, scoring, Glicko-2, tiers, rooms
+  push-notifications/ Expo push sending, quiet hours, receipts (backend and io)
   server-kit/      CORS, logging, production boot checks
   streak-logic/    streak and freezes
   user-credentials/ username, email and password rules

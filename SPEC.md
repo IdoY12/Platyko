@@ -95,13 +95,13 @@ Appendix A. Research sources · Appendix B. Starting point before the redesign
 | Area | Status on 2026-12-06 |
 |---|---|
 | Learning core (map, lessons, 7 formats, feedback, execution player, onboarding, EN + HE) | **Live** |
-| Retention (XP, levels, streak and freezes, review, daily challenge, revision, jump test, achievements, local reminder) | **Live**; server push **In progress for v1 (owner decision 2026-12-06)** (store delivery needs H6) |
-| Social (profile, privacy, search, friends, presence, invitations, block, report, Friend Streak, README badge) | **Live** for accounts; unblock screen **In progress for v1 (owner decision 2026-12-06)** (a blocked-users list with Unblock is in the code); bio editing, badge pinning, mutual friends **Not built** |
-| Multiplayer (ranked with Glicko-2, ghost practice, friends duel, rooms 2–4, Bug Hunt, Output Race) | **Live** for accounts; Reverse mode **In progress for v1 (owner decision 2026-12-06)** (A33) |
+| Retention (XP, levels, streak and freezes, review, daily challenge, revision, jump test, achievements, local reminder) | **Live**; server push **Live** behind `PUSH_ENABLED` (delivery to phones needs H6) |
+| Social (profile, privacy, search, friends, presence, invitations, block, report, Friend Streak, README badge) | **Live** for accounts, including the unblock screen; bio editing, badge pinning, mutual friends **Not built** |
+| Multiplayer (ranked with Glicko-2, ghost practice, friends duel, rooms 2–4, Bug Hunt, Output Race) | **Live** for accounts; Reverse mode (A33) **Live** |
 | Weekly league, share cards, item analysis | **Live** |
 | "Explain my mistake" (AI), GitHub sign-in | **Behind a flag** (H4, H7) |
 | Mascot | **Live** as 2.5D layered logo; real-time 3D **Not built** (H10) |
-| Feedback sounds and mascot speech bubbles | **In progress for v1 (owner decision 2026-12-06)** (§9.7, §10.5) |
+| Feedback sounds, mascot speech bubbles, pinch zoom on code, map parallax | **Live** (§9.5, §9.7, §9.8, §10.5) |
 | Security and edge-case audit (2026-12-06) | 50 findings (1 critical, 9 high, 21 medium, 19 low), **all fixed** the same day; residual risks in §12.6 |
 | Question bank | 604 items authored (386 duel-eligible); 29 verification passes; **not releasable**, so the seed loads every item as `DRAFT` and **a production server would serve no items** |
 | Release rule | Changed 2026-12-06 (being implemented): findings need a second reviewer's confirmation; release after 3 consecutive passes with zero confirmed **BLOCKING** findings (§8.7) |
@@ -587,7 +587,7 @@ tracks is our synthesis **[RECOMMENDATION]**.
 - Home's **Continue** opens the lesson left half-way, else the first available lesson in map order.
   A lesson left half-way resumes on the same item (synced for accounts).
 - **No timer** anywhere in lessons, review, revision or the jump test.
-- **Not built:** the map's gentle three-layer parallax (§9.8) and the Unit Sheet (§3.12).
+- Gentle parallax on the map's background layers while it scrolls (§9.8). **Not built:** the Unit Sheet (§3.12).
 
 ### 5.3 The seven question formats — Live
 
@@ -802,13 +802,26 @@ Pinning up to 6 badges to the profile: **Not built** (`User.pinnedAchievementCod
   7 days, rescheduled when the app opens or a lesson ends; none today once the daily goal (1 lesson)
   is met. Works for guests. On/off in Settings. The OS permission is asked when the first reminder
   is scheduled, never at launch.
-- **Server push — **In progress for v1 (owner decision 2026-12-06)**** (S5; store delivery needs H6). Specified: register an Expo push token on the server
-  (`POST`/`DELETE` push tokens) and send through Expo's push service; types game invitation, friend
-  request, streak at risk, league results, each switchable off in Settings; text in the recipient's
-  stored language from the shared locale package (A10, Q13); a budget of at most one retention
-  notification a day ("protect the channel", S1); an offline invitee gets a push. Push needs a
-  development build, not Expo Go on Android (S81). The `PushToken` table, `User.notify*` columns
-  and `User.lastRetentionPushDate` exist unused.
+- **Server push — Live behind `PUSH_ENABLED`** (S5). Delivery to phones waits on H6 (an `eas init`
+  `projectId`, APNs and FCM keys, and an EAS build); `EXPO_ACCESS_TOKEN` is optional (only for Expo's
+  "Enhanced push security"). The app registers its Expo push token and time zone
+  (`POST /api/push/tokens`) once an account is signed in and the OS permission is already granted;
+  `GET`/`PATCH /api/push/settings` read and change the four per-kind switches in Settings (game
+  invitations, friend requests, streak at risk, league results). The package
+  `@project/push-notifications`, used by the backend and `io/`, sends through Expo in batches of 100,
+  reads the receipts after 15 minutes and forgets devices Expo no longer knows.
+  - **Events:** an invitation to a friend who is not in the app; a friend request and its
+    acceptance; a streak at risk, or else the longest Friend Streak at risk, at 21:00 learner time;
+    last week's league place on Monday at 10:00.
+  - **Rules:** nothing from 22:00 to 08:00 on the learner's clock (time zone from the device);
+    nothing about a user either side blocked; each kind can be switched off; at most one retention
+    push a day (streak, Friend Streak, league), claimed before sending; text in the recipient's
+    stored language (A10, Q13). Tokens are removed on sign-out and on account deletion. The app
+    never asks for the OS permission by itself: it is asked with the first local reminder or when a
+    kind is turned on in Settings. A tap opens the matching screen (play, home, friends, league,
+    a profile). Push needs a development build, not Expo Go on Android (S81).
+  - **OPEN OWNER CHOICE:** the 21:00 streak push and the 19:00 local reminder can both arrive on the
+    same day. Keep both, or have the server push replace the local reminder for signed-in learners?
 - **In-app:** a game invitation shows as a banner on any tab while the app is open, and in the Play
   tab's invitations.
 
@@ -847,9 +860,10 @@ returns another user by privacy and block).
 
 - **Block** removes the friendship and stops profile views, requests, invitations, room entry and
   matchmaking both ways; open invitations across a block are hidden and refused when answered.
-  Blocking mid-game applies from the next game. **Unblock screen** — **In progress for v1 (owner decision 2026-12-06)**: Privacy
-  settings open a list of the users the learner blocked, each with Unblock after a confirmation
-  (`GET /api/social/blocks`, `BlockedUsersScreen`); unblocking restores no friendship.
+  Blocking mid-game applies from the next game. **Unblock — Live:** Settings → Privacy → Blocked users
+  lists the users the learner blocked (usernames only), each with Unblock after a confirmation
+  (`GET /api/social/blocks`, `DELETE /api/social/blocks/:id`, `BlockedUsersScreen`). It lifts only
+  the learner's own block, and the friendship does not come back.
 - **Report** a username, avatar, bio or in-game behaviour: stored for a manual review queue; no
   moderation tool or owner yet (H3, Q5) — **Partly built**. (Item reports, §8.11, count only from
   learners who answered the item.)
@@ -874,7 +888,7 @@ returns another user by privacy and block).
 - **Friend Streak [RECOMMENDATION, S4]:** turn it on per friend (at most 5 at once): consecutive
   days on which both practised; no shared activity needed.
 - **Not built:** mutual friends; a Profile-tab dot for a new request (no in-app dot; the push
-  notification is in progress for v1, §6.2); Friends inside the Play tab (§15.3).
+  notification is Live, §6.2); Friends inside the Play tab (§15.3).
 
 ### 6.6 Presence and invitations — Live (S4, S5 in-app part)
 
@@ -886,7 +900,7 @@ returns another user by privacy and block).
   invitations and neither blocked the other. **Room invitation:** valid 10 minutes (the PRD said
   "while the lobby is open").
 - Online recipient: an in-app banner and the invitations list (measured 11–38 ms on a local
-  network). Offline recipient: push, **In progress for v1 (owner decision 2026-12-06)** (H6).
+  network). Offline recipient: push, Live behind `PUSH_ENABLED` (delivery needs H6).
 
 ### 6.7 Weekly league — Live (accounts only; R4, A35)
 
@@ -1080,12 +1094,21 @@ A game whose track holds too few items for its rounds is refused (`pool-too-smal
 create and start, queue join, duel invite and ghost; `play:pools` tells the app the pool size per
 track and variant, and the app offers only variants and round counts the track can fill (C-1).
 
+**Reverse (A33).** The seed derives rounds from `CODE_WRITE` items checked in the sandbox that judges
+learners: an item qualifies when one of its tests is passed by the reference and failed by two wrong
+solutions, so exactly one of three functions produces the shown result. The test and the two wrong
+solutions are stored in `Item.reverseTestIndex` and `Item.reverseWrongSolutions`; nothing is
+authored by hand, and the precheck rejects a hand-written `REVERSE` item. The player sees the call
+and its result and picks one of three functions: 45 s a round, two tries (like every round), options
+in a per-player order, round tokens as in every game. Pools on the current bank: Beginner 16,
+Intermediate 26, Advanced 23, Expert 5 (so Expert only in 5-round rooms).
+
 | Mode | Description | Status |
 |---|---|---|
 | Classic | Mixed items of the track | Live |
 | Bug Hunt | `FIX_BUG` items; everyone sees the same buggy code; only the buggy line is asked; fastest scores most | Live |
 | Output Race | `PREDICT_OUTPUT` items, 15 s each | Live |
-| Reverse | Only input and output are shown; pick which function produces them (after Clash of Code, S25) | **In progress for v1 (owner decision 2026-12-06)** (A33): a new, verified item type derived from `CODE_WRITE`; the `REVERSE` value of `MatchVariant` waits for it |
+| Reverse | Only input and output are shown; pick which function produces them (after Clash of Code, S25) | Live (A33) |
 
 **[REJECTED]** Weekly tournaments: they need many simultaneous players, which do not exist at
 launch; the weekly league gives the same motivation. **[REJECTED]** Study Groups: rooms, the friends
@@ -1439,7 +1462,7 @@ in-house JavaScript lexer (keywords, strings, numbers, comments, operators, func
 Q3); the bank rule of at most 36 characters × 12 lines means no wrapping and no horizontal scroll on
 a 360-point screen (a horizontal scroll view remains as a fallback); the code area fits its content;
 code is always left-to-right in both languages **[DECIDED]**. Tapping a line highlights it where the
-format uses lines. **Not built:** pinch to change the font size.
+format uses lines. **Pinch zoom — Live:** a pinch scales every snippet from its fitted size up to 2× (a longer line then scrolls sideways); one value for the whole app, kept on the device.
 
 **Input — three tiers:**
 
@@ -1484,9 +1507,10 @@ time.
 | Celebration | Up to 1,200 ms | Lesson end, win; skippable with a tap |
 
 Springs only where a finger is involved (settle and snap-back 400 ms, sheet 300 ms). **Haptics
-— Live:** light on selection, success on a right answer, error on a wrong answer. **Sound** —
-**In progress for v1 (owner decision 2026-12-06)**: the PRD's three short sounds (right, wrong, finish; off in silent mode) with a sound
-setting, played with `expo-audio`. **Removed:** Matrix rain, the
+— Live:** light on selection, success on a right answer, error on a wrong answer. **Sound —
+Live:** three short original sounds (right, wrong, finish), synthesized WAV files, preloaded at
+startup and played with `expo-audio`; they follow the phone's silent switch and mix with the
+learner's own audio. A Settings switch turns them off; **on by default [DEFAULT the owner can change]**. **Removed:** Matrix rain, the
 typewriter greeting, the decorative `system.log`.
 
 ### 9.8 3D: where yes and where no **[REQUIRED]**
@@ -1497,7 +1521,7 @@ typewriter greeting, the decorative `system.log`.
 | 3D backgrounds and scenes | **[REJECTED]**: no learning value; performance cost | — |
 | Buttons with a pressing lip | Yes | Live |
 | Cards that flip (solution reveal) | Yes | Live |
-| Gentle three-layer parallax on the skill map | Yes | Not built |
+| Gentle three-layer parallax on the skill map | Yes | Live (since 2026-11-14; still when reduced motion is on) |
 | Badges that tilt with device motion | **[REJECTED]**: decoration only, battery cost | — |
 
 ### 9.9 Accessibility and performance **[REQUIRED]**
@@ -1526,8 +1550,8 @@ English and Hebrew, with full RTL in Hebrew; the learner chooses; code always le
   restart, so lesson position, progress and sign-in survive. Stored on the device for guests and on
   the account for registered users (adopted at sign-in; decides push language).
 - **Translated:** all UI chrome (navigation, buttons, labels, settings, onboarding, errors and empty
-  states, accessibility labels), achievement names and descriptions, push text (when built), mascot
-  speech bubbles (when built). **Not translated:** code; question content (English only, Q10);
+  states, accessibility labels), achievement names and descriptions, push text, mascot
+  speech bubbles. **Not translated:** code; question content (English only, Q10);
   usernames, room codes and JavaScript terms (`closure`, `Promise`), which stay English inside
   Hebrew sentences.
 - **Resource files — Live:** all UI text from `packages/locales` (`en.json`, `he.json`, same keys,
@@ -1697,7 +1721,7 @@ the learner will retry and stays mounted under the execution-player modal.
 
 **Tone:** never blames, never guilt-trips over a broken streak, no long sentences; speech bubbles at
 most 8 words in the learner's language; warm and a little dry, right for an experienced developer
-too. Speech bubbles are **In progress for v1 (owner decision 2026-12-06)**.
+too. Speech bubbles are **Live**: 12 lines, one per mascot state, each at most 8 words (a test counts them in both languages), shown briefly under the mascot on onboarding, Home, the lesson summary, opponent search and game results, announced once to a screen reader.
 
 ### 10.6 The real-time 3D path — Not built (H10)
 
@@ -1727,7 +1751,7 @@ PostgreSQL, Socket.IO, isolated-vm, the token model, guest mode, shared streak l
 | HTTP API | `backend/` | Express 5, Node 22, Prisma 6, Zod; routers `/api/auth`, `/user`, `/content`, `/progress`, `/social`, `/league`, `/badge`, `/webhooks` |
 | Game server | `io/` | Socket.IO 4, namespace `/play` only; games, queue, rooms, invites, presence in memory |
 | Database | `packages/db/` | PostgreSQL 16, multi-file Prisma schema, one init migration (`20261206000000_init`, the 7 earlier migrations squashed) |
-| Shared logic | `packages/` | `content-model`, `learning-logic`, `match-engine`, `xp-constants`, `streak-logic`, `api-contract`, `code-sandbox`, `locales`, `auth-jwt`, `user-credentials`, `server-kit` |
+| Shared logic | `packages/` | `content-model`, `learning-logic`, `match-engine`, `xp-constants`, `streak-logic`, `api-contract`, `code-sandbox`, `locales`, `auth-jwt`, `user-credentials`, `server-kit`, `push-notifications` |
 | Content | `content/`, `tools/content` | Unit JSON files, generated traces, run logs; verification CLI |
 | Email / storage | Resend, S3 | Code emails and bounce webhook; avatars (JPEG through the backend) |
 | Production | `docker-compose.prod.yml`, `infra/` | Caddy (HTTPS) → backend + io, Postgres, nightly S3 backups; runbook `DEPLOY.md`; migrations are an explicit `migrate` service |
@@ -1796,7 +1820,7 @@ SVG), webhooks (Resend bounces and complaints). The PRD's route outline (`/api/c
 `/api/progress/attempts`, `/api/review/due`, `/api/users/search`, `/api/friends…`, `/api/blocks`,
 `/api/reports`, `/api/user/matches`, `/api/push-tokens`, `/api/auth/github`,
 `/api/public/badge/:username.svg`, `/api/rooms`, `/api/league/current`, `/api/items/:id/explain`)
-was a plan; rooms live on the socket, not HTTP. Push-token routes: **In progress for v1 (owner decision 2026-12-06)**. **Not built:**
+was a plan; rooms live on the socket, not HTTP. The push routes are `/api/push/tokens` and `/api/push/settings`. **Not built:**
 server error codes instead of English messages.
 
 ### 11.5 Database
@@ -1805,7 +1829,7 @@ Models: `User`, `RefreshToken`, `PendingRegistration`, `PasswordReset`, `AuthIde
 `ContentUnit`, `ContentBank`, `ItemFeedback`, `ItemAnalysis`, `ItemAttempt`, `LessonCompletion`,
 `LessonResume`, `ConceptMastery`, `PracticeDay`, `DailyChallengeResult`, `Achievement`,
 `LeagueGroup`, `LeagueMembership`, `Friendship`, `Block`, `Report`, `Match`, `MatchParticipant`,
-`GameInvite`, `AntiCheatFlag`, `PushToken` (for push, v1). `User` holds XP, level, streak (current, best,
+`GameInvite`, `AntiCheatFlag`, `PushToken`. `User` holds XP, level, streak (current, best,
 freezes), language, privacy settings, Glicko-2 rating, deviation and volatility, GitHub login,
 friend code, weekly goal days (settable), bio (not settable). Username search uses `usernameLower` with a
 prefix index. `MatchParticipant.userId` is nullable (set to null on deletion; others' games kept).
@@ -1817,10 +1841,12 @@ production data to convert (production was never deployed).
 kept on the device as the Play tab's default track (§3.1). `ItemAttempt.localDate` holds the day an
 attempt counted on; `User.lastSignInAt` and `guestMergedAt` gate the one guest merge (§4.2).
 
-**Columns and types waiting for their v1 feature (§15.3, G5):** `User.lastRetentionPushDate`,
-`notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults` and the
-`PushToken` model (push, §6.2); `User.pinnedAchievementCodes` (badge pinning, §6.1); the `REVERSE`
-value of `MatchVariant` (Reverse mode, §7.9). The owner put push and Reverse into v1 on 2026-12-06.
+**Columns for the v1 features:** `User.timeZone` (from the device, sets push quiet hours and the
+learner's evening), `lastRetentionPushDate`, `notifyGameInvites`, `notifyFriendRequests`,
+`notifyStreakRisk`, `notifyLeagueResults` and the `PushToken` model (push, §6.2);
+`Item.reverseTestIndex` and `Item.reverseWrongSolutions` (Reverse, §7.9; set by the seed, null or
+empty for every other item) with the `REVERSE` value of `MatchVariant`. **Waiting:**
+`User.pinnedAchievementCodes` (badge pinning, §6.1).
 Dropped on 2026-12-06 as obsolete: `queueCooldownUntil` (the leaver cooldown is computed from match
 history), `termsAcceptedAt` (no terms-acceptance feature is specified; add it back with one), and
 `aiExplainDateKey`, `aiExplainCount` (the daily quota is the route's rate limiter).
@@ -1858,10 +1884,15 @@ Fallback: `quickjs-emscripten` (no host access, memory and time limits, not secu
 S84); the sandbox sits behind one interface so a swap is possible. Gate A uses `node:vm` for trusted
 authored code (§8.6).
 
-### 11.8 Push notifications — **In progress for v1 (owner decision 2026-12-06)**
+### 11.8 Push notifications — Live behind `PUSH_ENABLED`
 
-`expo-notifications` serves the local reminder. Server push: token registration, Expo's push
-service, APNs and EAS credentials (H6 for store delivery); details in §6.2.
+`expo-notifications` serves the local reminder and registers the device. The shared package
+`packages/push-notifications` (`@project/push-notifications`) is used by `backend/` and `io/`: it
+checks the learner's switches, quiet hours, blocks and the one-retention-push-a-day budget, writes
+the text in the stored language, sends through Expo's push service in batches of 100, reads receipts
+after 15 minutes and deletes unknown devices. Both servers read `PUSH_ENABLED` (default off) and the
+optional `EXPO_ACCESS_TOKEN` (`DEPLOY.md`). The backend sweeps every 15 minutes for the 21:00 and
+Monday 10:00 pushes. Delivery to phones needs H6; details in §6.2.
 
 ### 11.9 Security and privacy
 
@@ -2113,7 +2144,7 @@ From a read-only audit of code, tests and run logs on 15 November, updated since
 | AC-I05 | In Hebrew code, player, Parsons, chips and code input are left-to-right | Met (code only) | `LtrView` used by `CodeView`, `LineOrderBoard`, `BlankChips`, `CodeWriteAnswer`, `ExecutionPlayer` |
 | AC-I06 | Numbers, timers, scores, room codes, usernames read left-to-right | Met | Room codes and code pinned LTR (`play/PlayLobby.tsx`); bidi keeps digit runs and Latin usernames; numbers with Latin units isolated (`league.weeklyXp`) |
 | AC-I07 | A Hebrew sentence with an inline code term keeps punctuation right | Met | Right-to-left mark rule tested in `locales.test.ts`; simulator checks of auth and league screens |
-| AC-I08 | A registered user receives push in their chosen language | Blocked (H6) | Ready: `PushToken` model, `User.language`, shared locales (A10), local reminders (A27); no token registration or send code |
+| AC-I08 | A registered user receives push in their chosen language | Built; delivery blocked (H6) | `@project/push-notifications` sends in the stored language (`notifyUser.test.ts`); not yet delivered to a real phone |
 | AC-I09 | No Hebrew outside the locale file; pre-commit rejects one | Met | `node .githooks/scan-repository.cjs` clean; hooks and CI job `language`; the hook is not unit-tested |
 
 ### 13.4 Users and permissions
@@ -2133,7 +2164,7 @@ From a read-only audit of code, tests and run logs on 15 November, updated since
 | AC-S02 | A blocked user cannot view the profile, request, invite, or be matched | Met | `social.integration.test.ts`; invites `io/src/socket/play/gameInvites.ts` (code only); matching `matchEngine.test.ts`, `rankedQueue.ts` |
 | AC-S03 | A "friends only" profile shows a non-friend only username and avatar | Met | `services/social/publicUsers.ts`; integration test |
 | AC-S04 | Email in no API response about another user | Met | `PUBLIC_USER_SELECT` has no email; search asserts no "@"; no `email` in `io/src` or league and game services |
-| AC-S05 | An invitation reaches an online recipient within 2 s, an offline one as push | Online Met; offline Blocked (H6) | Socket delivery measured 11–38 ms between two simulators on a local network |
+| AC-S05 | An invitation reaches an online recipient within 2 s, an offline one as push | Online Met; offline built, delivery blocked (H6) | Socket delivery measured 11–38 ms between two simulators on a local network |
 | AC-S06 | Deleting an account removes the user from every friends list; others' games are kept | Met (code only) | `onDelete: Cascade` on both friendship sides; `MatchParticipant.userId` nullable with `SetNull`; no deletion test |
 
 ### 13.6 Multiplayer
@@ -2238,7 +2269,7 @@ both are kept as they were.
 | A30 | A round shows the lesson's answer inputs through a redacted `PlayItem` view; answer and standings in a bottom sheet between rounds | One set of inputs for lessons and games (DRY); the reveal stays visible within the 3.5 s pause |
 | A31 | Before launch an item id may change when its format must change; after launch ids are frozen | No learner progress exists on the bank yet; the format slug is part of the id |
 | A32 | Leaving ranked games: from the third leave in 24 hours the queue refuses for 5 minutes, doubling per further leave; a shared first place with no points pays participation XP only | PRD 11.8 starting values; an idle 0–0 draw must not pay the win bonus to both |
-| A33 | Reverse mode waits for its own item type; Bug Hunt and Output Race ship as variants of the one engine | An unverified item type would bypass the verification loop |
+| A33 | Reverse mode is built as a derived item type (rounds computed by the seed from verified `CODE_WRITE` items, never authored); Bug Hunt and Output Race ship as variants of the one engine | The round reuses an item already verified and a sandbox proof that exactly one choice fits, so no unverified item type enters the bank |
 | A34 | "Explain my mistake" uses two configured slots (Cloudflare, then Groq) of an OpenAI-compatible endpoint, off by default, limited per user per day by the route's rate limiter, which answers "no explanation" rather than an error | D6; configuration only, no provider SDK; in-memory limiting fits a single backend instance |
 | A35 | Weekly league: Monday–Sunday by the learner's calendar day; groups of up to 30 per week and activity band (last week's XP under 150, 600, 1,500, or more); first XP of the week enrols; leaving takes effect at once; the game server credits match XP by the UTC date; guest-merged XP does not count; equal XP shares a rank | One shared week boundary compares like with like; bands follow the XP model (a lesson pays about 100–130 XP) |
 | A36 | Item analysis runs in the backend a minute after start and then daily, over each learner's first answer to an item's current version once 100 learners answered; learners ranked by share of right first answers for the 27% discrimination index; results and flags go to `ItemAnalysis` and never change status | A single backend instance needs no scheduler; flagged items are reviewed, automatic removal is the report rule |
@@ -2305,9 +2336,9 @@ Everything is in scope (R1 rule).
 | C6 | ≥ 600 items, ≥ 200 duel-eligible | Recommendation | P0 | Authored 604 / 386; 0 `LIVE` | §8.3 |
 | S1 | Public profile with privacy settings | Required | P0 | Live (bio editing Not built) | §6.3, §6.4 |
 | S2 | Search, friend requests, friends list | Required | P0 | Live | §6.5 |
-| S3 | Report and block, username filtering (App Store) | Recommendation | P0 | Live; unblock screen **In progress for v1 (owner decision 2026-12-06)**; Hebrew list, moderation queue Not built | §6.4 |
+| S3 | Report and block, username filtering (App Store) | Recommendation | P0 | Live; unblock screen Live; Hebrew list, moderation queue Not built | §6.4 |
 | S4 | Presence | Required | P0 | Live | §6.6 |
-| S5 | Push notifications and game invitations | Required | P0 | In-app invitations Live; push **In progress for v1 (owner decision 2026-12-06)** (H6) | §6.2, §6.6 |
+| S5 | Push notifications and game invitations | Required | P0 | In-app invitations Live; push Live behind `PUSH_ENABLED` (delivery H6) | §6.2, §6.6 |
 | M1 | Ranked duel with rating-based matching | Required | P0 | Live | §7.3 |
 | M2 | Friends duel by invitation | Required | P0 | Live | §7.5 |
 | M3 | Private room 2–4, code, link, lobby, Ready | Required | P0 | Live (universal links need H8) | §7.6 |
@@ -2315,9 +2346,9 @@ Everything is in scope (R1 rule).
 | M5 | Reconnect grace and leaver handling | Required | P0 | Live | §7.7 |
 | M6 | Ghost opponent instead of self-play | Recommendation | P0 | Live (accounts only) | §7.4 |
 | M7 | Match history | Required | P1 | Partly built: last 10 games on the profile | §6.3 |
-| M8 | Extra game modes | Required, separate | P1 | Bug Hunt, Output Race Live; Reverse **In progress for v1 (owner decision 2026-12-06)** | §7.9 |
-| B1 | Design system matching the brand | Required | P0 | Live; feedback sounds **In progress for v1 (owner decision 2026-12-06)** | §9, §9.7 |
-| B2 | Animated mascot identical to the logo, 3D in feel, 12 states | Decided | P0 | Live 2.5D; speech bubbles **In progress for v1 (owner decision 2026-12-06)**; GLB Not built | §10 |
+| M8 | Extra game modes | Required, separate | P1 | Bug Hunt, Output Race Live; Reverse Live | §7.9 |
+| B1 | Design system matching the brand | Required | P0 | Live; feedback sounds, pinch zoom, map parallax Live | §9, §9.5, §9.7 |
+| B2 | Animated mascot identical to the logo, 3D in feel, 12 states | Decided | P0 | Live 2.5D; speech bubbles Live; GLB Not built | §10 |
 | I1 | English and Hebrew UI with RTL; code LTR | Decided | P0 | Live | §9.10 |
 | P1 | Achievements and badges | Required | P1 | Live (pinning Not built) | §6.1 |
 | P2 | GitHub sign-in and linking | Recommendation | P1 | Behind a flag (H7) | §6.9 |
@@ -2335,12 +2366,12 @@ conditions are listed with their outcome.
 | Phase | Scope | Done | Remaining |
 |---|---|---|---|
 | 0 — Foundations and trust | Unified `Item` model and migration; `ItemAttempt`; user-level XP and streak; verification pipeline (pre-check and Gate A in CI) and originality check; CI; the old bug fixes; design tokens and fonts; localisation foundation | All built: content model, XP model, executor and trace generator, bank tooling (538 tooling tests at the time), code sandbox (33 tests), 26 new models and 17 enums (since squashed into one init migration, legacy tables dropped), design tokens with contrast test, locales with parity test, lexer, fonts, app root, design kit; old bugs fixed (Appendix B). Success conditions: the 121 old items passed pre-check and Gate A; gates green; language hook active | Docker image build with the sandbox package not yet confirmed (earlier registry timeouts); server error codes instead of English messages; CI audit job fails (H13) |
-| 1 — Learning core | Lesson player and 7 formats; feedback and hints; code view and keyboard; execution player; skill map; Home; onboarding with language switch; mascot states `idle wave cheer comfort sense glow think hide sleep` and the 3D path; every screen EN + HE | Done, plus Profile, Settings and auth screens in the new design; Hebrew walk-through of every screen | 3D path (H10); 60 fps and "first item within 30 s" unmeasured on a device (H5); pinch zoom, map parallax, cheek-pouch summary (§15.4); sounds and speech bubbles in progress for v1 |
+| 1 — Learning core | Lesson player and 7 formats; feedback and hints; code view and keyboard; execution player; skill map; Home; onboarding with language switch; mascot states `idle wave cheer comfort sense glow think hide sleep` and the 3D path; every screen EN + HE | Done, plus Profile, Settings and auth screens in the new design; Hebrew walk-through of every screen | 3D path (H10); 60 fps and "first item within 30 s" unmeasured on a device (H5); cheek-pouch summary (§15.4) |
 | 2 — Building the bank | 604 items in 28 units; migration of old content; rewrite of the Senior block; full verification loop | 604 items authored (386 eligible), old content converted, 29 passes | Release under the new rule (§8.7); H9 human spot-check and pilot (production seed job done 2026-12-06) |
-| 3 — Retention | Review and SM-2; daily challenge; revision; weekly goal; freeze; push and smart reminders; achievements; strengths and weaknesses; report and vote | Done except server push. Success conditions met: a wrong item returns within 3 days; no reminder to someone who met the goal | Server push (in progress for v1; store delivery needs H6); daily goal choice (weekly goal sync and setting done 2026-12-06) |
-| 4 — Social foundation | Profile and privacy; search; friendship; block and report; username filtering; presence; invitations inbox; `AuthIdentity` and GitHub; README badge; Friend Streak; App Store items | Done (GitHub behind H7); integration tests prove blocked or private users are not exposed | Bio editing; mutual friends; unblock screen in progress for v1; Hebrew word list (H11); moderation queue owner (H3); legal age (H2); Apple revoke key (H12) |
+| 3 — Retention | Review and SM-2; daily challenge; revision; weekly goal; freeze; push and smart reminders; achievements; strengths and weaknesses; report and vote | Done, with server push built behind `PUSH_ENABLED`. Success conditions met: a wrong item returns within 3 days; no reminder to someone who met the goal | Server push delivery to phones (H6); daily goal choice (weekly goal sync and setting done 2026-12-06) |
+| 4 — Social foundation | Profile and privacy; search; friendship; block and report; username filtering; presence; invitations inbox; `AuthIdentity` and GitHub; README badge; Friend Streak; App Store items | Done (GitHub behind H7); integration tests prove blocked or private users are not exposed | Bio editing; mutual friends; Hebrew word list (H11); moderation queue owner (H3); legal age (H2); Apple revoke key (H12) |
 | 5 — Multiplayer | Contract; N-player engine with tests; scoring; Glicko-2 and matching; ghost; friends duel; rooms, lobby, codes, links; reconnect; match history; mascot `dive victory defeat` | Done: engine, `/play`, Play tab, invitations, presence, reconnect and restart recovery, rooms reopening, podium, leaver cooldown, room links, reactions, "how scoring works"; a friends duel played between two simulators (iPhone 17 Pro in Hebrew, iPhone 16e in English): same item each round, clocks in step, draw as a shared first place | A 4-player game with a disconnect and reconnect not yet run as a test (`io/` socket tests exist since 2026-12-06, §11.6); graceful shutdown wait (latency credit done 2026-12-06); universal links (H8) |
-| 6 — Depth | Weekly league; three extra modes; "explain my mistake"; share cards; item analysis | League, item analysis, share cards, Bug Hunt, Output Race, AI explain (behind a flag) done. Success conditions met: AI reply never contains the solution; flag off or failing → pre-written text; the league can be turned off | Reverse mode (A33, in progress for v1); AI live (H4) |
+| 6 — Depth | Weekly league; three extra modes; "explain my mistake"; share cards; item analysis | League, item analysis, share cards, Bug Hunt, Output Race, AI explain (behind a flag) done. Success conditions met: AI reply never contains the solution; flag off or failing → pre-written text; the league can be turned off | AI live (H4) |
 
 ### 15.3 Bugs, gaps and conflicts found 2026-12-06
 
@@ -2352,7 +2383,7 @@ conditions are listed with their outcome.
 | G2 | Daily goal fixed at 1 lesson (`dailyGoalLessons`); the PRD offers 1, 2 or 3 | No choice; the reminder logic assumes 1 | Add the choice, or decide it stays fixed (owner) |
 | G3 | Bio shown on profiles but no screen or API sets it | Always empty | Build editing (160 characters, word-list filter) or remove it |
 | G4 | "Explain my mistake" button visible to accounts while `AI_EXPLAIN_ENABLED` is off | A button that does nothing | **Done 2026-12-06:** `explainMistakeAvailable` on the map; hidden unless true (§5.13) |
-| G5 | Unused database columns and types: `User.queueCooldownUntil`, `lastRetentionPushDate`, `termsAcceptedAt`, `pinnedAchievementCodes`, `notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults`; the `PushToken` model; the `REVERSE` value of `MatchVariant` | Dead schema (CLAUDE.md rule 1) | **Done 2026-12-06:** `queueCooldownUntil`, `termsAcceptedAt`, `aiExplainDateKey`, `aiExplainCount` dropped (init migration edited, `prisma migrate diff` clean); push, pinning and Reverse fields kept for their v1 features (§11.5) |
+| G5 | Unused database columns and types: `User.queueCooldownUntil`, `lastRetentionPushDate`, `termsAcceptedAt`, `pinnedAchievementCodes`, `notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults`; the `PushToken` model; the `REVERSE` value of `MatchVariant` | Dead schema (CLAUDE.md rule 1) | **Done 2026-12-06:** `queueCooldownUntil`, `termsAcceptedAt`, `aiExplainDateKey`, `aiExplainCount` dropped (init migration edited, `prisma migrate diff` clean); push and Reverse fields are now used (§6.2, §7.9); only pinning stays unused (§11.5) |
 | G6 | The production `migrate` image has no `content/` and no `tools/content` | The seed cannot run in production | **Done 2026-12-06:** one-off image `tools/content/seed.Dockerfile` and compose `seed` service (profile tools); built and run against a scratch database; `DEPLOY.md` §3 |
 | G7 | The bank is not releasable | Production would serve no items: no lessons, no games | Release under §8.7, then seed |
 | G8 | Latency credit reads `socket.handshake.query.ping`, which the app never sends (found while merging this file) | Every player gets 0 ms credit; the "half the ping, up to 250 ms" rule is not in effect | **Done 2026-12-06:** measured by the server (`play:ping` echo, median of 5, capped), §7.2 |
@@ -2379,8 +2410,8 @@ L-1…L-12) are recorded in §12.6; all were fixed on 2026-12-06.
 
 Grouped; each item has its section.
 
-- **Learning:** placement test inside onboarding (§5.1); map parallax and Unit Sheet (§5.2, §3.12);
-  pinch to zoom code (§9.5); typed short-value answers for `PREDICT_OUTPUT` (§5.3); the "50 FIX_BUG
+- **Learning:** placement test inside onboarding (§5.1); the Unit Sheet (§3.12);
+  typed short-value answers for `PREDICT_OUTPUT` (§5.3); the "50 FIX_BUG
   first try" badge (§6.1).
 - **Retention:** daily goal
   choice (G2); "save your progress" after the third lesson
@@ -2398,10 +2429,9 @@ Grouped; each item has its section.
 - **Platform:** analytics for the success measures (§2.8); server error codes (G9); room-code log
   redaction (§11.9); a duel-only item pool (owner decision, §12.6).
 
-**In progress for v1 (owner decision 2026-12-06):** the unblock screen (§6.4), Reverse mode (§7.9), server push notifications with
-per-type settings and the notification budget (§6.2, §11.8), and the three feedback sounds with a
-sound setting plus mascot speech bubbles (§9.7, §10.5). Built in parallel on 2026-12-06; until
-each lands, its section describes the specification.
+**Built on 2026-12-06 (owner decision for v1):** the unblock screen (§6.4), Reverse mode (§7.9),
+server push (§6.2, §11.8), the three feedback sounds with a Settings switch, mascot speech bubbles
+(§9.7, §10.5) and pinch zoom on code (§9.5). Map parallax was already live (§9.8).
 
 ---
 
@@ -2417,8 +2447,9 @@ each lands, its section describes the specification.
 4. **Human check** — H9: a 5% spot-check per track and a learner pilot (recommended before launch).
 5. **Fix the gaps** — G1, G4, G5, G6, G8, G10–G13 and all 50 audit findings (§12.6) done
    2026-12-06; G2, G3 and G9 remain; decide K1–K5.
-6. **Finish the v1 features in progress** — unblock screen, Reverse mode, server push, feedback
-   sounds and mascot speech bubbles (owner decision 2026-12-06, §15.4).
+6. **v1 features** — unblock screen, Reverse mode, server push, feedback sounds, mascot speech
+   bubbles and pinch zoom are built (2026-12-06, §15.4); H6 now also unlocks push delivery; set
+   `PUSH_ENABLED=true` once it is done, and settle the open owner choice in §6.2.
 7. **Build and CI** — confirm the backend Docker image builds with `@project/code-sandbox`
    (isolated-vm); resolve H13 (Prisma 7, vitest 5, tar v8 under `@expo/cli`, image-size v2 under
    `metro`, socket.io-client and ws in `mobile/`, §12.6) so CI's security job passes; keep `typecheck:all`, `lint`, `test:all`,
@@ -2494,7 +2525,7 @@ each lands, its section describes the specification.
 | Free AI tiers change without notice | The fallback makes changes harmless; re-read limits before launch |
 | Sub-agent usage limits | Long verification loops hit the shared 5-hour usage limit (all four agents stopped on 14 Nov and resumed) |
 | Native dependencies | Adding one requires a rebuild of the simulator and device apps |
-| League pressure, notification fatigue | League can be left; at most one retention push a day (when built) |
+| League pressure, notification fatigue | League can be left; at most one retention push a day |
 | Scoring fairness on slow networks | Latency credit measured on the server since 2026-12-06 (G8); values need real-world calibration (Q12) |
 | Legal and store review | H1–H3, H12, App Store report-and-block and filtering requirements |
 
@@ -2510,7 +2541,7 @@ Added for the redesign (each needed explicit approval):
 | @shopify/react-native-skia | mobile | Mascot canvas, ambient water, glow and particles, share cards | MIT |
 | expo-linear-gradient, expo-blur | mobile | Background depth and sheet scrims | MIT |
 | expo-localization | mobile | Device language on first launch, RTL flag | MIT |
-| expo-audio | mobile | Three feedback sounds (in progress for v1, §9.7) | MIT |
+| expo-audio | mobile | Three feedback sounds (§9.7) | MIT |
 | expo-linking | mobile | Room and friend links | MIT |
 | expo-clipboard, expo-sharing, react-native-view-shot | mobile | Copy codes, share cards | MIT |
 | expo-device | mobile | Physical-device check for push tokens | MIT |
@@ -2519,7 +2550,7 @@ Added for the redesign (each needed explicit approval):
 | @expo-google-fonts/rubik, @expo-google-fonts/jetbrains-mono | mobile | UI and code fonts | MIT (package), OFL-1.1 (fonts) |
 | react-native-qrcode-svg 6.3.21 (pinned, released 2025-12) | mobile | Friend-link QR code; pure JavaScript, no native rebuild | MIT |
 
-Already present and kept: `expo-notifications` (local reminder; push later),
+Already present and kept: `expo-notifications` (local reminder, device registration for server push),
 `react-native-gesture-handler`, Reanimated, `isolated-vm` (`@project/code-sandbox`),
 `expo-file-system` (now a direct dependency for share cards). Tool outside the project:
 `agent-device` CLI (A18); mascot-art Python environment (`rembg`, `opencv-python-headless`).
