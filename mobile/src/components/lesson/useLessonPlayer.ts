@@ -32,7 +32,7 @@ import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import store from "@/redux/store";
 import { cacheLesson, recordAttempt, recordDailyChallenge, recordJumpTestPass, recordLessonCompletion, saveResume } from "@/redux/learning-slice";
 import { syncLearningProgress } from "@/redux/learning-sync";
-import { haptic } from "@/theme/haptics";
+import { feedbackForAnswer } from "@/theme/sounds";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
 import { logError } from "@/utils/logger";
 import { draftToAnswer, emptyDraft, isDraftReady, shuffledOutputLines, type AnswerDraft } from "./answerDraft";
@@ -243,8 +243,7 @@ export function useLessonPlayer(lessonId: string) {
         isGuest,
       }),
     );
-    if (correct) haptic.success();
-    else haptic.error();
+    feedbackForAnswer(correct);
     setRecentResults((previous) => [...previous.slice(-(MOOD_WINDOW - 1)), correct]);
     setSession(answered.session);
     setChecked({ outcome: answered.outcome, correct, optionIndex, wrongLine, codeVerdict });

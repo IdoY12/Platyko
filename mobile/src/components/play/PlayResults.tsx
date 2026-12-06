@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import type { MatchEndEvent, MatchStartEvent } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
@@ -12,6 +13,7 @@ import { t } from "@/i18n/translate";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { leavePlay, lobbyChanged, queueStatus } from "@/redux/play-slice";
 import { playService } from "@/services/playSocket";
+import { sound } from "@/theme/sounds";
 import { palette, space } from "@/theme/tokens";
 import { playRequest } from "./playRequest";
 import { PlayPodium } from "./PlayPodium";
@@ -22,7 +24,15 @@ import { useInviteToDuel } from "./useInviteToDuel";
  * The end of a game (SPEC 7.1, 7.6): the podium of a room, the full table, the rating change of a
  * ranked game and the XP; then the same game again, or back to the room or the Play tab.
  */
+/** The game whose end was last heard: the results screen remounts when the learner switches tabs. */
+let lastFinishedMatchId = "";
+
 export function PlayResults({ match, end }: { match: MatchStartEvent; end: MatchEndEvent }) {
+  useEffect(() => {
+    if (end.matchId === lastFinishedMatchId) return;
+    lastFinishedMatchId = end.matchId;
+    sound.finish();
+  }, [end.matchId]);
   const dispatch = useAppDispatch();
   const selfId = useAppSelector((state) => state.session.userId);
   const own = end.standings.find((standing) => standing.userId === selfId);

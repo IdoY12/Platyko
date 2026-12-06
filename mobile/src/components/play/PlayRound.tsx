@@ -9,12 +9,15 @@ import type { CheckedAnswer } from "@/components/lesson/useLessonPlayer";
 import { t } from "@/i18n/translate";
 import { useAppSelector } from "@/redux/hooks";
 import { playService } from "@/services/playSocket";
+import { feedbackForAnswer } from "@/theme/sounds";
 import { palette, radii, space, wash } from "@/theme/tokens";
 import { itemOfPlay } from "./playItemView";
 import { RecentReaction } from "./ReactionBar";
 import { usePlayClock } from "./usePlayClock";
 
 const NOT_CHECKED = { optionIndex: null, wrongLine: false, codeVerdict: null } as const;
+/** The last answer result that was felt and heard: a round remounted after a reconnect does not repeat it. */
+let lastAnswerFeedback = "";
 
 /**
  * One round (SPEC 7.1–7.3, 7.6): the item, a countdown from the server's deadline, who has answered
@@ -36,6 +39,14 @@ export function PlayRound({ match, round }: { match: MatchStartEvent; round: Rou
   const bugHunt = match.variant === "bug-hunt";
   const ready = bugHunt && draft.kind === "bugFix" ? draft.line !== null : isDraftReady(item, draft);
   const remainingMs = usePlayClock(round.endsAt, round.item.timeLimitSec * 1000);
+
+  useEffect(() => {
+    if (!result || result.outcome === "closed") return;
+    const key = `${match.matchId}:${result.round}:${result.outcome}`;
+    if (key === lastAnswerFeedback) return;
+    lastAnswerFeedback = key;
+    feedbackForAnswer(result.outcome === "correct");
+  }, [result, match.matchId]);
 
   // A first wrong answer clears the input for the second try.
   useEffect(() => {

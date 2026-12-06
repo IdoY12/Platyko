@@ -9,7 +9,7 @@ import { OptionList } from "@/components/lesson/OptionList";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { cacheLesson, recordAttempt } from "@/redux/learning-slice";
 import ContentService from "@/services/auth-aware/ContentService";
-import { haptic } from "@/theme/haptics";
+import { feedbackForAnswer } from "@/theme/sounds";
 import { t } from "@/i18n/translate";
 import { palette, space } from "@/theme/tokens";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
@@ -75,8 +75,7 @@ export function FirstItemStep({ onDone }: Props) {
         isGuest,
       }),
     );
-    if (verdict.correct) haptic.success();
-    else haptic.error();
+    feedbackForAnswer(verdict.correct);
     setCheckedCorrect(verdict.correct);
   };
 

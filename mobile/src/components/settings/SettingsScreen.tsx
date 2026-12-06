@@ -19,6 +19,7 @@ import { LeagueSetting } from "./LeagueSetting";
 import { PushSettingsSection } from "./PushSettingsSection";
 import { SetPasswordDialog } from "./SetPasswordDialog";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
+import { SoundSetting } from "./SoundSetting";
 import { WeeklyGoalSetting } from "./WeeklyGoalSetting";
 
 /** Settings (SPEC 6.1): language, the weekly goal, the reminder, the account, and the legal pages. */
@@ -45,6 +46,7 @@ export function SettingsScreen() {
       </SettingsSection>
       <SettingsSection>
         <SettingsRow icon="bell-outline" label={t("settings.notifications")} detail={t("settings.notificationsHint")} trailing={<Switch value={account.draftNotifications} onValueChange={account.onNotificationsEnabledChange} accessibilityLabel={t("settings.notifications")} trackColor={{ true: palette.brand.primary }} />} />
+        <SoundSetting />
         <LeagueSetting />
       </SettingsSection>
       {isGuest ? (

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -12,6 +13,7 @@ import { DailyChallengeGrid } from "./DailyChallengeGrid";
 import { useAppSelector } from "@/redux/hooks";
 import { learnerProgressOf } from "@/redux/learning-selectors";
 import { t } from "@/i18n/translate";
+import { sound } from "@/theme/sounds";
 import { duration, palette, space } from "@/theme/tokens";
 import type { RootStackParamList } from "@/types/rootNavigation.types";
 
@@ -40,6 +42,7 @@ export function LessonSummaryScreen({ route, navigation }: Props) {
   const progress = useAppSelector((state) => state.learning.progress);
   const resume = useAppSelector((state) => state.learning.resume);
   const next = map ? nextLessonId(map.units, learnerProgressOf(progress, resume)) : null;
+  useEffect(() => sound.finish(), []);
   const conceptTitles = concepts.map((concept) => map?.units.flatMap((unit) => unit.lessons).find((lesson) => lesson.concept === concept)?.title ?? concept);
 
   return (
