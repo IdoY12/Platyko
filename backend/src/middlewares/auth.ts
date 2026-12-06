@@ -51,26 +51,3 @@ export async function authMiddleware(
   request.user = resolution.user;
   next();
 }
-
-/** Attaches `request.user` when a valid Bearer token is present; otherwise continues as anonymous (no 401). */
-export async function optionalAuthMiddleware(
-  request: AuthenticatedRequest,
-  response: Response,
-  next: NextFunction,
-): Promise<void> {
-  const resolution = await resolveBearerUser(request.headers.authorization);
-  // A signed-in caller must not be silently downgraded to a guest (no XP) just because the DB blinked.
-  if ("unavailable" in resolution) {
-    response.status(503).json({ error: DATABASE_UNAVAILABLE_MESSAGE });
-    return;
-  }
-  // Only "no token at all" is a guest. A signed-in client with an expired or revoked token gets a 401 so
-  // it refreshes and retries, instead of being served as a guest whose solve earns nothing.
-  if ("rejected" in resolution && resolution.rejected !== "missing-bearer-token") {
-    response.status(401).json({ error: "Invalid token" });
-    return;
-  }
-  if ("user" in resolution) request.user = resolution.user;
-  else delete request.user;
-  next();
-}
