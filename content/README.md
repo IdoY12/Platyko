@@ -144,6 +144,15 @@ How to count. A **second idea** is one the learner must get right for the answer
   reveal the correct answer, because the learner gets a second attempt: it may state the one fact
   the thought missed, but not the printed result, the correct option's text or rule, or a
   calculation carried through to the end.
+- **The one fact, not the computation.** When the fact the wrong thought missed is also the rule
+  that produces the correct answer, the feedback states it only as it applies to the wrong
+  option's reasoning, never worked through to the correct output. Allowed: "`+` with a string
+  operand joins instead of adding, so `1 + '2'` is not 3." Not allowed: "`+` joins, so the
+  program prints 12."
+- **FILL_BLANK chip feedback** must be true for the blank where a learner would naturally place
+  the chip; when a chip fits several blanks, it must be true for each of them. For example, a
+  `let` chip that fits both declaration blanks cannot say "this variable is never reassigned"
+  when only one of the two is.
 - Hint 1 points at a place ("Look at line 3"). Hint 2 states the concept and never rules out an
   option or chip; only hint 3 narrows. Hint 3 narrows the choice without naming the answer: it
   may point at the exact line or the rule to apply there,
@@ -160,7 +169,11 @@ How to count. A **second idea** is one the learner must get right for the answer
   named, since it is the concept) without the order of steps, and hint 3 gives the shape of one
   step, never the whole plan or a line of code. When the solution is a single expression, hint 3
   may state the rule the expression applies, but not the expression or its parts in order.
-  In a `PARSONS` or `ORDER_OUTPUT` item, hint 3 may fix the place of one line or the order of one
+  In a `PARSONS` or `ORDER_OUTPUT` item, hint 2 names the lesson's concept. A general rule that
+  is not the lesson's concept counts as narrowing when it fixes the position of a line, so it
+  belongs in hint 3 only: in a closures lesson, "a variable must be declared before it is used"
+  places the declaration first and is hint 3; "the inner function keeps the outer variable" is
+  hint 2. Hint 3 may fix the place of one line or the order of one
   pair of lines, and nothing more; that is the one narrowing step, not a statement of the result.
   Where there are options or chips, hint 3 rules out exactly one wrong choice: of three options,
   two remain possible after it (for a `FILL_BLANK` blank, at least two chips stay possible), so
