@@ -15,7 +15,7 @@ import { REFRESH_TOKEN_JWT_EXPIRY } from "./refreshTokenJwtExpiry.js";
 import { JWT_SIGNING_ALGORITHM } from "./jwtAlgorithm.js";
 
 export function signRefreshToken(payload: AuthTokenPayload, refreshSecret: string): string {
-  return jwt.sign(payload, refreshSecret, {
+  return jwt.sign({ userId: payload.userId, tokenVersion: payload.tokenVersion }, refreshSecret, {
     expiresIn: REFRESH_TOKEN_JWT_EXPIRY,
     algorithm: JWT_SIGNING_ALGORITHM,
     jwtid: randomUUID(),

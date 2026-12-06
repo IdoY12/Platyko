@@ -24,7 +24,7 @@ async function resolveBearerUser(authHeader: string | undefined): Promise<Bearer
     const user = await prisma.user.findUnique({ where: { id: decoded.userId }, select: { tokenVersion: true } });
     if (!user) return { rejected: "user-not-found-for-token", reason: decoded.userId };
     if (user.tokenVersion !== decoded.tokenVersion) return { rejected: "token-version-mismatch", reason: decoded.userId };
-    return { user: { userId: decoded.userId, email: decoded.email } };
+    return { user: { userId: decoded.userId } };
   } catch (error) {
     // A valid token with an unreachable DB must not look like a bad token (the client would refresh / sign out).
     if (isDatabaseUnavailableError(error)) return { unavailable: true };

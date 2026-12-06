@@ -9,11 +9,10 @@ export function parseVerifiedPayload(payload: unknown): AuthTokenPayload {
 
   if (
     typeof record.userId !== "string" ||
-    typeof record.email !== "string" ||
     typeof record.tokenVersion !== "number"
   ) {
     throw new Error("Invalid token shape");
   }
 
-  return { userId: record.userId, email: record.email, tokenVersion: record.tokenVersion };
+  return { userId: record.userId, tokenVersion: record.tokenVersion };
 }

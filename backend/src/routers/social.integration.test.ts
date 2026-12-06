@@ -22,7 +22,7 @@ async function makeUser(name: string, data: Record<string, unknown> = {}): Promi
   const username = `${PREFIX}${name}`;
   const email = `${username}@example.test`;
   const row = await prisma.user.create({ data: { username, email, ...data }, select: { id: true, friendCode: true, tokenVersion: true } });
-  return { id: row.id, username, email, friendCode: row.friendCode, token: signAccessToken({ userId: row.id, email, tokenVersion: row.tokenVersion }) };
+  return { id: row.id, username, email, friendCode: row.friendCode, token: signAccessToken({ userId: row.id, tokenVersion: row.tokenVersion }) };
 }
 
 async function call(as: TestUser, method: string, path: string, body?: unknown): Promise<{ status: number; json: unknown; text: string }> {

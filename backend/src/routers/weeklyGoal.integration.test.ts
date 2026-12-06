@@ -14,8 +14,8 @@ let server: Server;
 let base = "";
 
 async function tokenFor(userId: string): Promise<string> {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { email: true, tokenVersion: true } });
-  return signAccessToken({ userId, email: user.email, tokenVersion: user.tokenVersion });
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { tokenVersion: true } });
+  return signAccessToken({ userId, tokenVersion: user.tokenVersion });
 }
 
 async function call(token: string, method: string, path: string, body?: unknown): Promise<{ status: number; json: Record<string, unknown> }> {

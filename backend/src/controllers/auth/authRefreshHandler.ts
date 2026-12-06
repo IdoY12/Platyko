@@ -22,7 +22,7 @@ export async function authRefreshHandler(request: Request, response: Response): 
   try {
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, email: true, tokenVersion: true },
+      select: { id: true, tokenVersion: true },
     });
     if (!user || user.tokenVersion !== payload.tokenVersion) {
       response.status(401).json({ error: "Invalid refresh token" });
@@ -35,7 +35,7 @@ export async function authRefreshHandler(request: Request, response: Response): 
       response.status(401).json({ error: "Invalid refresh token" });
       return;
     }
-    const tokenPayload = { userId: user.id, email: user.email, tokenVersion: user.tokenVersion };
+    const tokenPayload = { userId: user.id, tokenVersion: user.tokenVersion };
     const accessToken = signAccessToken(tokenPayload);
     const newRefreshToken = signRefreshToken(tokenPayload);
     // A used token is reuse and revokes every session, unless it is replayed seconds after rotation
