@@ -1,4 +1,4 @@
-import { SOCIAL_ERRORS, type ReportRequest } from "@project/api-contract";
+import { SOCIAL_ERRORS, type BlockedUser, type ReportRequest } from "@project/api-contract";
 import { prisma } from "@project/db";
 import type { SocialResult } from "./friendRequests.js";
 
@@ -22,7 +22,7 @@ export async function unblockUser(userId: string, blockedId: string): Promise<vo
 }
 
 /** The users the viewer blocked, so they can be unblocked: only what the viewer already knew. */
-export async function blockedUsers(userId: string): Promise<{ id: string; username: string }[]> {
+export async function blockedUsers(userId: string): Promise<BlockedUser[]> {
   const rows = await prisma.block.findMany({ where: { blockerId: userId }, orderBy: { createdAt: "desc" }, select: { blocked: { select: { id: true, username: true } } } });
   return rows.map((row) => row.blocked);
 }

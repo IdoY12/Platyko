@@ -32,6 +32,9 @@ export type PublicUser = {
  * and `GET /recent` (opponents from the viewer's last 10 games, SPEC 6.5).
  */
 export type UsersResponse = { users: PublicUser[] };
+/** `GET /blocks` — the users the caller blocked, newest first: only what the caller already knew (SPEC 6.4). */
+export type BlockedUser = { id: string; username: string };
+export type BlockedUsersResponse = { users: BlockedUser[] };
 export const RECENT_GAMES_FOR_OPPONENTS = 10;
 export const SEARCH_MIN_LENGTH = 3;
 export const SEARCH_MAX_RESULTS = 20;

@@ -120,6 +120,21 @@ describe.skipIf(!RUN)("social routes never expose a blocked or private user", ()
     expect((await call(users.viewer, "GET", `/users/${users.friendsonly.username}`)).status).toBe(404);
   });
 
+  it("the blocked list names only whom the viewer blocked, and unblocking lifts only the viewer's own block", async () => {
+    const blockedByViewer = await makeUser("blockedbyviewer");
+    await call(users.viewer, "POST", "/blocks", { userId: blockedByViewer.id });
+    const listed = await call(users.viewer, "GET", "/blocks");
+    expect(listed.json).toEqual({ users: [{ id: blockedByViewer.id, username: blockedByViewer.username }] });
+    expect(listed.text).not.toContain("@");
+    expect((await call(users.viewer, "GET", `/users/${blockedByViewer.username}`)).status).toBe(404);
+    expect((await call(users.viewer, "DELETE", `/blocks/${blockedByViewer.id}`)).status).toBe(204);
+    expect((await call(users.viewer, "GET", "/blocks")).json).toEqual({ users: [] });
+    expect((await call(users.viewer, "GET", `/users/${blockedByViewer.username}`)).status).toBe(200);
+    // Someone who blocked the viewer stays blocked: the viewer can only lift a block they made.
+    expect((await call(users.viewer, "DELETE", `/blocks/${users.blocker.id}`)).status).toBe(204);
+    expect((await call(users.viewer, "GET", `/users/${users.blocker.username}`)).status).toBe(404);
+  });
+
   it("a code-only user takes requests by code, and a decline is never reported to the sender", async () => {
     expect((await call(users.viewer, "POST", "/friends/requests", { username: users.codeonly.username })).status).toBe(403);
     expect((await call(users.viewer, "POST", "/friends/requests", { friendCode: users.codeonly.friendCode })).json).toEqual({ outcome: "sent" });

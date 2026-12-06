@@ -9,6 +9,7 @@ import { RevisionSetupScreen } from "@/components/learn/revision/RevisionSetupSc
 import { LeagueScreen } from "@/components/league/LeagueScreen";
 import { PlayScoringScreen } from "@/components/play/PlayScoringScreen";
 import { AchievementsScreen } from "@/components/profile/achievements/AchievementsScreen";
+import { BlockedUsersScreen } from "@/components/social/BlockedUsersScreen";
 import { FriendsScreen } from "@/components/social/FriendsScreen";
 import { UserProfileScreen } from "@/components/social/UserProfileScreen";
 import { SettingsScreen } from "@/components/settings/SettingsScreen";
@@ -64,6 +65,7 @@ export function MainNavigator() {
       <RootStack.Screen name="UserProfile" component={UserProfileScreen} />
       <RootStack.Screen name="PlayScoring" component={PlayScoringScreen} />
       <RootStack.Screen name="League" component={LeagueScreen} />
+      <RootStack.Screen name="BlockedUsers" component={BlockedUsersScreen} />
       {!isAuthenticated && (
         <>
           <RootStack.Screen name="Auth" component={AuthScreen} options={authScreenOptions("settings.account")} />

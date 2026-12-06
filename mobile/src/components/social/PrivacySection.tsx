@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { useNavigation } from "@react-navigation/native";
 import { Alert, Share, StyleSheet, Switch, View } from "react-native";
 import type { PrivacySettings } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
 import { TextButton } from "@/components/common/LipButton/TextButton";
 import { SegmentedChoice } from "@/components/common/SegmentedChoice/SegmentedChoice";
-import { SettingsSection } from "@/components/settings/SettingsRow";
+import { SettingsRow, SettingsSection } from "@/components/settings/SettingsRow";
 import { LINK_ORIGIN } from "@/config/appLinks";
 import { API_BASE_URL } from "@/config/network";
 import { localizedError } from "@/i18n/localizedMessage";
@@ -12,15 +13,17 @@ import { useAppSelector } from "@/redux/hooks";
 import { t } from "@/i18n/translate";
 import SocialService from "@/services/auth-aware/SocialService";
 import { palette, space } from "@/theme/tokens";
+import type { RootNavigation } from "@/types/rootNavigation.types";
 import { logError } from "@/utils/logger";
 
 /** The Markdown that shows a learner's public badge in a GitHub README, linking to Platyko (SPEC 6.9). */
 const readmeBadgeMarkdown = (username: string) => `[![Platyko](${API_BASE_URL}/badge/${encodeURIComponent(username)}.svg)](${LINK_ORIGIN})`;
 
-/** Privacy settings (SPEC 6.4) and the public README badge (SPEC 6.9), with the defaults until the server's arrive. */
+/** Privacy settings (SPEC 6.4), the public README badge (SPEC 6.9) and the way to the blocked list, with the defaults until the server's arrive. */
 export function PrivacySection() {
   const [settings, setSettings] = useState<PrivacySettings | null>(null);
   const username = useAppSelector((state) => state.profile.username);
+  const navigation = useNavigation<RootNavigation>();
   useEffect(() => {
     new SocialService().getPrivacy().then(setSettings, (error: unknown) => logError("[SOCIAL]", error, { phase: "load-privacy" }));
   }, []);
@@ -72,6 +75,7 @@ export function PrivacySection() {
           <TextButton label={t("privacy.readmeBadgeShare")} onPress={() => void Share.share({ message: readmeBadgeMarkdown(username) })} />
         </View>
       ) : null}
+      <SettingsRow icon="account-cancel-outline" label={t("privacy.blocked")} onPress={() => navigation.navigate("BlockedUsers")} />
     </SettingsSection>
   );
 }

@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import type { FriendStreakRequest, PrivacySettings, ReportRequest, SendFriendRequest } from "@project/api-contract";
+import type { BlockedUsersResponse, FriendStreakRequest, PrivacySettings, ReportRequest, SendFriendRequest } from "@project/api-contract";
 import { SOCIAL_ERRORS } from "@project/api-contract";
 import { prisma } from "@project/db";
 import type { AuthenticatedRequest } from "../../@types/auth.js";
@@ -70,7 +70,8 @@ export async function deleteFriend(request: AuthenticatedRequest, response: Resp
 }
 
 export async function getBlocks(request: AuthenticatedRequest, response: Response) {
-  response.json({ users: await blockedUsers(viewer(request)) });
+  const body: BlockedUsersResponse = { users: await blockedUsers(viewer(request)) };
+  response.json(body);
 }
 
 export async function postBlock(request: AuthenticatedRequest, response: Response) {

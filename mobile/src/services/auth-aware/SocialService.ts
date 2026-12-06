@@ -1,4 +1,4 @@
-import type { FriendsResponse, PrivacySettings, PublicUser, ReportRequest, SendFriendRequest, UsersResponse } from "@project/api-contract";
+import type { BlockedUser, BlockedUsersResponse, FriendsResponse, PrivacySettings, PublicUser, ReportRequest, SendFriendRequest, UsersResponse } from "@project/api-contract";
 import AuthAware from "./AuthAware";
 
 /** Friends, search, privacy, block and report (SPEC 6.5, 6.4). Registered users only. */
@@ -47,6 +47,15 @@ export default class SocialService extends AuthAware {
 
   async block(userId: string): Promise<void> {
     await this.axiosInstance.post("/social/blocks", { userId });
+  }
+
+  async getBlocked(): Promise<BlockedUser[]> {
+    const { data } = await this.axiosInstance.get<BlockedUsersResponse>("/social/blocks");
+    return data.users;
+  }
+
+  async unblock(userId: string): Promise<void> {
+    await this.axiosInstance.delete(`/social/blocks/${encodeURIComponent(userId)}`);
   }
 
   async report(report: ReportRequest): Promise<void> {
