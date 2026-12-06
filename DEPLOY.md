@@ -108,8 +108,7 @@ tickets or commits.
 ```bash
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build postgres
 docker compose --env-file .env.production -f docker-compose.prod.yml run --rm migrate
-docker compose --env-file .env.production -f docker-compose.prod.yml run --rm migrate \
-  npm --prefix backend run prisma:seed                 # loads the question bank   [verify on first deploy]
+docker compose --env-file .env.production -f docker-compose.prod.yml run --rm --build seed   # loads the question bank
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 docker compose --env-file .env.production -f docker-compose.prod.yml ps   # all "healthy"
 curl -fsS https://api.platyko.com/health && curl -fsS https://io.platyko.com/health
@@ -122,7 +121,22 @@ cannot be migrated forward in place.
 The seed loads `content/` and marks items `LIVE` only when the bank has passed verification (three
 consecutive passes with no confirmed BLOCKING finding, `content/README.md` "Severity and
 confirmation", `SPEC.md` §4); otherwise every item is `DRAFT`, and production serves only
-`LIVE` items, so lessons and games would be empty.
+`LIVE` items, so lessons and games would be empty. Its last line says which: `Content: N items
+loaded as LIVE from verification run …` or `… loaded as DRAFT — the bank is not releasable (…)`.
+
+The `seed` service has its own one-off image, `tools/content/seed.Dockerfile` (Prisma client,
+`content/`, `tools/content`, the seed script; nothing else). Content never enters the backend or io
+images. The seed is idempotent: it upserts units and items, retires items that left the files, and
+keeps flagged items flagged, so it is safe to run again after every content release:
+
+```bash
+git pull
+docker compose --env-file .env.production -f docker-compose.prod.yml run --rm --build seed
+```
+
+Checked on 2026-12-06 against a scratch local database: `docker build --platform linux/arm64 -f
+tools/content/seed.Dockerfile -t platyko-seed .`, then `docker run --rm --read-only --tmpfs /tmp -e
+DATABASE_URL=postgresql://…/platyko_seedcheck platyko-seed` loaded 604 items (as `DRAFT`).
 
 Caddy requests the certificates on first start; DNS for `api` and `io` must already resolve to the
 Elastic IP (it does) and ports 80/443 must be reachable. Migrations never run on container start.
@@ -226,8 +240,6 @@ Remove the temporary `s3:GetObject` permission afterwards. If the dump predates 
 
 ## 8. Still open (not covered by this file)
 
-- The `migrate` service is built from the backend image's `builder` stage, which does not copy
-  `content/` or `tools/content`; the seed imports both, so it cannot run from that image as is.
 - The question bank is not releasable yet (see section 3), so a seed today loads only `DRAFT` items.
 
 - Session Manager preferences (Systems Manager -> Session Manager -> Preferences) still use defaults:

@@ -3,8 +3,8 @@
 #   docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 #
 # Secrets come only from .env.production (gitignored; template in .env.example). Postgres is not
-# published on the host. Migrations are an explicit step (`migrate` service, profile "tools") and
-# never run on container start. See DEPLOY.md for the full runbook.
+# published on the host. Migrations and the content seed are explicit steps (`migrate` and `seed`
+# services, profile "tools") and never run on container start. See DEPLOY.md for the full runbook.
 
 x-logging: &json-logs
   driver: json-file
@@ -123,6 +123,21 @@ services:
       NODE_CONFIG_ENV: production
       DATABASE_URL: postgresql://platyko:${POSTGRES_PASSWORD}@postgres:5432/platyko?schema=public
     command: ["npx", "prisma", "migrate", "deploy", "--schema", "packages/db/prisma"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Explicit-step tool: `docker compose --env-file .env.production -f docker-compose.prod.yml run --rm seed`
+  # Loads the question bank from content/ (SPEC 8.8). Its own image (tools/content/seed.Dockerfile):
+  # content and the content tooling never enter the backend or io images. Run after `migrate`.
+  seed:
+    profiles: ["tools"]
+    build: { context: ., dockerfile: tools/content/seed.Dockerfile }
+    logging: *json-logs
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    environment:
+      DATABASE_URL: postgresql://platyko:${POSTGRES_PASSWORD}@postgres:5432/platyko?schema=public
     depends_on:
       postgres: { condition: service_healthy }
 
