@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Switch, View } from "react-native";
 import Constants from "expo-constants";
 import { AppText } from "@/components/common/AppText/AppText";
+import { RemoteStatus } from "@/components/common/RemoteStatus/RemoteStatus";
 import { Screen } from "@/components/common/Screen/Screen";
 import { ScreenHeader } from "@/components/common/Screen/ScreenHeader";
 import { HELP_CENTER_URL, PRIVACY_POLICY_URL, TERMS_OF_USE_URL } from "@/constants/legalLinks";
@@ -51,6 +52,7 @@ export function SettingsScreen() {
         </SettingsSection>
       ) : (
         <SettingsSection title={t("settings.account")}>
+          {account.profileLoadStatus === "failed" || account.profileLoadStatus === "notFound" ? <RemoteStatus status={account.profileLoadStatus} onRetry={account.reloadProfile} /> : null}
           <SettingsRow icon="camera-outline" label={t("settings.changePhoto")} detail={account.uploadingAvatar ? t("settings.photoUploading", { progress: account.uploadProgress }) : undefined} onPress={account.onAvatarPress} />
           <SettingsRow icon="account-edit-outline" label={t("settings.editUsername")} detail={account.username} onPress={() => account.setUsernameModalVisible(true)} />
           <SettingsRow icon="lock-outline" label={account.hasPassword ? t("settings.changePassword") : t("settings.setPassword")} onPress={() => (account.hasPassword ? account.setPasswordModalVisible(true) : setSetPasswordOpen(true))} />

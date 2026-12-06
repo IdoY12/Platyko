@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
+import { useRemoteData } from "@/components/common/RemoteStatus/useRemoteData";
 import { useAppDispatch } from "@/redux/hooks";
+import { identityOf, setNotificationsEnabled, setUserIdentity } from "@/redux/profile-slice";
 import { applyNotificationsToggle } from "@/utils/profileUiAndPreferences";
-import { fetchAndApplyProfile } from "@/utils/profileLoadFromApi";
 import { useAuthenticatedService } from "@/hooks/useAuthenticatedService";
 import UserServiceClass from "@/services/auth-aware/UserService";
 import { useProfileAccountHandlers } from "./useProfileAccountHandlers";
@@ -21,15 +22,17 @@ export function useAccountSettings() {
 
   // Only signed-in vs. guest matters here; a token rotation must not refetch and overwrite drafts.
   const hasSession = Boolean(profileRedux.accessToken);
-  const setNotificationsRef = useRef(setDraftNotifications);
+  const loadProfile = useCallback(() => user.getProfile(), [user]);
+  const { state: profileLoad, reload: reloadProfile } = useRemoteData(loadProfile, "load-profile");
   useEffect(() => {
-    if (!hasSession) return;
-    let active = true;
-    void fetchAndApplyProfile(user, dispatch, setNotificationsRef.current, () => active);
-    return () => {
-      active = false;
-    };
-  }, [hasSession, dispatch, user]);
+    if (hasSession) reloadProfile();
+  }, [hasSession, reloadProfile]);
+  useEffect(() => {
+    if (profileLoad.status !== "ready") return;
+    dispatch(setUserIdentity(identityOf(profileLoad.data)));
+    dispatch(setNotificationsEnabled(profileLoad.data.notificationsEnabled));
+    setDraftNotifications(profileLoad.data.notificationsEnabled);
+  }, [profileLoad, dispatch, setDraftNotifications]);
 
   const handlers = useProfileAccountHandlers(profileRedux, profileDraft, user);
   const { onAvatarPress } = useProfileAvatarHandlers(profileRedux, profileDraft, user);
@@ -39,7 +42,7 @@ export function useAccountSettings() {
     [dispatch, profileRedux, setDraftNotifications, user],
   );
 
-  return { ...profileRedux, ...profileDraft, onAvatarPress, onNotificationsEnabledChange, ...handlers };
+  return { ...profileRedux, ...profileDraft, profileLoadStatus: profileLoad.status, reloadProfile, onAvatarPress, onNotificationsEnabledChange, ...handlers };
 }
 
 export type AccountSettings = ReturnType<typeof useAccountSettings>;

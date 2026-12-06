@@ -1,15 +1,16 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AppText } from "@/components/common/AppText/AppText";
 import { TextButton } from "@/components/common/LipButton/TextButton";
+import { RemoteStatus } from "@/components/common/RemoteStatus/RemoteStatus";
+import { useRemoteData } from "@/components/common/RemoteStatus/useRemoteData";
 import { Surface } from "@/components/common/Surface/Surface";
 import { localizedError } from "@/i18n/localizedMessage";
 import { t } from "@/i18n/translate";
 import SocialService from "@/services/auth-aware/SocialService";
 import { palette, space } from "@/theme/tokens";
-import { logError } from "@/utils/logger";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
 
 /**
@@ -17,23 +18,25 @@ import { getStreakCalendarDate } from "@/utils/streakCalendar";
  * it. `days` is undefined while the streak is off.
  */
 export function FriendStreakCard({ friendId }: { friendId: string }) {
-  const [days, setDays] = useState<number | undefined | null>(null);
-  const load = useCallback(() => {
-    new SocialService().getFriends(getStreakCalendarDate()).then(
-      (response) => setDays(response.streaks[friendId]),
-      (error: unknown) => logError("[SOCIAL]", error, { phase: "friend-streak" }),
-    );
-  }, [friendId]);
-  useFocusEffect(load);
+  const load = useCallback(async () => (await new SocialService().getFriends(getStreakCalendarDate())).streaks[friendId], [friendId]);
+  const { state, reload } = useRemoteData(load, "friend-streak");
+  useFocusEffect(reload);
   const toggle = async (enabled: boolean) => {
     try {
       await new SocialService().setFriendStreak(friendId, enabled);
-      load();
+      reload();
     } catch (error) {
       Alert.alert(t("friends.streak"), localizedError(error));
     }
   };
-  if (days === null) return null;
+  if (state.status !== "ready") {
+    return (
+      <Surface style={styles.card}>
+        <RemoteStatus status={state.status} onRetry={reload} />
+      </Surface>
+    );
+  }
+  const days = state.data;
 
   return (
     <Surface style={styles.card}>
