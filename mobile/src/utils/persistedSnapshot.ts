@@ -12,7 +12,7 @@ const PERSIST_KEYS = [CORE_KEY, LESSONS_KEY, GUEST_HISTORY_KEY];
 const SIZE_WARNING_CHARACTERS = 1_500_000;
 const READ_ATTEMPTS = 2;
 
-export type PersistedSnapshot = {
+type PersistedSnapshot = {
   session?: Record<string, unknown>;
   profile?: Record<string, unknown>;
   learning?: Record<string, unknown>;
@@ -43,7 +43,7 @@ export function createSnapshotSplitter(): (snapshot: SnapshotInput) => Record<st
   };
 }
 
-export function mergeSnapshotParts(parts: Record<string, string | null>): PersistedSnapshot | null {
+function mergeSnapshotParts(parts: Record<string, string | null>): PersistedSnapshot | null {
   const core = parts[CORE_KEY];
   if (!core) return null;
   const snapshot = JSON.parse(core) as PersistedSnapshot;

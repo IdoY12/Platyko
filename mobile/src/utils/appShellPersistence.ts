@@ -96,7 +96,7 @@ export async function refreshSessionOrLogoutOnForeground(dispatch: AppDispatch):
     dispatch(setUserIdentity(identityOf(me)));
     return true;
   } catch (error) {
-    if (isAuthFailure(error)) await discardLocalAccount(dispatch);
+    if (isAuthFailure(error)) await discardLocalAccount(dispatch, { notifyLearner: true });
     else logError("[AUTH]", error, { phase: "foreground-sync" });
     return false;
   }

@@ -1,3 +1,6 @@
+import { Alert } from "react-native";
+import store from "@/redux/store";
+import { t } from "@/i18n/translate";
 import type { AppDispatch } from "@/redux/store";
 import { removeAllSnapshotRows } from "@/utils/persistedSnapshot";
 import { signOut } from "@/redux/session-slice";
@@ -7,7 +10,14 @@ import { resetLearning } from "@/redux/learning-slice";
 import { clearSecureSessionTokens } from "@/utils/secureSessionTokens";
 import { syncDailyPracticeReminder } from "@/utils/dailyGoalNotificationCheck";
 
-export function resetStoresAfterLogout(dispatch: AppDispatch): void {
+type ResetOptions = {
+  /** True (the default) for a reset the learner did not ask for: the session was revoked, the password changed elsewhere, the account is gone. */
+  notifyLearner?: boolean;
+};
+
+/** Signs the account out locally. A reset the learner did not ask for tells them so, once (the next reset finds a guest). */
+export function resetStoresAfterLogout(dispatch: AppDispatch, { notifyLearner = true }: ResetOptions = {}): void {
+  if (notifyLearner && store.getState().session.isAuthenticated) Alert.alert(t("shell.signedOutTitle"), t("shell.signedOutBody"));
   void clearSecureSessionTokens();
   dispatch(signOut());
   dispatch(resetProfile());
@@ -18,8 +28,8 @@ export function resetStoresAfterLogout(dispatch: AppDispatch): void {
   void syncDailyPracticeReminder();
 }
 
-/** The server says this account is gone (401, deleted): drop the on-disk snapshot too, then reset. */
-export async function discardLocalAccount(dispatch: AppDispatch): Promise<void> {
+/** The account is gone (deleted, or the server rejected the session): drop the on-disk snapshot too, then reset. Silent unless asked to notify. */
+export async function discardLocalAccount(dispatch: AppDispatch, { notifyLearner = false }: ResetOptions = {}): Promise<void> {
   await removeAllSnapshotRows();
-  resetStoresAfterLogout(dispatch);
+  resetStoresAfterLogout(dispatch, { notifyLearner });
 }

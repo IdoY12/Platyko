@@ -53,7 +53,7 @@ async function _run(dispatch: AppDispatch): Promise<void> {
     logError("[AUTH]", error, { phase: "bootstrap" });
     if (isBootstrapServerError(error)) {
       dispatch(setBootstrapProblem("server"));
-    } else if (isAuthFailure(error)) await discardLocalAccount(dispatch);
+    } else if (isAuthFailure(error)) await discardLocalAccount(dispatch, { notifyLearner: true });
     else {
       dispatch(setBootstrapProblem("offline"));
     }
