@@ -19,6 +19,7 @@ import {
   reviewDueDate,
   reviewQualityOf,
   scheduleReview,
+  MAX_REVIEW_INTERVAL_DAYS,
   startLessonSession,
   summaryLessonId,
   trackCompletion,
@@ -104,6 +105,13 @@ describe("spaced review (SM-2)", () => {
     expect([first.intervalDays, second.intervalDays]).toEqual([1, 6]);
     expect(third.intervalDays).toBe(Math.round(6 * third.ease));
     expect(third.ease).toBeGreaterThan(2.5);
+  });
+
+  it("never schedules a review further away than a year, however many reviews succeed", () => {
+    let state = INITIAL_REVIEW_STATE;
+    for (let review = 0; review < 2500; review += 1) state = scheduleReview(state, 5);
+    expect(state.intervalDays).toBe(MAX_REVIEW_INTERVAL_DAYS);
+    expect(reviewDueDate("2026-11-14", state.intervalDays)).toBe("2027-11-14");
   });
 
   it("brings a failed concept back the next day, well inside three days", () => {

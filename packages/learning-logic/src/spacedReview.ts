@@ -15,6 +15,8 @@ export type ReviewState = {
 export const INITIAL_REVIEW_STATE: ReviewState = { repetitions: 0, intervalDays: 0, ease: 2.5 };
 
 const MINIMUM_EASE = 1.3;
+/** A year at most: SM-2's interval grows geometrically, and unbounded it passes the last representable date. */
+export const MAX_REVIEW_INTERVAL_DAYS = 365;
 /** SM-2 treats a quality below 3 as a failed recall: the concept starts over and returns tomorrow. */
 const PASSING_QUALITY = 3;
 
@@ -36,7 +38,7 @@ export function scheduleReview(state: ReviewState, quality: ReviewQuality): Revi
   const ease = Math.max(MINIMUM_EASE, state.ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
   if (quality < PASSING_QUALITY) return { repetitions: 0, intervalDays: 1, ease };
   const repetitions = state.repetitions + 1;
-  const intervalDays = repetitions === 1 ? 1 : repetitions === 2 ? 6 : Math.round(state.intervalDays * ease);
+  const intervalDays = repetitions === 1 ? 1 : repetitions === 2 ? 6 : Math.min(MAX_REVIEW_INTERVAL_DAYS, Math.round(state.intervalDays * ease));
   return { repetitions, intervalDays, ease };
 }
 
