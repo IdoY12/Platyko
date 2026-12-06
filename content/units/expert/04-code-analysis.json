@@ -391,8 +391,8 @@
       "explanation": "total(ids) walks the whole list, and calling it inside the loop repeats that walk for every item, so the work grows with the list length squared. Filling sum on the first pass only keeps the result the same and walks the list once.",
       "hints": [
         "Compare the steps printed with the length of the list: which work happens again on every pass?",
-        "The value total(ids) returns is the same on every pass, so it only needs to be computed once.",
-        "sum is declared before the loop and starts at 0; decide when the loop should fill it."
+        "The topic is work a loop repeats even though its result does not change.",
+        "sum += total(ids) still calls total on every pass of the loop on line 8."
       ],
       "reference": {
         "title": "Array.prototype.reduce()",
@@ -401,7 +401,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.code-analysis.complexity-analysis.write-01",
@@ -1270,8 +1270,8 @@
       },
       "explanation": "Object.assign writes into its first argument. Passing the original object changes it. Passing a new empty object first builds a copy and keeps the later values.",
       "hints": [
-        "Which object is the first argument of Object.assign?",
-        "Object.assign changes its first argument and returns it.",
+        "Look at line 3 and the order of the objects passed to Object.assign.",
+        "The topic is which object Object.assign writes into and how it handles a key that appears twice.",
         "When two sources share a key, the later one wins."
       ],
       "reference": {
@@ -1282,7 +1282,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "exp.code-analysis.side-effects-and-purity.fill-01",
