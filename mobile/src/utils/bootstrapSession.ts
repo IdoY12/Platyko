@@ -15,6 +15,9 @@ function isBootstrapServerError(error: unknown): boolean {
   return status >= 500 && status < 600;
 }
 
+/** A slow or silent network must not hold the splash longer: the app opens on its cached data meanwhile. */
+export const COLD_START_SPLASH_MAX_MS = 5000;
+
 let _inflight: Promise<void> | null = null;
 
 export function bootstrapSession(dispatch: AppDispatch): Promise<void> {
@@ -34,11 +37,14 @@ async function _run(dispatch: AppDispatch): Promise<void> {
   // migrated as "guest progress" into someone else's sign-up.
   if (!token) { resetStoresAfterLogout(dispatch); return; }
   const userService = new UserService();
+  const splashLimit = setTimeout(() => dispatch(setAuthChecked(true)), COLD_START_SPLASH_MAX_MS);
 
   try {
     dispatch(setBootstrapProblem(null));
     const me = await userService.getMe();
     dispatch(setUserIdentity(identityOf(me)));
+    // The account is confirmed: the app opens now, the preferences load behind it.
+    dispatch(setAuthChecked(true));
     // The account's language wins over this device's: it follows the learner (SPEC 9.10).
     void adoptAccountLanguage(me.language);
     const { notificationsEnabled } = await userService.getPreferences();
@@ -52,6 +58,7 @@ async function _run(dispatch: AppDispatch): Promise<void> {
       dispatch(setBootstrapProblem("offline"));
     }
   } finally {
+    clearTimeout(splashLimit);
     dispatch(setAuthChecked(true));
   }
 }
