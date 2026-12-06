@@ -3,17 +3,18 @@ import type { Track } from "@project/content-model";
 import { prisma } from "@project/db";
 import type { PlayError } from "@project/api-contract";
 import { canMatch, GAME_MODES, GHOST_OFFER_AFTER_MS, LEAVE_WINDOW_MS, leaverCooldownMs } from "@project/match-engine";
+import { logInfo } from "../../utils/logger.js";
+import { runGuarded } from "../../utils/runGuarded.js";
+import { revalidateSessions } from "../sessionRevalidation.js";
+import { blockedWithAnyone } from "./blocks.js";
 import type { GhostScript } from "./liveMatch.js";
-import { loadPlayItems, pickPlayItems } from "./playItems.js";
+import { loadPlayItems, pickPlayItems, poolHasEnough } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
 
 type Waiting = { userId: string; track: Track; rating: number; joinedAt: number };
 const queue = new Map<string, Waiting>();
 const TICK_MS = 1000;
 const ROUNDS = GAME_MODES.ranked.rounds[0];
-
-const blockedBetween = async (first: string, second: string) =>
-  (await prisma.block.count({ where: { OR: [{ blockerId: first, blockedId: second }, { blockerId: second, blockedId: first }] } })) > 0;
 
 /** Whether recent leaves of ranked games still keep this player out of the queue (SPEC 7.7). */
 async function inLeaverCooldown(userId: string): Promise<boolean> {
@@ -26,6 +27,7 @@ async function inLeaverCooldown(userId: string): Promise<boolean> {
 }
 
 export async function joinRankedQueue(userId: string, track: Track): Promise<PlayError | null> {
+  if (!(await poolHasEnough(track, "classic", ROUNDS))) return "pool-too-small";
   if (await inLeaverCooldown(userId)) return "cooldown";
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { rating: true } });
   queue.set(userId, { userId, track, rating: user?.rating ?? 1500, joinedAt: Date.now() });
@@ -37,6 +39,44 @@ export function leaveRankedQueue(userId: string): void {
 }
 
 /**
+ * Starts a ranked game for two waiting players whose sessions are still valid (SPEC 7.8). Both
+ * leave the queue only when the game started; a revoked player's connection is closed instead.
+ */
+async function startRankedPair(play: Namespace, first: Waiting, second: Waiting): Promise<boolean> {
+  const userIds = [first.userId, second.userId];
+  const [valid, seats, items] = await Promise.all([revalidateSessions(play, userIds), seatsFor(userIds), pickPlayItems(first.track, ROUNDS, userIds)]);
+  if (!userIds.every((userId) => valid.has(userId) && queue.get(userId)?.track === first.track)) return false;
+  const started = startMatch(play, { mode: "ranked", variant: "classic", track: first.track, roomCode: null }, seats, items, ROUNDS);
+  if (typeof started === "string") {
+    logInfo("[PLAY]", "ranked:not-started", { reason: started, track: first.track });
+    return false;
+  }
+  for (const userId of userIds) queue.delete(userId);
+  return true;
+}
+
+/** One pass over the queue: pairs who it can, then tells everyone still waiting how long they have waited. */
+async function matchmakingTick(play: Namespace): Promise<void> {
+  const now = Date.now();
+  const waiting = [...queue.values()].sort((left, right) => left.joinedAt - right.joinedAt);
+  const paired = new Set<string>();
+  for (const first of waiting) {
+    if (paired.has(first.userId)) continue;
+    for (const second of waiting) {
+      if (second.userId === first.userId || paired.has(second.userId) || second.track !== first.track) continue;
+      if (!canMatch({ rating: first.rating, waitedMs: now - first.joinedAt }, { rating: second.rating, waitedMs: now - second.joinedAt }, await blockedWithAnyone(first.userId, [second.userId]))) continue;
+      if (!(await startRankedPair(play, first, second))) continue;
+      paired.add(first.userId).add(second.userId);
+      break;
+    }
+  }
+  for (const entry of queue.values()) {
+    const waitedMs = now - entry.joinedAt;
+    play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered: waitedMs >= GHOST_OFFER_AFTER_MS });
+  }
+}
+
+/**
  * Pairs waiting players of the same track inside each other's widening window, never across a
  * block (SPEC 7.3); reports the wait to each player and offers a ghost after 25 seconds.
  */
@@ -45,29 +85,7 @@ export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
   return setInterval(() => {
     if (busy) return;
     busy = true;
-    void (async () => {
-      const now = Date.now();
-      const waiting = [...queue.values()].sort((left, right) => left.joinedAt - right.joinedAt);
-      const paired = new Set<string>();
-      for (const first of waiting) {
-        if (paired.has(first.userId)) continue;
-        for (const second of waiting) {
-          if (second.userId === first.userId || paired.has(second.userId) || second.track !== first.track) continue;
-          if (!canMatch({ rating: first.rating, waitedMs: now - first.joinedAt }, { rating: second.rating, waitedMs: now - second.joinedAt }, await blockedBetween(first.userId, second.userId))) continue;
-          paired.add(first.userId).add(second.userId);
-          queue.delete(first.userId);
-          queue.delete(second.userId);
-          const seats = await seatsFor([first.userId, second.userId]);
-          const items = await pickPlayItems(first.track, ROUNDS, [first.userId, second.userId]);
-          startMatch(play, { mode: "ranked", variant: "classic", track: first.track, roomCode: null }, seats, items);
-          break;
-        }
-      }
-      for (const entry of queue.values()) {
-        const waitedMs = now - entry.joinedAt;
-        play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered: waitedMs >= GHOST_OFFER_AFTER_MS });
-      }
-    })().finally(() => {
+    void runGuarded("ranked-matchmaking", () => matchmakingTick(play)).finally(() => {
       busy = false;
     });
   }, TICK_MS);
@@ -87,15 +105,18 @@ export async function startGhostMatch(play: Namespace, userId: string): Promise<
     select: { id: true, userId: true, answers: true, match: { select: { itemIds: true } } },
   });
   if (!recording?.userId) return false;
-  queue.delete(userId);
   const [human] = await seatsFor([userId]);
   const [recorded] = await seatsFor([recording.userId]);
   const items = await loadPlayItems(recording.match.itemIds);
   const ordered = recording.match.itemIds.flatMap((itemId) => items.filter((item) => item.id === itemId));
+  if (!human || !recorded || !queue.has(userId)) return false;
   const ghost: GhostScript = { participantId: recording.id, answers: recording.answers as GhostScript["answers"] };
-  startMatch(play, { mode: "ghost", variant: "classic", track: waiting.track, roomCode: null }, [
+  // Every recorded round must still have its item; otherwise there is no faithful replay.
+  const started = startMatch(play, { mode: "ghost", variant: "classic", track: waiting.track, roomCode: null }, [
     human,
     { ...recorded, userId: `ghost:${recording.id}`, isGhost: true, ghost },
-  ], ordered);
+  ], ordered, recording.match.itemIds.length);
+  if (typeof started === "string") return false;
+  queue.delete(userId);
   return true;
 }

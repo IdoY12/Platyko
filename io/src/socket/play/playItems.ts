@@ -1,9 +1,14 @@
 import config from "config";
 import { prisma, type ItemFormat, type ItemStatus } from "@project/db";
-import type { Item, Track } from "@project/content-model";
+import type { PoolSizes } from "@project/api-contract";
+import { TRACKS, type Item, type Track } from "@project/content-model";
+import { GAME_VARIANTS, type GameVariant } from "@project/match-engine";
 
 /** Items a player saw in this many recent games are not picked again (SPEC 7.8). */
 const RECENT_GAMES = 20;
+/** The bank changes only with a new seed; counting it again this often is plenty. */
+const POOL_SIZES_CACHE_MS = 60_000;
+let cachedPoolSizes: { value: PoolSizes; expiresAt: number } | null = null;
 
 function servedStatuses(): ItemStatus[] {
   return config.get<boolean>("content.serveDrafts") ? ["LIVE", "DRAFT"] : ["LIVE"];
@@ -33,6 +38,22 @@ export async function pickPlayItems(track: Track, count: number, userIds: string
   const chosen = [...shuffled(rows.filter((row) => !seen.has(row.id))), ...shuffled(rows.filter((row) => seen.has(row.id)))].slice(0, count);
   const items = await loadPlayItems(chosen.map((row) => row.id));
   return chosen.flatMap((row) => items.filter((item) => item.id === row.id));
+}
+
+/** How many duel-eligible items each track has for each game variant. */
+export async function poolSizes(): Promise<PoolSizes> {
+  if (cachedPoolSizes && cachedPoolSizes.expiresAt > Date.now()) return cachedPoolSizes.value;
+  const counts = await prisma.item.groupBy({ by: ["track", "format"], where: { duelEligible: true, status: { in: servedStatuses() } }, _count: { _all: true } });
+  const countOf = (track: Track, format: ItemFormat | null) => counts.filter((row) => row.track === track && (format === null || row.format === format)).reduce((sum, row) => sum + row._count._all, 0);
+  const variants = Object.keys(GAME_VARIANTS) as GameVariant[];
+  const value = Object.fromEntries(TRACKS.map((track) => [track, Object.fromEntries(variants.map((variant) => [variant, countOf(track, GAME_VARIANTS[variant].format)]))])) as PoolSizes;
+  cachedPoolSizes = { value, expiresAt: Date.now() + POOL_SIZES_CACHE_MS };
+  return value;
+}
+
+/** Whether a game of `rounds` rounds of this track and variant can be filled with items (SPEC 12.4). */
+export async function poolHasEnough(track: Track, variant: GameVariant, rounds: number): Promise<boolean> {
+  return (await poolSizes())[track][variant] >= rounds;
 }
 
 /** Items by id, in no particular order. */

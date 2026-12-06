@@ -22,7 +22,7 @@ const NOT_CHECKED = { optionIndex: null, wrongLine: false, codeVerdict: null } a
  * option; PlayMatch adds the standings. Mounted afresh for every round.
  */
 export function PlayRound({ match, round }: { match: MatchStartEvent; round: RoundStartEvent }) {
-  const { progress, lastAnswer, roundEnd, reactions } = useAppSelector((state) => state.play);
+  const { progress, lastAnswer, roundEnd, reactions, connected } = useAppSelector((state) => state.play);
   const ended = roundEnd?.round === round.round ? roundEnd : null;
   const item = useMemo(() => itemOfPlay(round.item, match.track, ended?.rightOptionIndex ?? null), [round.item, match.track, ended]);
   const outputLines = useMemo(() => shuffledOutputLines(item), [item]);
@@ -30,6 +30,8 @@ export function PlayRound({ match, round }: { match: MatchStartEvent; round: Rou
   const blankDraft = useMemo(() => emptyDraft(itemOfPlay(round.item, match.track, null)), [round.item, match.track]);
   const [draft, setDraft] = useState(blankDraft);
   const [waiting, setWaiting] = useState(false);
+  /** The server did not confirm the answer in time; it is resent on reconnect, and the player may tap again. */
+  const [notConfirmed, setNotConfirmed] = useState(false);
   const result = lastAnswer?.round === round.round ? lastAnswer : null;
   const bugHunt = match.variant === "bug-hunt";
   const ready = bugHunt && draft.kind === "bugFix" ? draft.line !== null : isDraftReady(item, draft);
@@ -38,6 +40,7 @@ export function PlayRound({ match, round }: { match: MatchStartEvent; round: Rou
   // A first wrong answer clears the input for the second try.
   useEffect(() => {
     setWaiting(false);
+    setNotConfirmed(false);
     if (result?.outcome === "retry") setDraft(blankDraft);
   }, [result, blankDraft]);
 
@@ -49,7 +52,13 @@ export function PlayRound({ match, round }: { match: MatchStartEvent; round: Rou
     const built = bugHunt && draft.kind === "bugFix" ? { kind: "bugFix" as const, line: draft.line ?? 0, optionIndex: null } : draftToAnswer(item, draft);
     if (!built) return;
     setWaiting(true);
-    playService.answer({ matchId: match.matchId, round: round.round, answer: built });
+    setNotConfirmed(false);
+    // A second try is attempt 2: a resent attempt is never counted twice by the server.
+    const attempt = result?.outcome === "retry" ? 2 : 1;
+    playService.answer({ matchId: match.matchId, round: round.round, attempt, answer: built }).catch(() => {
+      setWaiting(false);
+      setNotConfirmed(true);
+    });
   };
   // The round clock re-renders every quarter second, so a reaction fades on time.
   const now = Date.now();
@@ -74,6 +83,8 @@ export function PlayRound({ match, round }: { match: MatchStartEvent; round: Rou
 
       <ItemAnswerArea item={item} draft={draft} checked={checked} review={false} outputLines={outputLines} onDraftChange={setDraft} />
 
+      {!connected && !ended ? <AppText color={palette.text.muted}>{t("play.offline")}</AppText> : null}
+      {notConfirmed && !checked ? <AppText color={palette.brand.js}>{t("play.answerNotConfirmed")}</AppText> : null}
       {result?.outcome === "retry" && !ended ? <AppText color={palette.brand.js}>{t("play.retry")}</AppText> : null}
       {finalOutcome === "correct" ? <AppText variant="cardTitle" color={palette.state.success}>{t("play.points", { points: result?.points ?? 0 })}
           {result?.responseMs != null ? ` · ${t("play.answerTime", { seconds: (result.responseMs / 1000).toFixed(1) })}` : ""}</AppText> : null}

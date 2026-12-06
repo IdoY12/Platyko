@@ -50,7 +50,8 @@ export function PlayLobby({ lobby }: { lobby: LobbyEvent }) {
         {lobby.players.map((player) => (
           <UserRow
             key={player.userId}
-            user={player}
+            // Game seats carry no level: a private profile's level stays private (SPEC 12.5).
+            user={{ ...player, level: null }}
             actions={
               <View style={styles.actions}>
                 <AppText variant="label" color={player.ready ? palette.state.success : palette.text.muted}>

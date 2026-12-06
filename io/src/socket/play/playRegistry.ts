@@ -1,40 +1,68 @@
 import { randomUUID } from "node:crypto";
 import type { Namespace } from "socket.io";
-import type { PlaySeat } from "@project/api-contract";
+import type { LastGame, PlayError, PlaySeat } from "@project/api-contract";
 import type { Item } from "@project/content-model";
 import { prisma } from "@project/db";
 import { LiveMatch, type GameSetup, type LiveSeat, type MatchResult } from "./liveMatch.js";
 import { pingOf } from "./latency.js";
 import { persistMatch } from "./persistMatch.js";
+import { runGuarded } from "../../utils/runGuarded.js";
 
 /** The one game each user is in (SPEC 7.8: one active game per user). In memory on the io process. */
 const matchByUser = new Map<string, LiveMatch>();
+/** Each player's finished game, kept a while so a reconnect after the end still shows the result (SPEC 7.7). */
+const finishedGameByUser = new Map<string, { game: LastGame; at: number }>();
+const FINISHED_GAME_KEPT_MS = 10 * 60_000;
 
+/** The game the user is playing; a game they left, or ran out of grace in, no longer counts. */
 export function activeMatchOf(userId: string): LiveMatch | undefined {
   const match = matchByUser.get(userId);
-  return match && !match.isFinished ? match : undefined;
+  return match && !match.isFinished && !match.hasLeft(userId) ? match : undefined;
 }
 
-/** What other players see of a user. */
+/** The user's latest game once they are out of it: still running without them, or finished lately. */
+export function lastGameOf(userId: string): LastGame | null {
+  const running = matchByUser.get(userId);
+  if (running && !running.isFinished && running.hasLeft(userId)) return { matchId: running.id, result: null };
+  const finished = finishedGameByUser.get(userId);
+  return finished && Date.now() - finished.at < FINISHED_GAME_KEPT_MS ? finished.game : null;
+}
+
+function rememberFinished(userId: string, game: LastGame): void {
+  for (const [otherId, kept] of finishedGameByUser) if (Date.now() - kept.at >= FINISHED_GAME_KEPT_MS) finishedGameByUser.delete(otherId);
+  finishedGameByUser.set(userId, { game, at: Date.now() });
+}
+
+/** What other players see of a user: name and picture, nothing a private profile hides (SPEC 12.5). */
 export async function seatsFor(userIds: string[]): Promise<PlaySeat[]> {
-  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, username: true, avatarUrl: true, level: true } });
+  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, username: true, avatarUrl: true } });
   return userIds.flatMap((userId) => {
     const user = users.find((candidate) => candidate.id === userId);
-    return user ? [{ userId, username: user.username, avatarUrl: user.avatarUrl, level: user.level, isGhost: false }] : [];
+    return user ? [{ userId, username: user.username, avatarUrl: user.avatarUrl, isGhost: false }] : [];
   });
 }
 
 /**
  * Starts a game for the seats and keeps it registered until it ends; `afterEnd` runs once it is
- * saved. Each seat's latency credit uses the ping the server measured at this moment (SPEC 7.2).
+ * saved. Refused when the items cannot fill every round, or when a player is already in a game;
+ * the registry is never overwritten. Each seat's latency credit uses the ping the server measured
+ * at this moment (SPEC 7.2).
  */
-export function startMatch(play: Namespace, game: GameSetup, seats: Omit<LiveSeat, "pingMs">[], items: Item[], afterEnd?: (result: MatchResult) => Promise<void>): LiveMatch {
+export function startMatch(play: Namespace, game: GameSetup, seats: Omit<LiveSeat, "pingMs">[], items: Item[], rounds: number, afterEnd?: (result: MatchResult) => Promise<void>): LiveMatch | PlayError {
+  if (rounds < 1 || items.length < rounds) return "pool-too-small";
+  if (seats.some((seat) => !seat.isGhost && activeMatchOf(seat.userId))) return "in-another-game";
   const measured = seats.map((seat) => ({ ...seat, pingMs: pingOf(seat.userId) }));
-  const match = new LiveMatch(randomUUID(), game, measured, items, play, async (result) => {
-    for (const userId of match.userIds) if (matchByUser.get(userId) === match) matchByUser.delete(userId);
-    const rewards = await persistMatch(result);
-    await afterEnd?.(result);
-    return rewards;
+  const match = new LiveMatch(randomUUID(), game, measured, items.slice(0, rounds), play, {
+    persist: async (result) => {
+      for (const userId of match.userIds) if (matchByUser.get(userId) === match) matchByUser.delete(userId);
+      const rewards = await persistMatch(result);
+      if (afterEnd) await runGuarded("after-match", () => afterEnd(result));
+      return rewards;
+    },
+    ended: (userId, event) => {
+      if (matchByUser.get(userId) === match) matchByUser.delete(userId);
+      rememberFinished(userId, { matchId: match.id, result: event });
+    },
   });
   for (const userId of match.userIds) matchByUser.set(userId, match);
   match.start();

@@ -3,8 +3,8 @@ import type { PlayItem } from "@project/content-model";
 import { draftToAnswer, emptyDraft, isDraftReady, shuffledOutputLines } from "@/components/lesson/answerDraft";
 import { itemOfPlay } from "./playItemView";
 
-const option: PlayItem = { id: "beg.a.b.predict-01", format: "PREDICT_OUTPUT", prompt: "What prints?", code: ["console.log(1)"], difficulty: 1, options: [{ text: "1" }, { text: "2" }], timeLimitSec: 20 };
-const orderOutput: PlayItem = { id: "beg.a.b.parsons-02", format: "PARSONS", variant: "ORDER_OUTPUT", prompt: "Order the output", code: ["a", "b"], difficulty: 2, outputLines: ["second", "first", "third"], timeLimitSec: 30 };
+const option: PlayItem = { roundToken: "round-1", format: "PREDICT_OUTPUT", prompt: "What prints?", code: ["console.log(1)"], difficulty: 1, options: [{ text: "1" }, { text: "2" }], timeLimitSec: 20 };
+const orderOutput: PlayItem = { roundToken: "round-2", format: "PARSONS", variant: "ORDER_OUTPUT", prompt: "Order the output", code: ["a", "b"], difficulty: 2, outputLines: ["second", "first", "third"], timeLimitSec: 30 };
 
 describe("itemOfPlay", () => {
   it("marks no option right until the round reveals one", () => {

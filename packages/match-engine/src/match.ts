@@ -42,6 +42,11 @@ export function roundEndsAt(state: MatchState): number | null {
 
 const isDone = (answer: RoundAnswer | undefined) => answer !== undefined && (answer.correct || answer.attempts >= MAX_ATTEMPTS_PER_ROUND);
 
+/** What a recorded answer means for the player: right, one more try, or out of tries. */
+export function outcomeOf(answer: RoundAnswer): Exclude<AnswerOutcome, "closed"> {
+  return answer.correct ? "correct" : answer.attempts < MAX_ATTEMPTS_PER_ROUND ? "retry" : "wrong";
+}
+
 /** Records one attempt. A third attempt, an answer after the timer or from a player who left is closed. */
 export function recordAnswer(state: MatchState, playerId: string, correct: boolean, now: number): { state: MatchState; outcome: AnswerOutcome } {
   const player = state.players.find((candidate) => candidate.id === playerId);
@@ -51,9 +56,9 @@ export function recordAnswer(state: MatchState, playerId: string, correct: boole
   const attempts = (previous?.attempts ?? 0) + 1;
   const responseMs = countedResponseMs(now - (state.roundStartedAt ?? now), player.pingMs);
   const points = pointsForAnswer({ correct, attemptNo: attempts, responseMs, timerMs: state.timersMs[state.round] });
-  const answers = state.answers.map((round, index) => (index === state.round ? { ...round, [playerId]: { attempts, correct, responseMs, points } } : round));
-  const outcome: AnswerOutcome = correct ? "correct" : attempts < MAX_ATTEMPTS_PER_ROUND ? "retry" : "wrong";
-  return { state: { ...state, answers }, outcome };
+  const recorded = { attempts, correct, responseMs, points };
+  const answers = state.answers.map((round, index) => (index === state.round ? { ...round, [playerId]: recorded } : round));
+  return { state: { ...state, answers }, outcome: outcomeOf(recorded) };
 }
 
 /** The round is over when its timer ran out or every player still in the game is done. */

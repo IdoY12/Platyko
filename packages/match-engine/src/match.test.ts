@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createMatch, isLastRound, isRoundOver, markLeft, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound } from "./index.js";
+import { createMatch, isLastRound, isRoundOver, markLeft, outcomeOf, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound } from "./index.js";
 
 const items = [{ id: "q1", timeLimitMs: 20_000 }, { id: "q2", timeLimitMs: 20_000 }];
 const start = () => startNextRound(createMatch([{ id: "ana", pingMs: 0 }, { id: "ben", pingMs: 100 }], items), 1000);
@@ -35,5 +35,13 @@ describe("a match", () => {
     expect(playersRemaining(state)).toBe(1);
     expect(standings(state).map((player) => [player.playerId, player.place])).toEqual([["ana", 1], ["ben", 2]]);
     expect(isLastRound(startNextRound(state, 4000))).toBe(true);
+  });
+
+  it("tells a recorded answer's outcome again, for a player who reconnects", () => {
+    const first = recordAnswer(start(), "ana", false, 2000);
+    expect(outcomeOf(first.state.answers[0].ana)).toBe("retry");
+    const second = recordAnswer(first.state, "ana", false, 3000);
+    expect(outcomeOf(second.state.answers[0].ana)).toBe(second.outcome);
+    expect(outcomeOf(recordAnswer(start(), "ben", true, 2000).state.answers[0].ben)).toBe("correct");
   });
 });

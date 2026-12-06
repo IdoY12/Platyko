@@ -8,7 +8,8 @@ import type { Item, PlayItem, Track } from "@project/content-model";
  */
 export function itemOfPlay(playItem: PlayItem, track: Track, rightOptionIndex: number | null): Item {
   return {
-    id: playItem.id,
+    // The server sends no item id during a game (SPEC 7.8); the round's token keys the item instead.
+    id: playItem.roundToken,
     format: playItem.format,
     variant: playItem.variant,
     difficulty: playItem.difficulty,

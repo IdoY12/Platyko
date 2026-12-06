@@ -26,10 +26,12 @@ const item: AuthoredItem = {
 
 describe("play items", () => {
   it("send nothing that gives the answer away", () => {
-    const view = playItemOf(item, [2, 0, 1], undefined);
+    const view = playItemOf(item, "round-token-1", [2, 0, 1], undefined);
     expect(view.options).toEqual([{ text: "1" }, { text: "2" }, { text: "11" }]);
+    expect(view.roundToken).toBe("round-token-1");
     const sent = JSON.stringify(view);
-    for (const secret of ["correct", "feedback", "solution", "explanation", "hints", "Right."]) expect(sent).not.toContain(secret);
+    // The item id is left out too: with it, the public item endpoint would give the answer away.
+    for (const secret of [item.id, "correct", "feedback", "solution", "explanation", "hints", "Right."]) expect(sent).not.toContain(secret);
   });
 
   it("map the position a player tapped back to the item's own option", () => {

@@ -10,8 +10,8 @@ import type { GameVariant } from "@project/match-engine";
 /** `friend`: a two-player game started by accepting a friend's invitation (SPEC 7.1). */
 export type PlayMode = "ranked" | "friend" | "room" | "ghost";
 
-/** One player as every other player in the game sees them. */
-export type PlaySeat = { userId: string; username: string; avatarUrl: string | null; level: number; isGhost: boolean };
+/** One player as every other player in the game sees them: name and picture only (SPEC 12.5). */
+export type PlaySeat = { userId: string; username: string; avatarUrl: string | null; isGhost: boolean };
 
 export type Standing = { userId: string; points: number; correct: number; place: number; left: boolean };
 
@@ -25,8 +25,17 @@ export type AnswerResultEvent = { round: number; outcome: "correct" | "retry" | 
 export type RoundEndEvent = { matchId: string; round: number; rightOptionIndex: number | null; rightText: string | null; points: Record<string, number>; standings: Standing[] };
 export type MatchEndEvent = { matchId: string; standings: Standing[]; ratingChange: number | null; xpEarned: number };
 
+/**
+ * The player's latest game when they are no longer in it: its result once it ended, or null while
+ * it runs on without them (they were away longer than the grace and count as having left).
+ */
+export type LastGame = { matchId: string; result: MatchEndEvent | null };
 /** Sent on every connection: what the server still holds for this player (it forgets all on a restart). */
-export type PlaySyncEvent = { inMatch: boolean; inRoom: boolean };
+export type PlaySyncEvent = { inMatch: boolean; inRoom: boolean; lastGame: LastGame | null };
+/** `play:pools`: how many items each track has for each variant; a game needs one per round (SPEC 12.4). */
+export type PoolSizes = Record<Track, Record<GameVariant, number>>;
+/** `room:peek`: a room's settings before joining it, as a room link shows them (SPEC 7.6). */
+export type RoomPreview = { code: string; track: Track; variant: GameVariant; rounds: number; players: number; maxPlayers: number };
 export type QueueStatusEvent = { searching: boolean; waitedMs: number; ghostOffered: boolean };
 export type LobbyEvent = {
   code: string;
@@ -55,7 +64,8 @@ export type InviteClosedEvent = { inviteId: string };
 
 /** Client to server. */
 export type JoinQueueRequest = { track: Track };
-export type SubmitPlayAnswer = { matchId: string; round: number; answer: ItemAnswer };
+/** `attempt` (1 or 2) makes a resent answer harmless: an attempt the server already has is not counted again. */
+export type SubmitPlayAnswer = { matchId: string; round: number; attempt: number; answer: ItemAnswer };
 export type CreateRoomRequest = { track: Track; variant: GameVariant; rounds: number; maxPlayers: number };
 export type JoinRoomRequest = { code: string };
 export type InviteDuelRequest = { userId: string; track: Track };
@@ -74,5 +84,5 @@ export type GameRecordResponse = { rating: number | null; placementGamesLeft: nu
 export type AchievementsResponse = { codes: string[] };
 
 /** Why a play request was refused; the app shows each in the UI language. */
-export const PLAY_ERRORS = ["room-not-found", "room-full", "room-started", "not-host", "not-enough-players", "in-another-game", "cooldown", "cannot-invite", "invite-gone", "friend-busy"] as const;
+export const PLAY_ERRORS = ["room-not-found", "room-full", "room-started", "not-host", "not-enough-players", "in-another-game", "cooldown", "cannot-invite", "invite-gone", "friend-busy", "pool-too-small", "too-many-attempts", "unavailable"] as const;
 export type PlayError = (typeof PLAY_ERRORS)[number];

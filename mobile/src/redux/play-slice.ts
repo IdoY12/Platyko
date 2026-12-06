@@ -7,6 +7,7 @@ import type {
   MatchEndEvent,
   MatchStartEvent,
   PlaySyncEvent,
+  PoolSizes,
   PresenceEvent,
   PresenceStatus,
   ReactionEvent,
@@ -18,6 +19,8 @@ import type {
 
 /** A duel invitation this learner sent and is waiting on. */
 export type OutgoingInvite = { inviteId: string; username: string; expiresAt: number };
+/** Why the game the app showed is gone: the server restarted, or the player was away past the grace (SPEC 7.7). */
+type Interruption = "server-restarted" | "removed";
 
 /**
  * Multiplayer as the server tells it (SPEC 7.1–7.3, 7.6, 7.7). Nothing here is persisted: a game lives on
@@ -34,8 +37,10 @@ type PlayState = {
   roundEnd: RoundEndEvent | null;
   end: MatchEndEvent | null;
   leftUserIds: string[];
-  /** The server lost the game the app was showing (it restarted); the Play tab says so once. */
-  interrupted: boolean;
+  /** The game the app was showing is gone; the Play tab says why, once. */
+  interruption: Interruption | null;
+  /** Items per track and variant, from the server: a game needs one per round. Null until it says. */
+  poolSizes: PoolSizes | null;
   /** Open invitations to this learner, newest first (the inbox, SPEC 6.6). */
   invites: InviteEvent[];
   outgoingInvite: OutgoingInvite | null;
@@ -58,7 +63,8 @@ const initialState: PlayState = {
   roundEnd: null,
   end: null,
   leftUserIds: [],
-  interrupted: false,
+  interruption: null,
+  poolSizes: null,
   invites: [],
   outgoingInvite: null,
   presence: {},
@@ -67,7 +73,7 @@ const initialState: PlayState = {
 };
 
 /** Leaving a game keeps what belongs to the connection, not to the game, and a room reopened after it. */
-const afterGame = (state: PlayState): PlayState => ({ ...initialState, connected: state.connected, invites: state.invites, presence: state.presence, lobby: state.lobby, pendingLink: state.pendingLink });
+const afterGame = (state: PlayState): PlayState => ({ ...initialState, connected: state.connected, invites: state.invites, presence: state.presence, lobby: state.lobby, pendingLink: state.pendingLink, poolSizes: state.poolSizes });
 
 const playSlice = createSlice({
   name: "play",
@@ -78,21 +84,34 @@ const playSlice = createSlice({
     },
     queueStatus: (state, action: PayloadAction<QueueStatusEvent | null>) => {
       state.queue = action.payload;
-      if (action.payload) state.interrupted = false;
+      if (action.payload) state.interruption = null;
     },
     lobbyChanged: (state, action: PayloadAction<LobbyEvent | null>) => {
       state.lobby = action.payload;
-      if (action.payload) state.interrupted = false;
+      if (action.payload) state.interruption = null;
     },
-    /** After a reconnect: drop a game or room the server no longer holds. */
+    /**
+     * After a reconnect: drop a game or room the server no longer holds. A game that ended during
+     * the drop shows its real result; one that went on without the player says so (SPEC 7.7).
+     */
     syncedWithServer: (state, action: PayloadAction<PlaySyncEvent>) => {
-      if (!action.payload.inRoom) state.lobby = null;
-      if (!action.payload.inMatch && state.match && !state.end) return { ...afterGame(state), queue: state.queue, interrupted: true };
+      const { inRoom, inMatch, lastGame } = action.payload;
+      if (!inRoom) state.lobby = null;
+      if (inMatch || !state.match || state.end) return;
+      const sameGame = lastGame?.matchId === state.match.matchId;
+      if (sameGame && lastGame.result) {
+        state.end = lastGame.result;
+        return;
+      }
+      return { ...afterGame(state), queue: state.queue, interruption: sameGame ? "removed" : "server-restarted" };
+    },
+    poolSizesChanged: (state, action: PayloadAction<PoolSizes>) => {
+      state.poolSizes = action.payload;
     },
     /** A new game, or the same one again after a reconnect. */
     matchStarted: (state, action: PayloadAction<MatchStartEvent>) => {
       const sameGame = state.match?.matchId === action.payload.matchId;
-      Object.assign(state, { queue: null, lobby: null, match: action.payload, end: null, interrupted: false, outgoingInvite: null }, sameGame ? {} : { round: null, progress: null, lastAnswer: null, roundEnd: null, leftUserIds: [], reactions: {} });
+      Object.assign(state, { queue: null, lobby: null, match: action.payload, end: null, interruption: null, outgoingInvite: null }, sameGame ? {} : { round: null, progress: null, lastAnswer: null, roundEnd: null, leftUserIds: [], reactions: {} });
     },
     roundStarted: (state, action: PayloadAction<RoundStartEvent>) => {
       Object.assign(state, { round: action.payload, progress: null, lastAnswer: null, roundEnd: null });
@@ -109,8 +128,9 @@ const playSlice = createSlice({
     playerLeft: (state, action: PayloadAction<string>) => {
       state.leftUserIds.push(action.payload);
     },
+    /** Only the game on screen: a game the player was removed from may end after they started another. */
     matchEnded: (state, action: PayloadAction<MatchEndEvent>) => {
-      state.end = action.payload;
+      if (action.payload.matchId === state.match?.matchId) state.end = action.payload;
     },
     /** Back to the Play tab: the finished game is cleared. */
     leavePlay: (state) => afterGame(state),
@@ -163,6 +183,7 @@ export const {
   queueStatus,
   lobbyChanged,
   syncedWithServer,
+  poolSizesChanged,
   matchStarted,
   roundStarted,
   roundProgress,

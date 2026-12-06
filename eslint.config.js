@@ -76,9 +76,9 @@ module.exports = tseslint.config(
     rules: { "@typescript-eslint/require-await": "off" },
   },
   {
-    // Tool configs and package or backend test files (excluded from each build tsconfig so
+    // Tool configs and package, backend or io test files (excluded from each build tsconfig so
     // tests never ship in dist) are not part of any tsconfig project.
-    files: ["knip.config.ts", "backend/vitest.config.ts", "packages/*/src/**/*.test.ts", "backend/src/**/*.test.ts"],
+    files: ["knip.config.ts", "backend/vitest.config.ts", "packages/*/src/**/*.test.ts", "backend/src/**/*.test.ts", "io/src/**/*.test.ts"],
     extends: [tseslint.configs.disableTypeChecked],
   }
 );

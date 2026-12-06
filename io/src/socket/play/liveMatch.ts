@@ -1,7 +1,10 @@
+import { randomUUID } from "node:crypto";
 import type { Namespace } from "socket.io";
 import type { AnswerResultEvent, MatchEndEvent, MatchStartEvent, Reaction, ReactionEvent, PlayMode, PlaySeat, Standing } from "@project/api-contract";
 import { answerFromPlay, checkItemAnswer, playItemOf, type Item, type ItemAnswer, type OptionOrder, type Track } from "@project/content-model";
-import { createMatch, GAME_VARIANTS, isLastRound, isRoundOver, markLeft, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound, type GameVariant, type MatchState } from "@project/match-engine";
+import { createMatch, GAME_VARIANTS, isLastRound, isRoundOver, markLeft, outcomeOf, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound, type GameVariant, type MatchState } from "@project/match-engine";
+import { logError } from "../../utils/logger.js";
+import { runGuarded } from "../../utils/runGuarded.js";
 import { revealFor, shuffledOptionOrder, shuffledOutputLines } from "./revealAnswer.js";
 
 /** A recorded player's answers, replayed by a ghost seat (SPEC 7.3). */
@@ -10,6 +13,9 @@ export type LiveSeat = PlaySeat & { pingMs: number; ghost?: GhostScript };
 /** What kind of game it is: the mode, the variant (SPEC 7.9), the track and the room it came from. */
 export type GameSetup = { mode: PlayMode; variant: GameVariant; track: Track; roomCode: string | null };
 export type MatchResult = GameSetup & { matchId: string; items: Item[]; state: MatchState; seats: LiveSeat[]; startedAt: Date };
+type Reward = Omit<MatchEndEvent, "matchId" | "standings">;
+/** What the registry does when a game ends: store it and pay it out, then learn each player's result. */
+export type MatchEndHandlers = { persist: (result: MatchResult) => Promise<Map<string, Reward>>; ended: (userId: string, event: MatchEndEvent) => void };
 
 const COUNTDOWN_MS = 3000;
 const BETWEEN_ROUNDS_MS = 3500;
@@ -28,6 +34,8 @@ export class LiveMatch {
   private graceTimers = new Map<string, NodeJS.Timeout>();
   private finished = false;
   private readonly startedAt = new Date();
+  /** One random token per round stands in for the item's id on the wire (SPEC 7.8). */
+  private readonly roundTokens: string[];
 
   constructor(
     readonly id: string,
@@ -35,10 +43,11 @@ export class LiveMatch {
     readonly seats: LiveSeat[],
     private readonly items: Item[],
     private readonly play: Namespace,
-    private readonly onFinish: (result: MatchResult) => Promise<Map<string, Omit<MatchEndEvent, "matchId" | "standings">>>,
+    private readonly handlers: MatchEndHandlers,
   ) {
     this.state = createMatch(seats.map((seat) => ({ id: seat.userId, pingMs: seat.pingMs })), items.map((item) => ({ id: item.id, timeLimitMs: this.timeLimitSecOf(item) * 1000 })));
     this.optionOrders = seats.map(() => items.map((item) => shuffledOptionOrder(item)));
+    this.roundTokens = items.map(() => randomUUID());
   }
 
   /** A variant's fixed timer, or the item's own. */
@@ -50,10 +59,11 @@ export class LiveMatch {
     this.play.to(`user:${userId}`).emit(event, payload);
   }
 
-  private later(delayMs: number, action: () => void): void {
+  /** Every timer of the game runs guarded: one broken item ends in a log line, not in a crashed server. */
+  private later(delayMs: number, action: () => unknown): void {
     const timer = setTimeout(() => {
       this.timers.delete(timer);
-      action();
+      void runGuarded("match-timer", action);
     }, delayMs);
     this.timers.add(timer);
   }
@@ -78,7 +88,7 @@ export class LiveMatch {
   private sendRound(seatIndex: number): void {
     const seat = this.seats[seatIndex];
     const item = this.items[this.state.round];
-    const shown = playItemOf(item, this.optionOrders[seatIndex][this.state.round], shuffledOutputLines(item));
+    const shown = playItemOf(item, this.roundTokens[this.state.round], this.optionOrders[seatIndex][this.state.round], shuffledOutputLines(item));
     // Bug Hunt asks only for the line, so the replacement lines are not sent.
     const view = { ...shown, timeLimitSec: this.timeLimitSecOf(item), options: this.game.variant === "bug-hunt" ? undefined : shown.options };
     this.toUser(seat.userId, "round:start", { matchId: this.id, round: this.state.round, item: view, endsAt: roundEndsAt(this.state) });
@@ -97,8 +107,8 @@ export class LiveMatch {
     if (recorded) this.later(recorded.responseMs, () => this.applyAnswer(seat.userId, round, recorded.correct));
   }
 
-  private applyAnswer(userId: string, round: number, correct: boolean): void {
-    if (this.finished || round !== this.state.round) return;
+  private applyAnswer(userId: string, round: number, correct: boolean): AnswerResultEvent {
+    if (this.finished || round !== this.state.round) return { round, outcome: "closed", points: 0, responseMs: null };
     const applied = recordAnswer(this.state, userId, correct, Date.now());
     this.state = applied.state;
     const answer = this.state.answers[round][userId];
@@ -107,19 +117,32 @@ export class LiveMatch {
     const answered = Object.keys(this.state.answers[round]);
     for (const seat of this.seats) this.toUser(seat.userId, "round:progress", { matchId: this.id, round, answeredUserIds: answered });
     if (isRoundOver(this.state, Date.now())) this.endRound(round);
+    return result;
   }
 
-  /** A player's answer, in their own option order; anything malformed or out of turn is ignored. */
-  answer(userId: string, round: number, answer: ItemAnswer): void {
+  /** The player's recorded answer of the running round as they last heard it, or null before any. */
+  private recordedResult(userId: string): AnswerResultEvent | null {
+    const recorded = this.state.answers[this.state.round]?.[userId];
+    return recorded ? { round: this.state.round, outcome: outcomeOf(recorded), points: recorded.points, responseMs: recorded.responseMs } : null;
+  }
+
+  /**
+   * A player's answer, in their own option order; anything malformed or out of turn is closed. An
+   * attempt the server already counted (the app resends after a drop) is answered again, not counted.
+   */
+  answer(userId: string, round: number, attempt: number, answer: ItemAnswer): AnswerResultEvent {
     const seatIndex = this.seats.findIndex((seat) => seat.userId === userId && !seat.isGhost);
-    if (seatIndex < 0 || round !== this.state.round) return;
-    const item = this.items[round];
-    if (this.game.variant === "bug-hunt") {
-      this.applyAnswer(userId, round, answer.kind === "bugFix" && answer.line === item.solution.bugLine);
-      return;
+    const closed: AnswerResultEvent = { round, outcome: "closed", points: 0, responseMs: null };
+    if (seatIndex < 0 || round !== this.state.round || this.finished) return closed;
+    const recorded = this.recordedResult(userId);
+    if (recorded && (this.state.answers[round][userId]?.attempts ?? 0) >= attempt) {
+      this.toUser(userId, "answer:result", recorded);
+      return recorded;
     }
+    const item = this.items[round];
+    if (this.game.variant === "bug-hunt") return this.applyAnswer(userId, round, answer.kind === "bugFix" && answer.line === item.solution.bugLine);
     const real = answerFromPlay(answer, this.optionOrders[seatIndex][round]);
-    this.applyAnswer(userId, round, real !== null && checkItemAnswer(item, real).correct);
+    return this.applyAnswer(userId, round, real !== null && checkItemAnswer(item, real).correct);
   }
 
   private endRound(round: number): void {
@@ -127,17 +150,17 @@ export class LiveMatch {
     this.state = { ...this.state, roundStartedAt: null };
     const points = Object.fromEntries(this.seats.map((seat) => [seat.userId, this.state.answers[round][seat.userId]?.points ?? 0]));
     this.seats.forEach((seat, index) => this.toUser(seat.userId, "round:end", { matchId: this.id, round, ...revealFor(this.items[round], this.optionOrders[index][round]), points, standings: this.standingsNow() }));
-    if (isLastRound(this.state) || playersRemaining(this.state) < 2) this.later(BETWEEN_ROUNDS_MS, () => void this.finish());
+    if (isLastRound(this.state) || playersRemaining(this.state) < 2) this.later(BETWEEN_ROUNDS_MS, () => this.finish());
     else this.later(BETWEEN_ROUNDS_MS, () => this.startRound());
   }
 
   /** A deliberate leave, or a grace period that ran out: ranked last, and the game goes on while two remain. */
   leave(userId: string): void {
-    if (this.finished || !this.seats.some((seat) => seat.userId === userId)) return;
+    if (this.finished || !this.seats.some((seat) => seat.userId === userId) || this.hasLeft(userId)) return;
     this.state = markLeft(this.state, userId);
     for (const seat of this.seats) this.toUser(seat.userId, "match:player-left", { matchId: this.id, userId });
     const humansLeft = this.state.players.filter((player) => !player.left && !this.seats.find((seat) => seat.userId === player.id)?.isGhost).length;
-    if (playersRemaining(this.state) < 2 || humansLeft === 0) void this.finish();
+    if (playersRemaining(this.state) < 2 || humansLeft === 0) void runGuarded("match-finish", () => this.finish());
     else if (this.state.roundStartedAt !== null && isRoundOver(this.state, Date.now())) this.endRound(this.state.round);
   }
 
@@ -148,9 +171,11 @@ export class LiveMatch {
     for (const seat of this.seats) if (!seat.isGhost) this.toUser(seat.userId, "match:reaction", event);
   }
 
+  /** The player's last connection dropped: their seat waits out the grace; an older grace timer is replaced. */
   disconnected(userId: string): void {
     if (this.finished) return;
-    this.graceTimers.set(userId, setTimeout(() => this.leave(userId), RECONNECT_GRACE_MS));
+    clearTimeout(this.graceTimers.get(userId));
+    this.graceTimers.set(userId, setTimeout(() => void runGuarded("match-grace", () => this.leave(userId)), RECONNECT_GRACE_MS));
   }
 
   /** On reconnect the server sends the full picture again; it is the source of truth (SPEC 7.7). */
@@ -161,24 +186,41 @@ export class LiveMatch {
     const seatIndex = this.seats.findIndex((seat) => seat.userId === userId);
     if (seatIndex < 0 || this.finished) return;
     this.toUser(userId, "match:start", this.startEvent(this.startedAt.getTime()));
-    if (this.state.roundStartedAt !== null) this.sendRound(seatIndex);
+    if (this.state.roundStartedAt === null) return;
+    this.sendRound(seatIndex);
     this.toUser(userId, "round:progress", { matchId: this.id, round: this.state.round, answeredUserIds: Object.keys(this.state.answers[this.state.round] ?? {}) });
+    // An answer sent just before the drop: the app learns whether it counted and how many tries are left.
+    const recorded = this.recordedResult(userId);
+    if (recorded) this.toUser(userId, "answer:result", recorded);
   }
 
+  /** Saving can fail (the database is down): the players still get their standings, without rewards. */
   private async finish(): Promise<void> {
     if (this.finished) return;
     this.finished = true;
     for (const timer of [...this.timers, ...this.graceTimers.values()]) clearTimeout(timer);
     const final = this.standingsNow();
-    const rewards = await this.onFinish({ ...this.game, matchId: this.id, items: this.items, state: this.state, seats: this.seats, startedAt: this.startedAt });
+    let rewards = new Map<string, Reward>();
+    try {
+      rewards = await this.handlers.persist({ ...this.game, matchId: this.id, items: this.items, state: this.state, seats: this.seats, startedAt: this.startedAt });
+    } catch (error) {
+      logError("[PLAY]", error, { context: "persist-match", matchId: this.id });
+    }
     for (const seat of this.seats) {
       if (seat.isGhost) continue;
-      this.toUser(seat.userId, "match:end", { matchId: this.id, standings: final, ...(rewards.get(seat.userId) ?? { ratingChange: null, xpEarned: 0 }) });
+      const event: MatchEndEvent = { matchId: this.id, standings: final, ...(rewards.get(seat.userId) ?? { ratingChange: null, xpEarned: 0 }) };
+      this.toUser(seat.userId, "match:end", event);
+      this.handlers.ended(seat.userId, event);
     }
   }
 
   get isFinished(): boolean {
     return this.finished;
+  }
+
+  /** Whether the player left or ran out of grace: they are out of this game, which may go on. */
+  hasLeft(userId: string): boolean {
+    return this.state.players.some((player) => player.id === userId && player.left);
   }
 
   get userIds(): string[] {

@@ -20,23 +20,35 @@ import { palette, space } from "@/theme/tokens";
 import type { RootNavigation } from "@/types/rootNavigation.types";
 import { InviteCard } from "./InviteCard";
 import { playRequest } from "./playRequest";
+import { RoomLinkPreview } from "./RoomLinkPreview";
 
 const ROOM_ROUNDS = GAME_MODES.room.rounds;
+const RANKED_ROUNDS = GAME_MODES.ranked.rounds[0];
 const ROOM_PLAYERS = [2, 3, 4] as const;
 const VARIANTS = Object.keys(GAME_VARIANTS) as GameVariant[];
 
-/** The Play tab's start (SPEC 6.6, 7.1–7.3, 7.6): open invitations, a ranked duel on a track, or a private room by code. */
+/**
+ * The Play tab's start (SPEC 6.6, 7.1–7.3, 7.6): open invitations, an opened room link, a ranked
+ * duel on a track, or a private room by code. Only games the track's items can fill are offered
+ * (SPEC 12.4); until the server has said how many there are, the server alone refuses.
+ */
 export function PlayHome() {
   const dispatch = useAppDispatch();
   const navigation = useNavigation<RootNavigation>();
-  const { connected, interrupted, invites } = useAppSelector((state) => state.play);
+  const { connected, interruption, invites, poolSizes, pendingLink } = useAppSelector((state) => state.play);
   const startingTrack = useAppSelector((state) => state.learning.startingTrack);
   const [track, setTrack] = useState<Track>(startingTrack ?? "BEGINNER");
-  const [variant, setVariant] = useState<GameVariant>("classic");
-  const [rounds, setRounds] = useState<number>(ROOM_ROUNDS[0]);
+  const [chosenVariant, setVariant] = useState<GameVariant>("classic");
+  const [chosenRounds, setRounds] = useState<number>(ROOM_ROUNDS[0]);
   const [maxPlayers, setMaxPlayers] = useState<number>(ROOM_PLAYERS[2]);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
+  const poolOf = (variant: GameVariant) => (poolSizes ? poolSizes[track][variant] : Infinity);
+  const variants = VARIANTS.filter((variant) => poolOf(variant) >= ROOM_ROUNDS[0]);
+  const variant = variants.includes(chosenVariant) ? chosenVariant : (variants[0] ?? null);
+  const roundChoices = variant ? ROOM_ROUNDS.filter((choice) => poolOf(variant) >= choice) : [];
+  const rounds = roundChoices.includes(chosenRounds as (typeof ROOM_ROUNDS)[number]) ? chosenRounds : roundChoices[roundChoices.length - 1];
+  const rankedOpen = poolOf("classic") >= RANKED_ROUNDS;
   const run = async (send: () => Promise<{ ok?: boolean; code?: string } | null>) => {
     setBusy(true);
     await send();
@@ -54,7 +66,8 @@ export function PlayHome() {
     <Screen scrollable contentStyle={styles.content}>
       <ScreenHeader title={t("play.title")} />
       {!connected ? <AppText color={palette.text.muted}>{t("play.offline")}</AppText> : null}
-      {interrupted ? <AppText color={palette.brand.js}>{t("play.interrupted")}</AppText> : null}
+      {interruption ? <AppText color={palette.brand.js}>{t(interruption === "removed" ? "play.removed" : "play.interrupted")}</AppText> : null}
+      {pendingLink?.kind === "room" && connected ? <RoomLinkPreview key={pendingLink.code} code={pendingLink.code} /> : null}
       {invites.length > 0 ? (
         <View style={styles.group}>
           <AppText variant="label" color={palette.text.secondary} accessibilityRole="header">
@@ -78,28 +91,35 @@ export function PlayHome() {
       <Surface style={styles.card}>
         <AppText variant="cardTitle">{t("play.ranked")}</AppText>
         <AppText color={palette.text.secondary}>{t("play.rankedBody")}</AppText>
-        <LipButton label={t("play.find")} onPress={() => void findMatch()} disabled={!connected} loading={busy} />
+        {!rankedOpen ? <AppText color={palette.text.muted}>{t("play.error.pool-too-small")}</AppText> : null}
+        <LipButton label={t("play.find")} onPress={() => void findMatch()} disabled={!connected || !rankedOpen} loading={busy} />
       </Surface>
 
       <Surface style={styles.card}>
         <AppText variant="cardTitle">{t("play.room")}</AppText>
         <AppText color={palette.text.secondary}>{t("play.roomBody")}</AppText>
-        <AppText variant="label" color={palette.text.secondary}>
-          {t("play.variant")}
-        </AppText>
-        <SegmentedChoice options={VARIANTS.map((value) => ({ value, label: t(`play.variant.${value}`) }))} selected={variant} onSelect={setVariant} />
-        <AppText variant="label" color={palette.text.muted}>
-          {t(`play.variantBody.${variant}`)}
-        </AppText>
-        <AppText variant="label" color={palette.text.secondary}>
-          {t("play.rounds")}
-        </AppText>
-        <SegmentedChoice options={ROOM_ROUNDS.map((value) => ({ value: String(value), label: String(value) }))} selected={String(rounds)} onSelect={(value) => setRounds(Number(value))} />
-        <AppText variant="label" color={palette.text.secondary}>
-          {t("play.players")}
-        </AppText>
-        <SegmentedChoice options={ROOM_PLAYERS.map((value) => ({ value: String(value), label: String(value) }))} selected={String(maxPlayers)} onSelect={(value) => setMaxPlayers(Number(value))} />
-        <OutlineButton label={t("play.create")} disabled={!connected || busy} onPress={() => void run(() => playRequest(() => playService.createRoom({ track, variant, rounds, maxPlayers })))} />
+        {variant ? (
+          <>
+            <AppText variant="label" color={palette.text.secondary}>
+              {t("play.variant")}
+            </AppText>
+            <SegmentedChoice options={variants.map((value) => ({ value, label: t(`play.variant.${value}`) }))} selected={variant} onSelect={setVariant} />
+            <AppText variant="label" color={palette.text.muted}>
+              {t(`play.variantBody.${variant}`)}
+            </AppText>
+            <AppText variant="label" color={palette.text.secondary}>
+              {t("play.rounds")}
+            </AppText>
+            <SegmentedChoice options={roundChoices.map((value) => ({ value: String(value), label: String(value) }))} selected={String(rounds)} onSelect={(value) => setRounds(Number(value))} />
+            <AppText variant="label" color={palette.text.secondary}>
+              {t("play.players")}
+            </AppText>
+            <SegmentedChoice options={ROOM_PLAYERS.map((value) => ({ value: String(value), label: String(value) }))} selected={String(maxPlayers)} onSelect={(value) => setMaxPlayers(Number(value))} />
+            <OutlineButton label={t("play.create")} disabled={!connected || busy} onPress={() => void run(() => playRequest(() => playService.createRoom({ track, variant, rounds, maxPlayers })))} />
+          </>
+        ) : (
+          <AppText color={palette.text.muted}>{t("play.error.pool-too-small")}</AppText>
+        )}
         <View style={styles.codeRow}>
           <TextField value={code} onChangeText={(text) => setCode(text.toUpperCase())} placeholder={t("play.codePlaceholder")} accessibilityLabel={t("play.codePlaceholder")} autoCapitalize="characters" autoCorrect={false} maxLength={ROOM_CODE_LENGTH} code style={styles.codeField} />
           <OutlineButton label={t("play.join")} disabled={!connected || busy || !isRoomCode(code)} onPress={() => void run(() => playRequest(() => playService.joinRoom(code)))} />

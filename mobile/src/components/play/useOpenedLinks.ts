@@ -4,24 +4,22 @@ import { useNavigation } from "@react-navigation/native";
 import { parseAppLink } from "@/config/appLinks";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { linkOpened } from "@/redux/play-slice";
-import { playService } from "@/services/playSocket";
 import type { RootNavigation } from "@/types/rootNavigation.types";
-import { playRequest } from "./playRequest";
 
 /** The link that launched the app is read once per run, not again when the navigator remounts. */
 let launchLinkRead = false;
 
 /**
  * Room and friend links (SPEC 6.5, 7.6, SPEC 13.4). A guest is sent to sign in first and the
- * link waits; once signed in and connected, a room link joins the lobby and opens the Play tab,
- * and a friend link opens Friends with the code filled in. Nobody types the code again.
+ * link waits; once signed in, a room link opens the Play tab, which previews the room and joins
+ * only when the player taps Join, and a friend link opens Friends with the code filled in.
+ * Nobody types the code again, and no link acts by itself.
  */
 export function useOpenedLinks(): void {
   const dispatch = useAppDispatch();
   const navigation = useNavigation<RootNavigation>();
   const pendingLink = useAppSelector((state) => state.play.pendingLink);
   const isAuthenticated = useAppSelector((state) => state.session.isAuthenticated);
-  const connected = useAppSelector((state) => state.play.connected);
 
   useEffect(() => {
     const open = (url: string | null) => url && dispatch(linkOpened(parseAppLink(url)));
@@ -44,8 +42,6 @@ export function useOpenedLinks(): void {
       navigation.navigate("Friends", { friendCode: pendingLink.code });
       return;
     }
-    if (!connected) return;
-    dispatch(linkOpened(null));
-    void playRequest(() => playService.joinRoom(pendingLink.code)).then((reply) => reply && navigation.navigate("MainTabs", { screen: "PlayTab" }));
-  }, [pendingLink, isAuthenticated, connected, navigation, dispatch]);
+    navigation.navigate("MainTabs", { screen: "PlayTab" });
+  }, [pendingLink, isAuthenticated, navigation, dispatch]);
 }

@@ -11,10 +11,10 @@ import { logError, logInfo } from "@project/server-kit/logger";
 import { validateIoProductionSecuritySettings } from "@project/server-kit/validateIoSecurity";
 import { attachPlayNamespace } from "./socket/play/attachPlayNamespace.js";
 
-// Global error handlers to prevent the process from crashing silently
+// Every handler, loop and timer runs guarded; a rejection that still slips through is logged and the
+// server keeps every running game. A synchronous uncaught exception leaves unknown state: exit.
 process.on("unhandledRejection", (reason) => {
   logError("[IO]", reason, { type: "unhandledRejection" });
-  process.exit(1);
 });
 process.on("uncaughtException", (error) => {
   logError("[IO]", error, { type: "uncaughtException" });

@@ -1,6 +1,7 @@
 import type { Namespace } from "socket.io";
 import type { PresenceEvent, PresenceStatus } from "@project/api-contract";
 import { prisma } from "@project/db";
+import { runGuarded } from "../../utils/runGuarded.js";
 import type { AuthenticatedSocket } from "../authenticateSocket.js";
 import { activeMatchOf } from "./playRegistry.js";
 import { roomOf } from "./privateRooms.js";
@@ -47,14 +48,14 @@ export async function presenceSnapshotFor(play: Namespace, userId: string): Prom
 
 /** Re-reads every connected or recently announced user and announces only what changed. */
 export function startPresenceSweep(play: Namespace): void {
-  setInterval(() => {
+  setInterval(() => void runGuarded("presence-sweep", () => {
     const connected = new Set([...play.sockets.values()].map((socket) => (socket as AuthenticatedSocket).data.authenticatedUserId).filter((id): id is string => Boolean(id)));
     for (const userId of new Set([...connected, ...announced.keys()])) {
       const status = statusOf(play, userId);
       if ((announced.get(userId) ?? "offline") === status) continue;
       if (status === "offline") announced.delete(userId);
       else announced.set(userId, status);
-      void announce(play, userId, status);
+      void runGuarded("presence-announce", () => announce(play, userId, status));
     }
-  }, SWEEP_MS).unref();
+  }), SWEEP_MS).unref();
 }

@@ -1,17 +1,26 @@
 import { randomInt } from "node:crypto";
 import type { Namespace } from "socket.io";
-import type { CreateRoomRequest, LobbyEvent, PlayError } from "@project/api-contract";
+import type { CreateRoomRequest, LobbyEvent, PlayError, RoomPreview } from "@project/api-contract";
 import { GAME_VARIANTS, roomCode } from "@project/match-engine";
-import { pickPlayItems } from "./playItems.js";
+import { runGuarded } from "../../utils/runGuarded.js";
+import { revalidateSessions } from "../sessionRevalidation.js";
+import { blockedWithAnyone } from "./blocks.js";
+import { pickPlayItems, poolHasEnough } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
+import { leaveRankedQueue } from "./rankedQueue.js";
 
 type Member = { userId: string; ready: boolean; joinedAt: number };
-type Room = CreateRoomRequest & { code: string; hostId: string; members: Member[]; lastActivity: number };
+/** `removed`: players the host removed; they cannot come back into this room. */
+type Room = CreateRoomRequest & { code: string; hostId: string; members: Member[]; removed: Set<string>; lastActivity: number };
 
 const rooms = new Map<string, Room>();
 /** A lobby closes after 10 minutes without activity (SPEC 7.6). */
 const IDLE_CLOSE_MS = 10 * 60_000;
 const MIN_PLAYERS = 2;
+/** Codes a user may try in vain before joining is refused for a while, so codes cannot be scanned (SPEC 7.6). */
+const FAILED_JOINS_ALLOWED = 10;
+const FAILED_JOIN_WINDOW_MS = 10 * 60_000;
+const failedJoinsByUser = new Map<string, number[]>();
 
 const cryptoRandom = () => randomInt(0, 1_000_000) / 1_000_000;
 
@@ -27,21 +36,56 @@ export async function broadcastLobby(play: Namespace, room: Room): Promise<void>
   for (const member of room.members) play.to(`user:${member.userId}`).emit("room:lobby", lobby);
 }
 
-export async function createRoom(play: Namespace, hostId: string, settings: CreateRoomRequest): Promise<string> {
+/** A room only opens when the track has an item for every round of its variant (SPEC 12.4). */
+export async function createRoom(play: Namespace, hostId: string, settings: CreateRoomRequest): Promise<{ code: string } | { error: PlayError }> {
+  if (!(await poolHasEnough(settings.track, settings.variant, settings.rounds))) return { error: "pool-too-small" };
   let code = roomCode(cryptoRandom);
   while (rooms.has(code)) code = roomCode(cryptoRandom);
-  const room: Room = { ...settings, code, hostId, members: [{ userId: hostId, ready: false, joinedAt: Date.now() }], lastActivity: Date.now() };
+  const room: Room = { ...settings, code, hostId, members: [{ userId: hostId, ready: false, joinedAt: Date.now() }], removed: new Set(), lastActivity: Date.now() };
   rooms.set(code, room);
+  leaveRankedQueue(hostId);
   await broadcastLobby(play, room);
-  return code;
+  return { code };
+}
+
+/** Whether the user tried too many codes in vain lately; each refused code counts once. */
+function joinAttemptsExhausted(userId: string, failedNow: boolean): boolean {
+  const recent = (failedJoinsByUser.get(userId) ?? []).filter((at) => Date.now() - at < FAILED_JOIN_WINDOW_MS);
+  if (failedNow) recent.push(Date.now());
+  if (recent.length === 0) failedJoinsByUser.delete(userId);
+  else failedJoinsByUser.set(userId, recent);
+  return recent.length > FAILED_JOINS_ALLOWED;
+}
+
+/**
+ * The room a user may see or enter by its code, or why not. A room the host removed them from, or
+ * one with a player either of them blocked, looks like no room at all, so nothing is given away.
+ */
+async function openRoomFor(userId: string, code: string): Promise<Room | PlayError> {
+  if (joinAttemptsExhausted(userId, false)) return "too-many-attempts";
+  const room = rooms.get(code);
+  const others = room?.members.map((member) => member.userId).filter((memberId) => memberId !== userId) ?? [];
+  if (!room || room.removed.has(userId) || (await blockedWithAnyone(userId, others))) {
+    return joinAttemptsExhausted(userId, true) ? "too-many-attempts" : "room-not-found";
+  }
+  return room;
+}
+
+/** A room's settings before joining it, for the link preview (SPEC 7.6). */
+export async function peekRoom(userId: string, code: string): Promise<RoomPreview | PlayError> {
+  const room = await openRoomFor(userId, code);
+  if (typeof room === "string") return room;
+  return { code: room.code, track: room.track, variant: room.variant, rounds: room.rounds, players: room.members.length, maxPlayers: room.maxPlayers };
 }
 
 export async function joinRoom(play: Namespace, userId: string, code: string): Promise<PlayError | null> {
-  const room = rooms.get(code);
-  if (!room) return "room-not-found";
+  const room = await openRoomFor(userId, code);
+  if (typeof room === "string") return room;
   if (room.members.some((member) => member.userId === userId)) return null;
+  if (roomOf(userId)) return "in-another-game";
   if (room.members.length >= room.maxPlayers) return "room-full";
   room.members.push({ userId, ready: false, joinedAt: Date.now() });
+  leaveRankedQueue(userId);
   await broadcastLobby(play, room);
   return null;
 }
@@ -68,23 +112,34 @@ export async function leaveRoom(play: Namespace, userId: string): Promise<void> 
   await broadcastLobby(play, room);
 }
 
+/** The host removes a player of their own room, who cannot come back into it. */
 export async function kickFromRoom(play: Namespace, hostId: string, userId: string): Promise<PlayError | null> {
   const room = roomOf(hostId);
   if (!room || room.hostId !== hostId) return "not-host";
-  if (userId !== hostId) await leaveRoom(play, userId);
+  if (userId === hostId || !room.members.some((member) => member.userId === userId)) return null;
+  room.removed.add(userId);
+  await leaveRoom(play, userId);
   return null;
 }
 
-/** The host starts once at least two players are in and everyone is ready. */
+/**
+ * The host starts once at least two players are in and everyone is ready, each with a session that
+ * is still valid (SPEC 7.8); the room stays open when the game cannot start.
+ */
 export async function startRoom(play: Namespace, hostId: string): Promise<PlayError | null> {
   const room = roomOf(hostId);
   if (!room || room.hostId !== hostId) return "not-host";
-  if (room.members.length < MIN_PLAYERS || room.members.some((member) => !member.ready)) return "not-enough-players";
-  rooms.delete(room.code);
+  const enoughReady = () => room.members.length >= MIN_PLAYERS && room.members.every((member) => member.ready);
+  if (!enoughReady()) return "not-enough-players";
   const userIds = room.members.map((member) => member.userId);
-  const [seats, items] = await Promise.all([seatsFor(userIds), pickPlayItems(room.track, room.rounds, userIds, GAME_VARIANTS[room.variant].format)]);
+  const [valid, seats, items] = await Promise.all([revalidateSessions(play, userIds), seatsFor(userIds), pickPlayItems(room.track, room.rounds, userIds, GAME_VARIANTS[room.variant].format)]);
+  // The lobby may have changed while the items were read.
+  if (rooms.get(room.code) !== room || room.hostId !== hostId) return "not-host";
+  if (!enoughReady() || userIds.some((userId) => !valid.has(userId)) || room.members.some((member) => !userIds.includes(member.userId))) return "not-enough-players";
   const game = { mode: "room" as const, variant: room.variant, track: room.track, roomCode: room.code };
-  startMatch(play, game, seats, items, (result) => reopenRoom(play, room, result.state.players));
+  const started = startMatch(play, game, seats, items, room.rounds, (result) => reopenRoom(play, room, result.state.players));
+  if (typeof started === "string") return started;
+  rooms.delete(room.code);
   return null;
 }
 
@@ -103,11 +158,15 @@ async function reopenRoom(play: Namespace, room: Room, players: { id: string; le
 
 /** Closes lobbies nobody touched for ten minutes. */
 export function startRoomJanitor(play: Namespace): NodeJS.Timeout {
-  return setInterval(() => {
-    for (const room of [...rooms.values()]) {
-      if (Date.now() - room.lastActivity < IDLE_CLOSE_MS) continue;
-      rooms.delete(room.code);
-      for (const member of room.members) play.to(`user:${member.userId}`).emit("room:closed", { code: room.code });
-    }
-  }, 60_000);
+  return setInterval(
+    () =>
+      void runGuarded("room-janitor", () => {
+        for (const room of [...rooms.values()]) {
+          if (Date.now() - room.lastActivity < IDLE_CLOSE_MS) continue;
+          rooms.delete(room.code);
+          for (const member of room.members) play.to(`user:${member.userId}`).emit("room:closed", { code: room.code });
+        }
+      }),
+    60_000,
+  );
 }

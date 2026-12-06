@@ -30,12 +30,15 @@ async function paidUnratedToday(userId: string): Promise<number> {
  * Stores a finished game and pays it out: places and per-round answers, Glicko-2 for a ranked
  * duel between two people, participation and win XP (capped per day outside ranked play), and
  * a review flag for answers too fast to be human. Returns each player's rating change and XP.
+ * A player whose account was deleted during the game keeps their seat as a "deleted user" (no
+ * user id), and nobody is rated against them.
  */
 export async function persistMatch(result: MatchResult): Promise<Map<string, Reward>> {
   const placed = standings(result.state);
   const humans = result.seats.filter((seat) => !seat.isGhost);
   const users = await prisma.user.findMany({ where: { id: { in: humans.map((seat) => seat.userId) } }, select: { id: true, rating: true, ratingDeviation: true, ratingVolatility: true, xpTotal: true } });
-  const ratedDuel = result.mode === "ranked" && humans.length === 2 && (await ratedTodayBetween(humans[0].userId, humans[1].userId)) < RATED_PAIR_GAMES_PER_DAY;
+  const existing = new Set(users.map((user) => user.id));
+  const ratedDuel = result.mode === "ranked" && humans.length === 2 && users.length === 2 && (await ratedTodayBetween(humans[0].userId, humans[1].userId)) < RATED_PAIR_GAMES_PER_DAY;
   const rewards = new Map<string, Reward>();
   const ratingAfter = new Map<string, ReturnType<typeof updateRating>>();
 
@@ -68,15 +71,16 @@ export async function persistMatch(result: MatchResult): Promise<Map<string, Rew
       const answers = result.state.answers.map((round) => round[seat.userId] ?? null);
       const before = users.find((user) => user.id === seat.userId);
       const rating = ratingAfter.get(seat.userId);
+      const userId = !seat.isGhost && existing.has(seat.userId) ? seat.userId : null;
       await tx.matchParticipant.create({
         data: {
-          matchId: match.id, userId: seat.isGhost ? null : seat.userId, seat: seatIndex, placement: own.place, score: own.points, correctCount: own.correct, correctTimeMs: own.correctTimeMs,
+          matchId: match.id, userId, seat: seatIndex, placement: own.place, score: own.points, correctCount: own.correct, correctTimeMs: own.correctTimeMs,
           answers, left: own.left, isGhost: seat.isGhost, ghostSourceParticipantId: seat.ghost?.participantId ?? null,
           ratingBefore: rating ? before!.rating : null, ratingAfter: rating?.rating ?? null, xpAwarded: rewards.get(seat.userId)?.xpEarned ?? 0,
         },
       });
       const tooFast = answers.filter((answer) => answer?.correct && answer.responseMs < TOO_FAST_MS);
-      if (!seat.isGhost && tooFast.length > 0) await tx.antiCheatFlag.create({ data: { userId: seat.userId, matchId: match.id, kind: "too-fast", detail: { answers: tooFast.length } } });
+      if (userId && tooFast.length > 0) await tx.antiCheatFlag.create({ data: { userId: seat.userId, matchId: match.id, kind: "too-fast", detail: { answers: tooFast.length } } });
     }
     for (const user of users) {
       const rating = ratingAfter.get(user.id);

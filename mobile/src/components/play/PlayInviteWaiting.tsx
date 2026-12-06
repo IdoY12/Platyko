@@ -12,7 +12,11 @@ import { usePlayClock } from "./usePlayClock";
 /** A duel invitation is open for a minute (SPEC 6.6). */
 const LONGEST_DUEL_INVITE_MS = 60_000;
 
-/** Waiting for a friend to answer a duel invitation; the game opens the moment they accept. */
+/**
+ * Waiting for a friend to answer a duel invitation; the game opens the moment they accept. Once the
+ * minute is over the invitation is shown as expired, even when the server's notice was missed in a
+ * drop. Decline and expiry read the same for the inviter (SPEC 7.5).
+ */
 export function PlayInviteWaiting({ invite }: { invite: OutgoingInvite }) {
   const dispatch = useAppDispatch();
   const remainingMs = usePlayClock(invite.expiresAt, LONGEST_DUEL_INVITE_MS);
@@ -20,6 +24,16 @@ export function PlayInviteWaiting({ invite }: { invite: OutgoingInvite }) {
     playService.cancelInvite();
     dispatch(outgoingInviteChanged(null));
   };
+  if (remainingMs === 0) {
+    return (
+      <Screen contentStyle={styles.content}>
+        <AppText variant="cardTitle" align="center" accessibilityLiveRegion="polite">
+          {t("play.inviteExpired", { name: invite.username })}
+        </AppText>
+        <OutlineButton label={t("common.back")} onPress={() => dispatch(outgoingInviteChanged(null))} />
+      </Screen>
+    );
+  }
   return (
     <Screen contentStyle={styles.content}>
       <ActivityIndicator size="large" color={palette.brand.primary} />

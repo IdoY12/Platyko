@@ -8,9 +8,6 @@ import { playService } from "@/services/playSocket";
 import type { RootNavigation } from "@/types/rootNavigation.types";
 import { playRequest } from "./playRequest";
 
-/** A duel invitation is open for a minute (SPEC 6.6). */
-const DUEL_INVITE_MS = 60_000;
-
 /**
  * Invites a friend to a friends duel (SPEC 7.1): the inviter picks the track, then waits on the
  * Play tab until the friend answers or the minute runs out.
@@ -20,8 +17,8 @@ export function useInviteToDuel(): (friend: { id: string; username: string }) =>
   const navigation = useNavigation<RootNavigation>();
   const send = async (friend: { id: string; username: string }, track: Track) => {
     const reply = await playRequest(() => playService.inviteToDuel(friend.id, track));
-    if (!reply?.inviteId) return;
-    dispatch(outgoingInviteChanged({ inviteId: reply.inviteId, username: friend.username, expiresAt: Date.now() + DUEL_INVITE_MS }));
+    if (!reply?.inviteId || !reply.expiresAt) return;
+    dispatch(outgoingInviteChanged({ inviteId: reply.inviteId, username: friend.username, expiresAt: reply.expiresAt }));
     navigation.navigate("MainTabs", { screen: "PlayTab" });
   };
   return (friend) =>
