@@ -3,8 +3,13 @@ import { prisma } from "@project/db";
 import { reviewDueDate } from "@project/learning-logic";
 import { noLaterThanTomorrow } from "@project/streak-logic";
 import { leagueWeekStart } from "@project/xp-constants";
+import { PUBLIC_USER_SELECT, publicUsersFor } from "../social/publicUsers.js";
 
-/** The learner's league this week (SPEC 6.7): their group ranked by weekly XP; equal XP shares a rank. */
+/**
+ * The learner's league this week (SPEC 6.7): their group ranked by weekly XP; equal XP shares a
+ * rank. Members the learner blocked or who block them, and profiles hidden from everyone, are left
+ * out (S-11).
+ */
 export async function currentLeagueOf(userId: string, localDate: string): Promise<LeagueResponse> {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { leagueOptOut: true } });
   if (user.leagueOptOut) return { status: "left" };
@@ -16,15 +21,19 @@ export async function currentLeagueOf(userId: string, localDate: string): Promis
   const members = await prisma.leagueMembership.findMany({
     where: { groupId: membership.groupId },
     orderBy: [{ weeklyXp: "desc" }, { userId: "asc" }],
-    select: { userId: true, weeklyXp: true, user: { select: { username: true, avatarUrl: true } } },
+    select: { userId: true, weeklyXp: true, user: { select: PUBLIC_USER_SELECT } },
   });
-  const standings = members.map((member) => ({
-    id: member.userId,
-    username: member.user.username,
-    avatarUrl: member.user.avatarUrl,
-    weeklyXp: member.weeklyXp,
-    rank: 1 + members.filter((other) => other.weeklyXp > member.weeklyXp).length,
-  }));
+  // Other members pass the one privacy and block filter (SPEC 11.9); ranks still count everyone.
+  const visible = new Set((await publicUsersFor(userId, members.map((member) => member.user), "discovery")).map((other) => other.id));
+  const standings = members
+    .filter((member) => member.userId === userId || visible.has(member.userId))
+    .map((member) => ({
+      id: member.userId,
+      username: member.user.username,
+      avatarUrl: member.user.avatarUrl,
+      weeklyXp: member.weeklyXp,
+      rank: 1 + members.filter((other) => other.weeklyXp > member.weeklyXp).length,
+    }));
   return { status: "active", weekStart, weekEnd, standings, ownRank: standings.find((standing) => standing.id === userId)!.rank };
 }
 

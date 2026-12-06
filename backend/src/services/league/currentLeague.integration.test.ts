@@ -55,4 +55,19 @@ describe.skipIf(!RUN)("weekly league", () => {
     await creditLeagueXp(prisma, leaver.id, 20, DAY);
     expect((await currentLeagueOf(leaver.id, DAY)).status).toBe("active");
   });
+
+  it("leaves out members the viewer has blocked or whose profile is hidden from everyone, keeping the ranks", async () => {
+    // A week of its own, so the group holds only these three.
+    const day = "2001-02-07";
+    const viewer = await user("g");
+    const blocked = await user("h");
+    const hidden = await prisma.user.create({ data: { username: `${PREFIX}i`, email: `${PREFIX}i@example.test`, profileVisibility: "NOBODY" } });
+    await creditLeagueXp(prisma, blocked.id, 90, day);
+    await creditLeagueXp(prisma, hidden.id, 80, day);
+    await creditLeagueXp(prisma, viewer.id, 10, day);
+    await prisma.block.create({ data: { blockerId: viewer.id, blockedId: blocked.id } });
+    const league = await currentLeagueOf(viewer.id, day);
+    expect(league.status === "active" && league.standings.map((standing) => [standing.username, standing.rank])).toEqual([[`${PREFIX}g`, 3]]);
+    await prisma.leagueGroup.deleteMany({ where: { weekStart: "2001-02-05" } });
+  });
 });
