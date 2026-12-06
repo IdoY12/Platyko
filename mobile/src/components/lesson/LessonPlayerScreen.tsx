@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -16,6 +16,7 @@ import { LipButton } from "@/components/common/LipButton/LipButton";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { PressableScale } from "@/components/common/PressableScale/PressableScale";
 import { ProgressSegments } from "@/components/common/ProgressSegments/ProgressSegments";
+import { RemoteStatus } from "@/components/common/RemoteStatus/RemoteStatus";
 import { useAppSelector } from "@/redux/hooks";
 import ContentService from "@/services/auth-aware/ContentService";
 import { t } from "@/i18n/translate";
@@ -59,15 +60,10 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
   if (player.load.status !== "ready") {
     return (
       <SafeAreaView style={styles.centered}>
-        {player.load.status === "loading" ? (
-          <ActivityIndicator color={palette.brand.primary} />
-        ) : (
-          <View style={styles.errorBox}>
-            <AppText align="center">{t("lesson.loadFailed")}</AppText>
-            <OutlineButton label={t("common.retry")} onPress={player.retryLoad} />
-            <OutlineButton label={t("common.back")} onPress={() => navigation.goBack()} />
-          </View>
-        )}
+        <View style={styles.errorBox}>
+          <RemoteStatus status={player.load.status} onRetry={player.retryLoad} failedText={t("lesson.loadFailed")} />
+          {player.load.status === "failed" ? <OutlineButton label={t("common.back")} onPress={() => navigation.goBack()} /> : null}
+        </View>
       </SafeAreaView>
     );
   }

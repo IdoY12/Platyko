@@ -51,7 +51,7 @@ export type CheckedAnswer = {
   codeVerdict: JudgeCodeResponse | null;
 };
 
-type LoadState = { status: "loading" } | { status: "error" } | { status: "ready" };
+type LoadState = { status: "loading" } | { status: "failed" } | { status: "ready" };
 
 const MOOD_WINDOW = 5;
 
@@ -162,12 +162,12 @@ export function useLessonPlayer(lessonId: string) {
       const start = resume ? { ...resume, slots: playable, position: Math.min(resume.position, playable.length) } : startLessonSession(lessonId, playable, { test: isTest });
       setItems(known);
       setSession(start);
-      setLoad(playable.length > 0 ? { status: "ready" } : { status: "error" });
+      setLoad(playable.length > 0 ? { status: "ready" } : { status: "failed" });
     }
 
     loadLesson().catch((error: unknown) => {
       logError("[LEARN]", error, { phase: "load-lesson", lessonId });
-      if (!cancelled) setLoad({ status: "error" });
+      if (!cancelled) setLoad({ status: "failed" });
     });
     return () => {
       cancelled = true;

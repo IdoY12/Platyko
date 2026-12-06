@@ -10,16 +10,18 @@ type Props = {
   onRetry: () => void;
   /** What a 404 / 403 says; without it that case reads like any other failure. */
   notFoundText?: string;
+  /** The failure line, when the screen has a more specific one than "could not load". */
+  failedText?: string;
 };
 
 /** The spinner, the "could not load" line with a Retry, or the not-found text; nothing once the data is ready. */
-export function RemoteStatus({ status, onRetry, notFoundText }: Props) {
+export function RemoteStatus({ status, onRetry, notFoundText, failedText = t("common.loadFailed") }: Props) {
   if (status === "ready") return null;
   if (status === "loading") return <ActivityIndicator color={palette.brand.primary} accessibilityLabel={t("shell.loading")} style={styles.spinner} />;
   if (status === "notFound" && notFoundText) return <AppText color={palette.text.secondary}>{notFoundText}</AppText>;
   return (
     <View style={styles.failed}>
-      <AppText color={palette.text.secondary}>{t("common.loadFailed")}</AppText>
+      <AppText color={palette.text.secondary}>{failedText}</AppText>
       <OutlineButton label={t("common.retry")} onPress={onRetry} />
     </View>
   );
