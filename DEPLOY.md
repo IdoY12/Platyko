@@ -107,16 +107,21 @@ tickets or commits.
 
 ```bash
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build postgres
-# Existing database only (skip on a fresh one): both queries must return no rows before migrating.
-#   SELECT lower(trim(email)), count(*) FROM "User" GROUP BY 1 HAVING count(*) > 1;
-#   SELECT lower(trim(email)), count(*) FROM "PendingRegistration" GROUP BY 1 HAVING count(*) > 1;
 docker compose --env-file .env.production -f docker-compose.prod.yml run --rm migrate
 docker compose --env-file .env.production -f docker-compose.prod.yml run --rm migrate \
-  npm --prefix backend run prisma:seed                 # idempotent upserts   [verify on first deploy]
+  npm --prefix backend run prisma:seed                 # loads the question bank   [verify on first deploy]
 docker compose --env-file .env.production -f docker-compose.prod.yml up -d --build
 docker compose --env-file .env.production -f docker-compose.prod.yml ps   # all "healthy"
 curl -fsS https://api.platyko.com/health && curl -fsS https://io.platyko.com/health
 ```
+
+The migration history is a single init migration that creates the whole schema with no data
+conversion: it is meant for an empty database. A database created by the earlier migration history
+cannot be migrated forward in place.
+
+The seed loads `content/` and marks items `LIVE` only when the bank has passed verification (three
+consecutive clean passes, `SPEC.md` §4); otherwise every item is `DRAFT`, and production serves only
+`LIVE` items, so lessons and games would be empty.
 
 Caddy requests the certificates on first start; DNS for `api` and `io` must already resolve to the
 Elastic IP (it does) and ports 80/443 must be reachable. Migrations never run on container start.
@@ -138,7 +143,8 @@ docker compose --env-file .env.production -f docker-compose.prod.yml up -d
 docker compose --env-file .env.production -f docker-compose.prod.yml ps
 ```
 
-In-flight duels live in the io container's memory and are lost on restart: release at low traffic.
+Running games, lobbies, the ranked queue and presence live in the io container's memory: a restart
+ends running games (the app is told and recovers). Release at low traffic.
 Take an extra dump before a release that adds a migration: `infra/backup/pg-backup.sh`.
 
 ## 5. Rollback
@@ -218,6 +224,10 @@ Remove the temporary `s3:GetObject` permission afterwards. If the dump predates 
 `migrate` service again before starting the apps. Test a restore on a scratch database before launch.
 
 ## 8. Still open (not covered by this file)
+
+- The `migrate` service is built from the backend image's `builder` stage, which does not copy
+  `content/` or `tools/content`; the seed imports both, so it cannot run from that image as is.
+- The question bank is not releasable yet (see section 3), so a seed today loads only `DRAFT` items.
 
 - Session Manager preferences (Systems Manager -> Session Manager -> Preferences) still use defaults:
   consider enabling session logging to CloudWatch Logs and a shorter idle timeout.
