@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { DAILY_CHALLENGE_LENGTH, type DailyChallengeResult } from "@project/learning-logic";
 import { storedAttemptId } from "./progressStore.js";
-import type { JudgedAttempt } from "./judgeAttempts.js";
+import type { JudgedAttempt, LessonAttempt } from "./judgeAttempts.js";
 
 type Transaction = Prisma.TransactionClient;
 
@@ -26,6 +26,22 @@ export async function freshAttempts(tx: Transaction, userId: string, judged: rea
       return true;
     })
     .sort(byAnswerTime);
+}
+
+/**
+ * The stored attempts of each finished lesson's current play (SPEC 5.7): those recorded since the
+ * lesson was last completed, so a mistake sent in an earlier batch of the same play still counts.
+ */
+export async function storedLessonPlayAttempts(tx: Transaction, userId: string, lessonIds: readonly string[]): Promise<LessonAttempt[]> {
+  if (lessonIds.length === 0) return [];
+  const [completions, stored] = await Promise.all([
+    tx.lessonCompletion.findMany({ where: { userId, lessonId: { in: [...lessonIds] } }, select: { lessonId: true, lastCompletedAt: true } }),
+    tx.itemAttempt.findMany({ where: { userId, lessonId: { in: [...lessonIds] } }, select: { lessonId: true, attemptNo: true, correct: true, createdAt: true } }),
+  ]);
+  const lastCompleted = new Map(completions.map((row) => [row.lessonId, row.lastCompletedAt]));
+  return stored
+    .filter((row) => row.createdAt > (lastCompleted.get(row.lessonId ?? "") ?? new Date(0)))
+    .map(({ lessonId, attemptNo, correct }) => ({ lessonId, attemptNo, correct }));
 }
 
 /**

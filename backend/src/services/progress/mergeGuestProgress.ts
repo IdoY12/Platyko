@@ -6,7 +6,7 @@ import { calendarDaysBetweenEarlierAndLater, OFFLINE_ATTEMPT_DAYS, trustedCalend
 import { knownLessonIds } from "../content/contentCatalog.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
 import { judgeAttempts, judgedLessonReport, type JudgedAttempt } from "./judgeAttempts.js";
-import { freshAttempts, verifiedDailyChallenges } from "./progressBatch.js";
+import { freshAttempts, storedLessonPlayAttempts, verifiedDailyChallenges } from "./progressBatch.js";
 import { recordAchievements } from "./recordAchievements.js";
 import { answeredVersion, loadProgress, saveProgress, type RecordedAttempt } from "./progressStore.js";
 import type { GuestProgressBody } from "../../validators/progressValidators.js";
@@ -81,8 +81,10 @@ export async function mergeGuestProgress(userId: string, upload: GuestProgressBo
       guest = applyAttempt(guest, versioned, item.concept, day).snapshot;
       recorded.push({ attempt: versioned, xpAwarded: applied.xpEarned, localDate: day });
     }
-    for (const completed of upload.completedLessons.filter((report) => lessonIds.has(report.lessonId) && lastDayOfLesson.has(report.lessonId))) {
-      const lesson = judgedLessonReport(completed, fresh);
+    const reported = upload.completedLessons.filter((report) => lessonIds.has(report.lessonId) && lastDayOfLesson.has(report.lessonId));
+    const playAttempts = [...(await storedLessonPlayAttempts(tx, userId, reported.map((report) => report.lessonId))), ...fresh];
+    for (const completed of reported) {
+      const lesson = judgedLessonReport(completed, playAttempts);
       const day = lastDayOfLesson.get(lesson.lessonId) ?? today;
       account = applyLessonCompletion(account, lesson, day).snapshot;
       guest = applyLessonCompletion(guest, lesson, day).snapshot;

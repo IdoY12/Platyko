@@ -49,11 +49,15 @@ export async function judgeAttempts(
   return { judged, itemsById: new Map(rows.map(({ id, concept, version }) => [id, { id, concept, version }])) };
 }
 
+/** What a finished lesson's report is checked against: the server's verdict on each attempt of the play. */
+export type LessonAttempt = Pick<AttemptRecord, "lessonId" | "attemptNo" | "correct">;
+
 /**
  * A finished lesson as the server can vouch for it: no "flawless" bonus when the server judged
- * one of its attempts wrong, and an accuracy no higher than its first attempts in the batch show.
+ * one of the play's attempts wrong, and an accuracy no higher than the play's first attempts show.
+ * `judged` holds the play's attempts stored earlier as well as the batch's (`storedLessonPlayAttempts`).
  */
-export function judgedLessonReport(lesson: CompletedLessonReport, judged: readonly AttemptRecord[]): CompletedLessonReport {
+export function judgedLessonReport(lesson: CompletedLessonReport, judged: readonly LessonAttempt[]): CompletedLessonReport {
   const ofLesson = judged.filter((attempt) => attempt.lessonId === lesson.lessonId);
   const firstAttempts = ofLesson.filter((attempt) => attempt.attemptNo === 1);
   const accuracy = firstAttempts.length === 0 ? lesson.accuracy : lessonAccuracy(firstAttempts.filter((attempt) => attempt.correct).length, firstAttempts.length);

@@ -5,7 +5,7 @@ import { isWithinDateDrift, streakOnAppOpen, trustedAttemptDate, trustedCalendar
 import { knownLessonIds } from "../content/contentCatalog.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
 import { judgeAttempts, judgedLessonReport, type JudgedAttempt } from "./judgeAttempts.js";
-import { addDayXp, freshAttempts, verifiedDailyChallenges } from "./progressBatch.js";
+import { addDayXp, freshAttempts, storedLessonPlayAttempts, verifiedDailyChallenges } from "./progressBatch.js";
 import { recordAchievements } from "./recordAchievements.js";
 import { answeredVersion, loadProgress, saveProgress, type RecordedAttempt, type StoredProgress } from "./progressStore.js";
 import type { SubmitProgressBody } from "../../validators/progressValidators.js";
@@ -48,9 +48,9 @@ export async function submitProgress(userId: string, request: SubmitProgressBody
     }
     // A finished lesson always arrives with new attempts from it; one that does not is a re-sent batch.
     const lastDayOfLesson = new Map(fresh.map((attempt) => [attempt.lessonId, dayOf(attempt)]));
-    const finishedLessons = request.completedLessons
-      .filter((completed) => lessonIds.has(completed.lessonId) && lastDayOfLesson.has(completed.lessonId))
-      .map((completed) => judgedLessonReport(completed, fresh));
+    const reported = request.completedLessons.filter((completed) => lessonIds.has(completed.lessonId) && lastDayOfLesson.has(completed.lessonId));
+    const playAttempts = [...(await storedLessonPlayAttempts(tx, userId, reported.map((completed) => completed.lessonId))), ...fresh];
+    const finishedLessons = reported.map((completed) => judgedLessonReport(completed, playAttempts));
     for (const lesson of finishedLessons) {
       const day = lastDayOfLesson.get(lesson.lessonId) ?? today;
       const applied = applyLessonCompletion(snapshot, lesson, day);

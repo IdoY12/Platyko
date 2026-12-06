@@ -91,6 +91,20 @@ describe.skipIf(!RUN)("the server's verdict on lesson answers", () => {
     expect(response.xpEarned).toBe(XP_REWARDS.lessonCompleted);
   });
 
+  it("a mistake sent in an earlier batch of the same lesson cancels the \"no mistakes\" bonus", async () => {
+    const learner = await newLearner();
+    await post(learner.token, "/attempts", batch([claimedRight(item.wrong)]));
+    const finished = await post(learner.token, "/attempts", batch([{ ...claimedRight(item.right), attemptNo: 2 }], [{ lessonId: item.lessonId, flawless: true, accuracy: 100 }]));
+    expect(finished.xpEarned).toBe(XP_REWARDS.itemCorrectSecondAttempt + XP_REWARDS.lessonCompleted);
+  });
+
+  it("a mistake from an earlier, finished play of the lesson does not cancel a later bonus", async () => {
+    const learner = await newLearner();
+    await post(learner.token, "/attempts", batch([claimedRight(item.wrong)], [{ lessonId: item.lessonId, flawless: false, accuracy: 0 }]));
+    const replay = await post(learner.token, "/attempts", batch([claimedRight(item.right)], [{ lessonId: item.lessonId, flawless: true, accuracy: 100 }]));
+    expect(replay.xpEarned).toBe(XP_REWARDS.itemCorrectFirstAttempt + XP_REWARDS.lessonWithoutMistakes);
+  });
+
   it("the guest merge judges every answer too", async () => {
     const learner = await newLearner();
     const response = await post(learner.token, "/guest-merge", batch([claimedRight(item.wrong)]));
