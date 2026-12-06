@@ -103,17 +103,18 @@ Appendix A. Research sources · Appendix B. Starting point before the redesign
 | Mascot | **Live** as 2.5D layered logo; real-time 3D **Not built** (H10) |
 | Question bank | 604 items authored (386 duel-eligible); 29 verification passes; **not releasable**, so the seed loads every item as `DRAFT` and **a production server would serve no items** |
 | Release rule | Changed 2026-12-06 (being implemented): findings need a second reviewer's confirmation; release after 3 consecutive passes with zero confirmed **BLOCKING** findings (§8.7) |
-| Production | Not deployed. The migrate image has no `content/` or `tools/content`, so the seed cannot run in production (§15.3) |
+| Production | Not deployed. The seed runs in production as its own one-off job (`seed` service, `tools/content/seed.Dockerfile`; done 2026-12-06, `DEPLOY.md`) |
 
-**Top blockers to shipping:** (1) a releasable bank under the new rule and a way to seed it in
-production; (2) Apple account, APNs and EAS credentials (H6, H12); (3) legal sign-off on
+**Top blockers to shipping:** (1) a releasable bank under the new rule (the production seed job
+exists since 2026-12-06); (2) Apple account, APNs and EAS credentials (H6, H12); (3) legal sign-off on
 originality and on minimum age, and an owner for reports (H1–H3); (4) CI security job (H13);
 (5) the owner decisions in §2.7 (business model, Q8) and §15.3 (PRD-versus-code conflicts).
 
-**Known gaps found 2026-12-06** (details §15.3): the weekly goal chosen in onboarding is replaced
-by the server default (5); the daily goal is fixed at 1 lesson; a bio is shown but cannot be set;
-the "Explain my mistake" button shows while its flag is off; several database columns, the
-`PushToken` model and the `REVERSE` variant are unused.
+**Known gaps found 2026-12-06** (details §15.3): the daily goal is fixed at 1 lesson; a bio is
+shown but cannot be set; server messages are English strings. **Fixed 2026-12-06:** the weekly goal
+now reaches the account and has a setting (G1); "Explain my mistake" is hidden while off (G4);
+obsolete columns dropped (G5); production seed job (G6); latency credit measured on the server
+(G8); and lesson answers are judged on the server, never trusted from the device (G10).
 
 ---
 
@@ -313,7 +314,7 @@ done, Home suggests a jump test.
 4. In any feedback sheet an account can vote on the explanation (helpful / not helpful) or report
    "Something is wrong with this question" (wrong answer, unclear, typo, something else).
 5. On a wrong `CODE_WRITE` answer the sheet names the failing test or the error ("The code ran too
-   long. Check the stopping condition."), and an account sees "Explain my mistake" (§5.13; the
+   long. Check the stopping condition."), and an account sees "Explain my mistake" when it is switched on (§5.13; the
    button shows even while the flag is off, §15.3).
 
 ### 3.4 Coming back: streak, review, daily challenge
@@ -654,13 +655,18 @@ XP (`XP_REWARDS` in `packages/xp-constants`) **[RECOMMENDATION, built]**:
   complaint, S13). Multiplayer games do not count.
 - **Freezes:** one earned on every 7th consecutive day, at most 2 held; a held freeze covers a
   missed day automatically. Best streak is never lowered.
-- **Weekly goal (R3):** 3, 5 or 7 practice days a week, chosen in onboarding; Home shows the week's
-  days. *Gap:* the choice is kept on the device only and the server returns its default (5) to an
-  account, which then replaces it; there is no setting to change it later (§15.3).
+- **Weekly goal (R3):** 3, 5 or 7 practice days a week (`WEEKLY_GOAL_DAYS_CHOICES`), chosen in
+  onboarding and changed in Settings; Home shows the week's days. A guest's goal lives on the
+  device; an account's only on `User.weeklyGoalDays` (Settings saves it with `PATCH
+  /user/preferences`). The guest's choice is sent with every sign-up (email, Google, Apple, GitHub)
+  and with the guest merge on sign-in (§4.2). Fixed 2026-12-06 (G1).
 - **Daily goal:** 1 lesson a day (`dailyGoalLessons`, fixed; no setting). It only decides whether
   today's reminder is sent. *PRD intent not built:* a choice of 1, 2 or 3 lessons a day (§15.3).
-- The server never trusts a client number: it recomputes XP, mastery, review dates and streak from
-  attempts, with shared pure functions (`packages/learning-logic`, `packages/streak-logic`), and
+- The server never trusts a client number or a client verdict: every attempt carries the learner's
+  answer, which `/progress/attempts` and the guest merge judge again with the shared checker
+  (`checkItemAnswer`; the sandbox for `CODE_WRITE`, at most 50 code answers per request); the
+  device's `correct` is ignored, and a lesson's "no mistakes" bonus needs the server's verdicts
+  (G10, 2026-12-06). It recomputes XP, mastery, review dates and streak from those attempts, with shared pure functions (`packages/learning-logic`, `packages/streak-logic`), and
   accepts a client date at most one day from its own. `User` is the only store of XP and streak.
 
 ### 5.8 Mastery and review (SM-2) — Live
@@ -735,8 +741,8 @@ engine (§14.3).
 - Unlocked by `AI_EXPLAIN_ENABLED=true` plus provider settings (H4). Provider choice and limits:
   A19; free-tier limits were read on 14 November 2026 and must be re-read before launch. The privacy
   policy must say the learner's code goes to the provider.
-- *Gap:* the button is visible to accounts even while the flag is off; tapping it then adds
-  nothing (§15.3).
+- The button shows only when the server reports the feature available (`explainMistakeAvailable`
+  on `GET /content/map`: flag on and a provider configured). Fixed 2026-12-06 (G4).
 
 ---
 
@@ -914,7 +920,7 @@ reveals the right answer only when a round ends. Each player sees the options in
 | Attempts per round | 2 (down from 3 in the old duel, to stop guessing) |
 | Points for a right answer | `round(1000 × (1 − time/limit ÷ 2))`: 1,000 instant, 500 at the buzzer |
 | Second attempt | half points; wrong or no answer: 0; never negative |
-| Latency credit | half the player's ping, at most 250 ms (see the bug in §15.3) |
+| Latency credit | half the player's ping as the server measures it, at most 250 ms (§7.2) |
 | Pause between rounds | 3.5 s (answer, own time and points, standings in a sheet; the PRD said 4 s) |
 | Tie-breakers | points, then right answers, then less time on right answers; still equal = shared place |
 | Disconnect | seat kept 20 s, the game does not pause; on return the full state is resent |
@@ -928,7 +934,11 @@ reveals the right answer only when a round ends. Each player sees the options in
 One system for every mode, after Kahoot's documented formula (S23). Each player answers on their
 own; a round ends when everyone has answered or the timer runs out. Time is measured on the
 server, from sending the question to receiving the answer; the client's own time is never used.
-Latency credit **[ASSUMPTION]**: no primary source on latency compensation for quiz scoring was
+**Latency credit** (fixed 2026-12-06, G8): the io server sends its own `play:ping` on every `/play`
+connection (at once, then every 5 s) and times the app's echo; a player's ping is the median of the
+last 5 round trips, capped at 500 ms (`measuredPingMs`), and is read for every seat when a game
+starts. The client never reports a number; delaying the echo gains at most the 250 ms cap.
+**[ASSUMPTION]**: no primary source on latency compensation for quiz scoring was
 found; the value needs real-world testing (Q12). **Transparency:** after each round every player
 sees their own time and points; the "How scoring works" screen explains the formula with examples
 computed by the engine's own `pointsForAnswer`. **Tie-breakers [REQUIRED]** as in §7.1; in a rated
@@ -1206,7 +1216,8 @@ MINOR fixes affect the hash) live in `content/README.md`, "Severity and confirma
 - Stored under `content/verification/runs/<runId>.json`: run id, start and end time, pass number,
   bank content hash, model and agent ids per gate, a result per item per gate, every finding with
   its resolution, `completeBank`.
-- The seed (`npm --prefix backend run prisma:seed`) refuses to mark items `LIVE` unless the hash
+- The seed (`npm --prefix backend run prisma:seed`; in production the `seed` compose job, built from
+  `tools/content/seed.Dockerfile`, `DEPLOY.md`) refuses to mark items `LIVE` unless the hash
   matches the latest releasing run; otherwise every item loads as `DRAFT`. Any edit to any item
   invalidates the run.
 - A `LIVE` item's provenance: author, `PASS` originality, verification run id, reference link
@@ -1734,18 +1745,21 @@ Models: `User`, `RefreshToken`, `PendingRegistration`, `PasswordReset`, `AuthIde
 `ContentUnit`, `ContentBank`, `ItemFeedback`, `ItemAnalysis`, `ItemAttempt`, `LessonCompletion`,
 `LessonResume`, `ConceptMastery`, `PracticeDay`, `DailyChallengeResult`, `Achievement`,
 `LeagueGroup`, `LeagueMembership`, `Friendship`, `Block`, `Report`, `Match`, `MatchParticipant`,
-`GameInvite`, `AntiCheatFlag`, `PushToken` (unused). `User` holds XP, level, streak (current, best,
+`GameInvite`, `AntiCheatFlag`, `PushToken` (for push, v1). `User` holds XP, level, streak (current, best,
 freezes), language, privacy settings, Glicko-2 rating, deviation and volatility, GitHub login,
-friend code, weekly goal days, bio (not settable). Username search uses `usernameLower` with a
+friend code, weekly goal days (settable), bio (not settable). Username search uses `usernameLower` with a
 prefix index. `MatchParticipant.userId` is nullable (set to null on deletion; others' games kept).
 The legacy tables (`UserProgress`, `Exercise`, `ExerciseOption`, `CodePuzzle`, `DuelQuestion`,
 `DuelSession`) and their data-conversion migrations were removed on 2026-12-06; there is no
 production data to convert (production was never deployed).
 
-**Unused columns and types (§15.3):** `User.queueCooldownUntil` (the leaver cooldown is kept in
-memory), `User.lastRetentionPushDate`, `User.termsAcceptedAt`, `User.pinnedAchievementCodes`,
-`User.notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults`, the
-`PushToken` model, and the `REVERSE` value of `MatchVariant`.
+**Columns and types waiting for their v1 feature (§15.3, G5):** `User.lastRetentionPushDate`,
+`notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults` and the
+`PushToken` model (push, §6.2); `User.pinnedAchievementCodes` (badge pinning, §6.1); the `REVERSE`
+value of `MatchVariant` (Reverse mode, §7.9). The owner put push and Reverse into v1 on 2026-12-06.
+Dropped on 2026-12-06 as obsolete: `queueCooldownUntil` (the leaver cooldown is computed from match
+history), `termsAcceptedAt` (no terms-acceptance feature is specified; add it back with one), and
+`aiExplainDateKey`, `aiExplainCount` (the daily quota is the route's rate limiter).
 
 ### 11.6 Game server
 
@@ -2161,7 +2175,7 @@ Everything is in scope (R1 rule).
 | M1 | Ranked duel with rating-based matching | Required | P0 | Live | §7.3 |
 | M2 | Friends duel by invitation | Required | P0 | Live | §7.5 |
 | M3 | Private room 2–4, code, link, lobby, Ready | Required | P0 | Live (universal links need H8) | §7.6 |
-| M4 | Transparent scoring, live leaderboard, tie-breakers | Required | P0 | Live (latency credit bug §15.3) | §7.2 |
+| M4 | Transparent scoring, live leaderboard, tie-breakers | Required | P0 | Live (latency credit fixed 2026-12-06) | §7.2 |
 | M5 | Reconnect grace and leaver handling | Required | P0 | Live | §7.7 |
 | M6 | Ghost opponent instead of self-play | Recommendation | P0 | Live (accounts only) | §7.4 |
 | M7 | Match history | Required | P1 | Partly built: last 10 games on the profile | §6.3 |
@@ -2173,7 +2187,7 @@ Everything is in scope (R1 rule).
 | P2 | GitHub sign-in and linking | Recommendation | P1 | Behind a flag (H7) | §6.9 |
 | R1 | User-level XP and level model | Recommendation | P0 | Live | §5.7 |
 | R2 | Streak freeze and smart reminders | Recommendation | P1 | Live (local reminder) | §5.7, §6.2 |
-| R3 | Weekly goal (practice days a week) | Recommendation | P1 | Partly built (§15.3) | §5.7 |
+| R3 | Weekly goal (practice days a week) | Recommendation | P1 | Live (sync and setting 2026-12-06) | §5.7 |
 | R4 | Weekly league | Recommendation | P1 | Live | §6.7 |
 | R5 | "Explain my mistake", free AI, behind a flag | Decided | P1 | Behind a flag (H4) | §5.13 |
 
@@ -2186,10 +2200,10 @@ conditions are listed with their outcome.
 |---|---|---|---|
 | 0 — Foundations and trust | Unified `Item` model and migration; `ItemAttempt`; user-level XP and streak; verification pipeline (pre-check and Gate A in CI) and originality check; CI; the old bug fixes; design tokens and fonts; localisation foundation | All built: content model, XP model, executor and trace generator, bank tooling (538 tooling tests at the time), code sandbox (33 tests), 26 new models and 17 enums (since squashed into one init migration, legacy tables dropped), design tokens with contrast test, locales with parity test, lexer, fonts, app root, design kit; old bugs fixed (Appendix B). Success conditions: the 121 old items passed pre-check and Gate A; gates green; language hook active | Docker image build with the sandbox package not yet confirmed (earlier registry timeouts); server error codes instead of English messages; CI audit job fails (H13) |
 | 1 — Learning core | Lesson player and 7 formats; feedback and hints; code view and keyboard; execution player; skill map; Home; onboarding with language switch; mascot states `idle wave cheer comfort sense glow think hide sleep` and the 3D path; every screen EN + HE | Done, plus Profile, Settings and auth screens in the new design; Hebrew walk-through of every screen | 3D path (H10); 60 fps and "first item within 30 s" unmeasured on a device (H5); pinch zoom, map parallax, sounds, speech bubbles, cheek-pouch summary (§15.4) |
-| 2 — Building the bank | 604 items in 28 units; migration of old content; rewrite of the Senior block; full verification loop | 604 items authored (386 eligible), old content converted, 29 passes | Release under the new rule (§8.7); production seeding (§15.3); H9 human spot-check and pilot |
-| 3 — Retention | Review and SM-2; daily challenge; revision; weekly goal; freeze; push and smart reminders; achievements; strengths and weaknesses; report and vote | Done except server push. Success conditions met: a wrong item returns within 3 days; no reminder to someone who met the goal | Server push (H6); weekly goal sync and setting; daily goal choice |
+| 2 — Building the bank | 604 items in 28 units; migration of old content; rewrite of the Senior block; full verification loop | 604 items authored (386 eligible), old content converted, 29 passes | Release under the new rule (§8.7); H9 human spot-check and pilot (production seed job done 2026-12-06) |
+| 3 — Retention | Review and SM-2; daily challenge; revision; weekly goal; freeze; push and smart reminders; achievements; strengths and weaknesses; report and vote | Done except server push. Success conditions met: a wrong item returns within 3 days; no reminder to someone who met the goal | Server push (H6); daily goal choice (weekly goal sync and setting done 2026-12-06) |
 | 4 — Social foundation | Profile and privacy; search; friendship; block and report; username filtering; presence; invitations inbox; `AuthIdentity` and GitHub; README badge; Friend Streak; App Store items | Done (GitHub behind H7); integration tests prove blocked or private users are not exposed | Bio editing; unblock screen; mutual friends; Hebrew word list (H11); moderation queue owner (H3); legal age (H2); Apple revoke key (H12) |
-| 5 — Multiplayer | Contract; N-player engine with tests; scoring; Glicko-2 and matching; ghost; friends duel; rooms, lobby, codes, links; reconnect; match history; mascot `dive victory defeat` | Done: engine, `/play`, Play tab, invitations, presence, reconnect and restart recovery, rooms reopening, podium, leaver cooldown, room links, reactions, "how scoring works"; a friends duel played between two simulators (iPhone 17 Pro in Hebrew, iPhone 16e in English): same item each round, clocks in step, draw as a shared first place | `io/` tests; a 4-player game with a disconnect and reconnect not yet run as a test; latency credit (§15.3); graceful shutdown wait; universal links (H8) |
+| 5 — Multiplayer | Contract; N-player engine with tests; scoring; Glicko-2 and matching; ghost; friends duel; rooms, lobby, codes, links; reconnect; match history; mascot `dive victory defeat` | Done: engine, `/play`, Play tab, invitations, presence, reconnect and restart recovery, rooms reopening, podium, leaver cooldown, room links, reactions, "how scoring works"; a friends duel played between two simulators (iPhone 17 Pro in Hebrew, iPhone 16e in English): same item each round, clocks in step, draw as a shared first place | `io/` tests; a 4-player game with a disconnect and reconnect not yet run as a test; graceful shutdown wait (latency credit done 2026-12-06); universal links (H8) |
 | 6 — Depth | Weekly league; three extra modes; "explain my mistake"; share cards; item analysis | League, item analysis, share cards, Bug Hunt, Output Race, AI explain (behind a flag) done. Success conditions met: AI reply never contains the solution; flag off or failing → pre-written text; the league can be turned off | Reverse mode (A33); AI live (H4) |
 
 ### 15.3 Bugs, gaps and conflicts found 2026-12-06
@@ -2198,15 +2212,16 @@ conditions are listed with their outcome.
 
 | # | Issue | Effect | Fix direction |
 |---|---|---|---|
-| G1 | Weekly goal from onboarding is kept on the device only; the server returns its default 5 to an account, which replaces it; no setting to change it later | A learner who chose 3 or 7 sees 5 after signing in | Send the choice at sign-up and merge; add a setting |
+| G1 | Weekly goal from onboarding is kept on the device only; the server returns its default 5 to an account, which replaces it; no setting to change it later | A learner who chose 3 or 7 sees 5 after signing in | **Done 2026-12-06:** sent with every sign-up and the guest merge, stored on `User`, Settings → Weekly goal (§5.7) |
 | G2 | Daily goal fixed at 1 lesson (`dailyGoalLessons`); the PRD offers 1, 2 or 3 | No choice; the reminder logic assumes 1 | Add the choice, or decide it stays fixed (owner) |
 | G3 | Bio shown on profiles but no screen or API sets it | Always empty | Build editing (160 characters, word-list filter) or remove it |
-| G4 | "Explain my mistake" button visible to accounts while `AI_EXPLAIN_ENABLED` is off | A button that does nothing | Hide it unless the server reports the feature available |
-| G5 | Unused database columns and types: `User.queueCooldownUntil`, `lastRetentionPushDate`, `termsAcceptedAt`, `pinnedAchievementCodes`, `notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults`; the `PushToken` model; the `REVERSE` value of `MatchVariant` | Dead schema (CLAUDE.md rule 1) | Use them when push, pinning and Reverse are built, or drop them now and add them back with the feature |
-| G6 | The production `migrate` image has no `content/` and no `tools/content` | The seed cannot run in production | Add the content and the seed's dependencies to the image, or a dedicated seed image or step; document in `DEPLOY.md` |
+| G4 | "Explain my mistake" button visible to accounts while `AI_EXPLAIN_ENABLED` is off | A button that does nothing | **Done 2026-12-06:** `explainMistakeAvailable` on the map; hidden unless true (§5.13) |
+| G5 | Unused database columns and types: `User.queueCooldownUntil`, `lastRetentionPushDate`, `termsAcceptedAt`, `pinnedAchievementCodes`, `notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults`; the `PushToken` model; the `REVERSE` value of `MatchVariant` | Dead schema (CLAUDE.md rule 1) | **Done 2026-12-06:** `queueCooldownUntil`, `termsAcceptedAt`, `aiExplainDateKey`, `aiExplainCount` dropped (init migration edited, `prisma migrate diff` clean); push, pinning and Reverse fields kept for their v1 features (§11.5) |
+| G6 | The production `migrate` image has no `content/` and no `tools/content` | The seed cannot run in production | **Done 2026-12-06:** one-off image `tools/content/seed.Dockerfile` and compose `seed` service (profile tools); built and run against a scratch database; `DEPLOY.md` §3 |
 | G7 | The bank is not releasable | Production would serve no items: no lessons, no games | Release under §8.7, then seed |
-| G8 | Latency credit reads `socket.handshake.query.ping`, which the app never sends (found while merging this file) | Every player gets 0 ms credit; the "half the ping, up to 250 ms" rule is not in effect | Measure ping on the server (as the PRD said) or send it from the app |
+| G8 | Latency credit reads `socket.handshake.query.ping`, which the app never sends (found while merging this file) | Every player gets 0 ms credit; the "half the ping, up to 250 ms" rule is not in effect | **Done 2026-12-06:** measured by the server (`play:ping` echo, median of 5, capped), §7.2 |
 | G9 | Server messages are English strings mapped to translations in the app | String coupling between server and app | Server error codes (PRD 15.2) |
+| G10 | `/progress/attempts` and the guest merge trusted the device's right/wrong flag (found 2026-12-06) | A forged "correct" earned XP, mastery and streak | **Done 2026-12-06:** answers judged again on the server with the shared checker and the sandbox; a forged claim earns nothing (`progressVerdict.integration.test.ts`), §5.7 |
 
 **PRD versus code — owner decisions needed:**
 
@@ -2226,7 +2241,7 @@ Grouped; each item has its section.
   pinch to zoom code (§9.5); typed short-value answers for `PREDICT_OUTPUT` (§5.3); the "50 FIX_BUG
   first try" badge (§6.1).
 - **Retention:** server push and per-type settings, notification budget (§6.2, H6); daily goal
-  choice and weekly goal sync and setting (G1, G2); "save your progress" after the third lesson
+  choice (G2); "save your progress" after the third lesson
   (§4.4).
 - **Social:** bio editing (G3); pinning up to 6 badges; friends count and mutual friends; presence
   badge in the profile header; GitHub repo and follower counts in the UI (§6.3, §6.9); unblock
@@ -2254,10 +2269,10 @@ Grouped; each item has its section.
    (in progress 2026-12-06).
 2. **Release the bank** — pass 30 onward under the new rule until three consecutive passes with zero
    confirmed BLOCKING findings; commit the run logs (G7).
-3. **Seed in production** — make the seed runnable in the production setup (G6) and document it in
-   `DEPLOY.md`.
+3. **Seed in production** — done 2026-12-06 (G6): `seed` compose job, command in `DEPLOY.md` §3.
 4. **Human check** — H9: a 5% spot-check per track and a learner pilot (recommended before launch).
-5. **Fix the gaps** G1–G5, G8 and decide K1–K5.
+5. **Fix the gaps** — G1, G4, G5, G6, G8 and G10 done 2026-12-06; G2, G3 and G9 remain; decide
+   K1–K5.
 6. **Build and CI** — confirm the backend Docker image builds with `@project/code-sandbox`
    (isolated-vm); resolve H13 so CI's security job passes; keep `typecheck:all`, `lint`, `test:all`,
    `knip` green.
@@ -2267,7 +2282,7 @@ Grouped; each item has its section.
 8. **Links** — H8 (`platyko.com` ownership, `apple-app-site-association`, Android intent filters).
 9. **Legal and safety** — H1 (originality and licensing), H2 (minimum age), H3 (report-queue owner
    and response time, and a moderation tool); privacy policy covering AI code sharing, push, GitHub
-   data; terms acceptance if required (`termsAcceptedAt` exists unused).
+   data; terms acceptance if required (its column was dropped 2026-12-06; add it back with the feature).
 10. **Optional features** — H4 (AI provider keys; re-read free-tier limits), H7 (GitHub OAuth app),
     H11 (Hebrew word list), H10 (3D model).
 11. **Performance** — H5 reference device: 60 fps criteria and first-item-in-30-s.
@@ -2329,7 +2344,7 @@ Grouped; each item has its section.
 | Sub-agent usage limits | Long verification loops hit the shared 5-hour usage limit (all four agents stopped on 14 Nov and resumed) |
 | Native dependencies | Adding one requires a rebuild of the simulator and device apps |
 | League pressure, notification fatigue | League can be left; at most one retention push a day (when built) |
-| Scoring fairness on slow networks | Latency credit not in effect (G8) |
+| Scoring fairness on slow networks | Latency credit measured on the server since 2026-12-06 (G8); values need real-world calibration (Q12) |
 | Legal and store review | H1–H3, H12, App Store report-and-block and filtering requirements |
 
 ### 16.5 Dependencies and licenses
