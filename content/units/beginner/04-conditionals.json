@@ -782,7 +782,7 @@
       "hints": [
         "Look at where the first block ends.",
         "The topic is how JavaScript picks which of several blocks runs.",
-        "One chip, on its own, cannot be followed by a condition in parentheses."
+        "The test on line 4 must be skipped whenever the test on line 2 has already passed."
       ],
       "reference": {
         "title": "if...else",
@@ -792,7 +792,7 @@
       "duelEligible": true,
       "timeLimitSec": 25,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.conditionals.else-branches.parsons-01",
@@ -1115,44 +1115,40 @@
       "prompt": "Fill the blank so the program prints A.",
       "code": [
         "let stars = 5;",
-        "let grade = stars > 3 ___ 'A' : 'B';",
+        "let grade = stars > 3 ? ___;",
         "console.log(grade);"
       ],
       "options": [
         {
-          "text": "?",
+          "text": "'A' : 'B'",
           "correct": true,
-          "feedback": "Right. The question mark follows the condition and starts the two values."
+          "feedback": "Right. A true condition takes the value before the colon."
         },
         {
-          "text": ":",
+          "text": "'B' : 'A'",
           "correct": false,
-          "feedback": "The colon separates the two values. It cannot follow the condition, so this fails."
+          "feedback": "You read the value after the colon as the one for a true condition. stars > 3 is true, and with this order grade becomes B.",
+          "misconception": "condition-direction-flipped"
         },
         {
-          "text": "&&",
+          "text": "'A' ? 'B'",
           "correct": false,
-          "feedback": "This is not a ternary and the colon then has no meaning, so the code fails."
-        },
-        {
-          "text": "||",
-          "correct": false,
-          "feedback": "This is not a ternary and the colon then has no meaning, so the code fails."
+          "feedback": "You used a second question mark between the two values. A ternary separates its values with a different sign, so line 2 is not valid code and the program fails."
         }
       ],
       "solution": {
         "blanks": [
           [
-            "?"
+            "'A' : 'B'"
           ]
         ],
         "expectedOutput": "A"
       },
-      "explanation": "A ternary has the form condition ? first : second. The question mark follows the condition and the colon separates the two values.",
+      "explanation": "A ternary has the form condition ? valueIfTrue : valueIfFalse. stars > 3 is true, so grade gets the value before the colon, 'A'.",
       "hints": [
-        "Look at the colon already on line 2.",
-        "A ternary uses two special signs.",
-        "A ternary has one colon and line 2 already has it, so that chip is out."
+        "Look at the condition on line 2.",
+        "A ternary picks one of two values by its condition.",
+        "Work out whether stars > 3 is true, then recall which of the two values a ternary gives in that case."
       ],
       "reference": {
         "title": "Conditional (ternary) operator",
@@ -1162,7 +1158,7 @@
       "duelEligible": true,
       "timeLimitSec": 20,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "beg.conditionals.ternary-operator.parsons-01",

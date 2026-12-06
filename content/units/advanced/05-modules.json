@@ -378,17 +378,12 @@
         {
           "text": "up",
           "correct": false,
-          "feedback": "Returning a number gives trails an up property, not a total function, so the call fails."
+          "feedback": "Returning { up } gives trails only an up property and no total, so the call on line 7 throws a TypeError."
         },
         {
-          "text": "down",
+          "text": "total: total()",
           "correct": false,
-          "feedback": "Returning a number gives trails a down property, not a total function, so the call fails."
-        },
-        {
-          "text": "total()",
-          "correct": false,
-          "feedback": "This is not a valid property list for the returned object, so the program cannot run."
+          "feedback": "You stored the result of calling total. trails.total then holds the number 9, and a number cannot be called, so line 7 throws a TypeError."
         }
       ],
       "solution": {
@@ -399,11 +394,11 @@
         ],
         "expectedOutput": "9"
       },
-      "explanation": "The last line calls trails.total, so the returned object must have a total property. Listing the function name in the braces exports it. The numbers stay private.",
+      "explanation": "The last line calls trails.total, so the returned object must hold the function itself under the key total. Listing the name in the braces shares the function; the numbers stay private.",
       "hints": [
         "Look at the name used after trails on the last line.",
         "The returned object lists what the module shares.",
-        "Line 5 sits inside an object literal: a name followed by empty brackets would need a body there."
+        "Line 7 calls a method of trails by name, so the returned object needs a key with exactly that name."
       ],
       "reference": {
         "title": "export",
@@ -413,7 +408,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.modules.module-scope.fix-01",

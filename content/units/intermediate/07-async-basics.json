@@ -1287,50 +1287,51 @@
       "prompt": "Fill both blanks so the program prints the number of tickets sold, not a promise.",
       "code": [
         "const ready = Promise.resolve(40);",
-        "___ function countTickets() {",
-        "  const sold = ___ ready;",
+        "___ countTickets() {",
+        "  const sold = ___;",
         "  console.log(sold);",
         "}",
         "countTickets();"
       ],
       "options": [
         {
-          "text": "async",
+          "text": "async function",
           "correct": true,
-          "feedback": "Right. The keyword before function makes await legal in its body."
+          "feedback": "Right. Marking the function async makes await legal in its body."
         },
         {
-          "text": "await",
+          "text": "await ready",
           "correct": true,
           "feedback": "Right. await pauses until the promise is fulfilled and gives back its value."
         },
         {
-          "text": "sync",
+          "text": "function",
           "correct": false,
-          "feedback": "There is no such keyword, so the program has a syntax error."
+          "feedback": "You expected await to work in any function. In a plain function it is not allowed, so the program does not run."
         },
         {
-          "text": "wait",
+          "text": "ready",
           "correct": false,
-          "feedback": "There is no such keyword, so the program has a syntax error."
+          "feedback": "You expected the variable to hand over the number by itself. ready holds a promise, so sold is that promise and line 4 prints the promise.",
+          "misconception": "missing-await-gives-value"
         }
       ],
       "solution": {
         "blanks": [
           [
-            "async"
+            "async function"
           ],
           [
-            "await"
+            "await ready"
           ]
         ],
         "expectedOutput": "40"
       },
       "explanation": "await may only appear inside an async function, so the function needs async. await in front of the promise then gives the number 40 instead of the promise.",
       "hints": [
-        "Look at the first word of line 2 and the word before ready on line 3.",
-        "Waiting for a promise is allowed only inside a function that is marked in a special way.",
-        "The chip sync is not a JavaScript keyword, so it fits neither place."
+        "Look at the start of line 2 and at the value given to sold on line 3.",
+        "The topic is reading the value of a promise inside a function.",
+        "Waiting for a promise is allowed only inside a function that is marked in a special way."
       ],
       "reference": {
         "title": "async function",
@@ -1340,7 +1341,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.async-basics.async-await.fix-01",

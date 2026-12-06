@@ -451,8 +451,8 @@
         "try {",
         "  console.log(half(8));",
         "  console.log(half(5));",
-        "} ___ (why) {",
-        "  console.log('stopped: ' + why);",
+        "} catch (why) {",
+        "  console.log('stopped: ' + ___);",
         "}"
       ],
       "options": [
@@ -462,24 +462,19 @@
           "feedback": "Right. throw leaves half and sends 'odd' to the nearest catch."
         },
         {
-          "text": "catch",
+          "text": "why",
           "correct": true,
-          "feedback": "Right. This keyword opens the block that receives the thrown value."
+          "feedback": "Right. The catch block receives the thrown value under the name in its brackets."
         },
         {
           "text": "return",
           "correct": false,
-          "feedback": "return would hand 'odd' back as a normal result, and no error would reach catch."
+          "feedback": "return hands 'odd' back as a normal result, so line 9 prints it and the catch block never runs."
         },
         {
-          "text": "finally",
+          "text": "e",
           "correct": false,
-          "feedback": "finally cannot receive a value. It has no parameter, so this does not run as intended."
-        },
-        {
-          "text": "try",
-          "correct": false,
-          "feedback": "try cannot follow a closing brace here, and it cannot receive a value either."
+          "feedback": "You expected the caught value to be called e. No variable named e exists in this program, so line 11 fails and the program stops after printing 4."
         }
       ],
       "solution": {
@@ -488,16 +483,16 @@
             "throw"
           ],
           [
-            "catch"
+            "why"
           ]
         ],
         "expectedOutput": "4\nstopped: odd"
       },
-      "explanation": "half(8) returns 4. For 5, the first blank must throw so the call stops, and the second blank must be catch, which receives 'odd' in why.",
+      "explanation": "half(8) returns 4. For 5, throw stops half and hands 'odd' to catch, which receives it under the name in its brackets, why.",
       "hints": [
-        "Line 3 should stop half. Which keyword does that with a value?",
-        "Raising a problem and receiving it use two different keywords.",
-        "Line 10 follows a finished try block, so a chip that starts a try block cannot go there."
+        "Look at line 3 and at line 11.",
+        "The topic is stopping a call early and handling the value it sends out.",
+        "On line 10, the name in the brackets after catch is how the block refers to the value it receives."
       ],
       "reference": {
         "title": "throw",
@@ -506,7 +501,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "int.errors.throw-and-try-catch.fix-01",
@@ -1278,14 +1273,14 @@
           "feedback": "With false nothing is thrown, so the result is saved, not the failure text."
         },
         {
+          "text": "if (fail)",
+          "correct": false,
+          "feedback": "You expected a block placed after catch to run before the function returns. catch has already returned on line 6, so line 7 is never reached and closed does not print."
+        },
+        {
           "text": "catch",
           "correct": false,
           "feedback": "A second catch cannot follow the first, and it would not run after it anyway."
-        },
-        {
-          "text": "else",
-          "correct": false,
-          "feedback": "else belongs to if and cannot follow a catch block."
         }
       ],
       "solution": {
@@ -1302,8 +1297,8 @@
       "explanation": "With true, the throw reaches catch, which returns the failure text. The finally block runs as the function leaves and prints closed first.",
       "hints": [
         "Look at line 7 and at the argument on line 11.",
-        "A block that follows catch and runs on every exit has a keyword of its own.",
-        "The first blank takes a keyword and the second a value passed to save."
+        "The topic is code that must run however the function leaves try and catch.",
+        "Line 6 returns from catch; ask which code can still run after that return."
       ],
       "reference": {
         "title": "try...catch",
@@ -1312,7 +1307,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "int.errors.finally-block.fix-01",

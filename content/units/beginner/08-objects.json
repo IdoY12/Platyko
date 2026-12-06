@@ -432,17 +432,17 @@
         {
           "text": "[",
           "correct": false,
-          "feedback": "Square brackets make an array, and an array cannot hold name: value pairs. The program fails."
+          "feedback": "You thought square brackets build an object. They build an array, which holds plain values, not key: value pairs, so line 1 is not valid code and the program fails."
+        },
+        {
+          "text": "]",
+          "correct": false,
+          "feedback": "You thought a square bracket closes an object. Square brackets belong to arrays, which hold no key: value pairs, so line 1 is not valid code and the program fails."
         },
         {
           "text": "club",
           "correct": false,
-          "feedback": "club.club looks for a key named club, which the object does not have. It prints undefined."
-        },
-        {
-          "text": "(",
-          "correct": false,
-          "feedback": "You thought parentheses can hold key: value pairs. They only group a value, and size: 14 is not a value on its own, so the program fails."
+          "feedback": "You put the variable's name after the dot. club.club looks for a key named club, which the object does not have, so it prints undefined."
         }
       ],
       "solution": {
@@ -463,7 +463,7 @@
       "hints": [
         "Look at the two blanks on line 1 and the blank on line 2.",
         "The topic is writing an object and then reading one of its properties.",
-        "Line 1 holds a key: value pair, and square brackets make an array, which cannot hold such a pair."
+        "The dot on line 2 reads a key stored inside the object that line 1 builds."
       ],
       "reference": {
         "title": "Object initializer",
@@ -473,7 +473,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "beg.objects.properties.parsons-01",
