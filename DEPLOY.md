@@ -100,12 +100,29 @@ Values to set (uncomment and fill; the backend refuses to boot on placeholders o
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_TOKEN_ENCRYPTION_KEY` | optional until the Apple key exists (H12); then account deletion revokes the Apple grant. The `.p8` key goes on one line with `\n` for line breaks; the encryption key is `openssl rand -base64 32` |
 | `AI_EXPLAIN_ENABLED`, `AI_PRIMARY_*`, `AI_SECONDARY_*` | optional; "Explain my mistake" stays off unless `true` and a provider is set |
 | `GITHUB_SIGN_IN_ENABLED`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | optional; GitHub sign-in stays off unless `true` and the OAuth app is set |
+| `PUSH_ENABLED`, `EXPO_ACCESS_TOKEN` | optional; server push stays a no-op unless `true` (backend and io both read it). The token is needed only with Expo's "Enhanced push security"; see "Push notifications" below |
 | `CADDY_ACME_EMAIL` | `support@platyko.com` |
 
 Resend (dashboard, one time): the sending domain `platyko.com` must show as verified; create the API
 key; add a webhook to `https://api.platyko.com/api/webhooks/resend` for `email.bounced` and
 `email.complained` and copy its signing secret. Never reuse keys that were ever pasted into chat,
 tickets or commits.
+
+### Push notifications (H6)
+
+The servers send through Expo's push service; nothing is sent until all of this exists:
+
+1. An EAS project: `cd mobile && npx eas init` writes `extra.eas.projectId` into `app.json`. Without
+   it the app never asks Expo for a push token, so no device registers.
+2. Apple push credentials: `npx eas credentials` (iOS -> Push Notifications) creates or uploads an
+   APNs key in the Apple Developer account. Android needs an FCM v1 service account key uploaded
+   the same way.
+3. A development or store build made with EAS (push does not reach Expo Go on Android).
+4. `PUSH_ENABLED=true` in `.env.production`, and `EXPO_ACCESS_TOKEN` only if "Enhanced push security"
+   is turned on for the project at expo.dev.
+
+Devices Expo reports as no longer registered are deleted automatically, at send time and from the
+delivery receipts read 15 minutes later.
 
 ## 3. First deploy
 

@@ -27,6 +27,8 @@ export async function consumePasswordResetCode(userId: string, code: string, new
     if (count === 0) return false;
     await tx.user.update({ where: { id: userId }, data: { hashedPassword, tokenVersion: { increment: 1 } } });
     await tx.refreshToken.deleteMany({ where: { userId } });
+    // Every device is signed out, so none keeps receiving push (SPEC 6.2).
+    await tx.pushToken.deleteMany({ where: { userId } });
     return true;
   });
   return consumed ? "ok" : "missing";

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { expoPushTokenSchema } from "./pushValidators.js";
 import { emailField, passwordField, usernameField } from "./credentialFields.js";
 import { LANGUAGES } from "@project/locales";
 import { weeklyGoalDaysField } from "./userValidators.js";
@@ -36,6 +37,8 @@ export const refreshBodySchema = z.object({
 /** Logout names the device by its refresh token; the body is optional and may carry an empty one (then nothing is revoked). */
 export const logoutBodySchema = z.object({
   refreshToken: z.string().max(4096).optional(),
+  /** This device's push token: signing out stops its notifications too (SPEC 6.2). */
+  pushToken: expoPushTokenSchema.optional(),
 });
 
 /** GitHub's authorization code, exchanged on the server with the PKCE verifier (SPEC 6.9). */

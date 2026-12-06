@@ -17,6 +17,13 @@ const db = vi.hoisted(() => ({
   items: [] as Row[],
   blocks: [] as Row[],
   participants: [] as Row[],
+  friendships: [] as Row[],
+  invites: [] as Row[],
+}));
+
+const pushes = vi.hoisted(() => [] as { userId: string; event: Record<string, unknown> }[]);
+vi.mock("@project/push-notifications", () => ({
+  notifyUserInBackground: (userId: string, event: Record<string, unknown>) => pushes.push({ userId, event }),
 }));
 
 vi.mock("../../auth/verifySocketAccessToken.js", () => ({
@@ -72,8 +79,16 @@ vi.mock("@project/db", () => {
     matchParticipant: { findMany: async () => [], findFirst: async () => null, count: async () => 0 },
     match: { count: async () => 0 },
     block: { findMany: async ({ where }: { where: Row }) => db.blocks.filter((row) => matches(row, where)) },
-    friendship: { findMany: async () => [], findFirst: async () => null },
-    gameInvite: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    friendship: { findMany: async () => [], findFirst: async ({ where }: { where: Row }) => db.friendships.find((row) => matches(row, where)) ?? null },
+    gameInvite: {
+      findMany: async () => [],
+      updateMany: async () => ({ count: 0 }),
+      create: async ({ data }: { data: Row }) => {
+        const invite = { id: `invite-${db.invites.length + 1}`, ...data };
+        db.invites.push(invite);
+        return invite;
+      },
+    },
     $transaction: async (work: (tx: unknown) => Promise<void>) =>
       work({
         user,
@@ -242,6 +257,20 @@ describe("Reverse (SPEC 7.9)", () => {
     const right = item.options.findIndex((option) => option.text.includes("n * 2"));
     const result = await request(hostSocket, "match:answer", { matchId, round: 0, attempt: 1, answer: { kind: "option", optionIndex: right } });
     expect(result.outcome).toBe("correct");
+  });
+});
+
+describe("an invitation to a friend away from the app (SPEC 6.2, 6.6)", () => {
+  it("reaches them by push, and a friend in the app by the banner only", async () => {
+    const [host, away, here] = [addUser(), addUser(), addUser()];
+    for (const friend of [away, here]) db.friendships.push({ requesterId: host, addresseeId: friend, status: "ACCEPTED" });
+    for (const friend of [away, here]) db.users.get(friend)!.gameInvitePolicy = "FRIENDS";
+    const [hostSocket] = [await connect(host), await connect(here)];
+    pushes.length = 0;
+    expect(await request(hostSocket, "invite:duel", { userId: away, track: "BEGINNER" })).toHaveProperty("inviteId");
+    await settle(200);
+    expect(await request(hostSocket, "invite:duel", { userId: here, track: "BEGINNER" })).toHaveProperty("inviteId");
+    expect(pushes).toEqual([{ userId: away, event: { kind: "gameInvite", fromUserId: host, fromUsername: host, room: false } }]);
   });
 });
 

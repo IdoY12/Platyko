@@ -5,6 +5,7 @@ import type { AppDispatch } from "@/redux/store";
 import { syncLearningProgress } from "@/redux/learning-sync";
 import { t } from "@/i18n/translate";
 import UserService from "@/services/auth-aware/UserService";
+import { registeredPushToken } from "@/utils/pushRegistration";
 import { resetStoresAfterLogout } from "@/utils/resetStoresAfterLogout";
 
 /** Resolves true only when the learner chooses to sign out although some progress never reached the account. */
@@ -32,7 +33,7 @@ export async function confirmLogout(
   if (!everythingSynced && !(await confirmLosingUnsyncedProgress())) return;
   try {
     if (accessToken) {
-      await new UserService().logout(refreshToken ?? "");
+      await new UserService().logout(refreshToken ?? "", await registeredPushToken());
     }
   } catch (error) {
     // Still clear the local session when the network call fails.

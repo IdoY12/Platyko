@@ -10,9 +10,11 @@
 import config from "config";
 import http from "http";
 import { connectDatabase, prisma } from "@project/db";
+import { configurePushNotifications } from "@project/push-notifications";
 import { validateBackendProductionSecuritySettings } from "@project/server-kit/validateBackendSecurity";
 import { app } from "./app.js";
 import { scheduleItemAnalysis } from "./services/content/itemAnalysis.js";
+import { scheduleRetentionPushes } from "./services/push/retentionPushes.js";
 import { logError, logInfo } from "./utils/logger.js";
 
 process.on("unhandledRejection", (reason) => {
@@ -25,6 +27,8 @@ process.on("uncaughtException", (error) => {
 });
 
 validateBackendProductionSecuritySettings();
+// Server push (SPEC 6.2); a no-op until PUSH_ENABLED is set.
+configurePushNotifications({ enabled: config.get<boolean>("push.enabled"), accessToken: config.get<string>("push.expoAccessToken") });
 
 await connectDatabase();
 
@@ -40,6 +44,7 @@ server.listen(port, host, () => {
   });
 });
 scheduleItemAnalysis();
+if (config.get<boolean>("push.enabled")) scheduleRetentionPushes();
 
 /** Stop accepting connections, let in-flight requests finish (10 s cap), then release the DB. */
 async function shutdown() {

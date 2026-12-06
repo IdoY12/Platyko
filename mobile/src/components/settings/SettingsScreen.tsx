@@ -16,6 +16,7 @@ import { AccountDialogs } from "./AccountDialogs";
 import { GitHubSetting } from "./GitHubSetting";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { LeagueSetting } from "./LeagueSetting";
+import { PushSettingsSection } from "./PushSettingsSection";
 import { SetPasswordDialog } from "./SetPasswordDialog";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
 import { WeeklyGoalSetting } from "./WeeklyGoalSetting";
@@ -61,6 +62,7 @@ export function SettingsScreen() {
           <SettingsRow icon="delete-outline" label={t("settings.deleteAccount")} danger onPress={() => account.setDeleteModalVisible(true)} />
         </SettingsSection>
       )}
+      {isGuest ? null : <PushSettingsSection />}
       {isGuest ? null : <PrivacySection />}
       <SettingsSection title={t("settings.about")}>
         <SettingsRow icon="shield-lock-outline" label={t("settings.privacy")} onPress={() => openExternalUrl(PRIVACY_POLICY_URL)} />

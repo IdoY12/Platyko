@@ -1,5 +1,6 @@
 import { DECLINE_COOLDOWN_DAYS, MAX_FRIENDS, MAX_OUTGOING_REQUESTS, SOCIAL_ERRORS, type SendFriendRequest } from "@project/api-contract";
 import { prisma } from "@project/db";
+import { notifyUserInBackground } from "@project/push-notifications";
 import { isBlockedEitherWay } from "./publicUsers.js";
 
 /** The outcome of a social action: done, or one of the shared error replies. */
@@ -7,6 +8,8 @@ export type SocialResult<Value = undefined> = { ok: true; value: Value } | { ok:
 
 const failure = (error: (typeof SOCIAL_ERRORS)[keyof typeof SOCIAL_ERRORS], status: number): SocialResult<never> => ({ ok: false, error, status });
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const usernameOf = async (userId: string) => (await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { username: true } })).username;
 
 const countFriends = (userId: string) => prisma.friendship.count({ where: { status: "ACCEPTED", OR: [{ requesterId: userId }, { addresseeId: userId }] } });
 
@@ -43,6 +46,8 @@ export async function sendFriendRequest(senderId: string, target: SendFriendRequ
     create: { requesterId: senderId, addresseeId: addressee.id, status: "PENDING" },
     update: { status: "PENDING", createdAt: new Date(), respondedAt: null },
   });
+  // Only a request that was really delivered is announced (SPEC 6.2); a silent one never is.
+  notifyUserInBackground(addressee.id, { kind: "friendRequest", fromUserId: senderId, fromUsername: await usernameOf(senderId) });
   return { ok: true, value: "sent" };
 }
 
@@ -52,6 +57,7 @@ export async function acceptRequest(userId: string, requestId: string): Promise<
   if (!request) return failure(SOCIAL_ERRORS.requestNotFound, 404);
   if ((await countFriends(userId)) >= MAX_FRIENDS || (await countFriends(request.requesterId)) >= MAX_FRIENDS) return failure(SOCIAL_ERRORS.friendLimit, 409);
   await prisma.friendship.update({ where: { id: requestId }, data: { status: "ACCEPTED", respondedAt: new Date() } });
+  notifyUserInBackground(request.requesterId, { kind: "friendAccepted", fromUserId: userId, fromUsername: await usernameOf(userId) });
   return { ok: true, value: undefined };
 }
 

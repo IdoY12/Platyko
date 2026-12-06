@@ -10,8 +10,9 @@ import type UserProfile from "@/models/UserProfile";
 export default class UserService extends AuthAware {
   async getMe(): Promise<AuthMeResponse> { return (await this.axiosInstance.get<AuthMeResponse>("/auth/me")).data; }
 
-  async logout(refreshToken: string): Promise<{ ok: boolean }> {
-    const { data } = await this.axiosInstance.post<{ ok: boolean }>("/auth/logout", { refreshToken });
+  /** `pushToken`: this device's registered push token, which the server forgets with the session. */
+  async logout(refreshToken: string, pushToken?: string): Promise<{ ok: boolean }> {
+    const { data } = await this.axiosInstance.post<{ ok: boolean }>("/auth/logout", { refreshToken, pushToken });
     return data;
   }
 

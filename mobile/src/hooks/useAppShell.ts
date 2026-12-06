@@ -10,6 +10,8 @@ import { getStreakCalendarDate } from "@/utils/streakCalendar";
 import { logAuth } from "@/utils/logger";
 import { subscribeStoreToHybridStorage } from "@/utils/appShellPersistence";
 import { isDailyGoalMet, syncDailyPracticeReminder } from "@/utils/dailyGoalNotificationCheck";
+import { syncPushRegistration } from "@/utils/pushRegistration";
+import * as Notifications from "expo-notifications";
 import { setBootstrapProblem } from "@/redux/session-slice";
 import { playService } from "@/services/playSocket";
 
@@ -62,10 +64,19 @@ export function useAppShell() {
     else playService.disconnect();
   }, [authChecked, isAuthenticated]);
 
+  // The reminder may just have been granted the OS permission, which push registration then uses.
   useEffect(() => {
     if (!hasHydrated) return;
-    void syncDailyPracticeReminder();
+    void syncDailyPracticeReminder().then(syncPushRegistration);
   }, [hasHydrated, isGuest, isAuthenticated, dailyGoalMet, notificationsEnabled]);
+
+  // A signed-in device registers for push, again when the OS rotates its token (SPEC 6.2).
+  useEffect(() => {
+    if (!authChecked || !isAuthenticated) return;
+    void syncPushRegistration();
+    const subscription = Notifications.addPushTokenListener(() => void syncPushRegistration());
+    return () => subscription.remove();
+  }, [authChecked, isAuthenticated]);
 
   useEffect(() => {
     if (!hasHydrated) return;

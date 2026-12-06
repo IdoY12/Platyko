@@ -3,6 +3,7 @@ import type { InviteClosedEvent, InviteEvent, InviteKind, PlayError } from "@pro
 import type { Track } from "@project/content-model";
 import { blockedAmong, blockedWithAnyone, prisma } from "@project/db";
 import { GAME_MODES } from "@project/match-engine";
+import { notifyUserInBackground } from "@project/push-notifications";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
 import { pickPlayItems, poolHasEnough } from "./playItems.js";
@@ -46,6 +47,8 @@ async function send(play: Namespace, fromId: string, toId: string, kind: "DUEL" 
   const [from] = await seatsFor([fromId]);
   const event: InviteEvent = { inviteId: invite.id, kind: KIND[kind], from, track, roomCode, expiresAt: invite.expiresAt.getTime() };
   play.to(`user:${toId}`).emit("invite:received", event);
+  // An invitee away from the app learns of it by push (SPEC 6.6); the invitation waits in their inbox.
+  if (!isOnline(play, toId)) notifyUserInBackground(toId, { kind: "gameInvite", fromUserId: fromId, fromUsername: from.username, room: kind === "ROOM" });
   setTimeout(
     () =>
       void runGuarded("invite-expiry", async () => {

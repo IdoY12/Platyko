@@ -9,6 +9,7 @@ import { playSignedOut } from "@/redux/play-slice";
 import { resetLearning } from "@/redux/learning-slice";
 import { clearSecureSessionTokens } from "@/utils/secureSessionTokens";
 import { syncDailyPracticeReminder } from "@/utils/dailyGoalNotificationCheck";
+import { forgetPushRegistration } from "@/utils/pushRegistration";
 
 type ResetOptions = {
   /** True (the default) for a reset the learner did not ask for: the session was revoked, the password changed elsewhere, the account is gone. */
@@ -26,6 +27,7 @@ export function resetStoresAfterLogout(dispatch: AppDispatch, { notifyLearner = 
   dispatch(playSignedOut());
   dispatch(resetLearning());
   void syncDailyPracticeReminder();
+  void forgetPushRegistration();
 }
 
 /** The account is gone (deleted, or the server rejected the session): drop the on-disk snapshot too, then reset. Silent unless asked to notify. */

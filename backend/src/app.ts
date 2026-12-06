@@ -16,6 +16,7 @@ import { authRouter } from "./routers/auth.js";
 import { contentRouter } from "./routers/content.js";
 import { leagueRouter } from "./routers/league.js";
 import { progressRouter } from "./routers/progress.js";
+import { pushRouter } from "./routers/push.js";
 import { socialRouter } from "./routers/social.js";
 import { badgeRouter } from "./routers/badge.js";
 import { userRouter } from "./routers/user.js";
@@ -57,6 +58,7 @@ app.use("/api/content", contentRouter);
 app.use("/api/progress", progressRouter);
 app.use("/api/social", socialRouter);
 app.use("/api/league", leagueRouter);
+app.use("/api/push", pushRouter);
 app.use("/api/badge", badgeRouter);
 
 app.use(notFoundHandler);

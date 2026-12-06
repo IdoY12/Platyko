@@ -481,6 +481,7 @@ CREATE TABLE "User" (
     "notifyStreakRisk" BOOLEAN NOT NULL DEFAULT true,
     "notifyLeagueResults" BOOLEAN NOT NULL DEFAULT true,
     "lastRetentionPushDate" TEXT,
+    "timeZone" TEXT,
     "pinnedAchievementCodes" TEXT[] DEFAULT ARRAY[]::TEXT[],
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")

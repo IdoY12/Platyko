@@ -8,11 +8,13 @@ import type { LogoutBody } from "../../validators/authValidators.js";
 
 /**
  * Signs out this device only (L-8): the refresh-token family the device holds is deleted, so it can
- * never refresh again, and its access token lapses within its 15 minutes. Other devices stay signed
+ * never refresh again, and its access token lapses within its 15 minutes; the device's push token
+ * goes with it. Other devices stay signed
  * in; "sign out everywhere" is what a password change or reset does.
  */
 export async function authLogoutHandler(request: Request, response: Response): Promise<void> {
-  const refreshTokenValue = (request.validatedBody as LogoutBody | undefined)?.refreshToken ?? "";
+  const body = request.validatedBody as LogoutBody | undefined;
+  const refreshTokenValue = body?.refreshToken ?? "";
   let claims: { userId: string } | null = null;
   try {
     claims = refreshTokenValue ? verifyRefreshToken(refreshTokenValue) : null;
@@ -26,7 +28,10 @@ export async function authLogoutHandler(request: Request, response: Response): P
       response.status(401).json({ error: "Invalid credentials" });
       return;
     }
-    await prisma.refreshToken.deleteMany({ where: { userId: stored.userId, family: stored.family } });
+    await prisma.$transaction([
+      prisma.refreshToken.deleteMany({ where: { userId: stored.userId, family: stored.family } }),
+      ...(body?.pushToken ? [prisma.pushToken.deleteMany({ where: { userId: stored.userId, token: body.pushToken } })] : []),
+    ]);
     logInfo("[AUTH]", "logout:success", { userId: stored.userId });
     response.json({ ok: true });
   } catch (error) {

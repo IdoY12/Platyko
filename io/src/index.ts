@@ -8,6 +8,7 @@ import { Server } from "socket.io";
 import { connectDatabase, prisma } from "@project/db";
 import { resolveSocketIoCors } from "@project/server-kit/cors";
 import { logError, logInfo } from "@project/server-kit/logger";
+import { configurePushNotifications } from "@project/push-notifications";
 import { validateIoProductionSecuritySettings } from "@project/server-kit/validateIoSecurity";
 import { attachPlayNamespace } from "./socket/play/attachPlayNamespace.js";
 
@@ -23,6 +24,8 @@ process.on("uncaughtException", (error) => {
 
 // Security validation and Database connection before starting the server
 validateIoProductionSecuritySettings();
+// Push to an invitee who is away from the app (SPEC 6.6); a no-op until PUSH_ENABLED is set.
+configurePushNotifications({ enabled: config.get<boolean>("push.enabled"), accessToken: config.get<string>("push.expoAccessToken") });
 await connectDatabase();
 
 // Plain HTTP server: serves /health and is upgraded to WebSocket by Socket.IO.

@@ -66,6 +66,9 @@ model User {
   notifyLeagueResults    Boolean           @default(true)
   /// Local calendar date of the last retention push; at most one a day (SPEC 6.6).
   lastRetentionPushDate  String?
+  /// The IANA time zone of the device that last registered for push: quiet hours and the evening
+  /// reminder follow the learner's own clock (SPEC 6.2).
+  timeZone               String?
   pinnedAchievementCodes String[]          @default([])
 
   refreshTokens     RefreshToken[]

@@ -12,6 +12,7 @@ import { useAppSelector } from "@/redux/hooks";
 import type { RootNavigation } from "@/types/rootNavigation.types";
 import type { MainTabParamList } from "@/types/mainTab.types";
 import { TabBar } from "./TabBar";
+import { usePushNotificationTaps } from "./usePushNotificationTaps";
 
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 
@@ -27,6 +28,7 @@ export function MainTabs() {
   const focusedTab = getFocusedRouteNameFromRoute(useRoute()) ?? "Home";
   const matchId = useAppSelector((state) => state.play.match?.matchId);
   useOpenedLinks();
+  usePushNotificationTaps();
   // A game that starts, or resumes after the app was closed, opens the Play tab (SPEC 7.7).
   useEffect(() => {
     const front = navigation.getState()?.routes.at(-1)?.name ?? "";

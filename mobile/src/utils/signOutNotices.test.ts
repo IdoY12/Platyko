@@ -9,6 +9,7 @@ vi.mock("@/redux/learning-sync", () => ({ syncLearningProgress }));
 vi.mock("@/services/auth-aware/UserService", () => ({ default: class { logout = logout; } }));
 vi.mock("@/utils/secureSessionTokens", () => ({ clearSecureSessionTokens: vi.fn(async () => undefined) }));
 vi.mock("@/utils/dailyGoalNotificationCheck", () => ({ syncDailyPracticeReminder: vi.fn() }));
+vi.mock("@/utils/pushRegistration", () => ({ registeredPushToken: async () => "ExponentPushToken[device]", forgetPushRegistration: vi.fn(async () => undefined) }));
 
 import { t } from "@/i18n/translate";
 import { confirmLogout } from "@/utils/confirmLogout";
@@ -41,7 +42,8 @@ describe("sign-out notices", () => {
     const dispatch = vi.fn();
     await confirmLogout(dispatch, "access", "refresh");
     expect(alert).not.toHaveBeenCalled();
-    expect(logout).toHaveBeenCalledWith("refresh");
+    // The device's push token goes with the session (SPEC 6.2).
+    expect(logout).toHaveBeenCalledWith("refresh", "ExponentPushToken[device]");
     expect(dispatch).toHaveBeenCalled();
   });
 
