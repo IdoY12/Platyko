@@ -10,6 +10,7 @@ import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { ProgressSegments } from "@/components/common/ProgressSegments/ProgressSegments";
 import { Screen } from "@/components/common/Screen/Screen";
 import { Mascot } from "@/components/mascot/Mascot";
+import { SpeechBubble } from "@/components/mascot/SpeechBubble";
 import { LanguageSwitch } from "@/components/settings/LanguageSwitch";
 import { ONBOARDING_SEEN_STORAGE_KEY } from "@/constants/onboardingStorageConstants";
 import { useAppDispatch } from "@/redux/hooks";
@@ -66,6 +67,7 @@ export function OnboardingFlow({ onFinished }: Props) {
             <View style={styles.mascot}>
               <Mascot state="wave" streakLength={0} mood={0} />
             </View>
+            <SpeechBubble state="wave" />
             <AppText variant="screenTitle" align="center" accessibilityRole="header">
               {t("onboarding.welcomeTitle")}
             </AppText>

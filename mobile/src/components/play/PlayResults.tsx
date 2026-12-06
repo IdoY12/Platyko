@@ -8,6 +8,7 @@ import { TextButton } from "@/components/common/LipButton/TextButton";
 import { Screen } from "@/components/common/Screen/Screen";
 import { Surface } from "@/components/common/Surface/Surface";
 import { Mascot } from "@/components/mascot/Mascot";
+import { SpeechBubble } from "@/components/mascot/SpeechBubble";
 import { shareCard } from "@/components/share/shareCard";
 import { t } from "@/i18n/translate";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
@@ -65,6 +66,7 @@ export function PlayResults({ match, end }: { match: MatchStartEvent; end: Match
       <View style={styles.mascot}>
         <Mascot state={mascotState} streakLength={0} mood={own?.place === 1 ? 1 : 0} />
       </View>
+      <SpeechBubble state={mascotState} />
       <AppText variant="display" align="center" color={own?.place === 1 && !sharedFirst ? palette.brand.js : palette.text.primary}>
         {headline}
       </AppText>

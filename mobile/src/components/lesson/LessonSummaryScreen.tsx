@@ -9,6 +9,7 @@ import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { Screen } from "@/components/common/Screen/Screen";
 import { Surface } from "@/components/common/Surface/Surface";
 import { Mascot } from "@/components/mascot/Mascot";
+import { SpeechBubble } from "@/components/mascot/SpeechBubble";
 import { DailyChallengeGrid } from "./DailyChallengeGrid";
 import { useAppSelector } from "@/redux/hooks";
 import { learnerProgressOf } from "@/redux/learning-selectors";
@@ -43,13 +44,15 @@ export function LessonSummaryScreen({ route, navigation }: Props) {
   const resume = useAppSelector((state) => state.learning.resume);
   const next = map ? nextLessonId(map.units, learnerProgressOf(progress, resume)) : null;
   useEffect(() => sound.finish(), []);
+  const mascotState = jumpTrack ? (jumpPassed ? "victory" : "comfort") : flawless ? "glow" : "cheer";
   const conceptTitles = concepts.map((concept) => map?.units.flatMap((unit) => unit.lessons).find((lesson) => lesson.concept === concept)?.title ?? concept);
 
   return (
     <Screen ambient scrollable contentStyle={styles.content}>
       <View style={styles.mascot}>
-        <Mascot state={jumpTrack ? (jumpPassed ? "victory" : "comfort") : flawless ? "glow" : "cheer"} streakLength={progress.streak.current} mood={accuracy >= 80 ? 1 : 0} />
+        <Mascot state={mascotState} streakLength={progress.streak.current} mood={accuracy >= 80 ? 1 : 0} />
       </View>
+      <SpeechBubble state={mascotState} />
       <Animated.View entering={FadeInUp.delay(duration.emphasis).duration(duration.transition)} style={styles.body}>
         <AppText variant="screenTitle" align="center" accessibilityRole="header">
           {jumpTrack ? (jumpPassed ? t("summary.jumpPassedTitle", { track: t(`map.track.${jumpTrack}`) }) : t("summary.jumpFailedTitle")) : isChallenge ? t("summary.dailyTitle") : isRevision ? t("summary.revisionTitle") : t("summary.title")}

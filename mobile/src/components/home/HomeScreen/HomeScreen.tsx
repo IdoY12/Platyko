@@ -10,6 +10,7 @@ import { Screen } from "@/components/common/Screen/Screen";
 import { Surface } from "@/components/common/Surface/Surface";
 import { REVIEW_SESSION_ID } from "@/components/lesson/useLessonPlayer";
 import { Mascot } from "@/components/mascot/Mascot";
+import { SpeechBubble } from "@/components/mascot/SpeechBubble";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import store from "@/redux/store";
 import { learnerProgressOf } from "@/redux/learning-selectors";
@@ -77,6 +78,7 @@ export function HomeScreen() {
       <View style={styles.mascot}>
         <Mascot state={mascotState} streakLength={progress.streak.current} mood={0} />
       </View>
+      <SpeechBubble state={mascotState} />
       {progress.streak.freezes > 0 ? (
         <AppText variant="label" color={palette.brand.glow} align="center">
           {t("home.freezes", { count: progress.streak.freezes })}

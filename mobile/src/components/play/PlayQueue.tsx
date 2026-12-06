@@ -7,6 +7,7 @@ import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { Screen } from "@/components/common/Screen/Screen";
 import { Surface } from "@/components/common/Surface/Surface";
 import { Mascot } from "@/components/mascot/Mascot";
+import { SpeechBubble } from "@/components/mascot/SpeechBubble";
 import { t } from "@/i18n/translate";
 import { useAppDispatch } from "@/redux/hooks";
 import { queueStatus } from "@/redux/play-slice";
@@ -32,6 +33,7 @@ export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
       <View style={styles.mascot}>
         <Mascot state="dive" streakLength={0} mood={0} />
       </View>
+      <SpeechBubble state="dive" />
       <AppText variant="cardTitle" align="center">
         {t("play.searching")}
       </AppText>
