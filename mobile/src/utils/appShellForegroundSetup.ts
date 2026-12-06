@@ -1,5 +1,6 @@
 import NetInfo from "@react-native-community/netinfo";
 import * as Notifications from "expo-notifications";
+import { loadCodeZoom } from "@/components/common/CodeView/codeZoom";
 import { prepareSounds } from "@/theme/sounds";
 import { ensureAppShellNotificationChannel } from "@/utils/appShellPersistence";
 import { logApp, logError } from "@/utils/logger";
@@ -43,6 +44,7 @@ export function attachAppShellForegroundInfrastructure(setIsConnected: (next: bo
   void ensureAppShellNotificationChannel();
   // Loaded now, so the first right answer plays without a delay.
   void prepareSounds();
+  void loadCodeZoom();
   // Intentionally permanent for the app's lifetime — Expo provides no teardown API for this.
   Notifications.setNotificationHandler({
     handleNotification: () =>
