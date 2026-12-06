@@ -120,7 +120,8 @@ conversion: it is meant for an empty database. A database created by the earlier
 cannot be migrated forward in place.
 
 The seed loads `content/` and marks items `LIVE` only when the bank has passed verification (three
-consecutive clean passes, `SPEC.md` §4); otherwise every item is `DRAFT`, and production serves only
+consecutive passes with no confirmed BLOCKING finding, `content/README.md` "Severity and
+confirmation", `SPEC.md` §4); otherwise every item is `DRAFT`, and production serves only
 `LIVE` items, so lessons and games would be empty.
 
 Caddy requests the certificates on first start; DNS for `api` and `io` must already resolve to the
