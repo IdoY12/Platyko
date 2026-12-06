@@ -17,16 +17,8 @@ export async function deleteAccount(req: AuthenticatedRequest, res: Response) {
   const avatarKey = user.avatarUrl ? extractAvatarKeyFromUrl(user.avatarUrl) : null;
   const appleGrant = await prisma.authIdentity.findUnique({ where: { userId_provider: { userId, provider: "APPLE" } }, select: { providerRefreshToken: true } });
 
-  await prisma.$transaction(async (tx) => {
-    await tx.duelSession.updateMany({
-      where: { winnerId: userId },
-      data: { winnerId: null },
-    });
-    await tx.duelSession.deleteMany({
-      where: { OR: [{ player1Id: userId }, { player2Id: userId }] },
-    });
-    await tx.user.delete({ where: { id: userId } });
-  });
+  // Every row the user owns cascades with the account.
+  await prisma.user.delete({ where: { id: userId } });
 
   // Apple requires the Sign in with Apple grant to be revoked when the account is deleted.
   if (appleGrant?.providerRefreshToken) await revokeAppleGrant(appleGrant.providerRefreshToken);

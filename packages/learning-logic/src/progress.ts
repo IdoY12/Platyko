@@ -110,10 +110,6 @@ function withConceptResult(concepts: ConceptProgress[], concept: string, attempt
  */
 export function applyAttempt(snapshot: ProgressSnapshot, attempt: AttemptRecord, concept: string, today: string): { snapshot: ProgressSnapshot; xpEarned: number } {
   const alreadyPaid = snapshot.paidItemIds.includes(attempt.itemId);
-  if (attempt.context === "MIGRATED") {
-    // A legacy completion was paid under the old model: it only marks the item as paid.
-    return { snapshot: alreadyPaid ? snapshot : { ...snapshot, paidItemIds: [...snapshot.paidItemIds, attempt.itemId] }, xpEarned: 0 };
-  }
   const xpEarned = xpForAttempt(attempt, alreadyPaid);
   const paysOnce = xpEarned > 0 && attempt.context !== "REVIEW";
   const visitEnded = attempt.correct || attempt.attemptNo % MAX_ATTEMPTS_PER_ITEM === 0;

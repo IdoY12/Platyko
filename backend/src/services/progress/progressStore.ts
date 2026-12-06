@@ -30,11 +30,11 @@ export async function loadProgress(tx: Transaction, userId: string): Promise<Sto
   if (!user) return null;
   const [paid, visits, completedLessons, concepts, practiceDays, resume, dailyChallenges] = await Promise.all([
     tx.itemAttempt.findMany({
-      where: { userId, OR: [{ xpAwarded: { gt: 0 }, context: { not: "REVIEW" } }, { context: "MIGRATED" }] },
+      where: { userId, xpAwarded: { gt: 0 }, context: { not: "REVIEW" } },
       distinct: ["itemId"],
       select: { itemId: true },
     }),
-    tx.itemAttempt.groupBy({ by: ["itemId"], where: { userId, attemptNo: { in: [1, 3] }, context: { not: "MIGRATED" } }, _count: { _all: true } }),
+    tx.itemAttempt.groupBy({ by: ["itemId"], where: { userId, attemptNo: { in: [1, 3] } }, _count: { _all: true } }),
     tx.lessonCompletion.findMany({ where: { userId } }),
     tx.conceptMastery.findMany({ where: { userId } }),
     tx.practiceDay.findMany({ where: { userId }, orderBy: { date: "desc" }, take: PRACTICE_DAYS_KEPT }),

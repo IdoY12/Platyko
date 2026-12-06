@@ -43,12 +43,6 @@ describe("applyAttempt", () => {
     expect(apply(review.snapshot, { context: "REVIEW" }).xpEarned).toBe(5);
   });
 
-  it("treats a migrated legacy completion as already paid", () => {
-    const migrated = apply(EMPTY_PROGRESS, { context: "MIGRATED" });
-    expect(migrated).toMatchObject({ xpEarned: 0, snapshot: { xpTotal: 0, paidItemIds: ["item-a"] } });
-    expect(apply(migrated.snapshot, {}).xpEarned).toBe(0);
-  });
-
   it("ignores hints for XP but not for mastery", () => {
     const hinted = apply(EMPTY_PROGRESS, { usedHint: 2 });
     expect(hinted.xpEarned).toBe(10);

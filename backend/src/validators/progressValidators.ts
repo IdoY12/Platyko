@@ -6,9 +6,6 @@ import { CALENDAR_DATE_PATTERN } from "@project/streak-logic";
 const contentId = z.string().min(3).max(120).regex(/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/);
 const calendarDate = z.string().regex(CALENDAR_DATE_PATTERN);
 
-/** A learner can never submit a `MIGRATED` attempt: that context belongs to the legacy data migration. */
-const submittableContexts = ATTEMPT_CONTEXTS.filter((context) => context !== "MIGRATED");
-
 const attemptSchema = z.object({
   clientAttemptId: z.string().min(8).max(64).regex(/^[A-Za-z0-9-]+$/),
   itemId: contentId,
@@ -17,7 +14,7 @@ const attemptSchema = z.object({
   attemptNo: z.number().int().min(1).max(4),
   optionIndex: z.number().int().min(0).max(5).nullable(),
   usedHint: z.number().int().min(0).max(HINT_LEVELS),
-  context: z.enum(submittableContexts as [string, ...string[]]),
+  context: z.enum(ATTEMPT_CONTEXTS),
   lessonId: contentId.nullable(),
   answeredAt: z.iso.datetime(),
 });

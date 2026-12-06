@@ -3,26 +3,20 @@ model User {
   email                  String            @unique
   username               String            @unique
   hashedPassword         String?
-  googleId               String?           @unique
-  appleSub               String?           @unique
   avatarUrl              String?
   tokenVersion           Int               @default(0)
   emailBounced           Boolean           @default(false)
   createdAt              DateTime          @default(now())
   updatedAt              DateTime          @updatedAt
   lastActiveAt           DateTime?
-  activeExperienceLevel  ExperienceLevel?
   notificationsEnabled   Boolean           @default(true)
-  puzzleXpSolveCounts    Json                  @default("{}")
-
-  // ----- Redesign (PRD 15.3): columns added beside the legacy ones above -----
 
   /// Always `lower(username)`, for case-insensitive uniqueness and prefix search. Kept in step by
-  /// the `User_usernameLower_sync` trigger (redesign_models migration) and never written by
+  /// the `User_usernameLower_sync` trigger (init migration) and never written by
   /// application code; the empty default only makes the field optional on create.
   usernameLower          String            @unique @default("")
   /// 8 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (no look-alikes), generated and kept
-  /// unique by the `generate_friend_code()` SQL function (redesign_models migration). Fixed for life.
+  /// unique by the `generate_friend_code()` SQL function (init migration). Fixed for life.
   friendCode             String            @unique @default(dbgenerated("generate_friend_code()"))
   bio                    String?
   language               String            @default("en")
@@ -75,12 +69,8 @@ model User {
   aiExplainDateKey       String?
   aiExplainCount         Int               @default(0)
 
-  progressRows      UserProgress[]
   refreshTokens     RefreshToken[]
   passwordReset     PasswordReset?
-  duelSessionsP1  DuelSession[] @relation("Player1Sessions")
-  duelSessionsP2  DuelSession[] @relation("Player2Sessions")
-  wonSessions     DuelSession[] @relation("WinnerSessions")
 
   identities            AuthIdentity[]
   itemAttempts          ItemAttempt[]
@@ -105,7 +95,7 @@ model User {
   leagueMemberships     LeagueMembership[]
 
   // Prefix search `"usernameLower" LIKE 'abc%'`: the unique index cannot serve it under a
-  // non-C collation, so the redesign_models migration creates this second btree index with the
+  // non-C collation, so the init migration creates this second btree index with the
   // `text_pattern_ops` operator class. Prisma neither reads nor compares a btree operator class,
   // so it is declared plainly here; any SQL that recreates the index must keep the class.
   @@index([usernameLower], map: "User_usernameLower_prefix_idx")

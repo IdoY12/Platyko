@@ -63,9 +63,8 @@ describe("XP awards", () => {
     expect(xpForAttempt(lesson(1, false), false)).toBe(0);
   });
 
-  it("pays review answers every time and nothing for migrated, jump-test or daily-challenge answers", () => {
+  it("pays review answers every time and nothing for jump-test or daily-challenge answers", () => {
     expect(xpForAttempt({ attemptNo: 1, correct: true, context: "REVIEW" }, true)).toBe(5);
-    expect(xpForAttempt({ attemptNo: 1, correct: true, context: "MIGRATED" }, false)).toBe(0);
     expect(xpForAttempt({ attemptNo: 1, correct: true, context: "JUMP_TEST" }, false)).toBe(0);
     expect(xpForAttempt({ attemptNo: 1, correct: true, context: "DAILY_CHALLENGE" }, false)).toBe(0);
   });

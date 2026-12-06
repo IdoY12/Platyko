@@ -3,12 +3,12 @@ import type { AttemptContext } from "./attempts.js";
 
 /**
  * XP for one attempt (PRD 6.8). An item pays once in its lifetime: re-solving it pays only
- * through review. A wrong answer, a migrated record and a jump-test answer pay nothing.
+ * through review. A wrong answer and a jump-test answer pay nothing.
  */
 export function xpForAttempt(attempt: { correct: boolean; attemptNo: number; context: AttemptContext }, itemAlreadyPaid: boolean): number {
   if (!attempt.correct) return 0;
   if (attempt.context === "REVIEW") return XP_REWARDS.reviewItemCorrect;
-  if (attempt.context === "MIGRATED" || attempt.context === "JUMP_TEST" || attempt.context === "DAILY_CHALLENGE") return 0;
+  if (attempt.context === "JUMP_TEST" || attempt.context === "DAILY_CHALLENGE") return 0;
   if (itemAlreadyPaid) return 0;
   return attempt.attemptNo === 1 ? XP_REWARDS.itemCorrectFirstAttempt : XP_REWARDS.itemCorrectSecondAttempt;
 }

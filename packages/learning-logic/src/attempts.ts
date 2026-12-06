@@ -8,7 +8,7 @@ export const MAX_ATTEMPTS_PER_ITEM = 2;
 export const HINT_LEVELS = 3;
 
 /** Where an attempt happened; decides what it pays and whether it feeds the review schedule. */
-export const ATTEMPT_CONTEXTS = ["LESSON", "REVIEW", "DAILY_CHALLENGE", "REVISION", "JUMP_TEST", "MIGRATED"] as const;
+export const ATTEMPT_CONTEXTS = ["LESSON", "REVIEW", "DAILY_CHALLENGE", "REVISION", "JUMP_TEST"] as const;
 export type AttemptContext = (typeof ATTEMPT_CONTEXTS)[number];
 
 /** One answer to one item, as recorded on the device and sent to the server in batches. */

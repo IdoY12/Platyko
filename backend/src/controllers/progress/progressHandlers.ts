@@ -1,6 +1,5 @@
 import type { Response } from "express";
 import { prisma } from "@project/db";
-import type { AttemptRecord } from "@project/learning-logic";
 import type { AuthenticatedRequest } from "../../@types/auth.js";
 import { mergeGuestProgress } from "../../services/progress/mergeGuestProgress.js";
 import { readProgress, submitProgress } from "../../services/progress/submitProgress.js";
@@ -17,7 +16,7 @@ export async function getProgress(request: AuthenticatedRequest, response: Respo
 
 export async function postProgressAttempts(request: AuthenticatedRequest, response: Response): Promise<void> {
   const body = request.validatedBody as SubmitProgressBody;
-  const result = await submitProgress(request.user!.userId, { ...body, attempts: body.attempts as AttemptRecord[] });
+  const result = await submitProgress(request.user!.userId, body);
   if (!result) response.status(404).json(USER_NOT_FOUND);
   else response.json(result);
 }
@@ -36,7 +35,7 @@ export async function deleteLessonResume(request: AuthenticatedRequest, response
 
 export async function postGuestMerge(request: AuthenticatedRequest, response: Response): Promise<void> {
   const body = request.validatedBody as GuestProgressBody;
-  const result = await mergeGuestProgress(request.user!.userId, { ...body, attempts: body.attempts as AttemptRecord[] });
+  const result = await mergeGuestProgress(request.user!.userId, body);
   if (!result) response.status(404).json(USER_NOT_FOUND);
   else response.json(result);
 }
