@@ -470,7 +470,7 @@
       "explanation": "The inner promise is created but never returned, so the handler gives back undefined and the chain does not wait for it. return hands the promise to the chain, which then passes on its value.",
       "hints": [
         "Compare what line 3 creates with what the handler returns.",
-        "A handler passes on only what it returns, even when it starts another promise.",
+        "The topic is what a then handler hands on to the next one in the chain.",
         "Writing the value to the console inside this handler would not pass it on."
       ],
       "reference": {
@@ -480,7 +480,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.promises-in-depth.promise-chaining.write-01",
@@ -780,7 +780,7 @@
       "explanation": "Promise.all rejects on the first failure and never gives the results array. Promise.allSettled always fulfills with one {status, value or reason} object per input, in order.",
       "hints": [
         "What happens to Promise.all when one input rejects?",
-        "The handler needs a result for every job, including the failed one.",
+        "The topic is how each Promise combinator treats a job that fails.",
         "A call that skips rejected jobs could never report the failed one."
       ],
       "reference": {
@@ -790,7 +790,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.promises-in-depth.promise-combinators.write-01",
@@ -1061,7 +1061,7 @@
       "explanation": "The rejection skips the then on line 2, because that then has only a function for fulfilled promises. Of the chips, only catch takes the rejection and receives the error, so it prints the name. finally gets no value.",
       "hints": [
         "Look at what happens to the rejection on line 2.",
-        "A then given one function ignores a rejection, so another kind of handler has to take it.",
+        "The topic is how a rejection moves down a chain until some handler takes it.",
         "The handler on line 3 receives the error as its argument; a method that runs its function with no argument is not the one."
       ],
       "reference": {
@@ -1072,7 +1072,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "adv.promises-in-depth.promise-rejection-flow.fix-01",
@@ -1426,7 +1426,7 @@
       "explanation": "resolve() is called right now with no value, and its result undefined is passed as the callback, so the timer crashes later. Pass resolve itself and load calls it with the value.",
       "hints": [
         "Look at what line 6 passes as the second argument.",
-        "Parentheses call a function now; load needs a function it can call later.",
+        "The topic is handing resolve to callback-based code inside new Promise.",
         "Compare line 6 with how line 2 uses done: what must done be?"
       ],
       "reference": {
@@ -1436,7 +1436,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.promises-in-depth.promise-construction.write-01",

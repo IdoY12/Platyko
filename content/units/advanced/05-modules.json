@@ -462,7 +462,7 @@
       "explanation": "seen: seen copies the value 0 into a property while the module is being built. Later changes to the variable do not reach that copy. A getter runs on every read and returns the current value.",
       "hints": [
         "Look at when line 5 runs compared to line 8.",
-        "A property holds the value it got when the object was created.",
+        "The topic is how a module object can show private state that changes later.",
         "Check which replacement still stores a plain number when the object is built, as line 5 does."
       ],
       "reference": {
@@ -473,7 +473,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.modules.module-scope.write-01",
@@ -1205,7 +1205,7 @@
       "explanation": "Spread copies the properties into a brand new object. pageB then has its own sold of 0, and changes to the shared object no longer reach it. Using the module object itself keeps every page in sync.",
       "hints": [
         "Compare how line 2 and line 3 get their object.",
-        "Importing a module gives you the shared object, not a copy of it.",
+        "The topic is a module's shared state and how each page gets hold of it.",
         "One replacement keeps only a number taken on line 3, and a number does not follow later changes."
       ],
       "reference": {
@@ -1216,7 +1216,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "adv.modules.module-singletons.write-01",

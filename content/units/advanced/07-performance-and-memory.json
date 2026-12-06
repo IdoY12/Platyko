@@ -472,7 +472,7 @@
       "explanation": "The stored answer for key 1 is 0, and 0 is falsy, so the check treats a stored answer as a miss. Test whether the key exists instead of testing the value.",
       "hints": [
         "Check what stock(1) stores, then what line 4 does with that value.",
-        "A truthiness test cannot tell a stored 0 from a missing entry.",
+        "The topic is how a cache tells a stored answer from a missing one.",
         "A dot read looks for a property literally named k, not the one the variable k holds."
       ],
       "reference": {
@@ -482,7 +482,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 2
+      "version": 3
     },
     {
       "id": "adv.performance-and-memory.memoization.write-01",
@@ -756,7 +756,7 @@
       "explanation": "A debounce needs a cancellable delayed call. setTimeout schedules fn(...args) after 100 ms and returns the id that the next call clears. The arrow keeps args, so the latest arguments reach fn.",
       "hints": [
         "Look at what the line must store in t so line 4 can clear it.",
-        "Debounce needs a call that waits for a delay and that a later call can cancel.",
+        "The topic is debounce: how the wrapper on lines 3 to 6 handles a burst of calls.",
         "queueMicrotask takes no delay, but line 5 passes 100."
       ],
       "reference": {
@@ -766,7 +766,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.debounce-and-throttle.fix-01",
@@ -813,7 +813,7 @@
       "explanation": "clearTimeout needs the id that setTimeout returned. The query string is not an id, so the first timer is never cancelled. Clear the stored id before a new timer is stored.",
       "hints": [
         "Compare what line 3 clears with what line 4 stores.",
-        "A pending timer is cancelled only through the handle it was given when it was created.",
+        "The topic is how a pending timer is cancelled.",
         "Cancelling needs to be told which timer; one replacement tells it nothing."
       ],
       "reference": {
@@ -824,7 +824,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     },
     {
       "id": "adv.performance-and-memory.debounce-and-throttle.write-01",
@@ -1201,7 +1201,7 @@
       "explanation": "A listener is removed by the same function value that was added. An arrow written again on line 5 is a different function, so the set keeps tick and it still fires. Pass the stored reference.",
       "hints": [
         "Compare the value added on line 4 with the value removed on line 5.",
-        "Two functions are equal only when they are the very same function.",
+        "The topic is how a Set decides which stored value a delete call removes.",
         "A name followed by brackets runs the function and passes on its result, not the function."
       ],
       "reference": {
@@ -1212,7 +1212,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.memory-leaks.write-01",
@@ -1607,7 +1607,7 @@
       "explanation": "continue only skips the rest of the current pass, and nothing follows it. The loop still visits c and d. break ends the loop, so the work stops at room b.",
       "hints": [
         "Compare what line 5 does at room b with what you want.",
-        "continue skips to the next pass; another keyword leaves the loop.",
+        "The topic is what continue does inside a loop.",
         "Line 5 must act only when room is b."
       ],
       "reference": {
@@ -1618,7 +1618,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 4
+      "version": 5
     },
     {
       "id": "adv.performance-and-memory.algorithmic-cost.write-01",
