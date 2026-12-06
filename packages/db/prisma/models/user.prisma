@@ -20,7 +20,6 @@ model User {
   friendCode             String            @unique @default(dbgenerated("generate_friend_code()"))
   bio                    String?
   language               String            @default("en")
-  termsAcceptedAt        DateTime?
 
   // XP, level and streak live on the user, not on a per-level progress row (SPEC 5.7).
   xpTotal                Int               @default(0)
@@ -43,12 +42,11 @@ model User {
   presenceVisibility     PresenceVisibility  @default(FRIENDS)
   gameInvitePolicy       GameInvitePolicy    @default(FRIENDS)
 
-  // Glicko-2 duel rating (SPEC 7.3) and the leaver cooldown (SPEC 7.7).
+  // Glicko-2 duel rating (SPEC 7.3).
   rating                 Float             @default(1500)
   ratingDeviation        Float             @default(350)
   ratingVolatility       Float             @default(0.06)
   ratedGamesPlayed       Int               @default(0)
-  queueCooldownUntil     DateTime?
 
   // GitHub (SPEC 6.9): public data only, shown with explicit consent.
   githubLogin            String?
@@ -57,7 +55,7 @@ model User {
   githubStatsConsent     Boolean           @default(false)
   readmeBadgeEnabled     Boolean           @default(false)
 
-  // Engagement: league, push notification types, pinned badges, daily "explain my mistake" quota.
+  // Engagement: league, push notification types, pinned badges.
   leagueOptOut           Boolean           @default(false)
   notifyGameInvites      Boolean           @default(true)
   notifyFriendRequests   Boolean           @default(true)
@@ -66,8 +64,6 @@ model User {
   /// Local calendar date of the last retention push; at most one a day (SPEC 6.6).
   lastRetentionPushDate  String?
   pinnedAchievementCodes String[]          @default([])
-  aiExplainDateKey       String?
-  aiExplainCount         Int               @default(0)
 
   refreshTokens     RefreshToken[]
   passwordReset     PasswordReset?

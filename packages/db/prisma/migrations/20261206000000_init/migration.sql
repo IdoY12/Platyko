@@ -446,7 +446,6 @@ CREATE TABLE "User" (
     "friendCode" TEXT NOT NULL DEFAULT generate_friend_code(),
     "bio" TEXT,
     "language" TEXT NOT NULL DEFAULT 'en',
-    "termsAcceptedAt" TIMESTAMP(3),
     "xpTotal" INTEGER NOT NULL DEFAULT 0,
     "level" INTEGER NOT NULL DEFAULT 1,
     "streakCurrent" INTEGER NOT NULL DEFAULT 0,
@@ -467,7 +466,6 @@ CREATE TABLE "User" (
     "ratingDeviation" DOUBLE PRECISION NOT NULL DEFAULT 350,
     "ratingVolatility" DOUBLE PRECISION NOT NULL DEFAULT 0.06,
     "ratedGamesPlayed" INTEGER NOT NULL DEFAULT 0,
-    "queueCooldownUntil" TIMESTAMP(3),
     "githubLogin" TEXT,
     "githubPublicRepos" INTEGER,
     "githubFollowers" INTEGER,
@@ -480,8 +478,6 @@ CREATE TABLE "User" (
     "notifyLeagueResults" BOOLEAN NOT NULL DEFAULT true,
     "lastRetentionPushDate" TEXT,
     "pinnedAchievementCodes" TEXT[] DEFAULT ARRAY[]::TEXT[],
-    "aiExplainDateKey" TEXT,
-    "aiExplainCount" INTEGER NOT NULL DEFAULT 0,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
