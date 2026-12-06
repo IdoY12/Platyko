@@ -142,6 +142,44 @@ async function runInIsolate(program: LearnerProgram): Promise<{ failure: Sandbox
  */
 export async function judgeCodeWrite(entry: CodeWriteEntry, source: string, tests: CodeWriteTest[]): Promise<SandboxVerdict> {
   if (tests.length === 0) throw new RangeError("Code cannot be judged without tests");
+  await takeJudgeSlot();
+  try {
+    return await runTests(entry, source, tests);
+  } finally {
+    releaseJudgeSlot();
+  }
+}
+
+/** Like `judgeCodeWrite`, but answers null at once when every slot is busy (the public route turns it into a 503). */
+export async function tryJudgeCodeWrite(entry: CodeWriteEntry, source: string, tests: CodeWriteTest[]): Promise<SandboxVerdict | null> {
+  if (runningJudges >= MAX_CONCURRENT_JUDGES) return null;
+  return judgeCodeWrite(entry, source, tests);
+}
+
+/**
+ * Process-wide cap on judges running at once (each holds an isolate of up to 32 MB): a burst from
+ * many addresses cannot exhaust the container's memory. A waiting judge is handed a freed slot
+ * directly, so the count never exceeds the cap.
+ */
+export const MAX_CONCURRENT_JUDGES = 4;
+let runningJudges = 0;
+const waitingJudges: (() => void)[] = [];
+
+function takeJudgeSlot(): Promise<void> {
+  if (runningJudges < MAX_CONCURRENT_JUDGES) {
+    runningJudges += 1;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => waitingJudges.push(resolve));
+}
+
+function releaseJudgeSlot(): void {
+  const next = waitingJudges.shift();
+  if (next) next();
+  else runningJudges -= 1;
+}
+
+async function runTests(entry: CodeWriteEntry, source: string, tests: CodeWriteTest[]): Promise<SandboxVerdict> {
   for (const [testIndex, test] of tests.entries()) {
     const outcome = await runInIsolate(buildProgram(entry, source, test.input));
     if ("failure" in outcome) return { passed: false, failedTestIndex: testIndex, failure: outcome.failure };

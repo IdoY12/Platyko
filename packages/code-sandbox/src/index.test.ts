@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CodeWriteEntry } from "@project/content-model";
-import { judgeCodeWrite, type SandboxFailure, type SandboxVerdict } from "./index.js";
+import { judgeCodeWrite, MAX_CONCURRENT_JUDGES, tryJudgeCodeWrite, type SandboxFailure, type SandboxVerdict } from "./index.js";
 
 const PASSED: SandboxVerdict = { passed: true, failedTestIndex: null, failure: null };
 const failedFirstTest = (failure: SandboxFailure): SandboxVerdict => ({ passed: false, failedTestIndex: 0, failure });
@@ -260,5 +260,22 @@ describe("misauthored tests", () => {
     await expect(judgeCodeWrite(sumEntry, "return 0;", [])).rejects.toThrow(RangeError);
     await expect(judgeCodeWrite(sumEntry, "return 0;", [{ input: { numbers: [] }, expected: 0 }])).rejects.toThrow(TypeError);
     await expect(judgeExpression("1", 1, [] as unknown as Record<string, unknown>)).rejects.toThrow(TypeError);
+  });
+});
+
+describe("process-wide concurrency cap", () => {
+  const loopEntry: CodeWriteEntry = { kind: "function", name: "spin", params: [] };
+  const loopTests = [{ input: [], expected: 0 }];
+
+  it("answers busy (null) instead of starting another isolate while every slot is taken", async () => {
+    const running = Array.from({ length: MAX_CONCURRENT_JUDGES }, () => judgeCodeWrite(loopEntry, "while (true) {}", loopTests));
+    expect(await tryJudgeCodeWrite(sumEntry, "return 0;", sumTests)).toBeNull();
+    await Promise.all(running);
+    expect(await tryJudgeCodeWrite(sumEntry, "let total = 0; for (const n of numbers) total += n; return total;", sumTests)).toEqual(PASSED);
+  });
+
+  it("queues a waiting judge until a slot frees, never running more than the cap", async () => {
+    const verdicts = await Promise.all(Array.from({ length: MAX_CONCURRENT_JUDGES * 2 }, () => judgeCodeWrite(loopEntry, "return 0;", loopTests)));
+    expect(verdicts.every((verdict) => verdict.passed)).toBe(true);
   });
 });
