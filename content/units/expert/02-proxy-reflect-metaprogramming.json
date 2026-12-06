@@ -1165,10 +1165,10 @@
       "difficulty": 4,
       "prompt": "A hiking trail object returns an iterator from its Symbol.iterator method. Which claim does this code demonstrate?",
       "code": [
+        "const names = [\"oak\", \"elm\"];",
         "const trail = {",
-        "  names: [\"oak\", \"elm\"],",
         "  [Symbol.iterator]() {",
-        "    return this.names.values();",
+        "    return names[Symbol.iterator]();",
         "  },",
         "};",
         "console.log([...trail]);",
@@ -1210,7 +1210,7 @@
       "duelEligible": true,
       "timeLimitSec": 35,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "exp.proxy-reflect-metaprogramming.well-known-symbols.fix-01",

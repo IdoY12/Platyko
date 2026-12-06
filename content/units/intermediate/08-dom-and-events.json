@@ -472,7 +472,7 @@
         "  .firstElementChild;",
         "let got = '';",
         "while (node !== null) {",
-        "  got += node.textContent[0];",
+        "  got = got + node.textContent;",
         "  node = node.nextElementSibling;",
         "}",
         "console.log(got);"
@@ -525,18 +525,18 @@
       },
       "options": [
         {
-          "text": "'OB'",
+          "text": "'OsloBergen'",
           "correct": true,
-          "feedback": "Right. Oslo and Bergen have been visited by then, so got is OB."
+          "feedback": "Right. Oslo and Bergen have been visited by then, so got is OsloBergen."
         },
         {
-          "text": "'O'",
+          "text": "'Oslo'",
           "correct": false,
           "feedback": "That is the value after the first pass. The question asks about the second run of line 6.",
           "misconception": "wrong-step-value"
         },
         {
-          "text": "'OBN'",
+          "text": "'OsloBergenNarvik'",
           "correct": false,
           "feedback": "That is the final value. Narvik is added only on the third pass.",
           "misconception": "wrong-step-value"
@@ -548,11 +548,11 @@
           "afterLine": 6,
           "visit": 2
         },
-        "expectedOutput": "OBN"
+        "expectedOutput": "OsloBergenNarvik"
       },
-      "explanation": "Each pass adds the first letter of the current train: O for Oslo, then B for Bergen. After the second pass got is OB. A third pass adds N.",
+      "explanation": "Each pass adds the text of the current train: Oslo, then Bergen. After the second pass got is OsloBergen. A third pass adds Narvik.",
       "hints": [
-        "Look at line 6: it adds one letter to got each time it runs.",
+        "Look at line 6: it adds one train's text to got each time it runs.",
         "The topic is walking along the children of a list.",
         "Line 7 runs after line 6, so line 6 reads a different node the second time."
       ],
@@ -563,7 +563,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "int.dom-and-events.dom-tree-and-selection.fill-01",

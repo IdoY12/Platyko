@@ -928,7 +928,8 @@
         "  let n = 0;",
         "  return () => (n += step);",
         "};",
-        "const [a, b] = Array(2).fill(mk(1));",
+        "const pair = (f) => [f, f];",
+        "const [a, b] = pair(mk(1));",
         "a();",
         "a();",
         "console.log(a(), b());"
@@ -940,23 +941,23 @@
           "feedback": "Right. Each call of mk creates its own n, so b counts on its own."
         },
         {
-          "text": "const [a, b] = Array(2).fill(mk);",
+          "text": "const [a, b] = pair(mk);",
           "correct": false,
-          "feedback": "This stores the factory itself, so a() builds a counter instead of counting."
+          "feedback": "You thought passing mk itself gives each name a counter. This stores the factory itself, so a() builds a counter instead of counting."
         },
         {
-          "text": "const [a, b] = Array(2).fill(mk(2));",
+          "text": "const [a, b] = pair(mk(2));",
           "correct": false,
-          "feedback": "A different step still calls mk only once, so both names share one counter."
+          "feedback": "You thought a different step makes a second counter. mk is still called only once, so both names share one counter."
         }
       ],
       "solution": {
-        "bugLine": 5,
+        "bugLine": 6,
         "expectedOutput": "3 1"
       },
-      "explanation": "Evaluated from the inside out, mk(1) runs once and fill copies that one function into both slots, so both names share one closure. Each counter needs its own call of the factory.",
+      "explanation": "Evaluated from the inside out, mk(1) runs once and pair puts that one function into both slots, so both names share one closure. Each counter needs its own call of the factory.",
       "hints": [
-        "Evaluate line 5 from the inside out: how many times is mk called?",
+        "Look at line 6 and evaluate it from the inside out.",
         "A closure keeps the variables of the call that created it.",
         "Changing the number mk receives does not change how many counters exist."
       ],
@@ -968,7 +969,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.code-analysis.reading-unfamiliar-code.write-01",
