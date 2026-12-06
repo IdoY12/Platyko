@@ -69,7 +69,7 @@ to production. It merges the former `SPEC.md`, `PRODUCT_REDESIGN_PRD.md` (revisi
    11.10 Performance · 11.11 Scalability · 11.12 Technology trade-offs
 12. Edge cases
    12.1 Learning · 12.2 Language and direction · 12.3 Social · 12.4 Multiplayer ·
-   12.5 Security and privacy
+   12.5 Security and privacy · 12.6 Security and edge-case audit of 2026-12-06
 13. Acceptance criteria and evidence
    13.1 Learning · 13.2 Content · 13.3 Language · 13.4 Users · 13.5 Social · 13.6 Multiplayer ·
    13.7 Design and mascot · 13.8 Profile and GitHub
@@ -95,26 +95,32 @@ Appendix A. Research sources · Appendix B. Starting point before the redesign
 | Area | Status on 2026-12-06 |
 |---|---|
 | Learning core (map, lessons, 7 formats, feedback, execution player, onboarding, EN + HE) | **Live** |
-| Retention (XP, levels, streak and freezes, review, daily challenge, revision, jump test, achievements, local reminder) | **Live**; server push **Not built** (needs H6) |
-| Social (profile, privacy, search, friends, presence, invitations, block, report, Friend Streak, README badge) | **Live** for accounts; unblock screen, bio editing, badge pinning, mutual friends **Not built** |
-| Multiplayer (ranked with Glicko-2, ghost practice, friends duel, rooms 2–4, Bug Hunt, Output Race) | **Live** for accounts; Reverse mode **Not built** (A33) |
+| Retention (XP, levels, streak and freezes, review, daily challenge, revision, jump test, achievements, local reminder) | **Live**; server push **In progress for v1 (owner decision 2026-12-06)** (store delivery needs H6) |
+| Social (profile, privacy, search, friends, presence, invitations, block, report, Friend Streak, README badge) | **Live** for accounts; unblock screen **In progress for v1 (owner decision 2026-12-06)** (a blocked-users list with Unblock is in the code); bio editing, badge pinning, mutual friends **Not built** |
+| Multiplayer (ranked with Glicko-2, ghost practice, friends duel, rooms 2–4, Bug Hunt, Output Race) | **Live** for accounts; Reverse mode **In progress for v1 (owner decision 2026-12-06)** (A33) |
 | Weekly league, share cards, item analysis | **Live** |
 | "Explain my mistake" (AI), GitHub sign-in | **Behind a flag** (H4, H7) |
 | Mascot | **Live** as 2.5D layered logo; real-time 3D **Not built** (H10) |
+| Feedback sounds and mascot speech bubbles | **In progress for v1 (owner decision 2026-12-06)** (§9.7, §10.5) |
+| Security and edge-case audit (2026-12-06) | 50 findings (1 critical, 9 high, 21 medium, 19 low), **all fixed** the same day; residual risks in §12.6 |
 | Question bank | 604 items authored (386 duel-eligible); 29 verification passes; **not releasable**, so the seed loads every item as `DRAFT` and **a production server would serve no items** |
 | Release rule | Changed 2026-12-06 (being implemented): findings need a second reviewer's confirmation; release after 3 consecutive passes with zero confirmed **BLOCKING** findings (§8.7) |
 | Production | Not deployed. The seed runs in production as its own one-off job (`seed` service, `tools/content/seed.Dockerfile`; done 2026-12-06, `DEPLOY.md`) |
 
 **Top blockers to shipping:** (1) a releasable bank under the new rule (the production seed job
 exists since 2026-12-06); (2) Apple account, APNs and EAS credentials (H6, H12); (3) legal sign-off on
-originality and on minimum age, and an owner for reports (H1–H3); (4) CI security job (H13);
-(5) the owner decisions in §2.7 (business model, Q8) and §15.3 (PRD-versus-code conflicts).
+originality and on minimum age, and an owner for reports (H1–H3); (4) CI security job (H13: the
+breaking dependency upgrades in §12.6); (5) the owner decisions in §2.7 (business model, Q8), §15.3
+(PRD-versus-code conflicts) and §12.6 (a duel-only item pool).
 
 **Known gaps found 2026-12-06** (details §15.3): the daily goal is fixed at 1 lesson; a bio is
 shown but cannot be set; server messages are English strings. **Fixed 2026-12-06:** the weekly goal
 now reaches the account and has a setting (G1); "Explain my mistake" is hidden while off (G4);
 obsolete columns dropped (G5); production seed job (G6); latency credit measured on the server
-(G8); and lesson answers are judged on the server, never trusted from the device (G10).
+(G8); and lesson answers are judged on the server, never trusted from the device (G10). The
+security and edge-case audit of 2026-12-06 (§12.6) found 50 issues and all were fixed; later the
+same day review XP was limited to due concepts (G11), the "no mistakes" bonus was judged on the
+whole lesson play (G12), and the unused `User.startingTrack` column was dropped (G13).
 
 ---
 
@@ -470,7 +476,13 @@ signing in **by any method** (email sign-up, email sign-in, Google, Apple, GitHu
 that offers to bring the device's history into the account ("n items and a k-day streak"); the
 learner may decline ("Start fresh"). The device sends only its attempts and finished lessons, never
 an XP number, and the server recomputes XP, mastery, review dates and streak (at most 3,000
-attempts, `MAX_GUEST_ATTEMPTS`). XP merged this way does not count toward the weekly league. This
+attempts, `MAX_GUEST_ATTEMPTS`, in one request with its own 8 MB body limit; every answer is
+judged again, `CODE_WRITE` included). XP merged this way does not count toward the weekly league.
+An account takes **one** merge, within 30 minutes of a sign-in (`GUEST_MERGE_WINDOW_MINUTES`,
+`User.lastSignInAt`, `User.guestMergedAt`; 409 otherwise), so a backdated history cannot be uploaded
+again and again; a guest streak counts for at most the 7-day offline window; finished lessons and
+daily challenges count only with their own attempts. "Start fresh" asks for confirmation before
+the history is discarded, and Android back only closes the prompt (2026-12-06, S-6, M-13). This
 closed two old defects: progress lost on email sign-in, and a client snapshot trusted up to
 100,000 XP (Appendix B).
 
@@ -479,11 +491,19 @@ closed two old defects: progress lost on email sign-in, and a client snapshot tr
 Email and password sign-up confirmed by a 6-digit emailed code (no user row exists until the code
 is verified), Google Sign-In, Sign in with Apple, and GitHub (behind a flag, §6.9). Password reset
 by emailed code; "Set password" for social-only accounts; change password; change username and
-photo; in-app account deletion (type `DELETE` to confirm). Usernames are 2–25 characters and pass
-an English banned-word filter (Hebrew list: H11). Signing up with an address that already has an
-account looks exactly like a normal sign-up; the owner of the address gets a notice instead of a
-code (no user enumeration). Account deletion revokes the Sign in with Apple grant once the Apple
-key exists (H12). Token and code rules: §11.2.
+photo; in-app account deletion, confirmed by typing `DELETE` **and** by a fresh proof: the
+password, or for an account without one a 6-digit code emailed for it (`POST
+/user/account/deletion-code`), so a stolen access token alone cannot delete an account (S-7).
+Usernames are 2–25 characters, refuse control, bidi and zero-width characters, and pass an English
+banned-word filter (Hebrew list: H11). Passwords longer than bcrypt's 72 bytes are refused with a
+clear message (app and server share the rule). Nothing reveals whether an email exists (S-1):
+signing up with an address that already has an account looks exactly like a normal sign-up (the
+owner of the address gets a notice instead of a code, and a decoy pending row answers verify and
+resend exactly as for a new address); a social-only account gets the same sign-in reply as a wrong
+password; a taken username is refused whoever asks. Signing out ends only this device's session
+(L-8); before an intentional sign-out the app syncs queued learning and warns when that fails, and
+a forced sign-out (session revoked elsewhere) is announced once (M-5). Account deletion revokes
+the Sign in with Apple grant once the Apple key exists (H12). Token and code rules: §11.2.
 
 ### 4.4 Where a guest is invited to register
 
@@ -615,7 +635,8 @@ item (content rule).
   verification run.
 - **`CODE_WRITE` judging:** test cases decide, not text comparison; messages for a timeout ("The
   code ran too long. Check the stopping condition."), a syntax error, a runtime error, or the first
-  failing test. Sandbox limits: §11.7. 20 judge requests per minute per IP.
+  failing test. Sandbox limits: §11.7. 20 judge requests per minute per IP, and at most 4 judges at
+  once per process (503 when busy; the app says the server could not check the code right now).
 
 ### 5.6 Execution player — Live
 
@@ -638,7 +659,7 @@ XP (`XP_REWARDS` in `packages/xp-constants`) **[RECOMMENDATION, built]**:
 | Item right on the second attempt (once per item, ever) | 5 |
 | Lesson completed (first time) | 20 |
 | Lesson with no mistake (first time) | +10 |
-| Review item right (every time) | 5 |
+| Review item right (once per due concept per review cycle) | 5 |
 | Daily challenge (once a day; its items pay nothing themselves) | 30 |
 | Multiplayer game: taking part / win or first place | 10 / +20 |
 | Jump test, wrong answers | 0 |
@@ -646,7 +667,10 @@ XP (`XP_REWARDS` in `packages/xp-constants`) **[RECOMMENDATION, built]**:
 - **Level:** reaching level `n` needs `50 × n × (n+1) / 2` XP in total: level 2 at 150 XP, level
   10 at 2,750. (Replaced "250 XP = one level", Appendix B.)
 - **XP is paid once per item**; re-solving pays only through review. This closed the repeat-solve
-  loophole.
+  loophole. A review answer pays only when its concept was due on the server's snapshot before the
+  answer and the answer moves the concept's review date, so a concept pays once per due cycle and a
+  forged batch of review answers earns nothing (G11, 2026-12-06; `applyAttempt` in
+  `packages/learning-logic`).
 - **Three separate measures** (after Codewars' rank versus Honor split, S16, S17): XP and level
   (activity and persistence: Home, profile, league); mastery (understanding per concept: map,
   profile); duel rating (competitive skill: Play, profile).
@@ -666,8 +690,13 @@ XP (`XP_REWARDS` in `packages/xp-constants`) **[RECOMMENDATION, built]**:
   answer, which `/progress/attempts` and the guest merge judge again with the shared checker
   (`checkItemAnswer`; the sandbox for `CODE_WRITE`, at most 50 code answers per request); the
   device's `correct` is ignored, and a lesson's "no mistakes" bonus needs the server's verdicts
-  (G10, 2026-12-06). It recomputes XP, mastery, review dates and streak from those attempts, with shared pure functions (`packages/learning-logic`, `packages/streak-logic`), and
-  accepts a client date at most one day from its own. `User` is the only store of XP and streak.
+  (G10, 2026-12-06) on every attempt of that play of the lesson: those in the batch and those
+  stored since the lesson was last completed, so a mistake sent in an earlier batch still cancels
+  it (G12, 2026-12-06; `storedLessonPlayAttempts`). It recomputes XP, mastery, review dates and streak from those attempts, with shared pure functions (`packages/learning-logic`, `packages/streak-logic`), and
+  accepts a client date at most one day from its own. Each attempt carries its device day and counts
+on it when that day matches the answer time within a day and is at most 7 days old
+(`trustedAttemptDate`), so offline days keep their streak (M-4). `User` is the only store of XP and
+streak.
 
 ### 5.8 Mastery and review (SM-2) — Live
 
@@ -680,7 +709,8 @@ XP (`XP_REWARDS` in `packages/xp-constants`) **[RECOMMENDATION, built]**:
   `ts-fsrs` needs Node 24, S41, Q2). A wrong answer, a reveal, or a right answer on the second
   attempt is a failed recall: the concept is due the next day.
 - Home shows a Review card only when concepts are due; a review session is up to 8 items from due
-  concepts, one item per concept first. Review counts toward streak and XP.
+  concepts, one item per concept first. Review counts toward streak; it pays XP once per due
+  concept per cycle (§5.7). SM-2 intervals are capped at 365 days.
 
 ### 5.9 Daily challenge — Live (L8)
 
@@ -772,7 +802,7 @@ Pinning up to 6 badges to the profile: **Not built** (`User.pinnedAchievementCod
   7 days, rescheduled when the app opens or a lesson ends; none today once the daily goal (1 lesson)
   is met. Works for guests. On/off in Settings. The OS permission is asked when the first reminder
   is scheduled, never at launch.
-- **Server push — Not built (S5; needs H6).** Specified: register an Expo push token on the server
+- **Server push — **In progress for v1 (owner decision 2026-12-06)**** (S5; store delivery needs H6). Specified: register an Expo push token on the server
   (`POST`/`DELETE` push tokens) and send through Expo's push service; types game invitation, friend
   request, streak at risk, league results, each switchable off in Settings; text in the recipient's
   stored language from the shared locale package (A10, Q13); a budget of at most one retention
@@ -815,11 +845,14 @@ Pinning up to 6 badges to the profile: **Not built** (`User.pinnedAchievementCod
 No API response about another user ever contains an email (one function filters every route that
 returns another user by privacy and block).
 
-- **Block** removes the friendship and stops profile views, requests, invitations and matchmaking
-  both ways. Blocking mid-game applies from the next game. Unblocking
-  exists in the API but has **no screen** (Not built).
+- **Block** removes the friendship and stops profile views, requests, invitations, room entry and
+  matchmaking both ways; open invitations across a block are hidden and refused when answered.
+  Blocking mid-game applies from the next game. **Unblock screen** — **In progress for v1 (owner decision 2026-12-06)**: Privacy
+  settings open a list of the users the learner blocked, each with Unblock after a confirmation
+  (`GET /api/social/blocks`, `BlockedUsersScreen`); unblocking restores no friendship.
 - **Report** a username, avatar, bio or in-game behaviour: stored for a manual review queue; no
-  moderation tool or owner yet (H3, Q5) — **Partly built**.
+  moderation tool or owner yet (H3, Q5) — **Partly built**. (Item reports, §8.11, count only from
+  learners who answered the item.)
 - **Filtering:** an English banned-word list for usernames (`packages/user-credentials`), applied
   on register and on change. **Not built:** the Hebrew list and where it may live (H11, Q13); bio
   filtering waits for bio editing; no avatar filtering or moderation.
@@ -840,8 +873,8 @@ returns another user by privacy and block).
   online friends.
 - **Friend Streak [RECOMMENDATION, S4]:** turn it on per friend (at most 5 at once): consecutive
   days on which both practised; no shared activity needed.
-- **Not built:** mutual friends; a notification and a Profile-tab dot for a new request (push is
-  H6; no in-app dot); Friends inside the Play tab (§15.3).
+- **Not built:** mutual friends; a Profile-tab dot for a new request (no in-app dot; the push
+  notification is in progress for v1, §6.2); Friends inside the Play tab (§15.3).
 
 ### 6.6 Presence and invitations — Live (S4, S5 in-app part)
 
@@ -853,7 +886,7 @@ returns another user by privacy and block).
   invitations and neither blocked the other. **Room invitation:** valid 10 minutes (the PRD said
   "while the lobby is open").
 - Online recipient: an in-app banner and the invitations list (measured 11–38 ms on a local
-  network). Offline recipient: push, **Not built** (H6).
+  network). Offline recipient: push, **In progress for v1 (owner decision 2026-12-06)** (H6).
 
 ### 6.7 Weekly league — Live (accounts only; R4, A35)
 
@@ -1009,7 +1042,9 @@ Decline and expiry are not told apart for the inviter, to avoid awkwardness.
 | No return, room of 3–4 | Marked "left", ranked last; the game continues; it ends if one player remains |
 | Deliberate leave | Same as no return, at once (the app asks for confirmation) |
 | Disconnect in the lobby | Removed after 15 s |
-| io restart or crash | Games live in memory and end; every `/play` connection gets `play:sync` and the app drops what the server lost, says so, and rejoins a queue it was in (A29) |
+| One socket of several closes | Nothing happens while another socket of the user is connected: disconnect handling runs only when the user's last socket closes, and an old grace timer is cleared before a new one (H-2) |
+| The game ended during a drop | `play:sync` carries the last game, so the app shows its real result; a player removed after the grace is told so (M-9) |
+| io restart or crash | Games live in memory and end; every `/play` connection gets `play:sync` and the app drops what the server lost, says so, and rejoins a queue it was in (A29). A failing handler, loop or timer is caught and logged and the request answered `unavailable`; an unhandled rejection is logged, never fatal (H-1) |
 
 Socket.IO's Connection State Recovery is an optimisation only (the docs say it "will not always be
 successful", S61); the source of truth is the state the server sends on every reconnect. Grace
@@ -1021,28 +1056,36 @@ values are calibration values (Q12). **Partly built:** the PRD's graceful shutdo
 
 | Threat | Measure | Status |
 |---|---|---|
-| Reading the answer off the network | The right answer is sent only at round end (tested) | Live |
+| Reading the answer off the network | The right answer is sent only at round end (tested); a round carries an opaque round token, never the item id, so the item cannot be looked up during the round (H-3) | Live; residual risk §12.6 |
 | Faked time | Time measured on the server only | Live |
 | Memorising questions | Pool of at least 200 items (386 eligible); unseen in last 20 games first; options shuffled per player on the server | Live |
 | Answering too fast | A right answer under 400 ms is stored as a flag; review above a threshold | Flag Live; review tool Not built |
 | XP farming between two accounts | 5 XP-paying unrated games a day; a pair rated at most 3 times a day | Live |
-| Several connections for one user | One active game per user ("You are already in a game or a room"); every socket of the user receives the game | Partly built: no "you continued on another device" message |
-| Expired or revoked token | Expiry and `tokenVersion` checked on every connection, so on every reconnect | Partly built: not re-checked at each game start |
+| Several connections for one user | One active game per user ("You are already in a game or a room"): entering a room or game leaves the ranked queue and withdraws the user's own duel invitations, and a second game is refused (S-4); every socket of the user receives the game; at most 5 sockets per user | Live; no "you continued on another device" message |
+| Expired or revoked token | Expiry and `tokenVersion` checked on every connection; every socket keeps its token version, re-checked every 15 s and at queue join, room create and join, invite accept and every game start; a revoked or deleted session is disconnected (S-2). The app renews an expired token before the handshake (M-6) | Live |
 | Outside help (search, AI) | Cannot be fully prevented; short timers and code-reading items reduce it | By design |
-| Event flooding | A minimum interval per event on every socket; reactions one per 2 s | Partly built: per socket, not per user |
+| Event flooding | A minimum interval (150 ms) per event on every socket; reactions one per 2 s; at most 5 sockets per user; 10 wrong room codes in 10 minutes lock joining and peeking for a while (L-7) | Live (interval per socket, bounded per user by the socket cap) |
 
 **Synchronisation:** all players get the same item in the same emit; the app shows time left from
-the server's timestamps; the server is the only authority (S64). Every socket payload is
+the server's timestamps on its monotonic clock, and a deadline that looks past on arrival (a phone
+clock ahead of the server) counts as a full round (M-20); the server is the only authority (S64).
+An answer is acknowledged and idempotent per attempt, resent after a reconnect, and a missing ack
+clears the spinner with a notice (M-8). An app in the background for 5 s counts as disconnected
+and opens a fresh socket on return (M-7). Every socket payload is
 type-checked and malformed input is ignored.
 
 ### 7.9 Variants and extra modes (M8; rooms only)
+
+A game whose track holds too few items for its rounds is refused (`pool-too-small`) at room
+create and start, queue join, duel invite and ghost; `play:pools` tells the app the pool size per
+track and variant, and the app offers only variants and round counts the track can fill (C-1).
 
 | Mode | Description | Status |
 |---|---|---|
 | Classic | Mixed items of the track | Live |
 | Bug Hunt | `FIX_BUG` items; everyone sees the same buggy code; only the buggy line is asked; fastest scores most | Live |
 | Output Race | `PREDICT_OUTPUT` items, 15 s each | Live |
-| Reverse | Only input and output are shown; pick which function produces them (after Clash of Code, S25) | **Not built** (A33): needs a new, verified item type derived from `CODE_WRITE`; the `REVERSE` enum value exists unused |
+| Reverse | Only input and output are shown; pick which function produces them (after Clash of Code, S25) | **In progress for v1 (owner decision 2026-12-06)** (A33): a new, verified item type derived from `CODE_WRITE`; the `REVERSE` value of `MatchVariant` waits for it |
 
 **[REJECTED]** Weekly tournaments: they need many simultaneous players, which do not exist at
 launch; the weekly league gives the same motivation. **[REJECTED]** Study Groups: rooms, the friends
@@ -1158,7 +1201,7 @@ the execution model — live in **`content/README.md`** and are not repeated her
   specification, source ledger, four lessons with concept card and item ids, the items; A1),
   checked in CI and loaded into the database by the seed. No content-management system. Run logs
   sit beside them.
-- **Lifecycle:** `DRAFT` → `LIVE`; `FLAGGED` (3 reports in 7 days); `RETIRED` (removed from the
+- **Lifecycle:** `DRAFT` → `LIVE`; `FLAGGED` (5 counted reports in 7 days, §8.11); `RETIRED` (removed from the
   files; never deleted, so history resolves). Production serves only `LIVE`; development serves
   `DRAFT` too (`content.serveDrafts`).
 - An item's version changes with its content; old attempts stay tied to the old version and are
@@ -1286,8 +1329,10 @@ taken from any of them.
 
 - **Report** ("something is wrong with this question", four reasons) and **vote** (helpful / not
   helpful) on every item — Live (§5.5).
-- **Automatic removal:** 3 reports from different users within 7 days → `FLAGGED`, out of lessons
-  and the game pool at once, no manual action (after Codewars, S19). A `FLAGGED` item returns only
+- **Automatic removal:** 5 reports within 7 days from different learners who answered the item,
+  with accounts older than 3 days → `FLAGGED`, out of lessons and the game pool at once, no manual
+  action (after Codewars, S19), and an alert is logged for review; one learner may report at most 10
+  items a day (S-8, 2026-12-06). A `FLAGGED` item returns only
   as a new version released by a clean run — Live.
 - **Item analysis — Live (backend only, A36):** a minute after the backend starts and then daily,
   items with at least 100 first answers (each learner's first answer to the current version) get a
@@ -1439,9 +1484,9 @@ time.
 | Celebration | Up to 1,200 ms | Lesson end, win; skippable with a tap |
 
 Springs only where a finger is involved (settle and snap-back 400 ms, sheet 300 ms). **Haptics
-— Live:** light on selection, success on a right answer, error on a wrong answer. **Sound — Not
-built:** the PRD's three short sounds (right, wrong, finish; off in silent mode) — `expo-audio` is a
-dependency but no sound is played and there is no sound setting. **Removed:** Matrix rain, the
+— Live:** light on selection, success on a right answer, error on a wrong answer. **Sound** —
+**In progress for v1 (owner decision 2026-12-06)**: the PRD's three short sounds (right, wrong, finish; off in silent mode) with a sound
+setting, played with `expo-audio`. **Removed:** Matrix rain, the
 typewriter greeting, the decorative `system.log`.
 
 ### 9.8 3D: where yes and where no **[REQUIRED]**
@@ -1548,7 +1593,8 @@ league card sits between Review and the daily challenge.
 | No review due | "Nothing to review today" | The Review card is simply not shown — Partly built |
 | No network in a lesson | The lesson continues from the cache; attempts sent when the network returns | Live (`CODE_WRITE` offers "Skip for now") |
 | No network on Play | Mascot in a paused `dive`; "no connection"; "practise against a recording" if one is cached | "Connecting to the game server…"; no mascot, no cached ghost — Partly built |
-| Search with no results | "We could not find @xyz"; offer to share a friend code | "No one found." — Partly built |
+| Search with no results | "We could not find @xyz"; offer to share a friend code | "No one found." — Partly built; a failed search says it could not load |
+| A screen or card that cannot load | A stated state, never a blank | Spinner, then "Could not load" with Retry (`RemoteStatus`, `useRemoteData`): Friends, a user profile, the league, the Friend Streak card, the Settings profile load and the lesson player; a 404 or 403 shows the screen's own "not available" text where it has one — Live (M-11, M-16) |
 | Wrong or expired room code | "The room was not found or has closed" | Live (`room-not-found`) |
 | Map with no content | — | "No lessons yet. Pull to refresh when you are online." |
 
@@ -1651,7 +1697,7 @@ the learner will retry and stays mounted under the execution-player modal.
 
 **Tone:** never blames, never guilt-trips over a broken streak, no long sentences; speech bubbles at
 most 8 words in the learner's language; warm and a little dry, right for an experienced developer
-too. Speech bubbles are **Not built**.
+too. Speech bubbles are **In progress for v1 (owner decision 2026-12-06)**.
 
 ### 10.6 The real-time 3D path — Not built (H10)
 
@@ -1689,9 +1735,13 @@ PostgreSQL, Socket.IO, isolated-vm, the token model, guest mode, shared streak l
 ### 11.2 Key technical decisions
 
 - **Auth:** JWT HS256; access token 15 min, refresh token 30 days, stored hashed, rotated on every
-  use; reusing a spent refresh token revokes every session (a short grace covers a lost reply).
-  `User.tokenVersion` is bumped on logout, password change or reset and deletion to kill all tokens.
-  Tokens live in `expo-secure-store`, never in the persisted Redux snapshot. Codes: 6 digits,
+  use; reusing a spent refresh token revokes every session (a short grace covers a lost reply); of
+  two concurrent refreshes with one token exactly one succeeds and the copy gets 409 (L-1). Tokens
+  carry only the user id and the token version (no email). Logout deletes only this device's
+  refresh-token family (L-8); `User.tokenVersion` is bumped on password change or reset and deletion
+  to kill all tokens, and the game server re-checks it (§7.8). Tokens live in `expo-secure-store`
+  (`AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY`), never in the persisted Redux snapshot; the persisted
+  snapshot also leaves out the email. Codes: 6 digits,
   hashed, 10 min, 5 tries, 60 s resend cooldown. Google, Apple and GitHub identities are verified on
   the server and stored in `AuthIdentity` (replacing per-provider columns).
 - **One store of progress:** `User` holds XP, level, streak, rating and settings; attempts,
@@ -1700,10 +1750,12 @@ PostgreSQL, Socket.IO, isolated-vm, the token model, guest mode, shared streak l
   carry an idempotency id (`expo-crypto`), so two devices merge by unique id. Every attempt is
   recorded, right or wrong (needed for mastery, review and item analysis); attempts are sent in
   batches, applied in one serialisable transaction.
-- **Answer checking [RECOMMENDATION, built]:** in lessons the app checks answers with the shared
-  checker (instant feedback, offline use) and sends each attempt with its right/wrong flag; the
-  server stores the flag and computes XP, mastery and streak itself. The risk is low because lesson
-  XP is paid once per item. `CODE_WRITE` is judged on the server. In games only the server checks.
+- **Answer checking [RECOMMENDATION, built; server judging since 2026-12-06, G10]:** in lessons the
+  app checks answers with the shared checker for instant feedback and offline use, and sends each
+  attempt with the learner's answer. The server judges every answer again (`judgeAttempts`: the
+  shared `checkItemAnswer`, or the sandbox for `CODE_WRITE`, at most 50 code answers per request) and
+  ignores the device's verdict; XP, mastery and streak follow only the server's verdict. In games
+  only the server checks.
 - **Server-timed games:** the io process owns every clock, checks every answer, sends no answer
   before a round ends, and type-checks every socket payload (malformed input is ignored). Games live
   in memory: an io restart ends running games; the app is told (`play:sync`) and recovers.
@@ -1721,14 +1773,22 @@ Four tabs: Home, Learn, Play, Profile (Code Puzzle folded into `CODE_WRITE`, A13
 lesson player for all sessions (lesson, review, daily challenge, revision, jump test). Redux slices
 `session`, `profile`, `learning` (with offline cache and sync), `play`; the PRD's planned `social`,
 `match`, `review`, `settings` slices were folded into these. `GestureHandlerRootView` at the root;
-fonts and language applied before first render (splash held by `expo-splash-screen`). Simulator
+fonts and language applied before first render (splash held by `expo-splash-screen`, at most 5 s
+on a cold start; preferences load after the app opens, M-12). Persisted state is split into three
+AsyncStorage rows (core, cached lessons, guest history; `redux/persisted-snapshot.ts`) to stay under
+Android's row limit; a row that cannot be read is retried, copied to a backup row, and never written
+over before that copy exists (M-1, M-14). Queued learning syncs on foreground and on reconnect, in
+requests within the server's caps (`redux/learning-sync-batches.ts`); a rejected request stays
+queued and is shown on Home (M-2, M-15). Interpolated values are isolated from the surrounding bidi
+text (U+2068 … U+2069, M-19). Simulator
 automation uses the `agent-device` CLI (A18). New dependencies: §16.5.
 
 ### 11.4 HTTP API
 
 The real contract is typed in `packages/api-contract`. Areas: auth (sign-up with code, sign-in,
 Google, Apple, GitHub behind a flag, refresh, reset, set and change password), user (profile,
-username, photo, language, privacy, league opt-out, deletion), content (map, lessons, items, judge
+username, photo, language, privacy, league opt-out, deletion with a fresh proof and its emailed
+code), content (map, lessons, items, judge
 for `CODE_WRITE`, item feedback, "explain my mistake"), progress (attempts, lesson completion,
 resume, guest merge, jump test, daily challenge), social (search, public profiles, friend requests,
 friends, blocks, reports, Friend Streaks, played recently), league (current group), badge (public
@@ -1736,8 +1796,8 @@ SVG), webhooks (Resend bounces and complaints). The PRD's route outline (`/api/c
 `/api/progress/attempts`, `/api/review/due`, `/api/users/search`, `/api/friends…`, `/api/blocks`,
 `/api/reports`, `/api/user/matches`, `/api/push-tokens`, `/api/auth/github`,
 `/api/public/badge/:username.svg`, `/api/rooms`, `/api/league/current`, `/api/items/:id/explain`)
-was a plan; rooms live on the socket, not HTTP. **Not built:** push-token routes; server error
-codes instead of English messages.
+was a plan; rooms live on the socket, not HTTP. Push-token routes: **In progress for v1 (owner decision 2026-12-06)**. **Not built:**
+server error codes instead of English messages.
 
 ### 11.5 Database
 
@@ -1752,6 +1812,10 @@ prefix index. `MatchParticipant.userId` is nullable (set to null on deletion; ot
 The legacy tables (`UserProgress`, `Exercise`, `ExerciseOption`, `CodePuzzle`, `DuelQuestion`,
 `DuelSession`) and their data-conversion migrations were removed on 2026-12-06; there is no
 production data to convert (production was never deployed).
+
+`User.startingTrack` was dropped on 2026-12-06 (G13): nothing wrote it, and the onboarding level is
+kept on the device as the Play tab's default track (§3.1). `ItemAttempt.localDate` holds the day an
+attempt counted on; `User.lastSignInAt` and `guestMergedAt` gate the one guest merge (§4.2).
 
 **Columns and types waiting for their v1 feature (§15.3, G5):** `User.lastRetentionPushDate`,
 `notifyGameInvites`, `notifyFriendRequests`, `notifyStreakRisk`, `notifyLeagueResults` and the
@@ -1776,39 +1840,54 @@ planned events (client: `queue_join`, `queue_leave`, `invite_send`, `invite_resp
 state is generalised to N participants. Matchmaking, a room janitor and a presence sweep run on
 timers. State is in memory (the PRD's swappable `MatchStore` interface is not a separate
 abstraction). Tests: the engine (`packages/match-engine`) covers scoring, ties, placements and
-ranked rules; `io/` itself has **no tests** (a PRD condition for phase 5 only partly met).
+ranked rules; `io/` has socket-level tests since 2026-12-06 (`playNamespace.test.ts`,
+`liveMatch.test.ts`: pool too small, round tokens, late disconnects, a deleted account mid-game,
+revoked sessions, room removal, blocks and code scanning, the socket cap, acknowledged answers and
+results across a drop; timers that fail are logged, not thrown). Not yet a test: a 4-player game with a disconnect and reconnect.
 
 ### 11.7 Code sandbox
 
 `@project/code-sandbox`: isolated-vm, a fresh isolate per test case, 32 MB, 100 ms for an expression
 and 250 ms for a function body **[ASSUMPTION, Q12]**; `Date`, `Intl`, `eval`, `WebAssembly`,
 `console` and shared memory removed; no call back into the host; does not block the event loop.
+At most 4 judges run at once in a process (`MAX_CONCURRENT_JUDGES`, each holds an isolate of up to
+32 MB): the public judge route answers 503 when all are busy, and batch judging waits for a slot
+(S-10).
 Risk: isolated-vm is in maintenance mode, supported "as long as is technically feasible" (S83).
 Fallback: `quickjs-emscripten` (no host access, memory and time limits, not security-audited,
 S84); the sandbox sits behind one interface so a swap is possible. Gate A uses `node:vm` for trusted
 authored code (§8.6).
 
-### 11.8 Push notifications — Not built
+### 11.8 Push notifications — **In progress for v1 (owner decision 2026-12-06)**
 
-`expo-notifications` serves the local reminder. Server push needs token registration, Expo's push
-service, APNs and EAS credentials (H6); details in §6.2.
+`expo-notifications` serves the local reminder. Server push: token registration, Expo's push
+service, APNs and EAS credentials (H6 for store delivery); details in §6.2.
 
 ### 11.9 Security and privacy
 
 | Topic | Rule | Status |
 |---|---|---|
-| Another user's data | One function filters every route that returns another user by privacy and block; email never exposed; no exact registration date or internal id in a public profile | Live |
-| Search | Rate limited; at least 3 characters; up to 20 results; hidden or blocking users never appear | Live (limits per IP, see below) |
-| User enumeration | Sign-up and sign-in reveal nothing about whether an email exists | Live |
-| Room codes | 6 of 31 characters; idle rooms close after 10 minutes | Live; per-user join limit Not built |
+| Another user's data | One function filters every route that returns another user by privacy and block (`publicUsersFor`; the league standings pass through it too, S-11); email never exposed; no exact registration date or internal id in a public profile; game seats carry no level | Live |
+| Search | Rate limited per user; at least 3 characters; up to 20 results; hidden or blocking users never appear | Live |
+| User enumeration | Sign-up, sign-in, verify, resend and username checks answer alike whether or not an email or account exists (§4.3, S-1) | Live |
+| Server judging | Every lesson, review, challenge and merge answer is judged again on the server; the device's verdict is ignored (§5.7, §11.2, G10); review XP only for due concepts (G11); the "no mistakes" bonus on the whole play (G12) | Live |
+| Daily challenge | Pays only for a date within a day of the server's, once per date (checked against the table), only with its own attempts; the grid is rebuilt from the server's verdicts (H-4) | Live |
+| Live game answers | Sent only at round end; a round carries an opaque round token instead of the item id (H-3) | Live; residual risk §12.6 |
+| Socket sessions | Token version kept per socket, re-checked every 15 s and at queue join, room create and join, invite accept and every game start; revoked or deleted sessions disconnected (S-2); at most 5 sockets per user | Live |
+| Room codes | 6 of 31 characters; idle rooms close after 10 minutes; a host removes only members of their own room, who cannot come back (S-3); a block with any member hides the room; 10 wrong codes in 10 minutes lock joining and peeking for a while (L-7); a room link opens a preview and joins only on a tap, and the link parser is anchored (M-18) | Live |
 | Public badge | Off by default; shows only approved fields | Live (caching not verified) |
 | GitHub | Secret on the server only; token not stored; verified email only | Behind a flag |
-| Account deletion | Deletes friendships, blocks, identities, push tokens; match participant becomes anonymous; revokes the Apple grant | Live (Apple revoke needs H12) |
-| Rate limiting | In memory, per IP (single instance); the PRD asked for per-user limits on social routes | Partly built |
-| Logs | Emails, passwords, tokens, answers redacted; the PRD asked to add room codes and push tokens | Partly built (not verified for room codes) |
+| Account deletion | Needs `DELETE` plus the password, or an emailed code for an account without one (S-7); deletes friendships, blocks, identities, push tokens; match participant becomes anonymous; revokes the Apple grant | Live (Apple revoke needs H12) |
+| Rate limiting | In memory (single instance). Credential routes keyed on address **and** email (sign-in 8 and production registration 8 per 15 minutes), with a looser per-address cap of 200 (60 for code routes and social sign-in), so a classroom or carrier NAT is not locked out (S-9); code emails 5 an hour per email address and flow (sign-up, reset); social routes per user; the public code judge per address plus the process-wide cap of 4 judges (503 when busy, S-10) | Live |
+| Item reports | Count only from learners who answered the item, with accounts older than 3 days; 5 in 7 days flag it and log an alert; 10 reports a day per learner (S-8) | Live |
+| Avatars | Only whole JPEGs (segments walked, sides 32–4096 px), stored without EXIF, XMP, IPTC and comments; earlier uploads never set as the avatar are deleted (L-4) | Live |
+| Passwords and usernames | Passwords over 72 bytes refused (bcrypt limit, L-3); usernames refuse control, bidi and zero-width characters (L-2) | Live |
+| Logs | Keys matching email, password, token (so push tokens), authorization, answer, explanation, names, `friendCode`, `codeVerifier`, and the exact key `code` are masked; email addresses inside error text are masked | Live; a key named `roomCode` is not masked (room codes expire with their room) |
+| Dependencies | engine.io 6.6.13 and ws 8.23.1 on the game server (H-5); cross-spawn 7.1.2 (L-12) | Live; remaining upgrades §12.6 |
+| Deployment | Production compose passes the Apple, AI and GitHub settings (L-10); `infra/backup/pg-restore-test.sh` restores a dump into a throwaway Postgres and checks the core tables, a pre-launch and monthly step (L-11) | Live (restore test to be run before launch) |
 | AI | Only item, reference solution and the learner's code go to the provider; must be stated in the privacy policy | Behind a flag |
 | Minors | A minimum age and legal requirements must be set before the social layer launches **[ASSUMPTION]** | Open (H2, Q4) |
-| User content | Username, bio, avatar only; no chat; no avatar filtering or moderation | Partly built (H3) |
+| User content | Username, bio, avatar only; no chat; avatar metadata stripped, no image moderation | Partly built (H3) |
 | Repository language | Pre-commit and commit-msg hooks reject Hebrew outside `packages/locales/he.json` and Hebrew branch names; user-entered Hebrew lives only in the database | Live |
 
 ### 11.10 Performance
@@ -1834,7 +1913,7 @@ single-instance Socket.IO capacity figures exist, so measure with a load test.
 | Decision | Benefits | Drawbacks | Risk |
 |---|---|---|---|
 | Unified `Item` model | One source of truth; a large game pool at once | Migration of four tables (done) | Medium |
-| N-player game engine | One engine for all modes | Rewrite of most of `io` | High — `io` has no tests |
+| N-player game engine | One engine for all modes | Rewrite of most of `io` | Medium — `io` socket tests cover the audit fixes only (§11.6) |
 | Layered logo mascot (2.5D) | Identical to the logo; no external artist; honours Reduce Motion | A bust; small head angles only | Medium — cut quality and frame rate |
 | User-level XP | A meaningful level; a trustworthy league | Migration; shared-package changes | Medium |
 | `AuthIdentity` | Several providers per account, linking | Migration of identities | Low |
@@ -1845,78 +1924,135 @@ single-instance Socket.IO capacity figures exist, so measure with a load test.
 
 ## 12. Edge cases
 
-Status is Live unless marked.
+Every case below is **Handled** in the code; the mechanism is named. Checked against the code
+after the audit of 2026-12-06 (§12.6).
 
 ### 12.1 Learning
 
-| Case | Behaviour |
+| Case | Behaviour and mechanism |
 |---|---|
-| Leaving mid-lesson | Position and attempts saved; Continue returns to the same item |
-| An item becomes `FLAGGED` or `RETIRED` mid-lesson | The lesson skips it; earlier attempts are kept |
-| An item's version changed | Old attempts stay tied to the old version and are left out of the new version's analysis |
+| Leaving mid-lesson | Position and attempts saved on every step and synced (`saveResume`); Continue returns to the same item; a stale server resume is dropped (M-15) |
+| An item becomes `FLAGGED` or `RETIRED` mid-lesson | Online, a lesson is fetched fresh and an item missing from the fetch is skipped; offline, the cached lesson keeps it until the network returns; earlier attempts are kept |
+| An item's version changed | Each attempt stores the version it answered, never above the bank's (`answeredVersion`, L-6); analysis counts first answers to the current version |
 | `CODE_WRITE` with an infinite loop | The sandbox stops at the limit: "The code ran too long. Check the stopping condition." |
+| Many `CODE_WRITE` checks at once | At most 4 judges per process; the public route answers 503 and the app names it (S-10, M-16) |
 | A right `CODE_WRITE` not in any answer list | Test cases decide, not text comparison |
 | `PARSONS` with more than one correct order | Gate A executes every ordering; all correct ones are accepted |
-| Device clock changed | A client date is accepted only within one day of the server's |
-| Two devices on one account | The server is the source of truth; attempts merge by unique id |
-| Offline | Cached lessons work; XP computed on the server at sync; `CODE_WRITE` can be skipped |
+| Device clock changed | A batch date is accepted only within one day of the server's; each attempt counts on its own device day when it matches the answer time within a day and is at most 7 days old (`trustedAttemptDate`, M-4); a date before the last activity never rewinds the streak |
+| Two devices on one account | The server is the source of truth; attempts merge by unique id; a lesson finished on another device clears the stale resume (M-15) |
+| Offline | Cached lessons work; XP computed on the server at sync; `CODE_WRITE` can be skipped; the queue syncs on foreground and reconnect in requests within the server's caps, and a rejected request stays queued and is shown on Home (M-2) |
+| Signing out with unsynced work | The app syncs first and warns when that fails (M-5) |
+| Forged answers, review or challenge claims | Judged on the server (G10); review XP only for due concepts (G11); the "no mistakes" bonus on the whole play (G12); challenges only for today with their own attempts (H-4) |
+| Stored app state that cannot be read | Retried, copied to a backup row, never overwritten before that copy exists; state split into three rows below Android's limit (M-1, M-14) |
 
 ### 12.2 Language and direction
 
-| Case | Behaviour |
+| Case | Behaviour and mechanism |
 |---|---|
-| A key missing from the Hebrew file | The build fails; at runtime English is the fallback |
-| A Hebrew sentence with a code term or English word | Punctuation kept in place (§9.10) |
+| A key missing from the Hebrew file | The build fails (locale parity test); at runtime English is the fallback |
+| A Hebrew sentence with a code term or English word | Punctuation kept in place: interpolated values are wrapped in first-strong isolates, U+2068 … U+2069 (§9.10, M-19) |
 | A username in Hebrew letters | Allowed as user data in the database; never written into the repository |
 | English user invited by a Hebrew user | Each sees the app in their own language; the username as stored |
 | Device language neither English nor Hebrew | The app starts in English |
 | Language switched mid-lesson | Position saved before the restart |
-| A long Hebrew label | Buttons size to their text; no fixed widths |
+| A long Hebrew label | Buttons size to their text; no fixed widths (a device pass with the longest labels belongs to H5) |
 
 ### 12.3 Social
 
-| Case | Behaviour |
+| Case | Behaviour and mechanism |
 |---|---|
 | Two users send each other a request | The second request accepts the first |
-| Blocking a friend | The friendship is deleted; invitations stop (PRD: pending invitations cancelled) |
-| Blocking mid-game | The game continues; the block applies from the next game |
+| Blocking a friend | The friendship is deleted in the same transaction; open invitations across the block are hidden from the inbox and refused when answered; rooms with a blocked member look like no room (S-5) |
+| Blocking mid-game | The game continues; the block applies from the next game (matchmaking skips blocked pairs) |
 | Deleting an account with pending requests | Everything is deleted; the user disappears from others' lists |
+| Deleting an account mid-game | The game finishes; the seat is saved without a user id; the others' result is saved and sent (H-1) |
 | Changing username | Old profile links stop working; the friend code stays |
-| Friend-request flooding | At most 20 pending; rate limit; 30 days after a decline |
-| An offensive username | Refused by the word list on register and change (English only, H11); can be reported |
+| Friend-request flooding | At most 20 pending; rate limit per user; 30 days after a decline |
+| An offensive username | Refused by the word list on register and change (English only, H11), and control, bidi and zero-width characters are refused; can be reported |
 | Inviting a user already in a game | Refused ("in a game right now"); not sent |
+| A blocked or hidden user in the league | Left out of the viewer's standings; ranks still count every member (S-11) |
 
 ### 12.4 Multiplayer
 
-| Case | Behaviour |
+| Case | Behaviour and mechanism |
 |---|---|
 | Two players answer in the same millisecond | Irrelevant: each is scored on their own time |
 | An answer after the timer | Rejected; the server decides |
-| A player disconnects during the countdown | PRD: a 2-player game is cancelled with no rating effect; a room starts without them if 2 remain. Built: the 20 s grace applies as in a round (not verified separately) |
+| A player disconnects during the countdown | The 20 s grace applies as in a round; a player who does not return is ranked last |
 | The host leaves the lobby | The longest-present player becomes host |
 | The host leaves mid-game | The game continues; the role matters only in the lobby |
 | Everyone leaves | The game closes and is saved with what was played |
-| The app goes to the background mid-round | PRD: a disconnect after 5 s, then the grace; built: treated as a disconnect when the socket drops |
-| Server restart or crash | Games end; clients are told by `play:sync`; no rating effect for an unfinished game (PRD graceful wait: Partly built, §7.7) |
-| Eligible pool smaller than the rounds | PRD: room creation refused and the track marked unavailable; built: seen items fill the shortfall |
-| One user on two devices | Both sockets receive the game; no "continued on another device" message (Partly built) |
-| A rematch while in another queue | Every entry into a game passes the "one active game" check |
+| The app goes to the background mid-round | 5 s in the background counts as a disconnect and the grace starts; the return opens a fresh socket and the server resends the state (M-7) |
+| Server restart or crash | Games end; clients are told by `play:sync`; no rating effect for an unfinished game; handler and timer failures are logged, never fatal (H-1) |
+| Eligible pool smaller than the rounds | Refused with `pool-too-small` at room create and start, queue join, duel invite and ghost; the app offers only variants and round counts the track can fill (C-1) |
+| One user on two devices | Both sockets receive the game; closing one keeps the player in the game while another socket is connected (H-2); at most 5 sockets per user (L-7) |
+| A rematch while in another queue | Every entry into a game passes the "one active game" check; entering a room or game leaves the queue and withdraws own duel invitations (S-4) |
+| A connection drop while answering | The answer waits for an ack, is resent on reconnect and counted once; a game that ended during the drop shows its real result (M-8, M-9) |
+| A phone clock ahead of the server | The countdown runs on the monotonic clock; a deadline that looks past on arrival counts as a full round (M-20) |
+| A revoked session mid-play | Disconnected within 15 s, and at the next queue join, room entry, invite accept or game start (S-2) |
 | A draw in a rated game | A Glicko-2 draw; both players get participation XP |
 | A room-code collision | Codes are generated on the server and checked against active rooms |
+| Room-code scanning | 10 wrong codes in 10 minutes lock joining and peeking for a while (L-7) |
 
 ### 12.5 Security and privacy
 
-- Minimum information in a public profile: no email, exact registration date or internal id.
+- Minimum information in a public profile: no email, exact registration date or internal id; game
+  seats carry no level.
 - Minors **[ASSUMPTION]**: users under 18 are possible; a minimum age and legal requirements must be
   set before the social layer launches (H2, Q4).
-- User-generated content is username, bio and avatar only; no chat; no avatar filtering yet.
+- User-generated content is username, bio and avatar only; no chat; avatars are re-encoded without
+  metadata; no image moderation (H3).
 - Disconnecting GitHub deletes all stored GitHub data.
 - AI: the learner's code goes to the model provider; state it in the privacy policy; no personal
   identifiers are sent; the chosen provider does not train on content.
-- Logs redact emails, passwords, tokens and answers; extend to room codes and push tokens.
+- Logs redact emails, passwords, tokens (push tokens included), answers, friend codes and PKCE
+  verifiers (§11.9).
 - The repository language rule is enforced by hooks and CI.
 
----
+### 12.6 Security and edge-case audit of 2026-12-06
+
+A read-only audit of the backend, the game server, the shared packages, the app and the deployment
+found **50 issues: 1 critical, 9 high, 21 medium, 19 low**. **All 50 were fixed on 2026-12-06**;
+the mechanisms are in §11.9, §12.1–12.5, §7.7–7.9 and §4.2–4.3. In short:
+
+- **Critical C-1:** a Bug Hunt room on a track without Bug Hunt items crashed io; games that the
+  pool cannot fill are refused (`pool-too-small`) and the app offers only fillable variants.
+- **High:** io exiting on any rejection (H-1); a late disconnect of an old socket forfeiting a
+  connected player (H-2); live answers readable through the item id (H-3, opaque round tokens);
+  daily-challenge XP re-claimable for past dates (H-4); engine.io and ws advisories (H-5);
+  overwriting unread app state (M-1); an unsyncable queue over 200 attempts (M-2); a guest merge
+  impossible past 31 challenges (M-3); offline attempts all counted on the sync day (M-4).
+- **Medium:** user enumeration (S-1); socket tokens checked only at connect (S-2); a host removing
+  anyone from any lobby (S-3); "one active game" not enforced everywhere (S-4); blocks and removals
+  not keeping users out (S-5); a repeatable backdated guest merge (S-6); deletion with a bearer
+  token alone (S-7); three accounts flagging any item (S-8); per-address auth limits locking out
+  classrooms (S-9); an unbounded code judge (S-10); league and seats exposing hidden users and levels
+  (S-11); and app issues M-5 to M-14 (sign-out losing work, reconnect with an expired token,
+  backgrounding, fire-and-forget answers, lost results, stuck invites, silent load failures, a long
+  cold start, a destructive merge dismissal, one oversized storage row).
+- **Low:** L-1 to L-12 (concurrent refresh, username characters, bcrypt's 72 bytes, avatar
+  validation and orphans, the handshake ping, item versions, room-code scanning, logout on every
+  device, the email in tokens, production settings, an untested backup restore, build-time
+  advisories) and app items M-15 to M-21 (sync triggers, lesson-load retry, storage hygiene, deep
+  links, bidi isolation, a phone clock ahead, small items). Logs now also mask friend codes and
+  PKCE verifiers.
+
+Follow-up fixes the same day: review XP only for due concepts (G11), the "no mistakes" bonus on the
+whole lesson play (G12), the unused `User.startingTrack` dropped (G13), and the Friend Streak card
+and the Settings profile load given a Retry state.
+
+**Residual risks (accepted until acted on):**
+
+1. **Bank scraping.** Duel-eligible items are also lesson items, and lesson content is public
+   (`/api/content/items`, `/api/content/lessons`, used by guests), so a determined player can
+   download the bank with its answers and look an item up by its text during a game; the opaque
+   round token only stops a lookup by id. Closing it needs a **duel-only item pool** that lessons
+   never serve — **an owner product decision** (it costs authored items and the C6 target counts).
+2. **Breaking dependency upgrades** (H13; CI's audit job fails until they are done or allowlisted):
+   **Prisma 7** (the Prisma CLI chain advisories), **vitest 5**, **tar v8** under `@expo/cli`,
+   **image-size v2** under `metro`, and **socket.io-client and ws in `mobile/`**. Each needs a
+   major version its parent does not accept yet, or a migration; the affected code is build-time
+   or the migration CLI, not request handling, except the mobile socket client.
 
 ## 13. Acceptance criteria and evidence
 
@@ -1963,7 +2099,7 @@ From a read-only audit of code, tests and run logs on 15 November, updated since
 | AC-C12 | Every `LIVE` item has provenance: author, `PASS`, run id, reference link returning 200 | Partly met | Built (`seedContent.ts`; `precheck/referenceLinks.ts`, tested; originality per item in the run log); no item is `LIVE` yet |
 | AC-C13 | No source text committed; the ledger holds URLs and hashes only | Met | Unit `sources` hold `url`, `retrievedAt`, `sha256`; text in ignored `content/.cache/` (`sourceCache.test.ts`) |
 | AC-C14 | No snippet contains a banned construct | Met | `precheck/bannedConstructs.ts` (10 tests); construct scan (`constructScan.test.ts`) |
-| AC-C15 | 3 reports from different users in 7 days remove an item from lessons and games with no manual action | Met (code only) | `backend/src/services/content/itemFeedback.ts`; production serves only `LIVE` (`contentCatalog.ts`, `io/src/socket/play/playItems.ts`, `serveDrafts:false`) |
+| AC-C15 | Reports from different users in 7 days remove an item from lessons and games with no manual action | Met; changed 2026-12-06 to 5 reports from learners who answered the item, accounts older than 3 days (S-8) | `backend/src/services/content/itemFeedback.ts`, `itemFeedback.integration.test.ts`; production serves only `LIVE` (`contentCatalog.ts`, `io/src/socket/play/playItems.ts`, `serveDrafts:false`) |
 | AC-C16 | At least 600 items `LIVE`, at least 200 duel-eligible | Partly met | Authored 604 / 386 eligible; `LIVE` 0 (no release run); production cannot seed (§15.3) |
 
 ### 13.3 Language and direction
@@ -1985,7 +2121,7 @@ From a read-only audit of code, tests and run logs on 15 November, updated since
 | Id | Criterion | Status | Evidence |
 |---|---|---|---|
 | AC-U01 | A guest completes a lesson, a review and a daily challenge with no blocking registration request | Met (code only) | Content routes public (`backend/src/routers/content.ts`); guest paths in `useLessonPlayer.ts`; no sign-in gate in `AppNavigator.tsx` |
-| AC-U02 | A guest who registers or signs in by any method keeps every completed item | Met | Server replays attempts for any method (`mergeGuestProgress.ts`); prompt `GuestMergePrompt.tsx`; rules tested in `progress.test.ts`; the merge endpoint has no test; the learner may decline |
+| AC-U02 | A guest who registers or signs in by any method keeps every completed item | Met | Server replays attempts for any method (`mergeGuestProgress.ts`); prompt `GuestMergePrompt.tsx`; rules tested in `progress.test.ts`; the merge endpoint tested in `progressIntegrity.integration.test.ts` and `progressVerdict.integration.test.ts`; the learner may decline |
 | AC-U03 | Guest XP computed on the server from the item list; a client XP number is not accepted | Met | Merge and submit accept attempts only; sign-up bodies drop progress numbers (`authValidators.ts`, tested) |
 | AC-U04 | A guest who opens a room link reaches the lobby after registering, without retyping | Met | `play/useOpenedLinks.ts` keeps the link through sign-in and the language restart (`appShellPersistence.ts`, `hydrateStore.ts`); verified on a simulator; the `https://platyko.com` form needs H8 |
 
@@ -2005,7 +2141,7 @@ From a read-only audit of code, tests and run logs on 15 November, updated since
 | Id | Criterion | Status | Evidence |
 |---|---|---|---|
 | AC-M01 | M1: after 5 placement games, matching within a range that starts at 100 and widens by 50 every 5 s | Met (see conflict §15.3) | `match-engine/src/ranked.ts`; `matchEngine.test.ts` (`[100,100,150,350]`); queue loop code only |
-| AC-M02 | M3: 2 to 4 join by code or link; a game starts only when all are Ready | Met | `match-engine/src/rooms.ts`; `io/src/socket/play/privateRooms.ts`; links `useOpenedLinks.ts`; `io/` has no tests |
+| AC-M02 | M3: 2 to 4 join by code or link; a game starts only when all are Ready | Met | `match-engine/src/rooms.ts`; `io/src/socket/play/privateRooms.ts`; links `useOpenedLinks.ts`; rooms tested in `io/src/socket/play/playNamespace.test.ts` |
 | AC-M03 | M3: the countdown ends on all devices within 300 ms | Met (code only) | One absolute `startsAt` (`liveMatch.ts`); each device counts to it (`usePlayClock.ts`), clamped if a clock is far off; spread equals device clock difference; no real-device measurement (H5) |
 | AC-M04 | M4: the score shown equals the formula on server-measured time | Met | `match.test.ts` (server times from round start), `matchEngine.test.ts`; points in the `round:end` payload |
 | AC-M05 | M4: equal scores ranked by the tie-breakers in order | Met | `matchEngine.test.ts`; `scoring.ts` `placements` |
@@ -2169,9 +2305,9 @@ Everything is in scope (R1 rule).
 | C6 | ≥ 600 items, ≥ 200 duel-eligible | Recommendation | P0 | Authored 604 / 386; 0 `LIVE` | §8.3 |
 | S1 | Public profile with privacy settings | Required | P0 | Live (bio editing Not built) | §6.3, §6.4 |
 | S2 | Search, friend requests, friends list | Required | P0 | Live | §6.5 |
-| S3 | Report and block, username filtering (App Store) | Recommendation | P0 | Live; unblock screen, Hebrew list, moderation queue Not built | §6.4 |
+| S3 | Report and block, username filtering (App Store) | Recommendation | P0 | Live; unblock screen **In progress for v1 (owner decision 2026-12-06)**; Hebrew list, moderation queue Not built | §6.4 |
 | S4 | Presence | Required | P0 | Live | §6.6 |
-| S5 | Push notifications and game invitations | Required | P0 | In-app invitations Live; push Not built (H6) | §6.2, §6.6 |
+| S5 | Push notifications and game invitations | Required | P0 | In-app invitations Live; push **In progress for v1 (owner decision 2026-12-06)** (H6) | §6.2, §6.6 |
 | M1 | Ranked duel with rating-based matching | Required | P0 | Live | §7.3 |
 | M2 | Friends duel by invitation | Required | P0 | Live | §7.5 |
 | M3 | Private room 2–4, code, link, lobby, Ready | Required | P0 | Live (universal links need H8) | §7.6 |
@@ -2179,9 +2315,9 @@ Everything is in scope (R1 rule).
 | M5 | Reconnect grace and leaver handling | Required | P0 | Live | §7.7 |
 | M6 | Ghost opponent instead of self-play | Recommendation | P0 | Live (accounts only) | §7.4 |
 | M7 | Match history | Required | P1 | Partly built: last 10 games on the profile | §6.3 |
-| M8 | Extra game modes | Required, separate | P1 | Bug Hunt, Output Race Live; Reverse Not built | §7.9 |
-| B1 | Design system matching the brand | Required | P0 | Live | §9 |
-| B2 | Animated mascot identical to the logo, 3D in feel, 12 states | Decided | P0 | Live 2.5D; GLB Not built | §10 |
+| M8 | Extra game modes | Required, separate | P1 | Bug Hunt, Output Race Live; Reverse **In progress for v1 (owner decision 2026-12-06)** | §7.9 |
+| B1 | Design system matching the brand | Required | P0 | Live; feedback sounds **In progress for v1 (owner decision 2026-12-06)** | §9, §9.7 |
+| B2 | Animated mascot identical to the logo, 3D in feel, 12 states | Decided | P0 | Live 2.5D; speech bubbles **In progress for v1 (owner decision 2026-12-06)**; GLB Not built | §10 |
 | I1 | English and Hebrew UI with RTL; code LTR | Decided | P0 | Live | §9.10 |
 | P1 | Achievements and badges | Required | P1 | Live (pinning Not built) | §6.1 |
 | P2 | GitHub sign-in and linking | Recommendation | P1 | Behind a flag (H7) | §6.9 |
@@ -2199,12 +2335,12 @@ conditions are listed with their outcome.
 | Phase | Scope | Done | Remaining |
 |---|---|---|---|
 | 0 — Foundations and trust | Unified `Item` model and migration; `ItemAttempt`; user-level XP and streak; verification pipeline (pre-check and Gate A in CI) and originality check; CI; the old bug fixes; design tokens and fonts; localisation foundation | All built: content model, XP model, executor and trace generator, bank tooling (538 tooling tests at the time), code sandbox (33 tests), 26 new models and 17 enums (since squashed into one init migration, legacy tables dropped), design tokens with contrast test, locales with parity test, lexer, fonts, app root, design kit; old bugs fixed (Appendix B). Success conditions: the 121 old items passed pre-check and Gate A; gates green; language hook active | Docker image build with the sandbox package not yet confirmed (earlier registry timeouts); server error codes instead of English messages; CI audit job fails (H13) |
-| 1 — Learning core | Lesson player and 7 formats; feedback and hints; code view and keyboard; execution player; skill map; Home; onboarding with language switch; mascot states `idle wave cheer comfort sense glow think hide sleep` and the 3D path; every screen EN + HE | Done, plus Profile, Settings and auth screens in the new design; Hebrew walk-through of every screen | 3D path (H10); 60 fps and "first item within 30 s" unmeasured on a device (H5); pinch zoom, map parallax, sounds, speech bubbles, cheek-pouch summary (§15.4) |
+| 1 — Learning core | Lesson player and 7 formats; feedback and hints; code view and keyboard; execution player; skill map; Home; onboarding with language switch; mascot states `idle wave cheer comfort sense glow think hide sleep` and the 3D path; every screen EN + HE | Done, plus Profile, Settings and auth screens in the new design; Hebrew walk-through of every screen | 3D path (H10); 60 fps and "first item within 30 s" unmeasured on a device (H5); pinch zoom, map parallax, cheek-pouch summary (§15.4); sounds and speech bubbles in progress for v1 |
 | 2 — Building the bank | 604 items in 28 units; migration of old content; rewrite of the Senior block; full verification loop | 604 items authored (386 eligible), old content converted, 29 passes | Release under the new rule (§8.7); H9 human spot-check and pilot (production seed job done 2026-12-06) |
-| 3 — Retention | Review and SM-2; daily challenge; revision; weekly goal; freeze; push and smart reminders; achievements; strengths and weaknesses; report and vote | Done except server push. Success conditions met: a wrong item returns within 3 days; no reminder to someone who met the goal | Server push (H6); daily goal choice (weekly goal sync and setting done 2026-12-06) |
-| 4 — Social foundation | Profile and privacy; search; friendship; block and report; username filtering; presence; invitations inbox; `AuthIdentity` and GitHub; README badge; Friend Streak; App Store items | Done (GitHub behind H7); integration tests prove blocked or private users are not exposed | Bio editing; unblock screen; mutual friends; Hebrew word list (H11); moderation queue owner (H3); legal age (H2); Apple revoke key (H12) |
-| 5 — Multiplayer | Contract; N-player engine with tests; scoring; Glicko-2 and matching; ghost; friends duel; rooms, lobby, codes, links; reconnect; match history; mascot `dive victory defeat` | Done: engine, `/play`, Play tab, invitations, presence, reconnect and restart recovery, rooms reopening, podium, leaver cooldown, room links, reactions, "how scoring works"; a friends duel played between two simulators (iPhone 17 Pro in Hebrew, iPhone 16e in English): same item each round, clocks in step, draw as a shared first place | `io/` tests; a 4-player game with a disconnect and reconnect not yet run as a test; graceful shutdown wait (latency credit done 2026-12-06); universal links (H8) |
-| 6 — Depth | Weekly league; three extra modes; "explain my mistake"; share cards; item analysis | League, item analysis, share cards, Bug Hunt, Output Race, AI explain (behind a flag) done. Success conditions met: AI reply never contains the solution; flag off or failing → pre-written text; the league can be turned off | Reverse mode (A33); AI live (H4) |
+| 3 — Retention | Review and SM-2; daily challenge; revision; weekly goal; freeze; push and smart reminders; achievements; strengths and weaknesses; report and vote | Done except server push. Success conditions met: a wrong item returns within 3 days; no reminder to someone who met the goal | Server push (in progress for v1; store delivery needs H6); daily goal choice (weekly goal sync and setting done 2026-12-06) |
+| 4 — Social foundation | Profile and privacy; search; friendship; block and report; username filtering; presence; invitations inbox; `AuthIdentity` and GitHub; README badge; Friend Streak; App Store items | Done (GitHub behind H7); integration tests prove blocked or private users are not exposed | Bio editing; mutual friends; unblock screen in progress for v1; Hebrew word list (H11); moderation queue owner (H3); legal age (H2); Apple revoke key (H12) |
+| 5 — Multiplayer | Contract; N-player engine with tests; scoring; Glicko-2 and matching; ghost; friends duel; rooms, lobby, codes, links; reconnect; match history; mascot `dive victory defeat` | Done: engine, `/play`, Play tab, invitations, presence, reconnect and restart recovery, rooms reopening, podium, leaver cooldown, room links, reactions, "how scoring works"; a friends duel played between two simulators (iPhone 17 Pro in Hebrew, iPhone 16e in English): same item each round, clocks in step, draw as a shared first place | A 4-player game with a disconnect and reconnect not yet run as a test (`io/` socket tests exist since 2026-12-06, §11.6); graceful shutdown wait (latency credit done 2026-12-06); universal links (H8) |
+| 6 — Depth | Weekly league; three extra modes; "explain my mistake"; share cards; item analysis | League, item analysis, share cards, Bug Hunt, Output Race, AI explain (behind a flag) done. Success conditions met: AI reply never contains the solution; flag off or failing → pre-written text; the league can be turned off | Reverse mode (A33, in progress for v1); AI live (H4) |
 
 ### 15.3 Bugs, gaps and conflicts found 2026-12-06
 
@@ -2222,6 +2358,12 @@ conditions are listed with their outcome.
 | G8 | Latency credit reads `socket.handshake.query.ping`, which the app never sends (found while merging this file) | Every player gets 0 ms credit; the "half the ping, up to 250 ms" rule is not in effect | **Done 2026-12-06:** measured by the server (`play:ping` echo, median of 5, capped), §7.2 |
 | G9 | Server messages are English strings mapped to translations in the app | String coupling between server and app | Server error codes (PRD 15.2) |
 | G10 | `/progress/attempts` and the guest merge trusted the device's right/wrong flag (found 2026-12-06) | A forged "correct" earned XP, mastery and streak | **Done 2026-12-06:** answers judged again on the server with the shared checker and the sandbox; a forged claim earns nothing (`progressVerdict.integration.test.ts`), §5.7 |
+| G11 | A review answer paid 5 XP every time, due or not | A forged batch of review answers farmed XP | **Done 2026-12-06:** pays only when the concept was due and the answer reschedules it, once per due cycle (`progress.test.ts`, `progressIntegrity.integration.test.ts`), §5.7 |
+| G12 | The "no mistakes" bonus checked only the current batch | A mistake sent in an earlier batch of the same lesson was forgotten | **Done 2026-12-06:** judged on every attempt stored since the lesson's last completion plus the batch (`progressVerdict.integration.test.ts`), §5.7 |
+| G13 | `User.startingTrack` was read (README badge) but never written | Dead schema | **Done 2026-12-06:** dropped (SPEC keeps the onboarding level on the device only, §3.1); the badge falls back to Beginner before a first lesson, §11.5 |
+
+The 50 findings of the security and edge-case audit (C-1, H-1…H-5, S-1…S-11, M-1…M-21,
+L-1…L-12) are recorded in §12.6; all were fixed on 2026-12-06.
 
 **PRD versus code — owner decisions needed:**
 
@@ -2240,24 +2382,26 @@ Grouped; each item has its section.
 - **Learning:** placement test inside onboarding (§5.1); map parallax and Unit Sheet (§5.2, §3.12);
   pinch to zoom code (§9.5); typed short-value answers for `PREDICT_OUTPUT` (§5.3); the "50 FIX_BUG
   first try" badge (§6.1).
-- **Retention:** server push and per-type settings, notification budget (§6.2, H6); daily goal
+- **Retention:** daily goal
   choice (G2); "save your progress" after the third lesson
   (§4.4).
 - **Social:** bio editing (G3); pinning up to 6 badges; friends count and mutual friends; presence
-  badge in the profile header; GitHub repo and follower counts in the UI (§6.3, §6.9); unblock
-  screen; moderation queue and anti-cheat review tool (H3); Hebrew word list (H11); avatar
+  badge in the profile header; GitHub repo and follower counts in the UI (§6.3, §6.9); moderation queue and anti-cheat review tool (H3); Hebrew word list (H11); avatar
   moderation; request badge on the Profile tab (K3); universal `https://platyko.com/...` links
   (built, need H8; the app scheme works).
-- **Multiplayer:** Reverse mode (A33); guests in ghost practice (K1); place-swap animation and
-  avatars and levels in the lobby; per-user room-join limit and per-user event limits; refusing a
-  room when the pool is too small; "continued on another device" message; token re-check at game
-  start; graceful shutdown wait (§7.6–7.8); full match replay (§7.10); `io/` test suite.
-- **Design and mascot:** three feedback sounds and a sound setting (§9.7); mascot speech bubbles,
-  cheek-pouch XP, mascot in empty and error states, mascot reaction art (§10.3, §10.5, §9.12);
+- **Multiplayer:** guests in ghost practice (K1); place-swap animation and avatars and levels in
+  the lobby; "continued on another device" message; graceful shutdown wait (§7.6–7.8); full match
+  replay (§7.10); a 4-player disconnect test in `io/`.
+- **Design and mascot:** cheek-pouch XP, mascot in empty and error states, mascot reaction art (§10.3, §10.5, §9.12);
   `glow` on unit mastered and tier promotion (§10.3); real-time 3D mascot and its model contract
   (§10.6, H10).
-- **Platform:** analytics for the success measures (§2.8); server error codes (G9); per-user rate
-  limits and room-code and push-token log redaction (§11.9).
+- **Platform:** analytics for the success measures (§2.8); server error codes (G9); room-code log
+  redaction (§11.9); a duel-only item pool (owner decision, §12.6).
+
+**In progress for v1 (owner decision 2026-12-06):** the unblock screen (§6.4), Reverse mode (§7.9), server push notifications with
+per-type settings and the notification budget (§6.2, §11.8), and the three feedback sounds with a
+sound setting plus mascot speech bubbles (§9.7, §10.5). Built in parallel on 2026-12-06; until
+each lands, its section describes the specification.
 
 ---
 
@@ -2271,25 +2415,31 @@ Grouped; each item has its section.
    confirmed BLOCKING findings; commit the run logs (G7).
 3. **Seed in production** — done 2026-12-06 (G6): `seed` compose job, command in `DEPLOY.md` §3.
 4. **Human check** — H9: a 5% spot-check per track and a learner pilot (recommended before launch).
-5. **Fix the gaps** — G1, G4, G5, G6, G8 and G10 done 2026-12-06; G2, G3 and G9 remain; decide
-   K1–K5.
-6. **Build and CI** — confirm the backend Docker image builds with `@project/code-sandbox`
-   (isolated-vm); resolve H13 so CI's security job passes; keep `typecheck:all`, `lint`, `test:all`,
+5. **Fix the gaps** — G1, G4, G5, G6, G8, G10–G13 and all 50 audit findings (§12.6) done
+   2026-12-06; G2, G3 and G9 remain; decide K1–K5.
+6. **Finish the v1 features in progress** — unblock screen, Reverse mode, server push, feedback
+   sounds and mascot speech bubbles (owner decision 2026-12-06, §15.4).
+7. **Build and CI** — confirm the backend Docker image builds with `@project/code-sandbox`
+   (isolated-vm); resolve H13 (Prisma 7, vitest 5, tar v8 under `@expo/cli`, image-size v2 under
+   `metro`, socket.io-client and ws in `mobile/`, §12.6) so CI's security job passes; keep `typecheck:all`, `lint`, `test:all`,
    `knip` green.
-7. **Apple and stores** — H6 (Apple Developer account, APNs key, EAS credentials, store assets),
+8. **Apple and stores** — H6 (Apple Developer account, APNs key, EAS credentials, store assets),
    H12 (Sign in with Apple key and token encryption key for revoke on deletion), H14 (device
-   signing); then build server push (§6.2).
-8. **Links** — H8 (`platyko.com` ownership, `apple-app-site-association`, Android intent filters).
-9. **Legal and safety** — H1 (originality and licensing), H2 (minimum age), H3 (report-queue owner
+   signing); then deliver server push through APNs (§6.2).
+9. **Duel-only pool** — the owner decides whether duel items leave the lesson pool, which closes
+   bank scraping (§12.6 residual risk 1).
+10. **Links** — H8 (`platyko.com` ownership, `apple-app-site-association`, Android intent filters).
+11. **Legal and safety** — H1 (originality and licensing), H2 (minimum age), H3 (report-queue owner
    and response time, and a moderation tool); privacy policy covering AI code sharing, push, GitHub
    data; terms acceptance if required (its column was dropped 2026-12-06; add it back with the feature).
-10. **Optional features** — H4 (AI provider keys; re-read free-tier limits), H7 (GitHub OAuth app),
+12. **Optional features** — H4 (AI provider keys; re-read free-tier limits), H7 (GitHub OAuth app),
     H11 (Hebrew word list), H10 (3D model).
-11. **Performance** — H5 reference device: 60 fps criteria and first-item-in-30-s.
-12. **Business model** — Q8 (§2.7), before store listing and AI quota settings are final.
-13. **Measurement** — analytics for §2.8 from day one.
-14. **Deploy** — per `DEPLOY.md` (Caddy, backend, io, Postgres, backups); migrations are an explicit
-    step. Production was never deployed, so there is no old app or legacy data to migrate.
+13. **Performance** — H5 reference device: 60 fps criteria and first-item-in-30-s.
+14. **Business model** — Q8 (§2.7), before store listing and AI quota settings are final.
+15. **Measurement** — analytics for §2.8 from day one.
+16. **Deploy** — per `DEPLOY.md` (Caddy, backend, io, Postgres, backups); migrations are an explicit
+    step; run the backup restore test (`infra/backup/pg-restore-test.sh`) before launch and monthly.
+    Production was never deployed, so there is no old app or legacy data to migrate.
 
 ### 16.2 Owner items H1–H14
 
@@ -2307,7 +2457,7 @@ Grouped; each item has its section.
 | H10 | A rigged 3D GLB of the logo platypus at `mobile/assets/mascot/platyko.glb`, one clip per state, by a 3D artist (model contract to be written) | Real-time 3D mascot; the 2.5D mascot ships without it |
 | H11 | The Hebrew banned-word list for usernames and bios, and where it may live under the language rule (Q13); the English list ships in `packages/user-credentials` | Hebrew username filtering |
 | H12 | Sign in with Apple key (team id, key id, .p8) and a token encryption key in the backend environment, so deletion revokes the Apple grant (see `.env.example`); part of H6 | App Store guideline 5.1.1(v) |
-| H13 | Remaining high advisories in production dependencies: the Prisma CLI chain (`prisma`, `@prisma/config`, `deepmerge-ts`, `effect`; fixed only by Prisma 7; affects the migration CLI's config loader, not request handling) and Metro's `image-size` (build-time only, own assets). Decide: upgrade to Prisma 7, or approve a reviewed allowlist with an expiry date for CI's audit step (an attempt to add one was blocked by the permission system as weakening a security gate). Critical `shell-quote`, `postcss`, `source-map-js` are patched by overrides | CI security job (fails today) |
+| H13 | Remaining advisories whose fixes are breaking upgrades (§12.6): the Prisma CLI chain (`prisma`, `@prisma/config`, `deepmerge-ts`, `effect`; fixed only by Prisma 7; affects the migration CLI's config loader, not request handling), vitest 5, tar v8 under `@expo/cli`, Metro's `image-size` v2 (build-time only, own assets), and socket.io-client and ws in `mobile/`. engine.io, ws on the game server and cross-spawn were upgraded on 2026-12-06. Decide: upgrade to Prisma 7, or approve a reviewed allowlist with an expiry date for CI's audit step (an attempt to add one was blocked by the permission system as weakening a security gate). Critical `shell-quote`, `postcss`, `source-map-js` are patched by overrides | CI security job (fails today) |
 | H14 | One-time device signing: the project signs with team PL973694GG, but this Mac has only a Personal Team (S349XH2QD9) certificate and no profile for `com.idoyahav.platyko`. Run the device build once with `-allowProvisioningUpdates -allowProvisioningDeviceRegistration` (or let Xcode's Signing & Capabilities create them) | iOS Debug build on a physical iPhone (simulator builds pass) |
 
 ### 16.3 Open questions Q1–Q14
@@ -2335,7 +2485,8 @@ Grouped; each item has its section.
 |---|---|
 | The release loop has no fixed length | Even under §8.7, every BLOCKING finding restarts the count |
 | Correlated blind spots of AI gates | §8.9; H9 is the only independent check |
-| `io/` has no tests | The N-player engine package is tested; the socket layer is not |
+| `io/` test coverage is narrow | The N-player engine package is tested; the socket layer has tests for the 2026-12-06 audit fixes (§11.6), not yet a 4-player disconnect game |
+| Bank scraping | Duel items are also lesson items, whose content is public; a player can look up an item by its text during a game. Needs a duel-only pool (owner decision, §12.6) |
 | Games live in memory | A restart ends running games (recovered by `play:sync`); one io instance only |
 | Refresh-token reuse in development | A Metro full reload during a refresh can leave two runtimes holding one refresh token; the second use is treated as reuse and revokes every session. Seen once (15 Nov); production has no such reload and the language switch flushes tokens first; a short grace for the previous token exists |
 | isolated-vm in maintenance mode | Fallback `quickjs-emscripten` behind the same interface (§11.7) |
@@ -2359,7 +2510,7 @@ Added for the redesign (each needed explicit approval):
 | @shopify/react-native-skia | mobile | Mascot canvas, ambient water, glow and particles, share cards | MIT |
 | expo-linear-gradient, expo-blur | mobile | Background depth and sheet scrims | MIT |
 | expo-localization | mobile | Device language on first launch, RTL flag | MIT |
-| expo-audio | mobile | Three feedback sounds (not used yet, §9.7) | MIT |
+| expo-audio | mobile | Three feedback sounds (in progress for v1, §9.7) | MIT |
 | expo-linking | mobile | Room and friend links | MIT |
 | expo-clipboard, expo-sharing, react-native-view-shot | mobile | Copy codes, share cards | MIT |
 | expo-device | mobile | Physical-device check for push tokens | MIT |
