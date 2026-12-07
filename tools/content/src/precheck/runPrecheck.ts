@@ -15,6 +15,7 @@ import { loadConstructsMap, scanConstructs } from "./constructScan.js";
 import { checkDuplicates } from "./duplicates.js";
 import { checkReferenceLinks } from "./referenceLinks.js";
 import { checkStructure } from "./structure.js";
+import { checkTranslations } from "./translations.js";
 
 export type PrecheckOptions = {
   contentRoot?: string;
@@ -32,7 +33,7 @@ export type PrecheckOptions = {
 };
 
 export type PrecheckResult = {
-  /** Structure, concept catalog, banned constructs, duplicates, source ledger, originality and reference links. */
+  /** Structure, concept catalog, banned constructs, duplicates, source ledger, originality, reference links and translations. */
   findings: Finding[];
   /** The mechanical part of Gate D, kept apart from the pre-check findings. */
   constructFindings: Finding[];
@@ -74,6 +75,7 @@ export async function runPrecheck(options: PrecheckOptions = {}): Promise<Preche
       ...ledger.findings.filter(inSelectedUnit),
       ...originality.findings.filter(inSelectedUnit),
       ...links.findings,
+      ...checkTranslations(contentRoot, selectedUnits).filter(inSelectedUnit),
     ],
     constructFindings: scanAllConstructs(contentRoot, selectedItems, curriculum),
     originality: Object.fromEntries(Object.entries(originality.records).filter(([itemId]) => selectedItemIds.has(itemId))),

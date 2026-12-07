@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Language rule (CLAUDE.md rule 9), repository-wide: every tracked file is scanned for Hebrew
-// characters; only the Hebrew UI locale file(s) under a `locales` folder may contain them.
+// characters; only the Hebrew locale files under a `locales` folder (UI dictionary, question-bank
+// translations) may contain them.
 // The pre-commit hook checks what is being committed; this scan proves the whole tree in CI.
 const { execFileSync } = require("node:child_process");
 const { readFileSync } = require("node:fs");
@@ -34,8 +35,8 @@ for (const trackedPath of trackedPaths) {
 }
 
 if (violations.length > 0) {
-  console.error("Hebrew characters are allowed only in the Hebrew UI locale file (locales/he). Found in:");
+  console.error("Hebrew characters are allowed only in Hebrew locale files (locales/he). Found in:");
   for (const violation of violations) console.error(`  ${violation}`);
   process.exit(1);
 }
-console.log(`No Hebrew outside the locale file (${trackedPaths.length} tracked files scanned).`);
+console.log(`No Hebrew outside the locale files (${trackedPaths.length} tracked files scanned).`);

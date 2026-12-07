@@ -4,6 +4,7 @@ import Animated, { FadeInUp } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { dailyChallengeDate, JUMP_TEST_LENGTH, jumpTestPassMark, jumpTestTrack, nextLessonId, revisionChoice } from "@project/learning-logic";
 import { AppText } from "@/components/common/AppText/AppText";
+import { contentAlign } from "@/components/common/AppText/ContentText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { Screen } from "@/components/common/Screen/Screen";
@@ -84,7 +85,7 @@ export function LessonSummaryScreen({ route, navigation }: Props) {
               {t("summary.concepts")}
             </AppText>
             {conceptTitles.map((title) => (
-              <AppText key={title} variant="bodyStrong" align="ltr">
+              <AppText key={title} variant="bodyStrong" align={contentAlign(title)}>
                 {title}
               </AppText>
             ))}

@@ -2,28 +2,33 @@ import type { Request, Response } from "express";
 import type { ExplainMistakeResponse, JudgeCodeResponse } from "@project/api-contract";
 import { prisma } from "@project/db";
 import { tryJudgeCodeWrite } from "@project/code-sandbox";
+import { languageFromLocaleTag, type Language } from "@project/locales";
 import type { AuthenticatedRequest } from "../../@types/auth.js";
-import { loadContentMap, loadItems, loadLessonContent } from "../../services/content/contentCatalog.js";
+import { loadItems, loadLessonContent } from "../../services/content/contentCatalog.js";
+import { loadContentMap } from "../../services/content/contentMap.js";
 import { explainMistake } from "../../services/content/explainMistake.js";
 import { recordItemFeedback } from "../../services/content/itemFeedback.js";
 import type { ItemFeedbackBody, ItemParams, ItemsQuery, JudgeCodeBody, LessonParams } from "../../validators/contentValidators.js";
 
 const NOT_FOUND = { error: "Not found" };
 
-export async function getContentMap(_request: Request, response: Response): Promise<void> {
-  response.json(await loadContentMap());
+/** The app sends its interface language with every request; the learner reads the bank in it (SPEC 9.10). */
+const languageOf = (request: Request): Language => languageFromLocaleTag(request.headers["accept-language"]);
+
+export async function getContentMap(request: Request, response: Response): Promise<void> {
+  response.json(await loadContentMap(languageOf(request)));
 }
 
 export async function getLessonContent(request: Request, response: Response): Promise<void> {
   const { lessonId } = request.validatedParams as LessonParams;
-  const lesson = await loadLessonContent(lessonId);
+  const lesson = await loadLessonContent(lessonId, languageOf(request));
   if (!lesson) response.status(404).json(NOT_FOUND);
   else response.json(lesson);
 }
 
 export async function getItems(request: Request, response: Response): Promise<void> {
   const { ids } = request.validatedQuery as ItemsQuery;
-  response.json({ items: await loadItems(ids) });
+  response.json({ items: await loadItems(ids, languageOf(request)) });
 }
 
 /**

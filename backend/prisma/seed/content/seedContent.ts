@@ -13,6 +13,7 @@ import type { ItemStatus, Prisma } from "@prisma/client";
 import { judgeCodeWrite } from "@project/code-sandbox";
 import { reverseChoiceOf, type AuthoredItem, type Item, type ItemProvenance, type ReverseChoice } from "@project/content-model";
 import { computeBankHash, CONTENT_ROOT, loadBank, releaseStatus, tracesDirectory, type ReleaseStatus, type RunLog, type UnitTraces } from "@project/content-tools";
+import { storedItemTranslations, storedUnitTranslations, translationsByUnit } from "./seedTranslations.js";
 
 const EMPTY_TRACES: Omit<UnitTraces, "unit"> = { items: {}, conceptCards: {} };
 
@@ -39,9 +40,11 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
   const releaseRun = release.releasable && release.runId ? readJson<RunLog>(join(CONTENT_ROOT, "verification", "runs", `${release.runId}.json`)) : null;
   const flagged = new Map((await prisma.item.findMany({ where: { status: "FLAGGED" }, select: { id: true, version: true } })).map((item) => [item.id, item.version]));
   const loadedItemIds: string[] = [];
+  const translations = translationsByUnit();
 
   for (const { unit } of loadBank(CONTENT_ROOT).units) {
     if (!unit) throw new Error("A unit file does not match the schema; run `npm run content:verify` before seeding.");
+    const unitTranslations = translations.get(unit.unit);
     const traces = readJson<UnitTraces>(join(tracesDirectory(CONTENT_ROOT), `${unit.unit}.json`)) ?? EMPTY_TRACES;
     const unitRow = {
       track: unit.track,
@@ -51,6 +54,7 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
       concepts: unit.concepts,
       lessons: unit.lessons,
       conceptCardTraces: traces.conceptCards,
+      translations: storedUnitTranslations(unitTranslations),
     };
     await prisma.contentUnit.upsert({ where: { unit: unit.unit }, create: { unit: unit.unit, ...unitRow }, update: unitRow });
 
@@ -80,6 +84,7 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
         timeLimitSec: authored.timeLimitSec ?? null,
         reverseTestIndex: reverseChoices[orderInUnit]?.testIndex ?? null,
         reverseWrongSolutions: reverseChoices[orderInUnit]?.wrongSolutionIndexes ?? [],
+        translations: storedItemTranslations(authored, unitTranslations),
         status,
         version: authored.version,
         orderInUnit,

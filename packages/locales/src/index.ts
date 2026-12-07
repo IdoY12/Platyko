@@ -1,7 +1,7 @@
 /**
  * Shared translation lookup for the app and the server (SPEC 9.10, 16.3 (Q13)). The dictionaries are
- * `en.json` and `he.json` beside this folder; `he.json` is the only file in the repository that
- * may contain Hebrew. English is the source of truth for the key set and the runtime fallback.
+ * `en.json` and `he.json` beside this folder; with the question-bank translations in `content/locales/he/`,
+ * they are the only files that may contain Hebrew. English is the source of truth for the key set and the runtime fallback.
  */
 import type english from "../en.json";
 

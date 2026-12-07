@@ -410,8 +410,9 @@ Home) or rejoins.
 ### 3.11 Changing language
 
 Settings → Language → the other language → a confirmation → the app restarts. The whole UI is in
-the new language and direction; lesson position, progress and sign-in are unchanged; code,
-question text, usernames and room codes look the same in both languages.
+the new language and direction; lesson position, progress and sign-in are unchanged; question text
+is in the new language where the unit has a translation (§9.10); code, usernames and room codes
+look the same in both languages.
 
 ### 3.12 Screen map
 
@@ -1139,9 +1140,8 @@ last 10; full replay of past games is **Not built**.
   the same items.
 - **Written from a unit specification** (concepts, prerequisites, misconceptions, references),
   never from a source's wording.
-- **English only.** Item text (prompts, options, explanations, hints) is English under the language
-  rule; only the UI is translated. A Hebrew-language learner sees a Hebrew interface around English
-  questions (Q10).
+- **Written in English.** Item text (prompts, options, explanations, hints) is authored and verified
+  in English; a Hebrew translation per unit is served where it exists (§9.10, Q10).
 - Only behaviour defined by the ECMAScript specification is used.
 
 ### 8.2 Item data structure **[REQUIRED]**
@@ -1551,13 +1551,23 @@ English and Hebrew, with full RTL in Hebrew; the learner chooses; code always le
   the account for registered users (adopted at sign-in; decides push language).
 - **Translated:** all UI chrome (navigation, buttons, labels, settings, onboarding, errors and empty
   states, accessibility labels), achievement names and descriptions, push text, mascot
-  speech bubbles. **Not translated:** code; question content (English only, Q10);
-  usernames, room codes and JavaScript terms (`closure`, `Promise`), which stay English inside
-  Hebrew sentences.
+  speech bubbles; question content where a translation exists (below, Q10). **Not translated:**
+  code, printed output and answer text; usernames, room codes and JavaScript terms (`closure`,
+  `Promise`), which stay English inside Hebrew sentences.
+- **Question content — Being built (2026-12-07, Q10):** one translation file per unit,
+  `content/locales/he/<unit>.json` (unit title and summary, lesson titles, concept cards, and per
+  item the prompt, explanation, hints and option feedback; option text only for `CONCEPT_MCQ`,
+  where it is not the answer). Each item translation names the item version it was written for;
+  the seed stores only translations of the current version, so an item whose English changed is
+  shown in English until its translation is updated. The app sends its interface language
+  (`Accept-Language`) and the server answers with the translation where one exists, English
+  otherwise; bank text aligns by its own language. Translations pass the pre-check's structural
+  check only, not Gates A–D. Multiplayer stays English. First unit: `values-and-types`.
 - **Resource files — Live:** all UI text from `packages/locales` (`en.json`, `he.json`, same keys,
   enforced by a test; used by app and server, A10); no string written in a component (lint rule); a
-  missing key fails the build and falls back to English at runtime. The Hebrew file is the only
-  place in the repository where Hebrew is allowed (`.githooks/pre-commit`, `.githooks/commit-msg`,
+  missing key fails the build and falls back to English at runtime. The Hebrew files under a
+  `locales` folder (`packages/locales/he.json`, `content/locales/he/`) are the only places in the
+  repository where Hebrew is allowed (`.githooks/pre-commit`, `.githooks/commit-msg`,
   CI job `language`). Server messages are still English strings mapped to translations in one place
   (`mobile/src/i18n/localizedMessage.ts`); the PRD's server error codes are **Not built**.
 - **RTL behaviour — Live:**
@@ -2504,7 +2514,7 @@ server push (§6.2, §11.8), the three feedback sounds with a Settings switch, m
 | Q7 | Reference device for performance tests | Engineering | Open → H5 | Acceptance AC-D10 |
 | Q8 | Business model: free, subscription or a mix? | Owner | **Open — OWNER DECISION** (§2.7) | Nothing built today; AI quotas, future limits, store setup |
 | Q9 | Keep Code Puzzle as a separate screen? | Owner | Resolved: folded into `CODE_WRITE` (A13) | — |
-| Q10 | Should question content ever be offered in Hebrew? | Owner | Current answer: English only. Changing it means widening the language exception to translated content files and verifying every translation through the gates | No |
+| Q10 | Should question content ever be offered in Hebrew? | Owner | Resolved 2026-12-07: yes, one translation file per unit under `content/locales/he/` (§9.10); translations are checked structurally, not through the gates | No |
 | Q11 | Human 5% spot-check and a learner pilot before launch | Owner | Open → H9 (recommended) | No |
 | Q12 | Calibration: grace periods, XP caps, report thresholds, latency credit, similarity thresholds, sandbox limits, item-analysis thresholds, leaver cooldown | Engineering and product | Starting values in use; needs real-world data | No |
 | Q13 | Where server-used translations and the Hebrew word list live | Owner | Translations resolved: `packages/locales` (A10); word list open → H11 | Hebrew filtering; push text ready |

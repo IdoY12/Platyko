@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import type { ConceptCard } from "@project/content-model";
 import { AppText } from "@/components/common/AppText/AppText";
-import { ContentText } from "@/components/common/AppText/ContentText";
+import { ContentText, contentAlign } from "@/components/common/AppText/ContentText";
 import { CodeView } from "@/components/common/CodeView/CodeView";
 import { Surface } from "@/components/common/Surface/Surface";
 import { t } from "@/i18n/translate";
@@ -16,7 +16,7 @@ export function ConceptCardView({ card }: { card: ConceptCard }) {
       <AppText variant="label" color={palette.brand.glow}>
         {t("lesson.conceptCardTitle")}
       </AppText>
-      <AppText variant="screenTitle" align="ltr" accessibilityRole="header">
+      <AppText variant="screenTitle" align={contentAlign(card.title)} accessibilityRole="header">
         {card.title}
       </AppText>
       <ContentText>{card.body}</ContentText>

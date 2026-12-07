@@ -1,6 +1,6 @@
 import { prisma } from "@project/db";
 import { PLACEMENT_GAMES, tierOf } from "@project/match-engine";
-import { loadContentMap } from "../content/contentCatalog.js";
+import { loadContentMap } from "../content/contentMap.js";
 import type { BadgeFacts } from "./badgeSvg.js";
 
 /** Badge names stay English: a README is read outside the app. */

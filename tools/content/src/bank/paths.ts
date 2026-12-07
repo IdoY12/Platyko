@@ -13,6 +13,11 @@ export function tracesDirectory(contentRoot: string): string {
   return join(contentRoot, "generated", "traces");
 }
 
+/** Translations of the learner-facing text, one folder per language (SPEC 9.10): `locales/he/<unit>.json`. */
+export function localesDirectory(contentRoot: string): string {
+  return join(contentRoot, "locales");
+}
+
 export function constructsPath(contentRoot: string): string {
   return join(contentRoot, "constructs.json");
 }

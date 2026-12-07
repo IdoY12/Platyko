@@ -10,6 +10,8 @@ import type { AttemptRecord, DailyChallengeResult, LessonSession, MapUnit, Progr
 export type ContentMapResponse = {
   /** Hash of the loaded bank; the app drops its cached lessons when it changes. */
   bankHash: string;
+  /** The language of the titles here and of the lessons and items fetched with the same language (SPEC 9.10). */
+  language: string;
   units: MapUnit[];
   /** "Explain my mistake" is switched on and has a provider (SPEC 5.13); the app hides the button otherwise. */
   explainMistakeAvailable: boolean;

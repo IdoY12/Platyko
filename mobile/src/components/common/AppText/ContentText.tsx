@@ -8,15 +8,25 @@ type Props = {
   color?: string;
 };
 
+const HEBREW_CHARACTERS = /\p{Script=Hebrew}/u;
+
 /**
- * Text written in the question bank: prompts, explanations, feedback and hints. It is English in
- * both interface languages (SPEC 8.1), so it always reads left to right, and every `code` span is
- * set in the code face so it stands out and keeps its punctuation in place (SPEC 9.10).
+ * Question-bank text arrives in the interface language when it has a translation and in English
+ * otherwise (SPEC 9.10): a translation follows the interface direction, English reads left to right.
+ */
+export function contentAlign(text: string): "start" | "ltr" {
+  return HEBREW_CHARACTERS.test(text) ? "start" : "ltr";
+}
+
+/**
+ * Text written in the question bank: prompts, explanations, feedback and hints, aligned by its own
+ * language. Every `code` span is set in the code face so it stands out and keeps its punctuation in
+ * place (SPEC 9.10).
  */
 export function ContentText({ children, variant = "body", color = palette.text.primary }: Props) {
   const parts = children.split(/(`[^`]+`)/g).filter((part) => part !== "");
   return (
-    <AppText variant={variant} color={color} align="ltr">
+    <AppText variant={variant} color={color} align={contentAlign(children)}>
       {parts.map((part, index) =>
         part.startsWith("`") && part.endsWith("`") ? (
           <AppText key={index} variant="code" color={syntax.functionName} style={styles.inlineCode}>

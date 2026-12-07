@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Language rule (CLAUDE.md rule 9): no Hebrew characters anywhere in the
-// repository except the Hebrew UI locale file(s) under a `locales` folder.
+// repository except the Hebrew locale files under a `locales` folder.
 const { execFileSync } = require("node:child_process");
 const { HEBREW_CHARACTERS, findFirstHebrewLineNumber } = require("./hebrew-characters.cjs");
 
@@ -34,7 +34,7 @@ if (HEBREW_CHARACTERS.test(branchName)) violations.push("branch name");
 
 if (violations.length > 0) {
   console.error("Commit blocked: Hebrew characters are allowed only in the");
-  console.error("Hebrew UI locale file (locales/he). Found in:");
+  console.error("Hebrew locale files (locales/he). Found in:");
   for (const violation of violations) console.error(`  ${violation}`);
   process.exit(1);
 }

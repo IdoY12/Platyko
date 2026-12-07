@@ -3,7 +3,7 @@ import { prisma, runSerializableWithRetry } from "@project/db";
 import { GUEST_MERGE_WINDOW_MINUTES, MAX_GUEST_ATTEMPTS, type SubmitProgressResponse } from "@project/api-contract";
 import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRESS, levelOf, type ProgressSnapshot } from "@project/learning-logic";
 import { calendarDaysBetweenEarlierAndLater, isWithinOneDay, OFFLINE_ATTEMPT_DAYS, trustedCalendarDate, type StreakState } from "@project/streak-logic";
-import { knownLessonIds } from "../content/contentCatalog.js";
+import { knownLessonIds } from "../content/contentMap.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
 import { judgeAttempts, judgedLessonReport, type JudgedAttempt } from "./judgeAttempts.js";
 import { freshAttempts, storedLessonPlayAttempts, verifiedDailyChallenges } from "./progressBatch.js";

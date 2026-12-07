@@ -21,6 +21,9 @@ model Item {
   reverseTestIndex      Int?
   /// The two wrong solutions a Reverse round offers beside the reference.
   reverseWrongSolutions Int[]      @default([])
+  /// Learner-facing text in other languages, by language code: `{ "he": ItemTranslation }`. Only a
+  /// translation of this item's version is stored.
+  translations          Json       @default("{}")
   status                ItemStatus @default(DRAFT)
   version               Int
   orderInUnit           Int
@@ -51,6 +54,8 @@ model ContentUnit {
   lessons           Json
   /// Execution trace of each lesson's worked example, by lesson id.
   conceptCardTraces Json   @default("{}")
+  /// Title, summary and lesson text in other languages, by language code: `{ "he": StoredUnitTranslation }`.
+  translations      Json   @default("{}")
 
   items Item[]
 }

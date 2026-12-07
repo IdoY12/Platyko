@@ -6,7 +6,7 @@ import type { AttemptOutcome } from "@project/learning-logic";
 import type { ItemReportReason } from "@project/api-contract";
 import { ITEM_REPORT_REASONS } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
-import { ContentText } from "@/components/common/AppText/ContentText";
+import { ContentText, contentAlign } from "@/components/common/AppText/ContentText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { PressableScale } from "@/components/common/PressableScale/PressableScale";
@@ -59,7 +59,7 @@ function FlipCard({ answer, isCode }: { answer: string; isCode: boolean }) {
         <AppText variant="label" color={palette.brand.glow}>
           {t("feedback.correctAnswer")}
         </AppText>
-        <AppText variant={isCode ? "code" : "bodyStrong"} align={isCode ? "ltr" : "start"}>
+        <AppText variant={isCode ? "code" : "bodyStrong"} align={isCode ? "ltr" : contentAlign(answer)}>
           {answer}
         </AppText>
       </Animated.View>

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { AppText } from "@/components/common/AppText/AppText";
+import { contentAlign } from "@/components/common/AppText/ContentText";
 import { t } from "@/i18n/translate";
 import { haptic } from "@/theme/haptics";
 import { MIN_TOUCH_TARGET, palette, radii, space, transitions, wash } from "@/theme/tokens";
@@ -74,7 +75,7 @@ function OptionCard({ text, index, selected, verdict, optionsAreCode, disabled, 
             </LtrView>
           ) : (
             <View style={styles.content}>
-              <AppText variant="body" style={styles.text}>
+              <AppText variant="body" align={contentAlign(text)} style={styles.text}>
                 {text}
               </AppText>
             </View>

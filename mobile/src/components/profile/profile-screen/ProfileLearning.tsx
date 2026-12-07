@@ -3,6 +3,7 @@ import type { ContentMapResponse } from "@project/api-contract";
 import { TRACKS } from "@project/content-model";
 import { MASTERED_SCORE, trackCompletion, type ProgressSnapshot } from "@project/learning-logic";
 import { AppText } from "@/components/common/AppText/AppText";
+import { contentAlign } from "@/components/common/AppText/ContentText";
 import { LtrView } from "@/components/common/AppText/LtrView";
 import { Surface } from "@/components/common/Surface/Surface";
 import { learnerProgressOf } from "@/redux/learning-selectors";
@@ -13,7 +14,7 @@ const CONCEPTS_SHOWN = 3;
 
 /**
  * Track progress and, for the owner only, the strongest and weakest concepts by mastery
- * (SPEC 6.3). Concept titles are English content, so they read left to right.
+ * (SPEC 6.3). A concept title is bank text: its row follows the title's own language (SPEC 9.10).
  */
 export function ProfileLearning({ map, progress }: { map: ContentMapResponse | null; progress: ProgressSnapshot }) {
   const learner = learnerProgressOf(progress, null);
@@ -27,16 +28,20 @@ export function ProfileLearning({ map, progress }: { map: ContentMapResponse | n
       <AppText variant="label" color={palette.text.secondary}>
         {title}
       </AppText>
-      {concepts.map((concept) => (
-        <LtrView key={concept.concept} style={styles.conceptRow}>
-          <AppText variant="bodyStrong" align="ltr" style={styles.conceptTitle} numberOfLines={1}>
-            {titleOf.get(concept.concept) ?? concept.concept}
-          </AppText>
-          <AppText variant="number" align="ltr" color={colour}>
-            {concept.score}
-          </AppText>
-        </LtrView>
-      ))}
+      {concepts.map((concept) => {
+        const conceptTitle = titleOf.get(concept.concept) ?? concept.concept;
+        const Row = contentAlign(conceptTitle) === "ltr" ? LtrView : View;
+        return (
+          <Row key={concept.concept} style={styles.conceptRow}>
+            <AppText variant="bodyStrong" align={contentAlign(conceptTitle)} style={styles.conceptTitle} numberOfLines={1}>
+              {conceptTitle}
+            </AppText>
+            <AppText variant="number" align="ltr" color={colour}>
+              {concept.score}
+            </AppText>
+          </Row>
+        );
+      })}
     </View>
   );
 

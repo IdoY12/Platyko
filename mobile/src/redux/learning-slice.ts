@@ -86,8 +86,9 @@ const learningSlice = createSlice({
     }),
     resetLearning: () => initialState,
     setContentMap: (state, action: PayloadAction<ContentMapResponse>) => {
-      // A new bank invalidates every cached lesson: item ids or answers may have changed.
-      if (state.map && state.map.bankHash !== action.payload.bankHash) state.lessons = {};
+      // A new bank invalidates every cached lesson (item ids or answers may have changed), and so does
+      // another language: cached lessons hold their text in the language they were fetched in.
+      if (state.map && (state.map.bankHash !== action.payload.bankHash || state.map.language !== action.payload.language)) state.lessons = {};
       state.map = action.payload;
     },
     cacheLesson: (state, action: PayloadAction<LessonContentResponse>) => {

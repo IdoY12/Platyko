@@ -1,5 +1,6 @@
 import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
 import { API_BASE_URL, REQUEST_TIMEOUT_MS } from "@/config/network";
+import { getActiveLanguage } from "@/i18n/translate";
 import store from "@/redux/store";
 import { updateTokens } from "@/redux/session-slice";
 import { resetStoresAfterLogout } from "@/utils/resetStoresAfterLogout";
@@ -23,6 +24,8 @@ export default abstract class AuthAware {
     this.axiosInstance.interceptors.request.use((config) => {
       const { accessToken, isGuest } = store.getState().session;
       if (accessToken && !isGuest) config.headers.set("Authorization", `Bearer ${accessToken}`);
+      // The question bank is served in the interface language where it has a translation (SPEC 9.10).
+      config.headers.set("Accept-Language", getActiveLanguage());
       return config;
     });
 

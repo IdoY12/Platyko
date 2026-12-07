@@ -1,7 +1,7 @@
 import { TRACKS } from "@project/content-model";
 import { isJumpTestPassed, jumpTestItemIds, withJumpedTrack, type AttemptRecord, type ProgressSnapshot } from "@project/learning-logic";
 import type { Prisma } from "@prisma/client";
-import { loadContentMap } from "../content/contentCatalog.js";
+import { loadContentMap } from "../content/contentMap.js";
 
 /** A sitting counts for a day: answers older than that belong to an earlier try. */
 const SITTING_WINDOW_MS = 24 * 60 * 60 * 1000;

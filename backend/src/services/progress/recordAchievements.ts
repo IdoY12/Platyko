@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { earnedAchievements, learningFacts, type ProgressSnapshot } from "@project/learning-logic";
-import { loadContentMap } from "../content/contentCatalog.js";
+import { loadContentMap } from "../content/contentMap.js";
 
 /**
  * Stores the badges a learner's progress now earns (SPEC 6.1), with the shared rules the app

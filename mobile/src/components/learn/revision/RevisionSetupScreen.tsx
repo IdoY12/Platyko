@@ -5,6 +5,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { TRACKS } from "@project/content-model";
 import { isUnitUnlocked, REVISION_LENGTHS, revisionId } from "@project/learning-logic";
 import { AppText } from "@/components/common/AppText/AppText";
+import { contentAlign } from "@/components/common/AppText/ContentText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
 import { PressableScale } from "@/components/common/PressableScale/PressableScale";
 import { Screen } from "@/components/common/Screen/Screen";
@@ -44,7 +45,7 @@ export function RevisionSetupScreen() {
                 <PressableScale key={unit.unit} onPress={() => toggle(unit.unit)} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} accessibilityLabel={unit.title}>
                   <Surface style={[styles.unit, selected && styles.unitSelected]}>
                     <MaterialCommunityIcons name={selected ? "checkbox-marked-circle" : "checkbox-blank-circle-outline"} size={24} color={selected ? palette.brand.primary : palette.text.muted} />
-                    <AppText variant="bodyStrong" align="ltr" style={styles.unitTitle}>
+                    <AppText variant="bodyStrong" align={contentAlign(unit.title)} style={styles.unitTitle}>
                       {unit.title}
                     </AppText>
                   </Surface>

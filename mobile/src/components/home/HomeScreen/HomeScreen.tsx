@@ -4,6 +4,7 @@ import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { conceptsDueForReview, dailyChallengeId, nextLessonId, summaryLessonId } from "@project/learning-logic";
 import { AppText } from "@/components/common/AppText/AppText";
+import { contentAlign } from "@/components/common/AppText/ContentText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
 import { PressableScale } from "@/components/common/PressableScale/PressableScale";
 import { Screen } from "@/components/common/Screen/Screen";
@@ -97,7 +98,7 @@ export function HomeScreen() {
         </AppText>
         {next ? (
           <>
-            <AppText variant="cardTitle" align="ltr">
+            <AppText variant="cardTitle" align={contentAlign(next.unitTitle)}>
               {t("home.continueLesson", { unit: next.unitTitle, lesson: next.lessonTitle })}
             </AppText>
             <View style={styles.unitTrack} accessibilityLabel={t("map.unitProgress", { done: next.done, total: next.total })}>

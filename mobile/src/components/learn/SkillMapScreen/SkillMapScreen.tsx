@@ -8,6 +8,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { TRACKS, type Track } from "@project/content-model";
 import { isTrackUnlocked, jumpTestId, lessonStatesOf, summaryLessonId, type MapUnit } from "@project/learning-logic";
 import { AppText } from "@/components/common/AppText/AppText";
+import { contentAlign } from "@/components/common/AppText/ContentText";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { AmbientRiver } from "@/components/common/Screen/AmbientRiver";
 import { Surface } from "@/components/common/Surface/Surface";
@@ -59,7 +60,7 @@ function UnitSection({ unit, width, onOpen }: { unit: MapUnit; width: number; on
   return (
     <View style={styles.unit}>
       <Surface style={styles.unitHeader}>
-        <AppText variant="cardTitle" align="ltr" accessibilityRole="header">
+        <AppText variant="cardTitle" align={contentAlign(unit.title)} accessibilityRole="header">
           {unit.title}
         </AppText>
         <AppText variant="label" color={palette.text.secondary}>

@@ -2,7 +2,7 @@ import { creditLeagueXp, prisma, runSerializableWithRetry } from "@project/db";
 import type { ProgressResponse, SubmitProgressResponse } from "@project/api-contract";
 import { applyAttempt, applyDailyChallenge, applyLessonCompletion, levelOf, type ProgressSnapshot } from "@project/learning-logic";
 import { isWithinDateDrift, streakOnAppOpen, trustedAttemptDate, trustedCalendarDate } from "@project/streak-logic";
-import { knownLessonIds } from "../content/contentCatalog.js";
+import { knownLessonIds } from "../content/contentMap.js";
 import { withPassedJumpTests } from "./jumpTestPass.js";
 import { judgeAttempts, judgedLessonReport, type JudgedAttempt } from "./judgeAttempts.js";
 import { addDayXp, freshAttempts, storedLessonPlayAttempts, verifiedDailyChallenges } from "./progressBatch.js";
