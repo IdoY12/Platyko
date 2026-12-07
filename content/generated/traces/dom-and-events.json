@@ -555,6 +555,86 @@
    ],
    "usesEventLoop": false
   },
+  "int.dom-and-events.dom-tree-and-selection.fix-01": {
+   "code": [
+    "const trains = document",
+    "  .getElementById('trains');",
+    "const size = trains.children.length;",
+    "console.log(size);"
+   ],
+   "output": [
+    "3"
+   ],
+   "steps": [
+    {
+     "line": 1,
+     "variables": [],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 3,
+     "variables": [
+      {
+       "name": "trains",
+       "scope": "global",
+       "value": "<ul#trains>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "trains",
+       "scope": "global",
+       "value": "<ul#trains>"
+      },
+      {
+       "name": "size",
+       "scope": "global",
+       "value": "3"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 0,
+     "variables": [
+      {
+       "name": "trains",
+       "scope": "global",
+       "value": "<ul#trains>"
+      },
+      {
+       "name": "size",
+       "scope": "global",
+       "value": "3"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [],
+     "microtasks": [],
+     "macrotasks": []
+    }
+   ],
+   "usesEventLoop": false
+  },
   "int.dom-and-events.dom-tree-and-selection.parsons-01": {
    "code": [
     "const page = document.body;",
@@ -693,86 +773,6 @@
        "name": "two",
        "scope": "global",
        "value": "<li.train.late>"
-      }
-     ],
-     "outputCount": 1,
-     "callStack": [],
-     "microtasks": [],
-     "macrotasks": []
-    }
-   ],
-   "usesEventLoop": false
-  },
-  "int.dom-and-events.dom-tree-and-selection.fix-01": {
-   "code": [
-    "const trains = document",
-    "  .getElementById('trains');",
-    "const size = trains.children.length;",
-    "console.log(size);"
-   ],
-   "output": [
-    "3"
-   ],
-   "steps": [
-    {
-     "line": 1,
-     "variables": [],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 3,
-     "variables": [
-      {
-       "name": "trains",
-       "scope": "global",
-       "value": "<ul#trains>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 4,
-     "variables": [
-      {
-       "name": "trains",
-       "scope": "global",
-       "value": "<ul#trains>"
-      },
-      {
-       "name": "size",
-       "scope": "global",
-       "value": "3"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 0,
-     "variables": [
-      {
-       "name": "trains",
-       "scope": "global",
-       "value": "<ul#trains>"
-      },
-      {
-       "name": "size",
-       "scope": "global",
-       "value": "3"
       }
      ],
      "outputCount": 1,
@@ -1157,125 +1157,6 @@
    ],
    "usesEventLoop": false
   },
-  "int.dom-and-events.dom-updates.fill-01": {
-   "code": [
-    "const row = document.createElement('li');",
-    "row.textContent = 'Serve';",
-    "const steps = document",
-    "  .getElementById('steps');",
-    "steps.appendChild(row);",
-    "console.log(steps.children.length);"
-   ],
-   "output": [
-    "3"
-   ],
-   "steps": [
-    {
-     "line": 1,
-     "variables": [],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 2,
-     "variables": [
-      {
-       "name": "row",
-       "scope": "global",
-       "value": "<li>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 3,
-     "variables": [
-      {
-       "name": "row",
-       "scope": "global",
-       "value": "<li>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 5,
-     "variables": [
-      {
-       "name": "row",
-       "scope": "global",
-       "value": "<li>"
-      },
-      {
-       "name": "steps",
-       "scope": "global",
-       "value": "<ul#steps>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 6,
-     "variables": [
-      {
-       "name": "row",
-       "scope": "global",
-       "value": "<li>"
-      },
-      {
-       "name": "steps",
-       "scope": "global",
-       "value": "<ul#steps>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 0,
-     "variables": [
-      {
-       "name": "row",
-       "scope": "global",
-       "value": "<li>"
-      },
-      {
-       "name": "steps",
-       "scope": "global",
-       "value": "<ul#steps>"
-      }
-     ],
-     "outputCount": 1,
-     "callStack": [],
-     "microtasks": [],
-     "macrotasks": []
-    }
-   ],
-   "usesEventLoop": false
-  },
   "int.dom-and-events.dom-updates.parsons-01": {
    "code": [
     "const page = document.body;",
@@ -1482,6 +1363,125 @@
        "name": "step",
        "scope": "global",
        "value": "<li.step.done>"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [],
+     "microtasks": [],
+     "macrotasks": []
+    }
+   ],
+   "usesEventLoop": false
+  },
+  "int.dom-and-events.dom-updates.fill-01": {
+   "code": [
+    "const row = document.createElement('li');",
+    "row.textContent = 'Serve';",
+    "const steps = document",
+    "  .getElementById('steps');",
+    "steps.appendChild(row);",
+    "console.log(steps.children.length);"
+   ],
+   "output": [
+    "3"
+   ],
+   "steps": [
+    {
+     "line": 1,
+     "variables": [],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 2,
+     "variables": [
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "<li>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 3,
+     "variables": [
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "<li>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 5,
+     "variables": [
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "<li>"
+      },
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "<ul#steps>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 6,
+     "variables": [
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "<li>"
+      },
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "<ul#steps>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 0,
+     "variables": [
+      {
+       "name": "row",
+       "scope": "global",
+       "value": "<li>"
+      },
+      {
+       "name": "steps",
+       "scope": "global",
+       "value": "<ul#steps>"
       }
      ],
      "outputCount": 1,
@@ -2152,6 +2152,96 @@
    ],
    "usesEventLoop": false
   },
+  "int.dom-and-events.event-listeners.fix-01": {
+   "code": [
+    "const btn = document",
+    "  .getElementById('book');",
+    "function ok() {",
+    "  console.log('booked');",
+    "}",
+    "btn.addEventListener('click', ok);",
+    "btn.click();"
+   ],
+   "output": [
+    "booked"
+   ],
+   "steps": [
+    {
+     "line": 1,
+     "variables": [],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 6,
+     "variables": [
+      {
+       "name": "btn",
+       "scope": "global",
+       "value": "<button#book>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 7,
+     "variables": [
+      {
+       "name": "btn",
+       "scope": "global",
+       "value": "<button#book>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "btn",
+       "scope": "global",
+       "value": "<button#book>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global",
+      "ok"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 0,
+     "variables": [
+      {
+       "name": "btn",
+       "scope": "global",
+       "value": "<button#book>"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [],
+     "microtasks": [],
+     "macrotasks": []
+    }
+   ],
+   "usesEventLoop": false
+  },
   "int.dom-and-events.event-listeners.parsons-01": {
    "code": [
     "const page = document.body;",
@@ -2361,96 +2451,6 @@
        "name": "up",
        "scope": "global",
        "value": "[Function: up]"
-      }
-     ],
-     "outputCount": 1,
-     "callStack": [],
-     "microtasks": [],
-     "macrotasks": []
-    }
-   ],
-   "usesEventLoop": false
-  },
-  "int.dom-and-events.event-listeners.fix-01": {
-   "code": [
-    "const btn = document",
-    "  .getElementById('book');",
-    "function ok() {",
-    "  console.log('booked');",
-    "}",
-    "btn.addEventListener('click', ok);",
-    "btn.click();"
-   ],
-   "output": [
-    "booked"
-   ],
-   "steps": [
-    {
-     "line": 1,
-     "variables": [],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 6,
-     "variables": [
-      {
-       "name": "btn",
-       "scope": "global",
-       "value": "<button#book>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 7,
-     "variables": [
-      {
-       "name": "btn",
-       "scope": "global",
-       "value": "<button#book>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 4,
-     "variables": [
-      {
-       "name": "btn",
-       "scope": "global",
-       "value": "<button#book>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global",
-      "ok"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 0,
-     "variables": [
-      {
-       "name": "btn",
-       "scope": "global",
-       "value": "<button#book>"
       }
      ],
      "outputCount": 1,
@@ -3200,203 +3200,6 @@
    ],
    "usesEventLoop": false
   },
-  "int.dom-and-events.event-propagation.fill-01": {
-   "code": [
-    "const ul = document",
-    "  .getElementById('bikes');",
-    "function pick(e) {",
-    "  if (e.target.matches('.rent')) {",
-    "    console.log('rented');",
-    "  }",
-    "}",
-    "ul.addEventListener('click', pick);",
-    "ul.firstElementChild.click();",
-    "ul.querySelector('button').click();",
-    "ul.lastElementChild.click();"
-   ],
-   "output": [
-    "rented"
-   ],
-   "steps": [
-    {
-     "line": 1,
-     "variables": [],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 8,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 9,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 4,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      },
-      {
-       "name": "e",
-       "scope": "pick",
-       "value": "Event {type: 'click'}"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global",
-      "pick"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 10,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 4,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      },
-      {
-       "name": "e",
-       "scope": "pick",
-       "value": "Event {type: 'click'}"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global",
-      "pick"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 5,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      },
-      {
-       "name": "e",
-       "scope": "pick",
-       "value": "Event {type: 'click'}"
-      }
-     ],
-     "outputCount": 0,
-     "callStack": [
-      "global",
-      "pick"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 11,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      }
-     ],
-     "outputCount": 1,
-     "callStack": [
-      "global"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 4,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      },
-      {
-       "name": "e",
-       "scope": "pick",
-       "value": "Event {type: 'click'}"
-      }
-     ],
-     "outputCount": 1,
-     "callStack": [
-      "global",
-      "pick"
-     ],
-     "macrotasks": [],
-     "microtasks": []
-    },
-    {
-     "line": 0,
-     "variables": [
-      {
-       "name": "ul",
-       "scope": "global",
-       "value": "<ul#bikes>"
-      }
-     ],
-     "outputCount": 1,
-     "callStack": [],
-     "microtasks": [],
-     "macrotasks": []
-    }
-   ],
-   "usesEventLoop": false
-  },
   "int.dom-and-events.event-propagation.parsons-01": {
    "code": [
     "const tap = e => log += e.target.id;",
@@ -3784,6 +3587,203 @@
      "callStack": [
       "global",
       "who"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 0,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [],
+     "microtasks": [],
+     "macrotasks": []
+    }
+   ],
+   "usesEventLoop": false
+  },
+  "int.dom-and-events.event-propagation.fill-01": {
+   "code": [
+    "const ul = document",
+    "  .getElementById('bikes');",
+    "function pick(e) {",
+    "  if (e.target.matches('.rent')) {",
+    "    console.log('rented');",
+    "  }",
+    "}",
+    "ul.addEventListener('click', pick);",
+    "ul.firstElementChild.click();",
+    "ul.querySelector('button').click();",
+    "ul.lastElementChild.click();"
+   ],
+   "output": [
+    "rented"
+   ],
+   "steps": [
+    {
+     "line": 1,
+     "variables": [],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 8,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 9,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      },
+      {
+       "name": "e",
+       "scope": "pick",
+       "value": "Event {type: 'click'}"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global",
+      "pick"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 10,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      },
+      {
+       "name": "e",
+       "scope": "pick",
+       "value": "Event {type: 'click'}"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global",
+      "pick"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 5,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      },
+      {
+       "name": "e",
+       "scope": "pick",
+       "value": "Event {type: 'click'}"
+      }
+     ],
+     "outputCount": 0,
+     "callStack": [
+      "global",
+      "pick"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 11,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [
+      "global"
+     ],
+     "macrotasks": [],
+     "microtasks": []
+    },
+    {
+     "line": 4,
+     "variables": [
+      {
+       "name": "ul",
+       "scope": "global",
+       "value": "<ul#bikes>"
+      },
+      {
+       "name": "e",
+       "scope": "pick",
+       "value": "Event {type: 'click'}"
+      }
+     ],
+     "outputCount": 1,
+     "callStack": [
+      "global",
+      "pick"
      ],
      "macrotasks": [],
      "microtasks": []

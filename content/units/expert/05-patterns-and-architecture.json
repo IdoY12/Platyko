@@ -534,7 +534,7 @@
       "hints": [
         "Look at the third test: 'ann' subscribes twice and appears once.",
         "Subscribing and unsubscribing change the collection; publishing only reads it.",
-        "Split each command at the colon, then decide from the first part whether to change the collection or read it."
+        "One step: for a pub command, join the message and the current subscribers into one text."
       ],
       "reference": {
         "title": "Set",
@@ -543,7 +543,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 5
+      "version": 6
     },
     {
       "id": "exp.patterns-and-architecture.strategy-and-composition.predict-01",
@@ -1235,7 +1235,7 @@
       "hints": [
         "Compare what line 5 stores with the parameter declared on line 4.",
         "A dependency passed in is useless unless the object keeps and uses it.",
-        "A function is always truthy, which matters for any || on line 5."
+        "Line 8 calls this.send(user), so this.send must hold a function, not what calling one returns."
       ],
       "reference": {
         "title": "Functions",
@@ -1245,7 +1245,7 @@
       "duelEligible": true,
       "timeLimitSec": 30,
       "author": "claude-fable-5-2/unit-author",
-      "version": 6
+      "version": 7
     },
     {
       "id": "exp.patterns-and-architecture.dependency-inversion.fill-01",

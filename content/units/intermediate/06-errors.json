@@ -420,7 +420,7 @@
       "hints": [
         "Look at lines 4 to 7 and follow the loop pass by pass until the throw.",
         "The topic is where execution continues after a throw inside a loop.",
-        "Line 6 adds n to packed for each number that comes before the one that throws."
+        "Nothing in the catch block on lines 8 to 10 changes packed or resets it."
       ],
       "reference": {
         "title": "try...catch",
@@ -429,7 +429,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 7
+      "version": 8
     },
     {
       "id": "int.errors.throw-and-try-catch.fill-01",
@@ -1882,7 +1882,7 @@
       "explanation": "The class saves n on the error object through its constructor, after super(). catch reads that saved limit from the object it receives.",
       "hints": [
         "What must the class store, and when?",
-        "Call super() before touching this.",
+        "A custom error is a class that extends Error and keeps extra data on the error object.",
         "The throw is guarded by the comparison from the prompt; the constructor argument carries the value that catch reads."
       ],
       "reference": {
@@ -1892,7 +1892,7 @@
       },
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
-      "version": 3
+      "version": 4
     }
   ]
 }
