@@ -109,6 +109,10 @@
     {
       "id": "strict-equal-unwraps-promise",
       "description": "Believes === looks inside a promise and compares the value it will hold."
+    },
+    {
+      "id": "await-ends-function",
+      "description": "Believes await stops the async function for good, so the lines after it never run."
     }
   ],
   "sources": [
@@ -1187,10 +1191,10 @@
           "misconception": "await-blocks-program"
         },
         {
-          "text": "The promise is already fulfilled, so await continues at once and packed prints before truck waiting.",
+          "text": "await ends pack for good, so packed is never printed.",
           "correct": false,
-          "feedback": "You thought await carries straight on because the promise is already fulfilled. await always hands the rest of the function over for later.",
-          "misconception": "then-runs-immediately"
+          "feedback": "You thought await stops the function for good. Once the awaited promise settles, pack carries on from line 4, so packed does print.",
+          "misconception": "await-ends-function"
         }
       ],
       "solution": {
@@ -1200,7 +1204,7 @@
       "hints": [
         "Look at lines 3, 6 and 7.",
         "The topic is what await does to the code around it.",
-        "Line 3 awaits a promise that is already fulfilled, and await never continues at once, even then."
+        "Nothing on line 3 ends pack: line 4 still runs once the awaited promise has settled."
       ],
       "reference": {
         "title": "await",
@@ -1210,7 +1214,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 9
+      "version": 10
     },
     {
       "id": "int.async-basics.async-await.trace-01",
