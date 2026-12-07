@@ -1198,9 +1198,9 @@
       },
       "explanation": "Calling pack runs it until the first await, which prints packing. Then pack pauses and control returns to the caller, so truck waiting prints. The rest of pack runs afterwards.",
       "hints": [
-        "Find which line runs right after pack() returns control.",
+        "Look at lines 3, 6 and 7.",
         "The topic is what await does to the code around it.",
-        "Look at line 7: it sits outside pack, after the call on line 6."
+        "Line 3 awaits a promise that is already fulfilled, and await never continues at once, even then."
       ],
       "reference": {
         "title": "await",
@@ -1210,7 +1210,7 @@
       "duelEligible": true,
       "timeLimitSec": 40,
       "author": "claude-fable-5-2/unit-author",
-      "version": 8
+      "version": 9
     },
     {
       "id": "int.async-basics.async-await.trace-01",
