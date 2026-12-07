@@ -679,95 +679,6 @@
       "version": 6
     },
     {
-      "id": "int.dom-and-events.dom-tree-and-selection.parsons-01",
-      "concept": "dom-tree-and-selection",
-      "prerequisites": [
-        "object-properties",
-        "property-access"
-      ],
-      "format": "PARSONS",
-      "difficulty": 3,
-      "prompt": "Order the lines so the program prints Bergen, the name of the second train.",
-      "code": [
-        "const two = one.nextElementSibling;",
-        "const page = document.body;",
-        "console.log(two.textContent);",
-        "const ul = page.querySelector('ul');",
-        "const one = ul.firstElementChild;"
-      ],
-      "dom": {
-        "tag": "main",
-        "id": "board",
-        "children": [
-          {
-            "tag": "h1",
-            "id": "title",
-            "text": "Departures"
-          },
-          {
-            "tag": "ul",
-            "id": "trains",
-            "children": [
-              {
-                "tag": "li",
-                "classes": [
-                  "train"
-                ],
-                "text": "Oslo"
-              },
-              {
-                "tag": "li",
-                "classes": [
-                  "train",
-                  "late"
-                ],
-                "text": "Bergen"
-              },
-              {
-                "tag": "li",
-                "classes": [
-                  "train"
-                ],
-                "text": "Narvik"
-              }
-            ]
-          },
-          {
-            "tag": "p",
-            "classes": [
-              "note"
-            ],
-            "text": "Updated 9:00"
-          }
-        ]
-      },
-      "solution": {
-        "lineOrder": [
-          1,
-          3,
-          4,
-          0,
-          2
-        ],
-        "expectedOutput": "Bergen"
-      },
-      "explanation": "Each line uses the variable made by the line before it: page, ul, one, two, then the print. The first train is Oslo and its next sibling is Bergen.",
-      "hints": [
-        "Look at line 3: it prints two.",
-        "firstElementChild gives an element's first child element, and nextElementSibling gives the element after it.",
-        "Line 2 creates the name that line 4 reads."
-      ],
-      "reference": {
-        "title": "Document: body property",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/body",
-        "source": "MDN"
-      },
-      "duelEligible": true,
-      "timeLimitSec": 25,
-      "author": "claude-fable-5-2/unit-author",
-      "version": 9
-    },
-    {
       "id": "int.dom-and-events.dom-tree-and-selection.fix-01",
       "concept": "dom-tree-and-selection",
       "prerequisites": [
@@ -864,6 +775,95 @@
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
       "version": 3
+    },
+    {
+      "id": "int.dom-and-events.dom-tree-and-selection.parsons-01",
+      "concept": "dom-tree-and-selection",
+      "prerequisites": [
+        "object-properties",
+        "property-access"
+      ],
+      "format": "PARSONS",
+      "difficulty": 3,
+      "prompt": "Order the lines so the program prints Bergen, the name of the second train.",
+      "code": [
+        "const two = one.nextElementSibling;",
+        "const page = document.body;",
+        "console.log(two.textContent);",
+        "const ul = page.querySelector('ul');",
+        "const one = ul.firstElementChild;"
+      ],
+      "dom": {
+        "tag": "main",
+        "id": "board",
+        "children": [
+          {
+            "tag": "h1",
+            "id": "title",
+            "text": "Departures"
+          },
+          {
+            "tag": "ul",
+            "id": "trains",
+            "children": [
+              {
+                "tag": "li",
+                "classes": [
+                  "train"
+                ],
+                "text": "Oslo"
+              },
+              {
+                "tag": "li",
+                "classes": [
+                  "train",
+                  "late"
+                ],
+                "text": "Bergen"
+              },
+              {
+                "tag": "li",
+                "classes": [
+                  "train"
+                ],
+                "text": "Narvik"
+              }
+            ]
+          },
+          {
+            "tag": "p",
+            "classes": [
+              "note"
+            ],
+            "text": "Updated 9:00"
+          }
+        ]
+      },
+      "solution": {
+        "lineOrder": [
+          1,
+          3,
+          4,
+          0,
+          2
+        ],
+        "expectedOutput": "Bergen"
+      },
+      "explanation": "Each line uses the variable made by the line before it: page, ul, one, two, then the print. The first train is Oslo and its next sibling is Bergen.",
+      "hints": [
+        "Look at line 3: it prints two.",
+        "firstElementChild gives an element's first child element, and nextElementSibling gives the element after it.",
+        "Line 2 creates the name that line 4 reads."
+      ],
+      "reference": {
+        "title": "Document: body property",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/body",
+        "source": "MDN"
+      },
+      "duelEligible": true,
+      "timeLimitSec": 25,
+      "author": "claude-fable-5-2/unit-author",
+      "version": 9
     },
     {
       "id": "int.dom-and-events.dom-updates.predict-01",
@@ -1150,114 +1150,6 @@
       "version": 6
     },
     {
-      "id": "int.dom-and-events.dom-updates.fill-01",
-      "concept": "dom-updates",
-      "prerequisites": [
-        "dom-tree-and-selection",
-        "property-update"
-      ],
-      "format": "FILL_BLANK",
-      "difficulty": 3,
-      "prompt": "Fill the blanks so a new step is created, added to the list, and the program prints 3.",
-      "code": [
-        "const row = document.___('li');",
-        "row.textContent = 'Serve';",
-        "const steps = document",
-        "  .getElementById('steps');",
-        "steps.___(row);",
-        "console.log(steps.children.length);"
-      ],
-      "dom": {
-        "tag": "main",
-        "id": "recipe",
-        "children": [
-          {
-            "tag": "h2",
-            "id": "name",
-            "text": "Soup"
-          },
-          {
-            "tag": "ul",
-            "id": "steps",
-            "children": [
-              {
-                "tag": "li",
-                "classes": [
-                  "step"
-                ],
-                "text": "Chop"
-              },
-              {
-                "tag": "li",
-                "classes": [
-                  "step",
-                  "done"
-                ],
-                "text": "Boil"
-              }
-            ]
-          },
-          {
-            "tag": "button",
-            "id": "add",
-            "text": "Add"
-          }
-        ]
-      },
-      "options": [
-        {
-          "text": "createElement",
-          "correct": true,
-          "feedback": "Right. It creates a new li that is not yet in the page."
-        },
-        {
-          "text": "appendChild",
-          "correct": true,
-          "feedback": "Right. It puts row at the end of the list."
-        },
-        {
-          "text": "after",
-          "correct": false,
-          "feedback": "after places row beside steps, outside the list, so the count stays at 2."
-        },
-        {
-          "text": "createNode",
-          "correct": false,
-          "feedback": "Document has no method with this name, so the first line throws."
-        },
-        {
-          "text": "remove",
-          "correct": false,
-          "feedback": "remove deletes steps from the page instead of adding row, so the count stays at 2."
-        }
-      ],
-      "solution": {
-        "blanks": [
-          [
-            "createElement"
-          ],
-          [
-            "appendChild"
-          ]
-        ],
-        "expectedOutput": "3"
-      },
-      "explanation": "createElement makes a detached element. It shows up on the page only after appendChild places it inside the list, which then has three children. after would put it outside the list.",
-      "hints": [
-        "Look at the two blanks, on lines 1 and 5.",
-        "A created element does not exist in the page until you add it to a parent.",
-        "Line 6 prints a count that grows by one; check which chip takes something away instead."
-      ],
-      "reference": {
-        "title": "Document: createElement() method",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement",
-        "source": "MDN"
-      },
-      "duelEligible": false,
-      "author": "claude-fable-5-2/unit-author",
-      "version": 6
-    },
-    {
       "id": "int.dom-and-events.dom-updates.parsons-01",
       "concept": "dom-updates",
       "prerequisites": [
@@ -1428,6 +1320,114 @@
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
       "version": 5
+    },
+    {
+      "id": "int.dom-and-events.dom-updates.fill-01",
+      "concept": "dom-updates",
+      "prerequisites": [
+        "dom-tree-and-selection",
+        "property-update"
+      ],
+      "format": "FILL_BLANK",
+      "difficulty": 3,
+      "prompt": "Fill the blanks so a new step is created, added to the list, and the program prints 3.",
+      "code": [
+        "const row = document.___('li');",
+        "row.textContent = 'Serve';",
+        "const steps = document",
+        "  .getElementById('steps');",
+        "steps.___(row);",
+        "console.log(steps.children.length);"
+      ],
+      "dom": {
+        "tag": "main",
+        "id": "recipe",
+        "children": [
+          {
+            "tag": "h2",
+            "id": "name",
+            "text": "Soup"
+          },
+          {
+            "tag": "ul",
+            "id": "steps",
+            "children": [
+              {
+                "tag": "li",
+                "classes": [
+                  "step"
+                ],
+                "text": "Chop"
+              },
+              {
+                "tag": "li",
+                "classes": [
+                  "step",
+                  "done"
+                ],
+                "text": "Boil"
+              }
+            ]
+          },
+          {
+            "tag": "button",
+            "id": "add",
+            "text": "Add"
+          }
+        ]
+      },
+      "options": [
+        {
+          "text": "createElement",
+          "correct": true,
+          "feedback": "Right. It creates a new li that is not yet in the page."
+        },
+        {
+          "text": "appendChild",
+          "correct": true,
+          "feedback": "Right. It puts row at the end of the list."
+        },
+        {
+          "text": "after",
+          "correct": false,
+          "feedback": "after places row beside steps, outside the list, so the count stays at 2."
+        },
+        {
+          "text": "createNode",
+          "correct": false,
+          "feedback": "Document has no method with this name, so the first line throws."
+        },
+        {
+          "text": "remove",
+          "correct": false,
+          "feedback": "remove deletes steps from the page instead of adding row, so the count stays at 2."
+        }
+      ],
+      "solution": {
+        "blanks": [
+          [
+            "createElement"
+          ],
+          [
+            "appendChild"
+          ]
+        ],
+        "expectedOutput": "3"
+      },
+      "explanation": "createElement makes a detached element. It shows up on the page only after appendChild places it inside the list, which then has three children. after would put it outside the list.",
+      "hints": [
+        "Look at the two blanks, on lines 1 and 5.",
+        "A created element does not exist in the page until you add it to a parent.",
+        "Line 6 prints a count that grows by one; check which chip takes something away instead."
+      ],
+      "reference": {
+        "title": "Document: createElement() method",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement",
+        "source": "MDN"
+      },
+      "duelEligible": false,
+      "author": "claude-fable-5-2/unit-author",
+      "version": 6
     },
     {
       "id": "int.dom-and-events.event-listeners.predict-01",
@@ -1760,6 +1760,81 @@
       "version": 4
     },
     {
+      "id": "int.dom-and-events.event-listeners.fix-01",
+      "concept": "event-listeners",
+      "prerequisites": [
+        "dom-tree-and-selection",
+        "callbacks-and-timers"
+      ],
+      "format": "FIX_BUG",
+      "difficulty": 2,
+      "prompt": "The program should print booked, but nothing prints. Tap the buggy line and pick the fix.",
+      "code": [
+        "const btn = document",
+        "  .getElementById('book');",
+        "function ok() {",
+        "  console.log('booked');",
+        "}",
+        "btn.addEventListener('onclick', ok);",
+        "btn.click();"
+      ],
+      "dom": {
+        "tag": "body",
+        "children": [
+          {
+            "tag": "button",
+            "id": "book",
+            "text": "Book"
+          },
+          {
+            "tag": "button",
+            "id": "cancel",
+            "text": "Cancel"
+          },
+          {
+            "tag": "p",
+            "id": "status",
+            "text": "Free"
+          }
+        ]
+      },
+      "options": [
+        {
+          "text": "btn.addEventListener('click', ok);",
+          "correct": true,
+          "feedback": "Right. click is the type of event the last line triggers."
+        },
+        {
+          "text": "btn.addEventListener('Click', ok);",
+          "correct": false,
+          "feedback": "Event types are case-sensitive. A capital first letter names a different event, so the handler never runs."
+        },
+        {
+          "text": "btn.addEventListener('tap', ok);",
+          "correct": false,
+          "feedback": "No tap event is triggered here, so ok is never called."
+        }
+      ],
+      "solution": {
+        "bugLine": 6,
+        "expectedOutput": "booked"
+      },
+      "explanation": "Event types are written without the on prefix: click, not onclick. The prefix belongs to the old property form. A listener for onclick never matches a click.",
+      "hints": [
+        "Look at the first argument on line 6.",
+        "A listener is registered under the event's own name, not under the name of a handler property.",
+        "Event type names are case sensitive: the same word with a different capital letter is a different event."
+      ],
+      "reference": {
+        "title": "EventTarget: addEventListener() method",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener",
+        "source": "MDN"
+      },
+      "duelEligible": false,
+      "author": "claude-fable-5-2/unit-author",
+      "version": 5
+    },
+    {
       "id": "int.dom-and-events.event-listeners.parsons-01",
       "concept": "event-listeners",
       "prerequisites": [
@@ -1839,81 +1914,6 @@
       "reference": {
         "title": "Element: click() method",
         "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/click",
-        "source": "MDN"
-      },
-      "duelEligible": false,
-      "author": "claude-fable-5-2/unit-author",
-      "version": 5
-    },
-    {
-      "id": "int.dom-and-events.event-listeners.fix-01",
-      "concept": "event-listeners",
-      "prerequisites": [
-        "dom-tree-and-selection",
-        "callbacks-and-timers"
-      ],
-      "format": "FIX_BUG",
-      "difficulty": 2,
-      "prompt": "The program should print booked, but nothing prints. Tap the buggy line and pick the fix.",
-      "code": [
-        "const btn = document",
-        "  .getElementById('book');",
-        "function ok() {",
-        "  console.log('booked');",
-        "}",
-        "btn.addEventListener('onclick', ok);",
-        "btn.click();"
-      ],
-      "dom": {
-        "tag": "body",
-        "children": [
-          {
-            "tag": "button",
-            "id": "book",
-            "text": "Book"
-          },
-          {
-            "tag": "button",
-            "id": "cancel",
-            "text": "Cancel"
-          },
-          {
-            "tag": "p",
-            "id": "status",
-            "text": "Free"
-          }
-        ]
-      },
-      "options": [
-        {
-          "text": "btn.addEventListener('click', ok);",
-          "correct": true,
-          "feedback": "Right. click is the type of event the last line triggers."
-        },
-        {
-          "text": "btn.addEventListener('Click', ok);",
-          "correct": false,
-          "feedback": "Event types are case-sensitive. A capital first letter names a different event, so the handler never runs."
-        },
-        {
-          "text": "btn.addEventListener('tap', ok);",
-          "correct": false,
-          "feedback": "No tap event is triggered here, so ok is never called."
-        }
-      ],
-      "solution": {
-        "bugLine": 6,
-        "expectedOutput": "booked"
-      },
-      "explanation": "Event types are written without the on prefix: click, not onclick. The prefix belongs to the old property form. A listener for onclick never matches a click.",
-      "hints": [
-        "Look at the first argument on line 6.",
-        "A listener is registered under the event's own name, not under the name of a handler property.",
-        "Event type names are case sensitive: the same word with a different capital letter is a different event."
-      ],
-      "reference": {
-        "title": "EventTarget: addEventListener() method",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener",
         "source": "MDN"
       },
       "duelEligible": false,
@@ -2281,138 +2281,6 @@
       "version": 6
     },
     {
-      "id": "int.dom-and-events.event-propagation.fill-01",
-      "concept": "event-propagation",
-      "prerequisites": [
-        "event-listeners"
-      ],
-      "format": "FILL_BLANK",
-      "difficulty": 3,
-      "prompt": "Fill the blank so rented prints once for the single click on the rent button, and not for the clicks on items.",
-      "code": [
-        "const ul = document",
-        "  .getElementById('bikes');",
-        "function pick(e) {",
-        "  if (e.target.___('.rent')) {",
-        "    console.log('rented');",
-        "  }",
-        "}",
-        "ul.addEventListener('click', pick);",
-        "ul.firstElementChild.click();",
-        "ul.querySelector('button').click();",
-        "ul.lastElementChild.click();"
-      ],
-      "dom": {
-        "tag": "ul",
-        "id": "bikes",
-        "children": [
-          {
-            "tag": "li",
-            "id": "city",
-            "classes": [
-              "bike"
-            ],
-            "text": "City",
-            "children": [
-              {
-                "tag": "button",
-                "id": "rent-city",
-                "classes": [
-                  "rent"
-                ],
-                "text": "Rent"
-              }
-            ]
-          },
-          {
-            "tag": "li",
-            "id": "road",
-            "classes": [
-              "bike"
-            ],
-            "text": "Road",
-            "children": [
-              {
-                "tag": "button",
-                "id": "rent-road",
-                "classes": [
-                  "rent"
-                ],
-                "text": "Rent"
-              }
-            ]
-          },
-          {
-            "tag": "li",
-            "id": "trail",
-            "classes": [
-              "bike"
-            ],
-            "text": "Trail",
-            "children": [
-              {
-                "tag": "button",
-                "id": "rent-trail",
-                "classes": [
-                  "rent"
-                ],
-                "text": "Rent"
-              }
-            ]
-          }
-        ]
-      },
-      "options": [
-        {
-          "text": "matches",
-          "correct": true,
-          "feedback": "Right. It is true only when the target itself has the class rent."
-        },
-        {
-          "text": "getAttribute",
-          "correct": false,
-          "feedback": "It reads an attribute literally named '.rent', which no element has, so the condition is never true and nothing prints."
-        },
-        {
-          "text": "querySelector",
-          "correct": false,
-          "feedback": "It searches inside the target. Each item contains a rent button, so the item clicks print, and the button click does not."
-        },
-        {
-          "text": "contains",
-          "correct": false,
-          "feedback": "contains expects an element, not a selector string, so passing '.rent' throws an error."
-        },
-        {
-          "text": "includes",
-          "correct": false,
-          "feedback": "Elements have no includes method, so the call throws."
-        }
-      ],
-      "solution": {
-        "blanks": [
-          [
-            "matches"
-          ]
-        ],
-        "expectedOutput": "rented"
-      },
-      "explanation": "matches checks the target itself against the selector, so only the rent button passes. querySelector looks inside the target, so an item would pass too.",
-      "hints": [
-        "Look at the condition on line 4 and at which element e.target is for each of the three clicks.",
-        "Different element methods answer about the element itself, its contents or its ancestors.",
-        "includes belongs to strings and arrays, not to elements."
-      ],
-      "reference": {
-        "title": "Element: matches() method",
-        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/matches",
-        "source": "MDN"
-      },
-      "duelEligible": false,
-      "author": "claude-fable-5-2/unit-author",
-      "version": 8
-    },
-    {
       "id": "int.dom-and-events.event-propagation.parsons-01",
       "concept": "event-propagation",
       "prerequisites": [
@@ -2774,6 +2642,138 @@
       "duelEligible": false,
       "author": "claude-fable-5-2/unit-author",
       "version": 4
+    },
+    {
+      "id": "int.dom-and-events.event-propagation.fill-01",
+      "concept": "event-propagation",
+      "prerequisites": [
+        "event-listeners"
+      ],
+      "format": "FILL_BLANK",
+      "difficulty": 3,
+      "prompt": "Fill the blank so rented prints once for the single click on the rent button, and not for the clicks on items.",
+      "code": [
+        "const ul = document",
+        "  .getElementById('bikes');",
+        "function pick(e) {",
+        "  if (e.target.___('.rent')) {",
+        "    console.log('rented');",
+        "  }",
+        "}",
+        "ul.addEventListener('click', pick);",
+        "ul.firstElementChild.click();",
+        "ul.querySelector('button').click();",
+        "ul.lastElementChild.click();"
+      ],
+      "dom": {
+        "tag": "ul",
+        "id": "bikes",
+        "children": [
+          {
+            "tag": "li",
+            "id": "city",
+            "classes": [
+              "bike"
+            ],
+            "text": "City",
+            "children": [
+              {
+                "tag": "button",
+                "id": "rent-city",
+                "classes": [
+                  "rent"
+                ],
+                "text": "Rent"
+              }
+            ]
+          },
+          {
+            "tag": "li",
+            "id": "road",
+            "classes": [
+              "bike"
+            ],
+            "text": "Road",
+            "children": [
+              {
+                "tag": "button",
+                "id": "rent-road",
+                "classes": [
+                  "rent"
+                ],
+                "text": "Rent"
+              }
+            ]
+          },
+          {
+            "tag": "li",
+            "id": "trail",
+            "classes": [
+              "bike"
+            ],
+            "text": "Trail",
+            "children": [
+              {
+                "tag": "button",
+                "id": "rent-trail",
+                "classes": [
+                  "rent"
+                ],
+                "text": "Rent"
+              }
+            ]
+          }
+        ]
+      },
+      "options": [
+        {
+          "text": "matches",
+          "correct": true,
+          "feedback": "Right. It is true only when the target itself has the class rent."
+        },
+        {
+          "text": "getAttribute",
+          "correct": false,
+          "feedback": "It reads an attribute literally named '.rent', which no element has, so the condition is never true and nothing prints."
+        },
+        {
+          "text": "querySelector",
+          "correct": false,
+          "feedback": "It searches inside the target. Each item contains a rent button, so the item clicks print, and the button click does not."
+        },
+        {
+          "text": "contains",
+          "correct": false,
+          "feedback": "contains expects an element, not a selector string, so passing '.rent' throws an error."
+        },
+        {
+          "text": "includes",
+          "correct": false,
+          "feedback": "Elements have no includes method, so the call throws."
+        }
+      ],
+      "solution": {
+        "blanks": [
+          [
+            "matches"
+          ]
+        ],
+        "expectedOutput": "rented"
+      },
+      "explanation": "matches checks the target itself against the selector, so only the rent button passes. querySelector looks inside the target, so an item would pass too.",
+      "hints": [
+        "Look at the condition on line 4 and at which element e.target is for each of the three clicks.",
+        "Different element methods answer about the element itself, its contents or its ancestors.",
+        "includes belongs to strings and arrays, not to elements."
+      ],
+      "reference": {
+        "title": "Element: matches() method",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/matches",
+        "source": "MDN"
+      },
+      "duelEligible": false,
+      "author": "claude-fable-5-2/unit-author",
+      "version": 8
     }
   ]
 }
