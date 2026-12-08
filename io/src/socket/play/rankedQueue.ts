@@ -2,7 +2,7 @@ import type { Namespace } from "socket.io";
 import type { Track } from "@project/content-model";
 import { blockedWithAnyone, prisma } from "@project/db";
 import type { PlayError } from "@project/api-contract";
-import { canMatch, GAME_MODES, GHOST_OFFER_AFTER_MS, LEAVE_WINDOW_MS, leaverCooldownMs } from "@project/match-engine";
+import { canMatch, GAME_MODES, isGhostOffered, LEAVE_WINDOW_MS, leaverCooldownMs } from "@project/match-engine";
 import { logInfo } from "../../utils/logger.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
@@ -71,7 +71,7 @@ async function matchmakingTick(play: Namespace): Promise<void> {
   }
   for (const entry of queue.values()) {
     const waitedMs = now - entry.joinedAt;
-    play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered: waitedMs >= GHOST_OFFER_AFTER_MS });
+    play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered: isGhostOffered(waitedMs) });
   }
 }
 
@@ -97,7 +97,7 @@ export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
  */
 export async function startGhostMatch(play: Namespace, userId: string): Promise<boolean> {
   const waiting = queue.get(userId);
-  if (!waiting) return false;
+  if (!waiting || !isGhostOffered(Date.now() - waiting.joinedAt)) return false;
   const recording = await prisma.matchParticipant.findFirst({
     where: { userId: { not: userId }, isGhost: false, left: false, match: { mode: "RANKED", track: waiting.track } },
     orderBy: { match: { endedAt: "desc" } },

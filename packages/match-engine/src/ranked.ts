@@ -17,7 +17,12 @@ const START_WINDOW = 100;
 const WIDEN_BY = 50;
 const WIDEN_EVERY_MS = 5000;
 /** A ghost opponent is offered after this long without a match. */
-export const GHOST_OFFER_AFTER_MS = 25_000;
+const GHOST_OFFER_AFTER_MS = 25_000;
+
+/** Whether a player who has waited `waitedMs` may be offered, and may start, a ghost game. */
+export function isGhostOffered(waitedMs: number): boolean {
+  return waitedMs >= GHOST_OFFER_AFTER_MS;
+}
 
 /** How far, in rating points either way, a player who has waited `waitedMs` may be matched. */
 export function searchWindow(waitedMs: number): number {
