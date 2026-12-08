@@ -7,8 +7,8 @@ type Props = { image: SkImage | SharedValue<SkImage | null> | null; width: numbe
 /**
  * The clips are drawn on the app background colour. This shader keys that colour out (softly, so
  * the logo's warm glow fades into whatever is behind the mascot), un-blends the edge pixels so over
- * the app background every frame looks as it was rendered, and fades the frame's edges and the bust
- * cut at the bottom, so no edge of the clip ever shows.
+ * the app background every frame looks as it was rendered, and fades an oval around the character and
+ * the bust cut at the bottom, so no edge or corner of the clip ever shows.
  */
 const backgroundKey = Skia.RuntimeEffect.Make(`
 uniform shader image;
@@ -19,8 +19,8 @@ half4 main(float2 position) {
   float3 distance = abs(colour.rgb - background);
   float key = clamp((max(max(distance.r, distance.g), distance.b) - 0.1) / 0.22, 0.0, 1.0);
   float2 place = position / size;
-  float edges = smoothstep(0.0, 0.14, place.x) * smoothstep(0.0, 0.14, 1.0 - place.x)
-    * smoothstep(0.0, 0.06, place.y) * smoothstep(0.0, 0.16, 1.0 - place.y);
+  float reach = length((place - float2(0.5, 0.46)) / float2(0.5, 0.54));
+  float edges = (1.0 - smoothstep(0.55, 1.0, reach)) * smoothstep(0.0, 0.16, 1.0 - place.y);
   return half4(colour.rgb - background * (1.0 - key), key) * edges;
 }`)!;
 
