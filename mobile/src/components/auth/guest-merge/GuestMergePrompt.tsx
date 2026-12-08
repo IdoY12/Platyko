@@ -15,9 +15,8 @@ import { getStreakCalendarDate } from "@/utils/streakCalendar";
 import { guestUpload } from "./guestUpload";
 
 /**
- * Shown once after a guest signs in by any method while the device still holds guest progress
- * (SPEC 3.2): "We found progress on this device. Add it to your account?". Accepting sends the
- * attempts, never numbers; the server merges them and returns the account's progress.
+ * Shown after a guest signs in while the device holds guest progress (SPEC 3.2). Accepting sends
+ * the attempts, never numbers; the server merges them and returns the account's progress.
  */
 export function GuestMergePrompt() {
   const dispatch = useAppDispatch();
@@ -35,7 +34,7 @@ export function GuestMergePrompt() {
   }, [history.attempts]);
 
   const visible = isAuthenticated && history.attempts.length > 0 && !dismissed;
-  const closed = failure === "closed";
+  const closed = failure === "closed"; // 409: cannot succeed now; Close keeps the history for the next sign-in.
 
   const accept = async () => {
     setBusy(true);
@@ -67,7 +66,6 @@ export function GuestMergePrompt() {
           </AppText>
           <AppText color={palette.text.secondary}>{t("merge.body", { items: summary.items, streak: summary.streak })}</AppText>
           {failure ? <AppText color={palette.state.danger}>{t(failure === "closed" ? "merge.closed" : "merge.failed")}</AppText> : null}
-          {/* A closed merge cannot succeed on this sign-in: Close keeps the history for the next one. */}
           <LipButton label={t(closed ? "common.close" : "merge.accept")} loading={busy} onPress={closed ? () => setDismissed(true) : () => void accept()} />
           <OutlineButton label={t("merge.decline")} disabled={busy} onPress={decline} />
         </Surface>
