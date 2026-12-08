@@ -57,7 +57,7 @@ function QueueColumn({ title, entries }: { title: string; entries: readonly stri
 }
 
 /**
- * The notional machine (SPEC 5.6): the code with the line about to run, the variables, the output
+ * The notional machine (SPEC 4.4): the code with the line about to run, the variables, the output
  * so far and, for asynchronous code, the call stack and both queues. Every step comes from the
  * trace recorded when the snippet was executed; nothing runs on the device. Code, values and
  * output stay left to right in both languages; under Reduce Motion steps change instantly.

@@ -4,7 +4,7 @@ import { AppText } from "@/components/common/AppText/AppText";
 import { PressableScale } from "@/components/common/PressableScale/PressableScale";
 import { palette, space } from "@/theme/tokens";
 
-/** A linked GitHub account on a profile (SPEC 6.3, 6.9); opens it in the browser. */
+/** A linked GitHub account on a profile (SPEC 5.3, 5.9); opens it in the browser. */
 export function GitHubLink({ login }: { login: string }) {
   return (
     <PressableScale accessibilityRole="link" accessibilityLabel={`GitHub @${login}`} onPress={() => void Linking.openURL(`https://github.com/${encodeURIComponent(login)}`)} style={styles.link}>

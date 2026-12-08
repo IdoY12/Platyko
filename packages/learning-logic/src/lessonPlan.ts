@@ -2,7 +2,7 @@ import { LESSON_SLOTS } from "@project/content-model";
 import type { MapLesson, MapUnit } from "./skillMap.js";
 
 /**
- * What a lesson contains (SPEC 5.4): an ungraded concept card, the lesson's new items in PRIMM
+ * What a lesson contains (SPEC 4.1): an ungraded concept card, the lesson's new items in PRIMM
  * order, then review items from earlier concepts up to eight slots (interleaving). The unit's
  * summary lesson has no card and draws eight items from the whole unit, weakest concepts first.
  */

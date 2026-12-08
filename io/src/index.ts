@@ -24,7 +24,7 @@ process.on("uncaughtException", (error) => {
 
 // Security validation and Database connection before starting the server
 validateIoProductionSecuritySettings();
-// Push to an invitee who is away from the app (SPEC 6.6); a no-op until PUSH_ENABLED is set.
+// Push to an invitee who is away from the app (SPEC 5.6); a no-op until PUSH_ENABLED is set.
 configurePushNotifications({ enabled: config.get<boolean>("push.enabled"), accessToken: config.get<string>("push.expoAccessToken") });
 await connectDatabase();
 

@@ -7,12 +7,12 @@ import { SocialSignInBlockedError, findOrCreateSocialUser } from "../../services
 import { issueSessionForUser } from "../../services/auth/issueSessionForUser.js";
 import { prisma } from "@project/db";
 
-/** `GET /api/auth/github/config`: the public client id the app signs in with, or null while it is off (H7). */
+/** `GET /api/auth/github/config`: the public client id the app signs in with, or null while it is off. */
 export function authGitHubConfigHandler(_request: Request, response: Response): void {
   response.json({ clientId: githubClientId() });
 }
 
-/** Sign in or sign up with GitHub (SPEC 6.9): the code is exchanged here, with the secret the app never holds. */
+/** Sign in or sign up with GitHub (SPEC 5.9): the code is exchanged here, with the secret the app never holds. */
 export async function authGitHubHandler(request: Request, response: Response): Promise<void> {
   const { code, codeVerifier, redirectUri, ...guestSnapshot } = request.validatedBody as GitHubAuthBody;
   try {

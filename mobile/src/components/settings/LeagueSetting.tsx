@@ -7,7 +7,7 @@ import { palette } from "@/theme/tokens";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
 import { SettingsRow } from "./SettingsRow";
 
-/** Taking part in the weekly league (SPEC 6.7); leaving also takes the learner out of this week's group. */
+/** Taking part in the weekly league (SPEC 5.7); leaving also takes the learner out of this week's group. */
 export function LeagueSetting() {
   const { league, reload } = useLeague();
   if (!league) return null;

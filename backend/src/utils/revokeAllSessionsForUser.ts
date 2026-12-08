@@ -1,7 +1,7 @@
 import { prisma } from "@project/db";
 
 /**
- * Signs out every device, which also stops their push until they sign in again (SPEC 6.2);
+ * Signs out every device, which also stops their push until they sign in again (SPEC 5.2);
  * `alsoSet` lands in the same transaction (e.g. the new password hash).
  */
 export async function revokeAllSessionsForUser(userId: string, alsoSet: { hashedPassword?: string } = {}): Promise<void> {

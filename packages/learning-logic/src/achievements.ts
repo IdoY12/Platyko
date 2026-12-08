@@ -4,7 +4,7 @@ import { EMPTY_PROGRESS, type ProgressSnapshot } from "./progress.js";
 import type { MapUnit } from "./skillMap.js";
 
 /**
- * Badges for demonstrated skill, not for presence (SPEC 6.1). Each badge is a rule over facts the
+ * Badges for demonstrated skill, not for presence (SPEC 5.1). Each badge is a rule over facts the
  * learner already has; the app shows earned badges in colour and the rest as silhouettes with
  * the rule. Competition and social badges read facts only the server holds (games, Friend
  * Streaks): the server records those badges and the app shows them beside the ones it computes.

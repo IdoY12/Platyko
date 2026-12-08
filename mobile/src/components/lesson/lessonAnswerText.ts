@@ -26,7 +26,7 @@ const CODE_FAILURE_KEY = { timeout: "feedback.codeTimeout", "syntax-error": "fee
 
 /**
  * What the feedback sheet explains: why a right answer is right; after a first wrong answer, the
- * mistake the learner made without the solution (SPEC 5.5); after the second, the full explanation.
+ * mistake the learner made without the solution (SPEC 4.3); after the second, the full explanation.
  */
 export function feedbackMessage(item: Item, checked: CheckedAnswer): string {
   if (checked.outcome !== "retry") return item.explanation;

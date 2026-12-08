@@ -29,7 +29,7 @@ const FACE: Record<LessonState, { face: string; lip: string; icon: React.Compone
 };
 
 /**
- * One lesson on the map (SPEC 9.6): locked, available (pulsing), in progress (a ring), completed,
+ * One lesson on the map (SPEC 8.4): locked, available (pulsing), in progress (a ring), completed,
  * or mastered (glowing). The node is a raised disc on a lip, like the buttons.
  */
 export function LessonNode({ title, state, progress, onPress }: Props) {

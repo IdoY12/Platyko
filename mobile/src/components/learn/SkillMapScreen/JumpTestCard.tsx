@@ -7,7 +7,7 @@ import { Surface } from "@/components/common/Surface/Surface";
 import { t } from "@/i18n/translate";
 import { palette, space } from "@/theme/tokens";
 
-/** A locked track's way in (SPEC 5.2): finish the track before it, or pass its jump test. */
+/** A locked track's way in (SPEC 4.1): finish the track before it, or pass its jump test. */
 export function JumpTestCard({ track, onStart }: { track: Track; onStart: () => void }) {
   const previous = TRACKS[TRACKS.indexOf(track) - 1];
   return (

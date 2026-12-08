@@ -28,9 +28,9 @@ const ROOM_PLAYERS = [2, 3, 4] as const;
 const VARIANTS = Object.keys(GAME_VARIANTS) as GameVariant[];
 
 /**
- * The Play tab's start (SPEC 6.6, 7.1–7.3, 7.6): open invitations, an opened room link, a ranked
+ * The Play tab's start (SPEC 5.6, 6.1, 6.2, 6.3, 6.6): open invitations, an opened room link, a ranked
  * duel on a track, or a private room by code. Only games the track's items can fill are offered
- * (SPEC 12.4); until the server has said how many there are, the server alone refuses.
+ * (SPEC 6.1); until the server has said how many there are, the server alone refuses.
  */
 export function PlayHome() {
   const dispatch = useAppDispatch();

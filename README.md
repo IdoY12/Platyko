@@ -23,7 +23,7 @@ npm --prefix backend run prisma:migrate:deploy   # apply the init migration
 npm --prefix backend run prisma:seed     # load the question bank from content/
 ```
 
-The seed loads items as `LIVE` only when the bank has passed verification (see SPEC.md §8.7–8.8);
+The seed loads items as `LIVE` only when the bank has passed verification (see SPEC.md §7.5);
 otherwise it loads them as `DRAFT`. Development configs serve drafts, production does not.
 
 ## Run
@@ -67,7 +67,6 @@ packages/
   xp-constants/    XP values, level curve, league bands
 content/           question bank (units, concept catalog, traces, run logs); see content/README.md
 tools/content/     bank verification CLI (npm run content:verify)
-tools/mascot-art/  script that cuts the mascot layers
 infra/             Caddyfile, LocalStack init, backup script
 docker-compose.yml       local: postgres, localstack, backend, io
 docker-compose.prod.yml  production: caddy, backend, io, postgres, migrate

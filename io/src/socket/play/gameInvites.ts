@@ -12,7 +12,7 @@ import { isOnline } from "./presence.js";
 import { joinRoom, roomOf } from "./privateRooms.js";
 import { leaveRankedQueue } from "./rankedQueue.js";
 
-/** A duel invitation expires after 60 seconds (SPEC 6.6). */
+/** A duel invitation expires after 60 seconds (SPEC 5.6). */
 const DUEL_INVITE_MS = 60_000;
 /** A room invitation lasts while the lobby can stay open without activity. */
 const ROOM_INVITE_MS = 10 * 60_000;
@@ -23,7 +23,7 @@ const KIND: Record<"DUEL" | "ROOM", InviteKind> = { DUEL: "duel", ROOM: "room" }
 const busy = (userId: string) => activeMatchOf(userId) !== undefined || roomOf(userId) !== undefined;
 
 /**
- * Only an accepted friend who allows game invitations and has not blocked either way (SPEC 6.4).
+ * Only an accepted friend who allows game invitations and has not blocked either way (SPEC 5.4).
  * One answer for every refusal, so the sender never learns which setting stopped them. Checked
  * again when the invitation is answered: a block or a changed setting since then also stops it.
  */
@@ -47,7 +47,7 @@ async function send(play: Namespace, fromId: string, toId: string, kind: "DUEL" 
   const [from] = await seatsFor([fromId]);
   const event: InviteEvent = { inviteId: invite.id, kind: KIND[kind], from, track, roomCode, expiresAt: invite.expiresAt.getTime() };
   play.to(`user:${toId}`).emit("invite:received", event);
-  // An invitee away from the app learns of it by push (SPEC 6.6); the invitation waits in their inbox.
+  // An invitee away from the app learns of it by push (SPEC 5.6); the invitation waits in their inbox.
   if (!isOnline(play, toId)) notifyUserInBackground(toId, { kind: "gameInvite", fromUserId: fromId, fromUsername: from.username, room: kind === "ROOM" });
   setTimeout(
     () =>
@@ -68,7 +68,7 @@ export async function cancelDuelInvites(play: Namespace, fromId: string): Promis
   for (const invite of open) closeFor(play, invite.id, [fromId, invite.toUserId]);
 }
 
-/** A friends duel: 2 players, 5 rounds, the inviter's track, unrated (SPEC 7.1). One open duel invitation per sender. */
+/** A friends duel: 2 players, 5 rounds, the inviter's track, unrated (SPEC 6.1). One open duel invitation per sender. */
 export async function inviteToDuel(play: Namespace, fromId: string, toId: string, track: Track): Promise<{ inviteId: string; expiresAt: number } | { error: PlayError }> {
   if (busy(fromId)) return { error: "in-another-game" };
   if (fromId === toId || !(await canInvite(fromId, toId))) return { error: "cannot-invite" };
@@ -86,7 +86,7 @@ export async function inviteToRoom(play: Namespace, fromId: string, toId: string
   return null;
 }
 
-/** The invitations inbox (SPEC 6.6): what is still open for this user, newest first; none across a block. */
+/** The invitations inbox (SPEC 5.6): what is still open for this user, newest first; none across a block. */
 export async function openInvitesFor(userId: string): Promise<InviteEvent[]> {
   const rows = await prisma.gameInvite.findMany({ where: { toUserId: userId, status: "PENDING", expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" } });
   const senderIds = [...new Set(rows.map((row) => row.fromUserId))];
@@ -99,7 +99,7 @@ export async function openInvitesFor(userId: string): Promise<InviteEvent[]> {
 
 /**
  * Accepting a duel starts it at once; accepting a room invitation joins the lobby. Both players
- * leave the ranked queue and withdraw their own duel invitations: one game at a time (SPEC 7.8).
+ * leave the ranked queue and withdraw their own duel invitations: one game at a time (SPEC 6.9).
  */
 export async function answerInvite(play: Namespace, userId: string, inviteId: string, accept: boolean): Promise<PlayError | null> {
   const invite = await prisma.gameInvite.findUnique({ where: { id: inviteId } });

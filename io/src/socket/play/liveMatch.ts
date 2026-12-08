@@ -7,10 +7,10 @@ import { logError } from "../../utils/logger.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revealFor, shuffledOptionOrder, shuffledOutputLines } from "./revealAnswer.js";
 
-/** A recorded player's answers, replayed by a ghost seat (SPEC 7.3). */
+/** A recorded player's answers, replayed by a ghost seat (SPEC 6.3). */
 export type GhostScript = { participantId: string; answers: ({ correct: boolean; responseMs: number } | null)[] };
 export type LiveSeat = PlaySeat & { pingMs: number; ghost?: GhostScript };
-/** What kind of game it is: the mode, the variant (SPEC 7.9), the track and the room it came from. */
+/** What kind of game it is: the mode, the variant (SPEC 6.8), the track and the room it came from. */
 export type GameSetup = { mode: PlayMode; variant: GameVariant; track: Track; roomCode: string | null };
 export type MatchResult = GameSetup & { matchId: string; items: Item[]; state: MatchState; seats: LiveSeat[]; startedAt: Date };
 type Reward = Omit<MatchEndEvent, "matchId" | "standings">;
@@ -19,7 +19,7 @@ export type MatchEndHandlers = { persist: (result: MatchResult) => Promise<Map<s
 
 const COUNTDOWN_MS = 3000;
 const BETWEEN_ROUNDS_MS = 3500;
-/** A disconnected player keeps their seat this long; the game does not pause (SPEC 7.7). */
+/** A disconnected player keeps their seat this long; the game does not pause (SPEC 6.7). */
 const RECONNECT_GRACE_MS = 20_000;
 
 /**
@@ -34,7 +34,7 @@ export class LiveMatch {
   private graceTimers = new Map<string, NodeJS.Timeout>();
   private finished = false;
   private readonly startedAt = new Date();
-  /** One random token per round stands in for the item's id on the wire (SPEC 7.8). */
+  /** One random token per round stands in for the item's id on the wire (SPEC 6.9). */
   private readonly roundTokens: string[];
 
   constructor(
@@ -164,7 +164,7 @@ export class LiveMatch {
     else if (this.state.roundStartedAt !== null && isRoundOver(this.state, Date.now())) this.endRound(this.state.round);
   }
 
-  /** A preset reaction goes to every human in the game, the sender included (SPEC 6.4). */
+  /** A preset reaction goes to every human in the game, the sender included (SPEC 5.4). */
   react(userId: string, reaction: Reaction): void {
     if (this.finished || !this.seats.some((seat) => seat.userId === userId)) return;
     const event: ReactionEvent = { matchId: this.id, userId, reaction };
@@ -178,7 +178,7 @@ export class LiveMatch {
     this.graceTimers.set(userId, setTimeout(() => void runGuarded("match-grace", () => this.leave(userId)), RECONNECT_GRACE_MS));
   }
 
-  /** On reconnect the server sends the full picture again; it is the source of truth (SPEC 7.7). */
+  /** On reconnect the server sends the full picture again; it is the source of truth (SPEC 6.7). */
   reconnected(userId: string): void {
     const grace = this.graceTimers.get(userId);
     if (grace) clearTimeout(grace);

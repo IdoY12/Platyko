@@ -45,7 +45,7 @@ async function _run(dispatch: AppDispatch): Promise<void> {
     dispatch(setUserIdentity(identityOf(me)));
     // The account is confirmed: the app opens now, the preferences load behind it.
     dispatch(setAuthChecked(true));
-    // The account's language wins over this device's: it follows the learner (SPEC 9.10).
+    // The account's language wins over this device's: it follows the learner (SPEC 8.8).
     void adoptAccountLanguage(me.language);
     const { notificationsEnabled } = await userService.getPreferences();
     dispatch(setNotificationsEnabled(notificationsEnabled));

@@ -1,7 +1,7 @@
 /**
  * The guest's preferences (reminder, language, weekly goal) sent with register, Google, Apple and GitHub sign-up. Progress is never sent
  * here as numbers: the guest's attempts go to the guest-merge endpoint after sign-in, and the
- * server recomputes XP and streak from them (SPEC 4.2).
+ * server recomputes XP and streak from them (SPEC 3.2).
  */
 import type { WeeklyGoalDays } from "@project/api-contract";
 import type { Language } from "@project/locales";

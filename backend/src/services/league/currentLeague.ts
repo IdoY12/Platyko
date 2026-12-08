@@ -6,7 +6,7 @@ import { leagueWeekStart } from "@project/xp-constants";
 import { PUBLIC_USER_SELECT, publicUsersFor } from "../social/publicUsers.js";
 
 /**
- * The learner's league this week (SPEC 6.7): their group ranked by weekly XP; equal XP shares a
+ * The learner's league this week (SPEC 5.7): their group ranked by weekly XP; equal XP shares a
  * rank. Members the learner blocked or who block them, and profiles hidden from everyone, are left
  * out (S-11).
  */
@@ -23,7 +23,7 @@ export async function currentLeagueOf(userId: string, localDate: string): Promis
     orderBy: [{ weeklyXp: "desc" }, { userId: "asc" }],
     select: { userId: true, weeklyXp: true, user: { select: PUBLIC_USER_SELECT } },
   });
-  // Other members pass the one privacy and block filter (SPEC 11.9); ranks still count everyone.
+  // Other members pass the one privacy and block filter (SPEC 10.10); ranks still count everyone.
   const visible = new Set((await publicUsersFor(userId, members.map((member) => member.user), "discovery")).map((other) => other.id));
   const standings = members
     .filter((member) => member.userId === userId || visible.has(member.userId))

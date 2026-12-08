@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# One-off job that loads the question bank into a database (SPEC 8.8, 16.1 step 3). Build context is
+# One-off job that loads the question bank into a database (SPEC 7.3, 7.5). Build context is
 # the repo root (root .dockerignore applies):
 #   docker build --platform linux/arm64 -f tools/content/seed.Dockerfile -t platyko-seed .
 # Holds only what the seed needs: the Prisma client, content/, tools/content, the seed script and the

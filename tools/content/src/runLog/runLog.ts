@@ -1,7 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { computeBankHash } from "../bank/bankHash.js";
 import { SEVERITIES } from "../bank/finding.js";
 import type { FindingGate } from "../bank/finding.js";
 import { CONTENT_ROOT } from "../bank/paths.js";
@@ -9,9 +8,6 @@ import { readJsonFile, writeJsonFile } from "./jsonFile.js";
 
 /** A refusal that is an ordinary answer, not a crash: a void pass, an unknown run, a second finish. */
 export class PassRefusal extends Error {}
-
-/** The exit condition (SPEC 8.7): the final run is the third consecutive clean full pass. */
-const CLEAN_PASSES_TO_RELEASE = 3;
 
 const severitySchema = z.enum(SEVERITIES);
 
@@ -65,7 +61,7 @@ export function findingCounts(finding: LoggedFinding): boolean {
   return finding.confirmation?.status !== "unconfirmed";
 }
 
-/** A counted BLOCKING finding: the only kind that keeps a pass from being clean (SPEC 8.7). */
+/** A counted BLOCKING finding: the only kind that keeps a pass from being clean (SPEC 7.5). */
 export function findingBlocks(finding: LoggedFinding): boolean {
   return findingCounts(finding) && (finding.severity ?? "BLOCKING") === "BLOCKING";
 }
@@ -100,7 +96,7 @@ const runLogSchema = z.strictObject({
   findings: z.array(loggedFindingSchema),
 });
 
-/** The log of one full pass (SPEC 8.8), stored as `content/verification/runs/<runId>.json`. */
+/** The log of one full pass (SPEC 7.5), stored as `content/verification/runs/<runId>.json`. */
 export type RunLog = z.infer<typeof runLogSchema>;
 
 function runsDirectory(contentRoot: string): string {
@@ -134,7 +130,7 @@ function storedRunLog(contentRoot: string, runId: string): RunLog {
  * Stores the log of a finished pass and returns it with its bookkeeping. A pass is clean when it has
  * no counted BLOCKING finding. A clean pass continues the count of the pass before it only when that
  * pass was clean over the same bank hash: a counted BLOCKING finding, and any edit to any item,
- * starts the count again (SPEC 8.7, 8.8).
+ * starts the count again (SPEC 7.5).
  */
 export function recordRun(contentRoot: string, run: Omit<RunLog, "passNumber" | "consecutiveCleanPasses" | "clean">): RunLog {
   const earlierLogs = readRunLogs(contentRoot);
@@ -153,7 +149,7 @@ export function recordRun(contentRoot: string, run: Omit<RunLog, "passNumber" | 
 }
 
 /**
- * Records how findings of a past run were fixed (SPEC 8.8): `resolutions` maps the index of a
+ * Records how findings of a past run were fixed (SPEC 7.5): `resolutions` maps the index of a
  * finding in that log to a sentence. Nothing else in the log changes.
  */
 export function resolveFindings(request: { contentRoot: string; runId: string; resolutions: Record<string, string> }): RunLog {
@@ -177,20 +173,35 @@ export type ReleaseStatus = {
 };
 
 /**
- * Whether the bank under `contentRoot` may be released (SPEC 8.7): the latest pass is clean (no
- * counted BLOCKING finding), ran over the complete bank, is at least the third consecutive clean
- * pass, and logged the hash the content has now. Its counted MINOR findings do not stop a release.
+ * A counted BLOCKING finding the release can never pass over: a pre-check, Gate A or Gate B finding
+ * (a wrong, missing or unsolvable answer), or a reviewer claim without a valid second verdict, such
+ * as a reviewer output that is missing (the item was not reviewed at all).
+ */
+function findingStopsRelease(finding: LoggedFinding): boolean {
+  if (!findingBlocks(finding)) return false;
+  const answerGate = finding.gate === "PRECHECK" || finding.gate === "A" || finding.gate === "B";
+  return answerGate || finding.confirmation?.status !== "confirmed";
+}
+
+/**
+ * Whether the bank under `contentRoot` may be released (SPEC 7.5, owner rule of 2026-12-08: no
+ * wrong answer and nothing that misleads a learner). The latest pass ran over the complete bank,
+ * found no wrong or unsolvable answer and left no item unreviewed, and every Gate C or D finding a
+ * second reviewer confirmed as BLOCKING has a recorded fix. Fixes change the bank after the pass,
+ * so the bank hash is not compared; `npm run content:verify` (pre-check and Gate A) guards them.
+ * Counted MINOR findings do not stop a release.
  */
 export function releaseStatus(contentRoot: string = CONTENT_ROOT): ReleaseStatus {
   const latest = readRunLogs(contentRoot).at(-1);
   if (!latest) return { releasable: false, reason: "no verification pass has been logged", runId: null, consecutiveCleanPasses: 0, minorFindingCount: 0 };
   const { runId, consecutiveCleanPasses } = latest;
   const minorFindingCount = latest.findings.filter(findingIsMinor).length;
+  const stopping = latest.findings.filter(findingStopsRelease).length;
+  const unfixed = latest.findings.filter((finding) => findingBlocks(finding) && finding.resolution === null).length;
   let refusal: string | null = null;
-  if (!latest.clean) refusal = `the latest pass has ${latest.findings.filter(findingBlocks).length} confirmed BLOCKING finding(s)`;
-  else if (!latest.completeBank) refusal = "the latest pass ran without the complete-bank requirement";
-  else if (latest.bankHash !== computeBankHash(contentRoot)) refusal = "the bank has changed since the latest pass";
-  else if (consecutiveCleanPasses < CLEAN_PASSES_TO_RELEASE) refusal = `${consecutiveCleanPasses} consecutive clean pass(es) so far; ${CLEAN_PASSES_TO_RELEASE} are required`;
-  const reason = refusal ?? `the latest pass is consecutive clean full pass number ${consecutiveCleanPasses} over the current bank, with no counted BLOCKING finding`;
+  if (!latest.completeBank) refusal = "the latest pass ran without the complete-bank requirement";
+  else if (stopping > 0) refusal = `the latest pass has ${stopping} answer or unreviewed-item finding(s)`;
+  else if (unfixed > 0) refusal = `the latest pass has ${unfixed} confirmed BLOCKING finding(s) without a recorded fix`;
+  const reason = refusal ?? "the latest full pass found no wrong answer, reviewed every item, and every confirmed BLOCKING finding is fixed";
   return { releasable: refusal === null, reason, runId, consecutiveCleanPasses, minorFindingCount };
 }

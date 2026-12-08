@@ -97,7 +97,7 @@ Values to set (uncomment and fill; the backend refuses to boot on placeholders o
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | leave empty (instance role) |
 | `GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID` | optional; defaults ship in `backend/config/default.json` |
 | `APPLE_BUNDLE_ID` | optional; defaults to `com.idoyahav.platyko` |
-| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_TOKEN_ENCRYPTION_KEY` | optional until the Apple key exists (H12); then account deletion revokes the Apple grant. The `.p8` key goes on one line with `\n` for line breaks; the encryption key is `openssl rand -base64 32` |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_TOKEN_ENCRYPTION_KEY` | optional until the Apple key exists; then account deletion revokes the Apple grant. The `.p8` key goes on one line with `\n` for line breaks; the encryption key is `openssl rand -base64 32` |
 | `AI_EXPLAIN_ENABLED`, `AI_PRIMARY_*`, `AI_SECONDARY_*` | optional; "Explain my mistake" stays off unless `true` and a provider is set |
 | `GITHUB_SIGN_IN_ENABLED`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | optional; GitHub sign-in stays off unless `true` and the OAuth app is set |
 | `PUSH_ENABLED`, `EXPO_ACCESS_TOKEN` | optional; server push stays a no-op unless `true` (backend and io both read it). The token is needed only with Expo's "Enhanced push security"; see "Push notifications" below |
@@ -108,7 +108,7 @@ key; add a webhook to `https://api.platyko.com/api/webhooks/resend` for `email.b
 `email.complained` and copy its signing secret. Never reuse keys that were ever pasted into chat,
 tickets or commits.
 
-### Push notifications (H6)
+### Push notifications
 
 The servers send through Expo's push service; nothing is sent until all of this exists:
 
@@ -141,7 +141,7 @@ cannot be migrated forward in place.
 
 The seed loads `content/` and marks items `LIVE` only when the bank has passed verification (three
 consecutive passes with no confirmed BLOCKING finding, `content/README.md` "Severity and
-confirmation", `SPEC.md` §4); otherwise every item is `DRAFT`, and production serves only
+confirmation", `SPEC.md` §7.5); otherwise every item is `DRAFT`, and production serves only
 `LIVE` items, so lessons and games would be empty. Its last line says which: `Content: N items
 loaded as LIVE from verification run …` or `… loaded as DRAFT — the bank is not releasable (…)`.
 

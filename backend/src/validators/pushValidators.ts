@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PUSH_PLATFORMS, PUSH_SETTING_KINDS } from "@project/api-contract";
 
-/** An Expo push token exactly as `getExpoPushTokenAsync` returns it (SPEC 6.2). */
+/** An Expo push token exactly as `getExpoPushTokenAsync` returns it (SPEC 5.2). */
 export const expoPushTokenSchema = z.string().regex(/^Expo(?:nent)?PushToken\[[A-Za-z0-9_-]{8,200}\]$/);
 
 const isTimeZone = (zone: string) => {

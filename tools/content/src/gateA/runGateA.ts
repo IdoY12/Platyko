@@ -25,7 +25,7 @@ function tracedProgramOf(item: Item): string[] | null {
 }
 
 /**
- * Gate A (SPEC 8.6): executes every snippet of the given units. The actual result decides: stated
+ * Gate A (SPEC 7.4): executes every snippet of the given units. The actual result decides: stated
  * answers must be what the code produces, distractors must not be, and every trace is generated
  * here from that execution. Returns the findings and the traces to store.
  */

@@ -12,7 +12,7 @@ type ProfileState = {
   notificationsEnabled: boolean;
   hasPassword: boolean;
   authProvider: AuthProviderName | null;
-  /** The linked GitHub username, or null (SPEC 6.9). */
+  /** The linked GitHub username, or null (SPEC 5.9). */
   githubLogin: string | null;
 };
 

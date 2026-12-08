@@ -12,7 +12,7 @@ const HEBREW_CHARACTERS = /\p{Script=Hebrew}/u;
 
 /**
  * Question-bank text arrives in the interface language when it has a translation and in English
- * otherwise (SPEC 9.10): a translation follows the interface direction, English reads left to right.
+ * otherwise (SPEC 8.8): a translation follows the interface direction, English reads left to right.
  */
 export function contentAlign(text: string): "start" | "ltr" {
   return HEBREW_CHARACTERS.test(text) ? "start" : "ltr";
@@ -21,7 +21,7 @@ export function contentAlign(text: string): "start" | "ltr" {
 /**
  * Text written in the question bank: prompts, explanations, feedback and hints, aligned by its own
  * language. Every `code` span is set in the code face so it stands out and keeps its punctuation in
- * place (SPEC 9.10).
+ * place (SPEC 8.8).
  */
 export function ContentText({ children, variant = "body", color = palette.text.primary }: Props) {
   const parts = children.split(/(`[^`]+`)/g).filter((part) => part !== "");

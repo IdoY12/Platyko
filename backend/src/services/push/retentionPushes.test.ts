@@ -12,7 +12,7 @@ const facts = (change: Partial<RetentionFacts> = {}): RetentionFacts => ({
   ...change,
 });
 
-describe("which retention push a learner gets (SPEC 6.2)", () => {
+describe("which retention push a learner gets (SPEC 5.2)", () => {
   it("warns at 21:00 that a streak ends at midnight", () => {
     expect(retentionPushFor(facts(), TUESDAY_EVENING)).toEqual({ kind: "streakRisk", days: 12 });
     expect(retentionPushFor(facts(), { ...TUESDAY_EVENING, hour: 20 })).toBeNull();

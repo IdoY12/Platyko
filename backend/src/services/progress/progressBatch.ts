@@ -29,7 +29,7 @@ export async function freshAttempts(tx: Transaction, userId: string, judged: rea
 }
 
 /**
- * The stored attempts of each finished lesson's current play (SPEC 5.7): those recorded since the
+ * The stored attempts of each finished lesson's current play (SPEC 4.5): those recorded since the
  * lesson was last completed, so a mistake sent in an earlier batch of the same play still counts.
  */
 export async function storedLessonPlayAttempts(tx: Transaction, userId: string, lessonIds: readonly string[]): Promise<LessonAttempt[]> {
@@ -45,7 +45,7 @@ export async function storedLessonPlayAttempts(tx: Transaction, userId: string, 
 }
 
 /**
- * The daily challenges a batch may record (SPEC 5.9): never a date the account already holds, and
+ * The daily challenges a batch may record (SPEC 4.7): never a date the account already holds, and
  * only with the challenge's own attempts, sent now or in an earlier batch, answered on that day.
  * The device's grid is ignored: it is rebuilt from the server's verdicts on those attempts.
  */

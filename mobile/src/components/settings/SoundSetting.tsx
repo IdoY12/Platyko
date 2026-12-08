@@ -5,7 +5,7 @@ import { isSoundEnabled, setSoundEnabled } from "@/theme/sounds";
 import { palette } from "@/theme/tokens";
 import { SettingsRow } from "./SettingsRow";
 
-/** The three short sounds on or off on this device (SPEC 9.7); the phone's silent switch mutes them either way. */
+/** The three short sounds on or off on this device (SPEC 8.6); the phone's silent switch mutes them either way. */
 export function SoundSetting() {
   const [enabled, setEnabled] = useState(isSoundEnabled);
   const toggle = (next: boolean) => {

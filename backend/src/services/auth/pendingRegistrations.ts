@@ -19,7 +19,7 @@ export function purgeStalePendingRegistrations(): Promise<unknown> {
 
 /**
  * Creates or replaces the address's pending registration; returns the plaintext code and the
- * device token. A decoy (the address already has an account, SPEC 4.3) is stored the same way, but
+ * device token. A decoy (the address already has an account, SPEC 3.3) is stored the same way, but
  * its code can never verify.
  */
 export async function createPendingRegistration(input: PendingInput, options: { decoy?: boolean } = {}): Promise<{ code: string; registrationToken: string }> {

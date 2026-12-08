@@ -1,4 +1,4 @@
-/** Translations of the learner-facing text (SPEC 9.10), read from `content/locales` for the seed. */
+/** Translations of the learner-facing text (SPEC 8.8), read from `content/locales` for the seed. */
 import { translationFits, type AuthoredItem, type ItemTranslation, type StoredUnitTranslation, type UnitTranslation } from "@project/content-model";
 import { CONTENT_ROOT, loadTranslations } from "@project/content-tools";
 

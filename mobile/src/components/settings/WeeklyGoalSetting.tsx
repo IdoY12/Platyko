@@ -10,7 +10,7 @@ import UserService from "@/services/auth-aware/UserService";
 import { logError } from "@/utils/logger";
 
 /**
- * The weekly goal chosen in onboarding, changed later (SPEC 5.7, R3). A guest's goal stays on the
+ * The weekly goal chosen in onboarding, changed later (SPEC 4.5). A guest's goal stays on the
  * device; an account's is saved on the server first, which is its only store.
  */
 export function WeeklyGoalSetting() {

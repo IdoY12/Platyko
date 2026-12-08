@@ -35,7 +35,7 @@ function greetingKey(hour: number) {
 }
 
 /**
- * Home (SPEC 9.11): who you are on the river today — streak, XP and level, the mascot reacting to
+ * Home (SPEC 8): who you are on the river today — streak, XP and level, the mascot reacting to
  * the streak, the week, then one primary action: "Continue" opens the next lesson directly.
  */
 export function HomeScreen() {
@@ -77,7 +77,7 @@ export function HomeScreen() {
     <Screen ambient scrollable>
       <HomeStatsHeader greeting={isGuest ? greeting : t("home.greetingNamed", { greeting, name: username })} streak={progress.streak.current} xpTotal={progress.xpTotal} />
       <View style={styles.mascot}>
-        <Mascot state={mascotState} streakLength={progress.streak.current} mood={0} />
+        <Mascot state={mascotState} />
       </View>
       <SpeechBubble state={mascotState} />
       {progress.streak.freezes > 0 ? (

@@ -9,7 +9,7 @@ import { t } from "@/i18n/translate";
 import { duration, palette, space, syntax } from "@/theme/tokens";
 import { LtrView } from "@/components/common/AppText/LtrView";
 
-/** The ungraded opening of a lesson: one idea, a worked example and what it prints (SPEC 5.4). */
+/** The ungraded opening of a lesson: one idea, a worked example and what it prints (SPEC 4.1). */
 export function ConceptCardView({ card }: { card: ConceptCard }) {
   return (
     <Animated.View entering={FadeInDown.duration(duration.transition)} style={styles.card}>

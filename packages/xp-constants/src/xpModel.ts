@@ -1,5 +1,5 @@
 /**
- * The user-level XP model (SPEC 5.7). XP measures activity and persistence; it is paid once per
+ * The user-level XP model (SPEC 4.5). XP measures activity and persistence; it is paid once per
  * item, and the level curve rises so that a level means sustained practice.
  */
 
@@ -14,7 +14,7 @@ export const XP_REWARDS = {
   matchWin: 20,
 } as const;
 
-/** Unrated games (friend duels, rooms, ghost practice) pay XP for this many games a day (SPEC 7.1). */
+/** Unrated games (friend duels, rooms, ghost practice) pay XP for this many games a day (SPEC 6.1). */
 export const UNRATED_MATCH_XP_GAMES_PER_DAY = 5;
 
 /** Cumulative XP needed to reach `level`: 50 x n x (n + 1) / 2, with level 1 at zero. */

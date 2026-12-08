@@ -35,7 +35,7 @@ beforeEach(() => {
   session.userId = "ada";
 });
 
-describe("push registration (SPEC 6.2)", () => {
+describe("push registration (SPEC 5.2)", () => {
   it("registers a signed-in device once, with its time zone, and again for another account", async () => {
     await syncPushRegistration();
     await syncPushRegistration();

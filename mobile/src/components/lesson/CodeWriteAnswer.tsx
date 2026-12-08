@@ -16,7 +16,7 @@ type Props = {
   onChange: (source: string) => void;
 };
 
-/** Punctuation that is slow to reach on a phone keyboard (SPEC 9.5). */
+/** Punctuation that is slow to reach on a phone keyboard (SPEC 8.5). */
 const SYMBOL_TOKENS = ["{", "}", "(", ")", "[", "]", ";", "=", "=>", "'", '"', ".", ",", "+", "<", ">", "!"];
 const KEYWORD_TOKENS = ["return", "const", "let", "if", "for", "of", "===", "&&", "||"];
 const MAX_UNDO_STEPS = 50;
@@ -111,7 +111,7 @@ export function CodeWriteAnswer({ item, source, disabled, verdict, onChange }: P
         autoCorrect={false}
         spellCheck={false}
         autoComplete="off"
-        // Forces a Latin keyboard even when the interface is in Hebrew (SPEC 9.5).
+        // Forces a Latin keyboard even when the interface is in Hebrew (SPEC 8.5).
         keyboardType="ascii-capable"
         smartInsertDelete={false}
         textAlign="left"

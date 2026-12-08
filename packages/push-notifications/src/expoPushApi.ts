@@ -1,7 +1,7 @@
 import type { PushTarget } from "@project/api-contract";
 
 /**
- * The Expo push service (SPEC 11.8): messages go out in requests of at most 100, and the delivery
+ * The Expo push service (SPEC 5.2): messages go out in requests of at most 100, and the delivery
  * receipts are read later in requests of at most 1,000, as Expo documents. A refused or unreachable
  * request never throws: its messages come back as failed and the caller carries on.
  */

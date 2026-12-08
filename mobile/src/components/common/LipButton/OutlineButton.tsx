@@ -6,7 +6,7 @@ import { MIN_TOUCH_TARGET, palette, radii, space } from "@/theme/tokens";
 
 type Props = { label: string; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle>; icon?: ReactNode };
 
-/** The secondary action beside a `LipButton`: an outline with no fill (SPEC 9.6). */
+/** The secondary action beside a `LipButton`: an outline with no fill (SPEC 8.4). */
 export function OutlineButton({ label, onPress, disabled = false, style, icon }: Props) {
   return (
     <PressableScale

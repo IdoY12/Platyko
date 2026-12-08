@@ -12,11 +12,11 @@ const PROSE_GRAM_SIZE = 6;
 const CODE_GRAM_SIZE = 8;
 /** A text this short is a stock phrase or a fact; it is compared only as part of the item's whole prose. */
 const PROSE_MINIMUM_WORDS = 12;
-/** Snippets shorter than this are facts about the language (`typeof null`), not expression (SPEC 8.10). */
+/** Snippets shorter than this are facts about the language (`typeof null`), not expression (SPEC 7.6). */
 const CODE_MINIMUM_TOKENS = 12;
 
 /**
- * Starting thresholds (SPEC 8.10), fixed by measuring the samples in `fixtures/samples.json` against
+ * Starting thresholds (SPEC 7.6), fixed by measuring the samples in `fixtures/samples.json` against
  * the made-up page `fixtures/made-up-source.html`. `checkOriginality.test.ts` asserts these ranges.
  *
  * Prose, word 6-gram containment:
@@ -29,8 +29,8 @@ const CODE_MINIMUM_TOKENS = 12;
  *   copied, then one value changed or lines added      0.690 to 0.881
  *   written independently in the shape of a source     0.673
  *
- * The last group fails on purpose: SPEC 8.10 asks for the item's own program shape. A single edit
- * in a sentence shorter than about 14 words leaves too few 6-grams to be caught; SPEC 8.10 applies.
+ * The last group fails on purpose: SPEC 7.6 asks for the item's own program shape. A single edit
+ * in a sentence shorter than about 14 words leaves too few 6-grams to be caught; SPEC 7.6 applies.
  */
 export const PROSE_FAIL_SIMILARITY = 0.25;
 export const CODE_FAIL_SIMILARITY = 0.5;
@@ -105,7 +105,7 @@ function checkUnitOriginality(unit: UnitFile, indexes: SourceIndexes, findings: 
 }
 
 /**
- * Originality check (SPEC 8.10) against the cached text of every ledger source of every unit; run
+ * Originality check (SPEC 7.6) against the cached text of every ledger source of every unit; run
  * `fetchSources` first. Each item in service gets a record; a `FAIL` is also a finding. Concept
  * cards are checked the same way and reported without an item id.
  */

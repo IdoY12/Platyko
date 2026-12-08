@@ -19,11 +19,11 @@ import type {
 
 /** A duel invitation this learner sent and is waiting on. */
 export type OutgoingInvite = { inviteId: string; username: string; expiresAt: number };
-/** Why the game the app showed is gone: the server restarted, or the player was away past the grace (SPEC 7.7). */
+/** Why the game the app showed is gone: the server restarted, or the player was away past the grace (SPEC 6.7). */
 type Interruption = "server-restarted" | "removed";
 
 /**
- * Multiplayer as the server tells it (SPEC 7.1–7.3, 7.6, 7.7). Nothing here is persisted: a game lives on
+ * Multiplayer as the server tells it (SPEC 6.1, 6.2, 6.3, 6.6, 6.7). Nothing here is persisted: a game lives on
  * the io server, which sends the whole picture again after a reconnect.
  */
 type PlayState = {
@@ -41,7 +41,7 @@ type PlayState = {
   interruption: Interruption | null;
   /** Items per track and variant, from the server: a game needs one per round. Null until it says. */
   poolSizes: PoolSizes | null;
-  /** Open invitations to this learner, newest first (the inbox, SPEC 6.6). */
+  /** Open invitations to this learner, newest first (the inbox, SPEC 5.6). */
   invites: InviteEvent[];
   outgoingInvite: OutgoingInvite | null;
   /** Friends who share their status and are not offline. */
@@ -92,7 +92,7 @@ const playSlice = createSlice({
     },
     /**
      * After a reconnect: drop a game or room the server no longer holds. A game that ended during
-     * the drop shows its real result; one that went on without the player says so (SPEC 7.7).
+     * the drop shows its real result; one that went on without the player says so (SPEC 6.7).
      */
     syncedWithServer: (state, action: PayloadAction<PlaySyncEvent>) => {
       const { inRoom, inMatch, lastGame } = action.payload;

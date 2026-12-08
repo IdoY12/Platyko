@@ -10,7 +10,7 @@ import { t } from "@/i18n/translate";
  */
 export function itemOfPlay(playItem: PlayItem, track: Track, rightOptionIndex: number | null): Item {
   return {
-    // The server sends no item id during a game (SPEC 7.8); the round's token keys the item instead.
+    // The server sends no item id during a game (SPEC 6.9); the round's token keys the item instead.
     id: playItem.roundToken,
     format: playItem.format,
     variant: playItem.variant,

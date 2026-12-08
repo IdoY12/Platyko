@@ -1,7 +1,7 @@
 /**
- * Shared translation lookup for the app and the server (SPEC 9.10, 16.3 (Q13)). The dictionaries are
- * `en.json` and `he.json` beside this folder; with the question-bank translations in `content/locales/he/`,
- * they are the only files that may contain Hebrew. English is the source of truth for the key set and the runtime fallback.
+ * Shared translation lookup for the app and the server (SPEC 8.8). The dictionaries are
+ * `en.json` and `he.json` beside this folder; with the question-bank translations in
+ * `content/locales/he/`, they are the only files that may contain Hebrew. English is the source of truth for the key set and the runtime fallback.
  */
 import type english from "../en.json";
 
@@ -65,7 +65,7 @@ export type Translate = (key: MessageKey, parameters?: MessageParameters) => str
 /**
  * Builds the lookup for one language. A message with a `count` parameter resolves
  * `<key>_one`, `<key>_two` or `<key>_other` first; a key missing from the dictionary falls back
- * to English (SPEC 12.2) and finally to the key itself.
+ * to English (SPEC 8.8) and finally to the key itself.
  */
 export function createTranslator(language: Language, dictionary: Partial<Dictionary>, fallback: Dictionary): Translate {
   const resolve = (key: string): string | undefined =>

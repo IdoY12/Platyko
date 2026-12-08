@@ -1,4 +1,4 @@
-// Every answer to an item, right or wrong (SPEC 11.5).
+// Every answer to an item, right or wrong (SPEC 10.7).
 model ItemAttempt {
   id              String         @id @default(cuid())
   userId          String
@@ -13,7 +13,7 @@ model ItemAttempt {
   context         AttemptContext
   lessonId        String?
   xpAwarded       Int            @default(0)
-  /// The learner's calendar day the attempt counted on ("YYYY-MM-DD"), within the drift rules (SPEC 12.1).
+  /// The learner's calendar day the attempt counted on ("YYYY-MM-DD"), within the drift rules (SPEC 4.5).
   localDate       String
   /// Idempotency key: an offline batch or a second device re-sending the same attempt merges safely.
   clientAttemptId String         @unique
@@ -52,7 +52,7 @@ model LessonResume {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// Mastery score and SM-2 review schedule per concept (SPEC 5.8).
+// Mastery score and SM-2 review schedule per concept (SPEC 4.6).
 model ConceptMastery {
   userId         String
   concept        String
@@ -81,7 +81,7 @@ model PracticeDay {
   lessonsCompleted     Int    @default(0)
   itemsAnswered        Int    @default(0)
   xpEarned             Int    @default(0)
-  /// Unrated games that already paid XP today (capped per day, SPEC 7.1).
+  /// Unrated games that already paid XP today (capped per day, SPEC 6.1).
   unratedMatchXpGames  Int    @default(0)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -95,7 +95,7 @@ model DailyChallengeResult {
   date         String
   correctCount Int
   totalCount   Int
-  /// Shareable grid of squares that does not reveal the questions (SPEC 6.8).
+  /// Shareable grid of squares that does not reveal the questions (SPEC 5.8).
   resultGrid   Json
   completedAt  DateTime @default(now())
 

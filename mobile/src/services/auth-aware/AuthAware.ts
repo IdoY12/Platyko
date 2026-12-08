@@ -24,7 +24,7 @@ export default abstract class AuthAware {
     this.axiosInstance.interceptors.request.use((config) => {
       const { accessToken, isGuest } = store.getState().session;
       if (accessToken && !isGuest) config.headers.set("Authorization", `Bearer ${accessToken}`);
-      // The question bank is served in the interface language where it has a translation (SPEC 9.10).
+      // The question bank is served in the interface language where it has a translation (SPEC 8.8).
       config.headers.set("Accept-Language", getActiveLanguage());
       return config;
     });

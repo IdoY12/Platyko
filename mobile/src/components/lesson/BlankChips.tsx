@@ -23,7 +23,7 @@ type Props = {
 /**
  * `FILL_BLANK`: the snippet with its blanks as tappable slots, and the chips below. A chip fills
  * the active blank and moves on to the next empty one; tapping a filled blank empties it.
- * The code reads left to right in any language (SPEC 9.5, 9.10).
+ * The code reads left to right in any language (SPEC 8.5, 8.8).
  */
 export function BlankChips({ code, chips, filled, activeBlank, disabled, verdict, onChange }: Props) {
   let blankNumber = -1;

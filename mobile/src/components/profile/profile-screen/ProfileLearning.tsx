@@ -14,7 +14,7 @@ const CONCEPTS_SHOWN = 3;
 
 /**
  * Track progress and, for the owner only, the strongest and weakest concepts by mastery
- * (SPEC 6.3). A concept title is bank text: its row follows the title's own language (SPEC 9.10).
+ * (SPEC 5.3). A concept title is bank text: its row follows the title's own language (SPEC 8.8).
  */
 export function ProfileLearning({ map, progress }: { map: ContentMapResponse | null; progress: ProgressSnapshot }) {
   const learner = learnerProgressOf(progress, null);

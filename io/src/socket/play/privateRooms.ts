@@ -14,10 +14,10 @@ type Member = { userId: string; ready: boolean; joinedAt: number };
 type Room = CreateRoomRequest & { code: string; hostId: string; members: Member[]; removed: Set<string>; lastActivity: number };
 
 const rooms = new Map<string, Room>();
-/** A lobby closes after 10 minutes without activity (SPEC 7.6). */
+/** A lobby closes after 10 minutes without activity (SPEC 6.6). */
 const IDLE_CLOSE_MS = 10 * 60_000;
 const MIN_PLAYERS = 2;
-/** Codes a user may try in vain before joining is refused for a while, so codes cannot be scanned (SPEC 7.6). */
+/** Codes a user may try in vain before joining is refused for a while, so codes cannot be scanned (SPEC 6.6). */
 const FAILED_JOINS_ALLOWED = 10;
 const FAILED_JOIN_WINDOW_MS = 10 * 60_000;
 const failedJoinsByUser = new Map<string, number[]>();
@@ -28,7 +28,7 @@ export function roomOf(userId: string): Room | undefined {
   return [...rooms.values()].find((room) => room.members.some((member) => member.userId === userId));
 }
 
-/** Sends the room's current state to everyone in it, also after one of them reconnects (SPEC 7.7). */
+/** Sends the room's current state to everyone in it, also after one of them reconnects (SPEC 6.7). */
 export async function broadcastLobby(play: Namespace, room: Room): Promise<void> {
   room.lastActivity = Date.now();
   const seats = await seatsFor(room.members.map((member) => member.userId));
@@ -36,7 +36,7 @@ export async function broadcastLobby(play: Namespace, room: Room): Promise<void>
   for (const member of room.members) play.to(`user:${member.userId}`).emit("room:lobby", lobby);
 }
 
-/** A room only opens when the track has an item for every round of its variant (SPEC 12.4). */
+/** A room only opens when the track has an item for every round of its variant (SPEC 6.1). */
 export async function createRoom(play: Namespace, hostId: string, settings: CreateRoomRequest): Promise<{ code: string } | { error: PlayError }> {
   if (!(await poolHasEnough(settings.track, settings.variant, settings.rounds))) return { error: "pool-too-small" };
   let code = roomCode(cryptoRandom);
@@ -71,7 +71,7 @@ async function openRoomFor(userId: string, code: string): Promise<Room | PlayErr
   return room;
 }
 
-/** A room's settings before joining it, for the link preview (SPEC 7.6). */
+/** A room's settings before joining it, for the link preview (SPEC 6.6). */
 export async function peekRoom(userId: string, code: string): Promise<RoomPreview | PlayError> {
   const room = await openRoomFor(userId, code);
   if (typeof room === "string") return room;
@@ -124,7 +124,7 @@ export async function kickFromRoom(play: Namespace, hostId: string, userId: stri
 
 /**
  * The host starts once at least two players are in and everyone is ready, each with a session that
- * is still valid (SPEC 7.8); the room stays open when the game cannot start.
+ * is still valid (SPEC 6.9); the room stays open when the game cannot start.
  */
 export async function startRoom(play: Namespace, hostId: string): Promise<PlayError | null> {
   const room = roomOf(hostId);
@@ -145,7 +145,7 @@ export async function startRoom(play: Namespace, hostId: string): Promise<PlayEr
 
 /**
  * After a room's game, the same room opens again for everyone who stayed, nobody ready, so the
- * results screen can lead "back to lobby" (SPEC 7.6). The host stays host if they stayed.
+ * results screen can lead "back to lobby" (SPEC 6.6). The host stays host if they stayed.
  */
 async function reopenRoom(play: Namespace, room: Room, players: { id: string; left: boolean }[]): Promise<void> {
   const stayed = room.members.filter((member) => players.some((player) => player.id === member.userId && !player.left) && !roomOf(member.userId));

@@ -8,11 +8,11 @@ import { DEFAULT_LANGUAGE, type Language } from "@project/locales";
 /** A lesson as the seed stores it on `ContentUnit.lessons`. */
 export type StoredLesson = { id: string; title: string; conceptCard: ConceptCard; itemIds: string[] };
 
-/** Translations as the seed stores them on a row's `translations`, by language code (SPEC 9.10). */
+/** Translations as the seed stores them on a row's `translations`, by language code (SPEC 8.8). */
 export type StoredTranslations<Translation> = Partial<Record<Language, Translation>>;
 
 /**
- * Items a learner may see. Only `LIVE` items are released by a clean verification run (SPEC 8.7);
+ * Items a learner may see. Only `LIVE` items are released by a clean verification run (SPEC 7.5);
  * a development server may also serve drafts so that work in progress can be played.
  */
 export function servedStatuses(): ItemStatus[] {

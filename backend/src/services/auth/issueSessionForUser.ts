@@ -5,7 +5,7 @@ import { authAccountFields } from "../../utils/authAccountFields.js";
 import { signAccessToken, signRefreshToken } from "../../utils/sessionJwtTokens.js";
 import { storeRefreshToken } from "../../utils/storeRefreshToken.js";
 
-/** Records the sign-in (which opens the guest merge window, SPEC 4.2) and builds the same session payload /auth/login returns. */
+/** Records the sign-in (which opens the guest merge window, SPEC 3.2) and builds the same session payload /auth/login returns. */
 export async function issueSessionForUser(user: User) {
   const identities = await prisma.authIdentity.findMany({ where: { userId: user.id }, select: { provider: true }, orderBy: { createdAt: "asc" } });
   const now = new Date();

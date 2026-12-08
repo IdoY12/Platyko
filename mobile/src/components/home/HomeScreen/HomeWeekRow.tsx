@@ -7,7 +7,7 @@ import { weekDates } from "./homeMascotState";
 
 type Props = { practisedDates: ReadonlySet<string>; today: string; goalDays: number };
 
-/** The weekly goal (SPEC 5.7): one dot per day this week, filled on days with practice. */
+/** The weekly goal (SPEC 4.5): one dot per day this week, filled on days with practice. */
 export function HomeWeekRow({ practisedDates, today, goalDays }: Props) {
   // The Hebrew week, as in Israel, starts on Sunday.
   const dates = weekDates(today, getActiveLanguage() === "he" ? "sunday" : "monday");

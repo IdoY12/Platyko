@@ -16,7 +16,7 @@ import { AuthCredentials } from "../auth-credentials/AuthCredentials";
 import { AuthGoogleButton } from "../auth-google-button/AuthGoogleButton";
 import { AuthLayout } from "../auth-layout/AuthLayout";
 
-/** Sign in or create an account (SPEC 6.9): email and password, or Google, Apple and GitHub. */
+/** Sign in or create an account (SPEC 5.9): email and password, or Google, Apple and GitHub. */
 export function AuthScreen({ route }: NativeStackScreenProps<RootStackParamList, "Auth">) {
   const dispatch = useAppDispatch();
   const navigation = useNavigation();

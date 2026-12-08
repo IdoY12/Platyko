@@ -8,9 +8,9 @@ const DISCOVERY = { authorizationEndpoint: "https://github.com/login/oauth/autho
 const REDIRECT_URI = makeRedirectUri({ scheme: "com.idoyahav.platyko", path: "oauth/github" });
 
 /**
- * GitHub's authorization step (SPEC 6.9), shared by sign-in and linking: PKCE in the app, the
+ * GitHub's authorization step (SPEC 5.9), shared by sign-in and linking: PKCE in the app, the
  * code handed to the server, which alone holds the client secret. Unavailable while the server
- * has GitHub sign-in off (H7).
+ * has GitHub sign-in off.
  */
 export function useGitHubAuthorization(): { available: boolean; authorize: () => Promise<GitHubAuthRequest | null> } {
   const [clientId, setClientId] = useState<string | null>(null);

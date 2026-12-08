@@ -27,7 +27,7 @@ process.on("uncaughtException", (error) => {
 });
 
 validateBackendProductionSecuritySettings();
-// Server push (SPEC 6.2); a no-op until PUSH_ENABLED is set.
+// Server push (SPEC 5.2); a no-op until PUSH_ENABLED is set.
 configurePushNotifications({ enabled: config.get<boolean>("push.enabled"), accessToken: config.get<string>("push.expoAccessToken") });
 
 await connectDatabase();

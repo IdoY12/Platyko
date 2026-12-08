@@ -21,7 +21,7 @@ const answerSchema = z.discriminatedUnion("kind", [
 
 /**
  * The device's own verdict (`correct`, `optionIndex`) is not read: unknown keys are stripped, and
- * the server judges `answer` itself (SPEC 5.7).
+ * the server judges `answer` itself (SPEC 4.5).
  */
 const attemptSchema = z.object({
   clientAttemptId: z.string().min(8).max(64).regex(/^[A-Za-z0-9-]+$/),

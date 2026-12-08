@@ -16,7 +16,7 @@ import { guestUpload } from "./guestUpload";
 
 /**
  * Shown once after a guest signs in by any method while the device still holds guest progress
- * (SPEC 4.2): "We found progress on this device. Add it to your account?". Accepting sends the
+ * (SPEC 3.2): "We found progress on this device. Add it to your account?". Accepting sends the
  * attempts, never numbers; the server merges them and returns the account's progress.
  */
 export function GuestMergePrompt() {
@@ -50,7 +50,7 @@ export function GuestMergePrompt() {
     }
   };
 
-  // Deleting the history cannot be undone, so it is confirmed first (SPEC 4.2).
+  // Deleting the history cannot be undone, so it is confirmed first (SPEC 3.2).
   const decline = () =>
     Alert.alert(t("merge.discardTitle"), t("merge.discardBody"), [
       { text: t("common.cancel"), style: "cancel" },

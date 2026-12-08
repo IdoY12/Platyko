@@ -79,7 +79,7 @@ export async function loadProgress(tx: Transaction, userId: string): Promise<Sto
 export type RecordedAttempt = { attempt: AttemptRecord; xpAwarded: number; localDate: string };
 
 /**
- * The item version an attempt answered (SPEC 12.1: old attempts stay tied to the old version):
+ * The item version an attempt answered (SPEC 4.1: old attempts stay tied to the old version):
  * the device's, never above the bank's current one.
  */
 export function answeredVersion(deviceVersion: number, currentVersion: number): number {

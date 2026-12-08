@@ -1,5 +1,5 @@
 /**
- * Execution trace shown by the visual execution player (SPEC 5.6). Produced only by running the
+ * Execution trace shown by the visual execution player (SPEC 4.4). Produced only by running the
  * snippet in the content pipeline; nothing on the device computes or edits it.
  */
 

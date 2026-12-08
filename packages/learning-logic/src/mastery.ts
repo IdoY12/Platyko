@@ -1,5 +1,5 @@
 /**
- * Concept mastery (SPEC 5.8): a 0 to 100 score from clean first attempts over the last ten
+ * Concept mastery (SPEC 4.6): a 0 to 100 score from clean first attempts over the last ten
  * different items answered on the concept. It measures understanding, separately from XP.
  */
 

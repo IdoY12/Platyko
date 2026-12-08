@@ -16,7 +16,7 @@ import { usePushNotificationTaps } from "./usePushNotificationTaps";
 
 const Tabs = createBottomTabNavigator<MainTabParamList>();
 
-// Tabs are peers: switching never animates (SPEC 9.7).
+// Tabs are peers: switching never animates (SPEC 8.6).
 const TABS_OPTIONS = { headerShown: false as const, animation: "none" as const };
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
@@ -29,7 +29,7 @@ export function MainTabs() {
   const matchId = useAppSelector((state) => state.play.match?.matchId);
   useOpenedLinks();
   usePushNotificationTaps();
-  // A game that starts, or resumes after the app was closed, opens the Play tab (SPEC 7.7).
+  // A game that starts, or resumes after the app was closed, opens the Play tab (SPEC 6.7).
   useEffect(() => {
     const front = navigation.getState()?.routes.at(-1)?.name ?? "";
     if (matchId && !KEEP_IN_FRONT.has(front)) navigation.navigate("MainTabs", { screen: "PlayTab" });

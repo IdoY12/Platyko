@@ -37,7 +37,7 @@ function constructsOf(item: Item): Map<string, string> {
 }
 
 /**
- * Mechanical part of Gate D (SPEC 8.6): a snippet may use only constructs taught in the item's own
+ * Mechanical part of Gate D (SPEC 7.4): a snippet may use only constructs taught in the item's own
  * unit or in an earlier one. Purely positional; prerequisites do not waive anything.
  */
 export function scanConstructs(item: Item, constructsMap: ConstructsMap, curriculum: CurriculumUnit[]): Finding[] {

@@ -57,7 +57,7 @@ let refusalsInARow = 0;
 const REPLY_TIMEOUT_MS = 8000;
 const ANSWER_TIMEOUT_MS = 4000;
 const RETRY_AFTER_REFUSAL_MS = 5000;
-/** SPEC 12.4: an app in the background this long counts as disconnected; the game's grace starts. */
+/** SPEC 6.7: an app in the background this long counts as disconnected; the game's grace starts. */
 const BACKGROUND_DISCONNECT_MS = 5000;
 /** A token this close to its expiry is renewed before a handshake, so the handshake is not refused. */
 const TOKEN_RENEW_MARGIN_MS = 15_000;
@@ -74,7 +74,7 @@ function tokenExpiresAt(token: string): number | null {
 }
 
 /**
- * The access token for a handshake (SPEC 7.8 checks it on every connection). An expired one is
+ * The access token for a handshake (SPEC 6.9 checks it on every connection). An expired one is
  * renewed first: any authenticated request renews it, or signs out when the session is gone.
  */
 async function handshakeToken(): Promise<string> {
@@ -104,7 +104,7 @@ function retryAfterRefusal(created: Socket): void {
 }
 
 /**
- * The OS may freeze a backgrounded app's connection without closing it (SPEC 12.4): after five
+ * The OS may freeze a backgrounded app's connection without closing it (SPEC 6.7): after five
  * seconds away the app disconnects, and on return opens a fresh connection, so the server
  * resends the whole game instead of the app trusting a dead socket.
  */
@@ -151,7 +151,7 @@ function playSocket(): Socket {
     // The inbox is read again on every connection: invitations may have arrived while offline.
     void request("invite:list").then((reply) => dispatch(invitesListed(reply.invites ?? [])), () => undefined);
   });
-  // The server times this echo for the latency credit (SPEC 7.2); answering at once is all it needs.
+  // The server times this echo for the latency credit (SPEC 6.2); answering at once is all it needs.
   created.on("play:ping", (echo?: () => void) => echo?.());
   created.on("presence:snapshot", (events: PresenceEvent[]) => dispatch(presenceSnapshot(events)));
   created.on("presence:update", (event: PresenceEvent) => dispatch(presenceUpdated(event)));

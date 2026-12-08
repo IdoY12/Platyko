@@ -10,7 +10,7 @@ const REVALIDATE_EVERY_MS = 15_000;
 /**
  * Closes every connection of `userIds` (all connected users when omitted) whose session was revoked
  * since it connected: logout, a password change or reset bumps `tokenVersion`, and a deleted
- * account has no row (SPEC 7.8). It reads the database, so it works whichever process revoked the
+ * account has no row (SPEC 6.9). It reads the database, so it works whichever process revoked the
  * session. Returns the users that still have at least one valid connection.
  */
 export async function revalidateSessions(namespace: Namespace, userIds?: string[]): Promise<Set<string>> {

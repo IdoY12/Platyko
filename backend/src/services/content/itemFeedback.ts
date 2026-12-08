@@ -4,7 +4,7 @@ import { logWarn } from "../../utils/logger.js";
 
 /**
  * Reports from this many different learners inside the window take an item out of service
- * (SPEC 8.11). Only learners who answered the item, with accounts older than a few days, count:
+ * (SPEC 7.7). Only learners who answered the item, with accounts older than a few days, count:
  * a handful of fresh accounts cannot switch items off (S-8).
  */
 export const REPORTS_TO_FLAG = 5;

@@ -6,7 +6,7 @@ import wrongSound from "../../assets/sounds/wrong.wav";
 import { haptic } from "./haptics";
 
 /**
- * The app's three short sounds (SPEC 9.7): a right answer, a wrong one, and the end of a lesson or
+ * The app's three short sounds (SPEC 8.6): a right answer, a wrong one, and the end of a lesson or
  * a game. They are loaded once at startup so a tap plays at once, mix with the learner's own audio,
  * follow the phone's silent switch, and can be turned off in Settings (on by default). Like a
  * haptic, a sound always accompanies a visible change; failures are ignored.

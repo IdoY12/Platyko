@@ -6,14 +6,14 @@ import type { AttemptRecord, DailyChallengeResult, LessonSession, MapUnit, Progr
  * cannot drift. Paths are relative to `/api`.
  */
 
-/** `GET /content/map` — the whole skill map without item content (SPEC 11.10). Public. */
+/** `GET /content/map` — the whole skill map without item content (SPEC 10.4). Public. */
 export type ContentMapResponse = {
   /** Hash of the loaded bank; the app drops its cached lessons when it changes. */
   bankHash: string;
-  /** The language of the titles here and of the lessons and items fetched with the same language (SPEC 9.10). */
+  /** The language of the titles here and of the lessons and items fetched with the same language (SPEC 8.8). */
   language: string;
   units: MapUnit[];
-  /** "Explain my mistake" is switched on and has a provider (SPEC 5.13); the app hides the button otherwise. */
+  /** "Explain my mistake" is switched on and has a provider (SPEC 4.8); the app hides the button otherwise. */
   explainMistakeAvailable: boolean;
 };
 
@@ -43,10 +43,10 @@ export const MAX_JUDGED_SOURCE_LENGTH = 4000;
 
 export type CompletedLessonReport = { lessonId: string; flawless: boolean; accuracy: number };
 
-/** A lesson left half-way, so "Continue" returns to the same item (SPEC 12.1). */
+/** A lesson left half-way, so "Continue" returns to the same item (SPEC 4.1). */
 export type LessonResume = { lessonId: string; session: LessonSession };
 
-/** The weekly goal's choices: practice days a week (SPEC 5.7, R3). The account's choice lives on `User`. */
+/** The weekly goal's choices: practice days a week (SPEC 4.5). The account's choice lives on `User`. */
 export const WEEKLY_GOAL_DAYS_CHOICES = [3, 5, 7] as const;
 export type WeeklyGoalDays = (typeof WEEKLY_GOAL_DAYS_CHOICES)[number];
 export const isWeeklyGoalDays = (value: unknown): value is WeeklyGoalDays => (WEEKLY_GOAL_DAYS_CHOICES as readonly unknown[]).includes(value);
@@ -69,11 +69,11 @@ export type SubmittedAnswer = ItemAnswer | { kind: "code"; source: string };
 /**
  * One attempt as the device records and sends it. The server judges `answer` again and ignores
  * the device's own verdict (`correct`, `optionIndex`): XP, mastery and the streak follow only the
- * server's verdict (SPEC 5.7).
+ * server's verdict (SPEC 4.5).
  */
 export type SubmittedAttempt = AttemptRecord & {
   answer: SubmittedAnswer;
-  /** The device's calendar day when it was answered, YYYY-MM-DD: an offline attempt counts on its own day (SPEC 12.1). */
+  /** The device's calendar day when it was answered, YYYY-MM-DD: an offline attempt counts on its own day (SPEC 4.5). */
   localDate: string;
 };
 
@@ -105,25 +105,25 @@ export const MAX_DAILY_CHALLENGES_PER_BATCH = 31;
 export type SaveResumeRequest = LessonResume;
 
 /**
- * `POST /progress/guest-merge` — what a guest's device sends after the guest registers or logs in by any method (SPEC 4.2):
+ * `POST /progress/guest-merge` — what a guest's device sends after the guest registers or logs in by any method (SPEC 3.2):
  * the attempts and finished lessons, never an XP number. The server recomputes everything and
  * merges it into the account. One request carries the whole history (finished lessons and
  * challenges only with their attempts); an account takes one merge, within
  * `GUEST_MERGE_WINDOW_MINUTES` of signing in (409 otherwise).
  */
 export type GuestProgressUpload = SubmitProgressRequest & {
-  /** The weekly goal chosen on the device; it replaces the account's (SPEC 5.7). */
+  /** The weekly goal chosen on the device; it replaces the account's (SPEC 4.5). */
   weeklyGoalDays?: WeeklyGoalDays;
 };
 export const MAX_GUEST_ATTEMPTS = 3000;
 export const GUEST_MERGE_WINDOW_MINUTES = 30;
 
-/** `POST /content/items/:itemId/feedback` — a vote after the explanation, or a report (SPEC 8.11). Registered users. */
+/** `POST /content/items/:itemId/feedback` — a vote after the explanation, or a report (SPEC 7.7). Registered users. */
 export const ITEM_REPORT_REASONS = ["WRONG_ANSWER", "UNCLEAR", "TYPO", "OTHER"] as const;
 export type ItemReportReason = (typeof ITEM_REPORT_REASONS)[number];
 /** `POST /content/items/:itemId/explain` (body: JudgeCodeRequest): null means "show the pre-written explanation". */
 export type ExplainMistakeResponse = { explanation: string | null };
-/** "Explain my mistake" limits (SPEC 5.13). */
+/** "Explain my mistake" limits (SPEC 4.8). */
 export const EXPLANATION_MAX_WORDS = 80;
 export const EXPLANATIONS_PER_DAY = 10;
 

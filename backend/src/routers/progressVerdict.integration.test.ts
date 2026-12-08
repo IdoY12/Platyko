@@ -7,7 +7,7 @@ import { app } from "../app.js";
 import { signAccessToken } from "../utils/sessionJwtTokens.js";
 
 /**
- * SPEC 5.7: the server judges every lesson answer itself. A forged "correct" claim earns no XP,
+ * SPEC 4.5: the server judges every lesson answer itself. A forged "correct" claim earns no XP,
  * no mastery and no streak, on `/progress/attempts` and on the guest merge. Runs against a real,
  * seeded database when INTEGRATION_DATABASE=1.
  */
@@ -22,7 +22,7 @@ let userCount = 0;
 
 async function newLearner(): Promise<{ id: string; token: string }> {
   userCount += 1;
-  // Just signed in: the guest merge is open (SPEC 4.2).
+  // Just signed in: the guest merge is open (SPEC 3.2).
   const user = await prisma.user.create({ data: { username: `${PREFIX}${userCount}`, email: `${PREFIX}${userCount}@example.test`, lastSignInAt: new Date() }, select: { id: true, tokenVersion: true } });
   return { id: user.id, token: signAccessToken({ userId: user.id, tokenVersion: user.tokenVersion }) };
 }

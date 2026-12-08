@@ -7,7 +7,7 @@ import { fetchPushReceipts, sendPushMessages, type ExpoConnection } from "./expo
 import { localClock } from "./localClock.js";
 
 /**
- * Server push to one learner (SPEC 6.2): every kind can be turned off on its own, nothing is sent
+ * Server push to one learner (SPEC 5.2): every kind can be turned off on its own, nothing is sent
  * in the learner's quiet hours, nothing about a user either of them blocked, and at most one
  * retention push (streak, Friend Streak, league) a day by the learner's calendar. The text is in
  * the learner's stored language. Devices Expo no longer knows are forgotten, from the send ticket

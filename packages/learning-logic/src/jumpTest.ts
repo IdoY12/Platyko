@@ -3,10 +3,10 @@ import type { MapUnit } from "./skillMap.js";
 import type { ProgressSnapshot } from "./progress.js";
 
 /**
- * The jump test (SPEC 5.2): any track after the first can be entered by passing a test of ten
+ * The jump test (SPEC 4.1): any track after the first can be entered by passing a test of ten
  * items drawn from the track before it; eight right at the first attempt open it, together with
  * every track before it. The selection and the pass rule are plain functions, so the app and the
- * server agree on both, and nothing here calls a model (SPEC 5.13).
+ * server agree on both, and nothing here calls a model (SPEC 4.8).
  */
 
 export const JUMP_TEST_LENGTH = 10;

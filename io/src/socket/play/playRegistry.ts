@@ -8,9 +8,9 @@ import { pingOf } from "./latency.js";
 import { persistMatch } from "./persistMatch.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 
-/** The one game each user is in (SPEC 7.8: one active game per user). In memory on the io process. */
+/** The one game each user is in (SPEC 6.9: one active game per user). In memory on the io process. */
 const matchByUser = new Map<string, LiveMatch>();
-/** Each player's finished game, kept a while so a reconnect after the end still shows the result (SPEC 7.7). */
+/** Each player's finished game, kept a while so a reconnect after the end still shows the result (SPEC 6.7). */
 const finishedGameByUser = new Map<string, { game: LastGame; at: number }>();
 const FINISHED_GAME_KEPT_MS = 10 * 60_000;
 
@@ -33,7 +33,7 @@ function rememberFinished(userId: string, game: LastGame): void {
   finishedGameByUser.set(userId, { game, at: Date.now() });
 }
 
-/** What other players see of a user: name and picture, nothing a private profile hides (SPEC 12.5). */
+/** What other players see of a user: name and picture, nothing a private profile hides (SPEC 10.10). */
 export async function seatsFor(userIds: string[]): Promise<PlaySeat[]> {
   const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, username: true, avatarUrl: true } });
   return userIds.flatMap((userId) => {
@@ -46,7 +46,7 @@ export async function seatsFor(userIds: string[]): Promise<PlaySeat[]> {
  * Starts a game for the seats and keeps it registered until it ends; `afterEnd` runs once it is
  * saved. Refused when the items cannot fill every round, or when a player is already in a game;
  * the registry is never overwritten. Each seat's latency credit uses the ping the server measured
- * at this moment (SPEC 7.2).
+ * at this moment (SPEC 6.2).
  */
 export function startMatch(play: Namespace, game: GameSetup, seats: Omit<LiveSeat, "pingMs">[], items: Item[], rounds: number, afterEnd?: (result: MatchResult) => Promise<void>): LiveMatch | PlayError {
   if (rounds < 1 || items.length < rounds) return "pool-too-small";

@@ -15,7 +15,7 @@ import { playRequest } from "./playRequest";
 type Preview = { status: "loading" } | { status: "ready"; room: RoomPreview } | { status: "refused"; error: PlayError | null };
 
 /**
- * A room link that was opened (SPEC 7.6): the room's settings first, and the player joins only by
+ * A room link that was opened (SPEC 6.6): the room's settings first, and the player joins only by
  * tapping, so a link fired by another app or web page never puts anyone into a room unasked.
  */
 export function RoomLinkPreview({ code }: { code: string }) {

@@ -5,7 +5,7 @@ import type { LoadedUnit } from "../bank/loadBank.js";
 import { loadTranslations } from "../bank/loadTranslations.js";
 
 /**
- * A translation must point at text that exists and keep its shape (SPEC 9.10). A translation written
+ * A translation must point at text that exists and keep its shape (SPEC 8.8). A translation written
  * for an older item version is not a finding: the app shows that item in English until it is updated.
  */
 export function checkTranslations(contentRoot: string, units: LoadedUnit[]): Finding[] {

@@ -49,7 +49,7 @@ module.exports = tseslint.config(
       // Async handlers on props like onPress are the React Native idiom; RN
       // ignores the returned promise and each handler manages its own errors.
       "@typescript-eslint/no-misused-promises": ["error", { checksVoidReturn: { attributes: false } }],
-      // SPEC 13.3, 13.7: every UI string comes from the locale files, every colour from the tokens.
+      // SPEC 8.8, 9.2: every UI string comes from the locale files, every colour from the tokens.
       "no-restricted-syntax": [
         "error",
         { selector: "JSXText[value=/[A-Za-z\\u0590-\\u05FF]/]", message: "Write UI text through t() and the locale files." },

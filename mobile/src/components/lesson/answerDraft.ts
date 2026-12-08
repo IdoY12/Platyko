@@ -42,7 +42,7 @@ export function emptyDraft(item: Item): AnswerDraft {
     case "FIX_BUG":
       return { kind: "bugFix", line: null, optionIndex: null };
     case "CODE_WRITE":
-      // A Reverse round (SPEC 7.9) is a choice of three functions, not code to write.
+      // A Reverse round (SPEC 6.8) is a choice of three functions, not code to write.
       return item.variant === "REVERSE" ? { kind: "option", optionIndex: null } : { kind: "code", source: "" };
     default:
       return { kind: "option", optionIndex: null };

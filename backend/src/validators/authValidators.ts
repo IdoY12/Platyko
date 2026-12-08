@@ -7,7 +7,7 @@ import { weeklyGoalDaysField } from "./userValidators.js";
 /**
  * The guest's preferences, shared by register, Google, Apple and GitHub sign-up bodies. Progress is
  * never taken from the client here: the guest's attempts are merged after sign-in and the server
- * computes XP and streak from them (SPEC 4.2, SPEC 13.4).
+ * computes XP and streak from them (SPEC 3.2, 3.1).
  */
 export const guestSnapshotShape = {
   notificationsEnabled: z.boolean().optional(),
@@ -37,11 +37,11 @@ export const refreshBodySchema = z.object({
 /** Logout names the device by its refresh token; the body is optional and may carry an empty one (then nothing is revoked). */
 export const logoutBodySchema = z.object({
   refreshToken: z.string().max(4096).optional(),
-  /** This device's push token: signing out stops its notifications too (SPEC 6.2). */
+  /** This device's push token: signing out stops its notifications too (SPEC 5.2). */
   pushToken: expoPushTokenSchema.optional(),
 });
 
-/** GitHub's authorization code, exchanged on the server with the PKCE verifier (SPEC 6.9). */
+/** GitHub's authorization code, exchanged on the server with the PKCE verifier (SPEC 5.9). */
 export const githubAuthBodySchema = z.object({
   code: z.string().min(1).max(512),
   codeVerifier: z.string().min(43).max(128),

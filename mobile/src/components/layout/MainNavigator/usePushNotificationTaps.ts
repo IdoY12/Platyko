@@ -8,7 +8,7 @@ import { pushTargetRoute } from "./pushTargetRoute";
 /** The tap that launched the app is handled once per run, not again when the navigator remounts. */
 let launchTapRead = false;
 
-/** A tap on a server push opens what it is about (SPEC 6.2), also when it launched the app. Accounts only. */
+/** A tap on a server push opens what it is about (SPEC 5.2), also when it launched the app. Accounts only. */
 export function usePushNotificationTaps(): void {
   const navigation = useNavigation<RootNavigation>();
   const isAuthenticated = useAppSelector((state) => state.session.isAuthenticated);

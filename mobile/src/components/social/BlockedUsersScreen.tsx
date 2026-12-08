@@ -15,7 +15,7 @@ import { logError } from "@/utils/logger";
 import { UserRow } from "./UserRow";
 
 /**
- * The users the learner blocked (SPEC 6.4), each with Unblock behind a confirmation. Only the
+ * The users the learner blocked (SPEC 5.4), each with Unblock behind a confirmation. Only the
  * username is shown: a block hides the other's profile, so nothing beyond what the learner already
  * knew is fetched. Unblocking lifts the block only; a friendship that the block ended stays ended.
  */

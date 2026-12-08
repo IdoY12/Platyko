@@ -2,11 +2,11 @@ import { firstPlacesOf, type Prisma } from "@project/db";
 import { earnedAchievements, playFacts } from "@project/learning-logic";
 import { PLACEMENT_GAMES, TIERS, tierOf } from "@project/match-engine";
 
-/** A room of this many players won outright earns its own badge (SPEC 6.1). */
+/** A room of this many players won outright earns its own badge (SPEC 5.1). */
 const FULL_ROOM = 4;
 
 /**
- * Records the competition badges a finished game may have earned (SPEC 6.1): ranked wins, the
+ * Records the competition badges a finished game may have earned (SPEC 5.1): ranked wins, the
  * ranked tier reached once placed, and a full room won outright. Badges are only ever added.
  */
 export async function recordGameAchievements(tx: Prisma.TransactionClient, userId: string, rating: number, ratedGamesPlayed: number): Promise<void> {

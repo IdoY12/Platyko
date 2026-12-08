@@ -56,7 +56,7 @@ export function useAppShell() {
   }, [hasHydrated, mayPersist]);
 
   // The game connection opens once the session is confirmed, wherever the learner is, so a game
-  // that was running when the app closed resumes (SPEC 7.7). It belongs to the signed-in account:
+  // that was running when the app closed resumes (SPEC 6.7). It belongs to the signed-in account:
   // signing out, by any path, closes it.
   useEffect(() => {
     if (!authChecked) return;
@@ -70,7 +70,7 @@ export function useAppShell() {
     void syncDailyPracticeReminder().then(syncPushRegistration);
   }, [hasHydrated, isGuest, isAuthenticated, dailyGoalMet, notificationsEnabled]);
 
-  // A signed-in device registers for push, again when the OS rotates its token (SPEC 6.2). Any
+  // A signed-in device registers for push, again when the OS rotates its token (SPEC 5.2). Any
   // sign-out, asked for or not, ends the registration, so the next sign-in registers afresh.
   useEffect(() => {
     if (!authChecked) return;

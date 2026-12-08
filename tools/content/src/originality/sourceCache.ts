@@ -12,7 +12,7 @@ import { sha256 } from "../bank/sha256.js";
 export type CachedSource = { text: string; codeBlocks: string[] };
 
 export type SourceCacheOptions = {
-  /** Source text is written only below this folder, which is never committed (SPEC 8.10). */
+  /** Source text is written only below this folder, which is never committed (SPEC 7.6). */
   cacheDir: string;
   /** Never touch the network: a source that is not cached yet counts as unreachable. */
   offline?: boolean;

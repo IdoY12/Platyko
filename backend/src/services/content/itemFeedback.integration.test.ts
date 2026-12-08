@@ -4,7 +4,7 @@ import { MAX_REPORTS_PER_DAY, recordItemFeedback, REPORTS_TO_FLAG } from "./item
 
 /**
  * Reports take an item out of service only from learners who answered it, with a per-learner daily
- * limit (S-8, SPEC 8.11). Runs against a real, seeded database when INTEGRATION_DATABASE=1.
+ * limit (S-8, SPEC 7.7). Runs against a real, seeded database when INTEGRATION_DATABASE=1.
  */
 const RUN = process.env.INTEGRATION_DATABASE === "1";
 const PREFIX = `if${Date.now().toString(36)}`;

@@ -1,7 +1,7 @@
 import type { PushSettings, RegisterPushTokenRequest } from "@project/api-contract";
 import { prisma } from "@project/db";
 
-/** Each push setting and the User column that stores it (SPEC 6.2). */
+/** Each push setting and the User column that stores it (SPEC 5.2). */
 const SETTING_COLUMNS = {
   gameInvites: "notifyGameInvites",
   friendRequests: "notifyFriendRequests",

@@ -32,7 +32,7 @@ const STARTING_TRACK: Record<LevelKey, Track> = { never: "BEGINNER", basics: "BE
 const STEPS_AFTER_WELCOME = 4;
 
 /**
- * First launch (SPEC 3.1): welcome with the waving mascot and the language switch, what the
+ * First launch (SPEC 2.2): welcome with the waving mascot and the language switch, what the
  * learner knows, one real item at once, the weekly goal, and an optional reminder. No sign-up is
  * asked for at any step. The mascot is not shown while the first item is being answered.
  */
@@ -65,7 +65,7 @@ export function OnboardingFlow({ onFinished }: Props) {
               <LanguageSwitch />
             </View>
             <View style={styles.mascot}>
-              <Mascot state="wave" streakLength={0} mood={0} />
+              <Mascot state="wave" />
             </View>
             <SpeechBubble state="wave" />
             <AppText variant="screenTitle" align="center" accessibilityRole="header">
@@ -128,7 +128,7 @@ export function OnboardingFlow({ onFinished }: Props) {
         {step === 4 ? (
           <>
             <View style={styles.smallMascot}>
-              <Mascot state="hide" streakLength={0} mood={0} />
+              <Mascot state="hide" />
             </View>
             <AppText variant="screenTitle" align="center" accessibilityRole="header">
               {t("onboarding.notificationsTitle")}

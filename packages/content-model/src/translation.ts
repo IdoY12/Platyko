@@ -2,7 +2,7 @@ import type { AuthoredItem } from "./item.js";
 import type { ConceptCard, UnitLesson } from "./unit.js";
 
 /**
- * The learner-facing text of one item in another language (SPEC 9.10). Code, output and answers are
+ * The learner-facing text of one item in another language (SPEC 8.8). Code, output and answers are
  * never translated. `version` is the English item's version it was translated from: an item whose
  * English changed since is shown in English until its translation is updated.
  */

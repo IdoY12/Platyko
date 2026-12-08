@@ -1,5 +1,5 @@
 /**
- * "The river at night" design system (SPEC 9): deep navy water, the warm orange of the
+ * "The river at night" design system (SPEC 8): deep navy water, the warm orange of the
  * platypus's bill for the primary action, JavaScript yellow for XP, and a cyan glow kept for
  * special moments. Every colour, size and duration used by a screen comes from this file.
  */
@@ -67,18 +67,9 @@ export const scene = {
   tabBarGlass: "rgba(27,30,85,0.94)",
   cyanPool: "rgba(33,230,245,0.11)",
   cyanFade: "rgba(33,230,245,0)",
-  orangeFade: "rgba(255,138,61,0)",
   indigoPool: "rgba(96,104,255,0.16)",
   indigoFade: "rgba(96,104,255,0)",
   mote: "rgba(182,184,222,0.32)",
-  waterTop: "rgba(33,230,245,0.3)",
-  waterMiddle: "rgba(27,60,120,0.5)",
-  waterBottom: "rgba(8,9,48,0.9)",
-  bubble: "rgba(159,216,255,0.75)",
-  burrowTop: "#2E327F",
-  moundRim: "rgba(182,184,222,0.4)",
-  eyelid: "#3B1C0B",
-  mouth: "#4A1A10",
 } as const;
 
 /** Syntax colours for the code view; each one is checked against `bg.code` for contrast. */
@@ -99,7 +90,7 @@ const fontFamily = {
   code: { medium: "JetBrainsMono_500Medium", bold: "JetBrainsMono_700Bold" },
 } as const;
 
-/** Type scale (SPEC 9.3). Sizes scale with the system setting up to `MAX_FONT_SCALE`. */
+/** Type scale (SPEC 8.2). Sizes scale with the system setting up to `MAX_FONT_SCALE`. */
 export const typography = {
   display: { fontFamily: fontFamily.ui.extraBold, fontSize: 34, lineHeight: 40 },
   screenTitle: { fontFamily: fontFamily.ui.extraBold, fontSize: 28, lineHeight: 34 },
@@ -117,7 +108,7 @@ export type TypographyVariant = keyof typeof typography;
 
 export const MAX_FONT_SCALE = 1.3;
 
-/** Spacing on a scale of 4 (SPEC 9.4). */
+/** Spacing on a scale of 4 (SPEC 8.3). */
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
 
 export const SCREEN_MARGIN = 20;
@@ -157,7 +148,7 @@ export function glowShadow(color: string) {
   return { shadowColor: color, shadowOpacity: 0.55, shadowRadius: 16, shadowOffset: { width: 0, height: 0 }, elevation: 8 };
 }
 
-/** Motion language (SPEC 9.7): four durations, and springs only where a finger is involved. */
+/** Motion language (SPEC 8.6): four durations, and springs only where a finger is involved. */
 export const duration = { micro: 120, transition: 220, emphasis: 360, celebration: 1200 } as const;
 
 export const springs = {

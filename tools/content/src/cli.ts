@@ -2,14 +2,14 @@
  * Command line of the question-bank pipeline.
  *
  *   verify [--unit <slug>] [--offline] [--precheck-only] [--write-traces] [--complete]
- *       Pre-check and Gate A (SPEC 8.6). Exits with 1 when there is any finding.
+ *       Pre-check and Gate A (SPEC 7.4). Exits with 1 when there is any finding.
  *       --write-traces stores the generated traces; without it a stale trace file is a finding.
  *       --complete also requires all 28 units and the duel pool size.
  *   sources [--update-ledger]
  *       Downloads the ledger sources into the uncommitted cache; --update-ledger rewrites the
  *       hashes and retrieval dates recorded in the unit files.
  *   pass start [--complete]
- *       Starts a full pass (SPEC 8.7): pre-check and Gate A over the whole bank, traces stored, and
+ *       Starts a full pass (SPEC 7.5): pre-check and Gate A over the whole bank, traces stored, and
  *       the uncommitted working folder content/verification/work/<runId>/ written with the input
  *       files of gates B, C and D. Prints the run id, the folder and the mechanical finding count.
  *   pass confirm <runId>
@@ -18,14 +18,15 @@
  *       (content/verification/prompts/confirmer.md). Prints the claim count and the units.
  *   pass finish <runId> --solver "<agent>/<model>" --clarity "<agent>/<model>" --fit "<agent>/<model>" [--confirmer "<agent>/<model>"]
  *       Ingests the gate and confirmation output files the agents wrote into the working folder
- *       and stores the run log content/verification/runs/<runId>.json (SPEC 8.8). --confirmer is
+ *       and stores the run log content/verification/runs/<runId>.json (SPEC 7.5). --confirmer is
  *       required when there are claims. Refuses when the bank changed since the pass started, or
  *       when `pass confirm` was not run. Exits with 1 when the pass has a counted BLOCKING finding.
  *   pass resolve <runId> <resolutions.json>
  *       Records how findings of that run were fixed: { "<finding index>": "<sentence>" }.
  *   status
- *       Says whether the bank may be released (SPEC 8.7): the latest three consecutive passes over
- *       the current bank have no counted BLOCKING finding. Exits with 1 when it may not.
+ *       Says whether the bank may be released (SPEC 7.5): the latest complete pass found no wrong
+ *       answer, reviewed every item, and every confirmed BLOCKING finding has a recorded fix.
+ *       Exits with 1 when it may not.
  */
 import { relative } from "node:path";
 import { parseArgs } from "node:util";

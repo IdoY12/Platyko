@@ -1,4 +1,4 @@
-// The unified question bank (SPEC 8.2, 11.5). Rows are loaded from the verified content files;
+// The unified question bank (SPEC 7.2, 10.7). Rows are loaded from the verified content files;
 // an item is never deleted, only retired, so answer history always resolves.
 model Item {
   /// Stable id from the content file, e.g. `int.closures.loop-var.predict-01`.
@@ -16,7 +16,7 @@ model Item {
   provenance            Json
   duelEligible          Boolean
   timeLimitSec          Int?
-  /// Reverse mode (SPEC 7.9): the test a Reverse round shows. Set by the seed only when the sandbox
+  /// Reverse mode (SPEC 6.8): the test a Reverse round shows. Set by the seed only when the sandbox
   /// proves the `CODE_WRITE` item qualifies (reverseChoiceOf); null for every other item.
   reverseTestIndex      Int?
   /// The two wrong solutions a Reverse round offers beside the reference.
@@ -60,7 +60,7 @@ model ContentUnit {
   items Item[]
 }
 
-// A learner's thumbs up/down and problem report on one item (SPEC 8.11).
+// A learner's thumbs up/down and problem report on one item (SPEC 7.7).
 model ItemFeedback {
   itemId       String
   userId       String
@@ -77,7 +77,7 @@ model ItemFeedback {
   @@index([userId])
 }
 
-// Post-launch item statistics recomputed from ItemAttempt (SPEC 8.11); derived data only.
+// Post-launch item statistics recomputed from ItemAttempt (SPEC 7.7); derived data only.
 model ItemAnalysis {
   itemId              String   @id
   itemVersion         Int
@@ -91,7 +91,7 @@ model ItemAnalysis {
 }
 
 // Which bank is loaded: one row, written by the seed. The app drops cached lessons when the
-// hash changes, and the hash ties the served items to a verification run (SPEC 8.8).
+// hash changes, and the hash ties the served items to a verification run (SPEC 7.5).
 model ContentBank {
   id                Int      @id @default(1)
   bankHash          String

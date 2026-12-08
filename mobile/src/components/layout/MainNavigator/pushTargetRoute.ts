@@ -5,7 +5,7 @@ type Route = { [Name in keyof RootStackParamList]: [Name, RootStackParamList[Nam
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
 
-/** The screen a notification's data opens (SPEC 6.2); null for anything the server would not send. */
+/** The screen a notification's data opens (SPEC 5.2); null for anything the server would not send. */
 export function pushTargetRoute(data: unknown): Route | null {
   if (!isRecord(data)) return null;
   const target = data as Partial<PushTarget> & { username?: unknown };

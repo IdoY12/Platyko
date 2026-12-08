@@ -4,7 +4,7 @@ import { LEAGUE_GROUP_SIZE, leagueActivityBand, leagueWeekStart } from "@project
 type Database = PrismaClient | Prisma.TransactionClient;
 
 /**
- * Adds XP to the learner's weekly league (SPEC 6.7). The first XP of a week enrols them in a
+ * Adds XP to the learner's weekly league (SPEC 5.7). The first XP of a week enrols them in a
  * group with room, among learners who were about as active the week before; a learner who left
  * the league is never enrolled. `date` is the learner's calendar day.
  */

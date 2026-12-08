@@ -6,7 +6,7 @@ import { depth, palette, radii, SCREEN_MARGIN, space } from "@/theme/tokens";
 import { InviteCard } from "./InviteCard";
 
 /**
- * The in-app banner for a game invitation that arrives while the learner is online (SPEC 6.6).
+ * The in-app banner for a game invitation that arrives while the learner is online (SPEC 5.6).
  * It shows the newest one over any tab, never over a running game; the rest wait in the inbox.
  */
 export function InviteBanner() {

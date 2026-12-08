@@ -22,7 +22,7 @@ import { SettingsRow, SettingsSection } from "./SettingsRow";
 import { SoundSetting } from "./SoundSetting";
 import { WeeklyGoalSetting } from "./WeeklyGoalSetting";
 
-/** Settings (SPEC 6.1): language, the weekly goal, the reminder, the account, and the legal pages. */
+/** Settings (SPEC 5.1): language, the weekly goal, the reminder, the account, and the legal pages. */
 export function SettingsScreen() {
   const isGuest = useAppSelector((state) => state.session.isGuest);
   const account = useAccountSettings();

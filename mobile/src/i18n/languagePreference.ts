@@ -18,7 +18,7 @@ async function readPreferredLanguage(): Promise<Language> {
  * True when the native layout direction already matches the language; otherwise it is stored for
  * the next launch. The app owns this setting: expo-localization's `supportsRTL` option is not
  * used, because it would reset the direction to the device locale's on every launch and a Hebrew
- * interface must also work on a device set to English (SPEC 9.10).
+ * interface must also work on a device set to English (SPEC 8.8).
  */
 function alignLayoutDirection(language: Language): boolean {
   const wantsRightToLeft = isRightToLeft(language);
@@ -40,7 +40,7 @@ export async function applyLanguageAtStartup(): Promise<void> {
 
 /**
  * Stores the new language and restarts the app so strings and direction change together
- * (SPEC 3.11). The newest state is written to disk first, so the restart loses nothing.
+ * (SPEC 8.8). The newest state is written to disk first, so the restart loses nothing.
  */
 export async function changeLanguage(language: Language): Promise<void> {
   await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, language);

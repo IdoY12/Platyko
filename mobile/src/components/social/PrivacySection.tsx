@@ -16,10 +16,10 @@ import { palette, space } from "@/theme/tokens";
 import type { RootNavigation } from "@/types/rootNavigation.types";
 import { logError } from "@/utils/logger";
 
-/** The Markdown that shows a learner's public badge in a GitHub README, linking to Platyko (SPEC 6.9). */
+/** The Markdown that shows a learner's public badge in a GitHub README, linking to Platyko (SPEC 5.9). */
 const readmeBadgeMarkdown = (username: string) => `[![Platyko](${API_BASE_URL}/badge/${encodeURIComponent(username)}.svg)](${LINK_ORIGIN})`;
 
-/** Privacy settings (SPEC 6.4), the public README badge (SPEC 6.9) and the way to the blocked list, with the defaults until the server's arrive. */
+/** Privacy settings (SPEC 5.4), the public README badge (SPEC 5.9) and the way to the blocked list, with the defaults until the server's arrive. */
 export function PrivacySection() {
   const [settings, setSettings] = useState<PrivacySettings | null>(null);
   const username = useAppSelector((state) => state.profile.username);
