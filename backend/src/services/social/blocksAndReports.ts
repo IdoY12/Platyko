@@ -1,5 +1,6 @@
 import { SOCIAL_ERRORS, type BlockedUser, type ReportRequest } from "@project/api-contract";
 import { prisma } from "@project/db";
+import { logWarn } from "../../utils/logger.js";
 import type { SocialResult } from "./friendRequests.js";
 
 /**
@@ -27,9 +28,11 @@ export async function blockedUsers(userId: string): Promise<BlockedUser[]> {
   return rows.map((row) => row.blocked);
 }
 
-/** Files a report for the manual review queue. A report about oneself or a missing user is refused. */
+/** Files a report for the manual review queue and logs an alert. A report about oneself or a missing user is refused. */
 export async function reportUser(reporterId: string, report: ReportRequest): Promise<SocialResult> {
   if (report.userId === reporterId || (await prisma.user.count({ where: { id: report.userId } })) === 0) return { ok: false, error: SOCIAL_ERRORS.userNotFound, status: 404 };
-  await prisma.report.create({ data: { reporterId, targetUserId: report.userId, targetKind: report.target, reason: report.reason } });
+  const filed = await prisma.report.create({ data: { reporterId, targetUserId: report.userId, targetKind: report.target, reason: report.reason }, select: { id: true } });
+  // The moderation queue has no tool (DEPLOY.md "Moderating reports"): the log line is the alert.
+  logWarn("[SOCIAL]", "report:filed", { reportId: filed.id, target: report.target, alert: "review the report" });
   return { ok: true, value: undefined };
 }

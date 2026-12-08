@@ -3,7 +3,7 @@ import { EMPTY_STREAK, streakOnActivity, type StreakState } from "@project/strea
 import { levelForXp } from "@project/xp-constants";
 import { isCleanFirstAttempt, MAX_ATTEMPTS_PER_ITEM, type AttemptRecord } from "./attempts.js";
 import { conceptMasteryScore, MASTERY_WINDOW_ITEMS, type FirstAttempt } from "./mastery.js";
-import { INITIAL_REVIEW_STATE, isReviewDue, reviewDueDate, reviewQualityOf, scheduleReview, type ReviewState } from "./spacedReview.js";
+import { INITIAL_REVIEW_STATE, isReviewDue, PASSING_QUALITY, reviewDueDate, reviewQualityOf, scheduleReview, type ReviewState } from "./spacedReview.js";
 import type { DailyChallengeResult } from "./dailyChallenge.js";
 import { xpForAttempt, xpForLessonCompletion } from "./xpAwards.js";
 
@@ -90,9 +90,13 @@ function withConceptResult(concepts: ConceptProgress[], concept: string, attempt
     attempt.attemptNo === 1
       ? [...existing.recentFirstAttempts.filter((first) => first.itemId !== attempt.itemId), { itemId: attempt.itemId, clean: isCleanFirstAttempt(attempt) }].slice(-MASTERY_WINDOW_ITEMS)
       : existing.recentFirstAttempts;
-  // A first visit ends on a right answer or on the reveal; that is when the review date moves.
+  // A first visit ends on a right answer or on the reveal; that is when the review date moves, but a
+  // right answer moves it only when the concept is due (new or at its date): six items of one lesson
+  // are one visit to the concept, not six reviews. A failed recall always brings the concept back tomorrow.
   const firstVisit = attempt.attemptNo <= MAX_ATTEMPTS_PER_ITEM;
-  const review = visitEnded && firstVisit ? scheduleReview(existing.review, reviewQualityOf(attempt)) : existing.review;
+  const quality = reviewQualityOf(attempt);
+  const conceptIsDue = existing.dueDate === null || isReviewDue(existing.dueDate, today);
+  const review = visitEnded && firstVisit && (conceptIsDue || quality < PASSING_QUALITY) ? scheduleReview(existing.review, quality) : existing.review;
   const updated: ConceptProgress = {
     concept,
     recentFirstAttempts,

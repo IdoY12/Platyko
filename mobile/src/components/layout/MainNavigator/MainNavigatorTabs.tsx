@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { getFocusedRouteNameFromRoute, useNavigation, useRoute } from "@react-navigation/native";
+import { useEffect, type ComponentProps } from "react";
+import { useNavigation } from "@react-navigation/native";
 import { createBottomTabNavigator, type BottomTabBarProps } from "@react-navigation/bottom-tabs";
 import { HomeScreen } from "@/components/home/HomeScreen/HomeScreen";
 import { SkillMapScreen } from "@/components/learn/SkillMapScreen/SkillMapScreen";
@@ -19,13 +19,19 @@ const Tabs = createBottomTabNavigator<MainTabParamList>();
 // Tabs are peers: switching never animates (SPEC 8.6).
 const TABS_OPTIONS = { headerShown: false as const, animation: "none" as const };
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
+/** The Play tab lists invitations itself; every other tab gets the banner. The navigator's own state is the only reliable source of the front tab. */
+const withInviteBanner: ComponentProps<typeof Tabs.Navigator>["layout"] = ({ state, children }) => (
+  <>
+    {children}
+    {state.routes[state.index].name !== "PlayTab" ? <InviteBanner /> : null}
+  </>
+);
 
 /** Screens a game never pulls the learner out of. */
 const KEEP_IN_FRONT = new Set(["LessonPlayer", "LessonSummary"]);
 
 export function MainTabs() {
   const navigation = useNavigation<RootNavigation>();
-  const focusedTab = getFocusedRouteNameFromRoute(useRoute()) ?? "Home";
   const matchId = useAppSelector((state) => state.play.match?.matchId);
   useOpenedLinks();
   usePushNotificationTaps();
@@ -35,15 +41,11 @@ export function MainTabs() {
     if (matchId && !KEEP_IN_FRONT.has(front)) navigation.navigate("MainTabs", { screen: "PlayTab" });
   }, [matchId, navigation]);
   return (
-    <>
-      <Tabs.Navigator screenOptions={TABS_OPTIONS} tabBar={renderTabBar}>
-        <Tabs.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: t("tabs.home") }} />
-        <Tabs.Screen name="LearnTab" component={SkillMapScreen} options={{ tabBarLabel: t("tabs.learn") }} />
-        <Tabs.Screen name="PlayTab" component={PlayTab} options={{ tabBarLabel: t("tabs.play") }} />
-        <Tabs.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: t("tabs.profile") }} />
-      </Tabs.Navigator>
-      {/* The Play tab lists invitations itself. */}
-      {focusedTab !== "PlayTab" ? <InviteBanner /> : null}
-    </>
+    <Tabs.Navigator screenOptions={TABS_OPTIONS} tabBar={renderTabBar} layout={withInviteBanner}>
+      <Tabs.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: t("tabs.home") }} />
+      <Tabs.Screen name="LearnTab" component={SkillMapScreen} options={{ tabBarLabel: t("tabs.learn") }} />
+      <Tabs.Screen name="PlayTab" component={PlayTab} options={{ tabBarLabel: t("tabs.play") }} />
+      <Tabs.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: t("tabs.profile") }} />
+    </Tabs.Navigator>
   );
 }

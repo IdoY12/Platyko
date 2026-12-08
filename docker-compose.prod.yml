@@ -19,6 +19,7 @@ x-node-service: &node-service
   tmpfs: [/tmp]
   logging: *json-logs
   security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
 
 services:
   postgres:

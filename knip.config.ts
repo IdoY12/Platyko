@@ -1,20 +1,4 @@
-/** Excluded from dead-code analysis; Vitest still treats them as entry files via its plugin. */
-const testFiles = "**/*.{test,spec}.{ts,tsx}";
-
-const prismaSchemaEntry = "../packages/db/prisma/schema.prisma";
-
 export default {
-  ignore: [testFiles],
-  ignoreFiles: [
-    testFiles,
-    "**/prisma/migrations/**",
-    "**/node_modules/.prisma/**",
-    "**/.expo/**",
-    "**/web-build/**",
-    "**/expo-env.d.ts",
-    "**/dist/**",
-  ],
-
   workspaces: {
     ".": {
       entry: [],
@@ -25,19 +9,15 @@ export default {
     },
 
     backend: {
+      prisma: false,
       project: ["src/**/*.ts", "prisma/seed/**/*.ts"],
       // Type augmentation target only; the types arrive through @types/express.
       ignoreDependencies: ["express-serve-static-core"],
-      prisma: {
-        entry: [prismaSchemaEntry],
-      },
     },
 
     io: {
+      prisma: false,
       project: ["src/**/*.ts"],
-      prisma: {
-        entry: [prismaSchemaEntry],
-      },
     },
 
     mobile: {
@@ -50,10 +30,8 @@ export default {
     },
 
     "packages/db": {
+      prisma: false,
       project: ["src/**/*.ts"],
-      prisma: {
-        entry: ["prisma/schema.prisma"],
-      },
     },
 
     "packages/auth-jwt": {
@@ -65,7 +43,7 @@ export default {
     },
 
     "tools/content": {
-      entry: ["src/cli.ts", "src/index.ts", "src/execute/programRunnerWorker.ts"],
+      entry: ["src/execute/programRunnerWorker.ts"],
       project: ["src/**/*.ts"],
     },
 

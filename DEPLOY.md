@@ -135,13 +135,14 @@ docker compose --env-file .env.production -f docker-compose.prod.yml ps   # all 
 curl -fsS https://api.platyko.com/health && curl -fsS https://io.platyko.com/health
 ```
 
-The migration history is a single init migration that creates the whole schema with no data
-conversion: it is meant for an empty database. A database created by the earlier migration history
+The migration history starts with an init migration that creates the whole schema (plus a later
+content-translations migration); `migrate deploy` applies both to an empty database. A database created by the earlier migration history
 cannot be migrated forward in place.
 
-The seed loads `content/` and marks items `LIVE` only when the bank has passed verification (three
-consecutive passes with no confirmed BLOCKING finding, `content/README.md` "Severity and
-confirmation", `SPEC.md` §7.5); otherwise every item is `DRAFT`, and production serves only
+The seed loads `content/` and marks items `LIVE` only when the bank is releasable (`SPEC.md` §7.5:
+the latest complete pass found no wrong or unsolvable answer, reviewed every item, and every
+confirmed BLOCKING finding has a recorded fix; `npm run --prefix tools/content cli -- status`);
+otherwise every item is `DRAFT`, and production serves only
 `LIVE` items, so lessons and games would be empty. Its last line says which: `Content: N items
 loaded as LIVE from verification run …` or `… loaded as DRAFT — the bank is not releasable (…)`.
 
@@ -203,6 +204,32 @@ Every 5xx response carries `requestId`; search the backend log for `rid=<id>`. L
 10 MB x 5 files per service. Data lives in the `pgdata` volume and Caddy certificates in
 `caddy_data`; both survive `docker compose down` (never use `down -v`). Rotating `JWT_*` secrets signs
 every user out; rotating `RESEND_WEBHOOK_SECRET` also needs the new value in the Resend webhook.
+
+### Moderating reports (App Store guideline 1.2)
+
+Users report a username, avatar, bio or behaviour from a profile; each report is a `Report` row and
+a `report:filed` warning in the backend log. There is no moderation tool: check the queue at least
+daily and act within 24 hours. From a Session Manager shell:
+
+```bash
+docker compose --env-file .env.production -f docker-compose.prod.yml exec postgres psql -U platyko platyko
+```
+
+```sql
+SELECT r.id, r."createdAt", r."targetKind", r.reason, u.username, u.bio, u."avatarUrl"
+FROM "Report" r LEFT JOIN "User" u ON u.id = r."targetUserId" WHERE r.status = 'OPEN' ORDER BY r."createdAt";
+-- Remove offending content, then close the report:
+UPDATE "User" SET bio = NULL WHERE id = '<user id>';
+UPDATE "User" SET "avatarUrl" = NULL WHERE id = '<user id>';
+UPDATE "Report" SET status = 'REVIEWED' WHERE id = '<report id>';
+```
+
+An offensive username is replaced with a neutral one built from the fixed friend code (friends and
+the code survive a username change, SPEC 5.3):
+
+```sql
+UPDATE "User" SET username = 'player-' || lower("friendCode") WHERE id = '<user id>';
+```
 
 ## 7. Backups and IAM
 
@@ -275,8 +302,6 @@ rm /tmp/restore.dump
 The script exits non-zero if `pg_restore` fails or a core table is missing.
 
 ## 8. Still open (not covered by this file)
-
-- The question bank is not releasable yet (see section 3), so a seed today loads only `DRAFT` items.
 
 - Session Manager preferences (Systems Manager -> Session Manager -> Preferences) still use defaults:
   consider enabling session logging to CloudWatch Logs and a shorter idle timeout.

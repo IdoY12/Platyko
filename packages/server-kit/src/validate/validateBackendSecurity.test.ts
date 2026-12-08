@@ -38,6 +38,14 @@ describe("production boot gates", () => {
     expect(() => validateBackendProductionSecuritySettings()).not.toThrow();
   });
 
+  it("fail closed when NODE_ENV is production even without the production overlay", () => {
+    values.map = { "app.validateSecurity": false, "app.jwtAccessSecret": "change-me", "app.jwtRefreshSecret": "change-me-too" };
+    vi.stubEnv("NODE_ENV", "production");
+    expect(() => validateBackendProductionSecuritySettings()).toThrow();
+    expect(() => validateIoProductionSecuritySettings()).toThrow();
+    vi.unstubAllEnvs();
+  });
+
   it.each([
     ["config default", "change-me"],
     ["compose default", "secret"],

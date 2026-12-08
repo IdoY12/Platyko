@@ -9,6 +9,8 @@ import { guestSnapshotShape } from "./authValidators.js";
  */
 export const appleAuthBodySchema = z.object({
   identityToken: z.string().min(1, { message: "Identity token is required" }).max(8192),
+  /** The raw nonce whose SHA-256 the app gave Apple; the token must carry that hash (replay protection). */
+  nonce: z.string().min(16).max(128),
   fullName: z.string().max(USERNAME_MAX_LEN * 2).optional(),
   /** One-time code exchanged on the server for the refresh token that account deletion revokes. */
   authorizationCode: z.string().min(1).max(2048).optional(),

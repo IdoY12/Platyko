@@ -21,9 +21,9 @@ async function ratedTodayBetween(firstId: string, secondId: string): Promise<num
   });
 }
 
-/** Unrated games that already paid XP today: the cap stops farming between two accounts (SPEC 6.1). */
+/** Unrated games (any mode, a ranked game past the pair limit too) that already paid XP today: the cap stops farming between two accounts (SPEC 6.1). */
 async function paidUnratedToday(userId: string): Promise<number> {
-  return prisma.matchParticipant.count({ where: { userId, xpAwarded: { gt: 0 }, match: { mode: { not: "RANKED" }, endedAt: { gte: new Date(Date.now() - DAY_MS) } } } });
+  return prisma.matchParticipant.count({ where: { userId, xpAwarded: { gt: 0 }, ratingAfter: null, match: { endedAt: { gte: new Date(Date.now() - DAY_MS) } } } });
 }
 
 /**
@@ -54,7 +54,7 @@ export async function persistMatch(result: MatchResult): Promise<Map<string, Rew
 
   for (const user of users) {
     const own = placed.find((player) => player.playerId === user.id)!;
-    const capped = result.mode !== "ranked" && (await paidUnratedToday(user.id)) >= UNRATED_MATCH_XP_GAMES_PER_DAY;
+    const capped = !ratingAfter.has(user.id) && (await paidUnratedToday(user.id)) >= UNRATED_MATCH_XP_GAMES_PER_DAY;
     // A win needs points: a game nobody scored in is a draw that pays participation only.
     const won = own.place === 1 && own.points > 0 && result.mode !== "ghost";
     const xpEarned = own.left || capped ? 0 : XP_REWARDS.matchParticipation + (won ? XP_REWARDS.matchWin : 0);

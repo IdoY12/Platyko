@@ -10,6 +10,9 @@ type ReceivedAttempt = Omit<SubmittedAttempt, "correct" | "optionIndex">;
 /** The server's verdict, with the device's day of the answer (checked later against the drift rules). */
 export type JudgedAttempt = AttemptRecord & { localDate: string };
 
+/** Wall-clock time one request may spend running learner code; the code answers after it are skipped, like those past the cap. */
+const CODE_JUDGING_BUDGET_MS = 10_000;
+
 /** The server's verdict on one attempt (SPEC 4.5): the shared checker, or the sandbox for `CODE_WRITE`. */
 export async function judgeAttempt(item: Item, attempt: ReceivedAttempt): Promise<JudgedAttempt> {
   const { answer, ...record } = attempt;
@@ -26,8 +29,8 @@ export async function judgeAttempt(item: Item, attempt: ReceivedAttempt): Promis
  * Judges a batch before it touches progress: attempts for items the bank does not hold are
  * dropped, and the device's own `correct` is replaced by the server's verdict. Each `CODE_WRITE`
  * answer runs learner code in an isolate: the device sends at most `MAX_CODE_ANSWERS_PER_BATCH`
- * per request, and any beyond `maximumCodeAnswers` are skipped (not recorded), so a forged batch
- * cannot turn into thousands of sandbox runs. The guest merge raises the cap to its attempt cap.
+ * per request, and any beyond `maximumCodeAnswers`, or after `CODE_JUDGING_BUDGET_MS` of judging, are
+ * skipped (not recorded), so a forged batch of endless loops cannot hold the sandbox for minutes. The guest merge raises the cap to its attempt cap.
  */
 export async function judgeAttempts(
   attempts: readonly ReceivedAttempt[],
@@ -40,10 +43,11 @@ export async function judgeAttempts(
   const payloads = new Map(rows.map((row) => [row.id, row.payload as unknown as Item]));
   const judged: JudgedAttempt[] = [];
   let codeAnswers = 0;
+  const startedAt = Date.now();
   for (const attempt of attempts) {
     const item = payloads.get(attempt.itemId);
     if (!item) continue;
-    if (attempt.answer.kind === "code" && ++codeAnswers > maximumCodeAnswers) continue;
+    if (attempt.answer.kind === "code" && (++codeAnswers > maximumCodeAnswers || Date.now() - startedAt > CODE_JUDGING_BUDGET_MS)) continue;
     judged.push(await judgeAttempt(item, attempt));
   }
   return { judged, itemsById: new Map(rows.map(({ id, concept, version }) => [id, { id, concept, version }])) };

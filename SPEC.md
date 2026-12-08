@@ -90,7 +90,7 @@ Guest state lives in AsyncStorage. After any sign-in or sign-up method the app o
 
 ### 3.3 Accounts
 
-- Sign-up: email and password confirmed by a 6-digit emailed code (no user row until verified), Google, Sign in with Apple, GitHub (flag `GITHUB_SIGN_IN_ENABLED`, needs `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`). Password reset by emailed code; "Set password" for social-only accounts; change password, username and photo.
+- Sign-up: email and password confirmed by a 6-digit emailed code (no user row until verified), Google, Sign in with Apple (the app signs a random nonce into the identity token and sends the raw value; the server checks the token's `nonce` claim equals its SHA-256), GitHub (flag `GITHUB_SIGN_IN_ENABLED`, needs `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`). Password reset by emailed code; "Set password" for social-only accounts; change password, username and photo.
 - Usernames: `USERNAME_MIN_LEN` 2 to `USERNAME_MAX_LEN` 25 characters; control, bidi and zero-width characters refused; English banned-word filter. Passwords over bcrypt's 72 bytes are refused (`packages/user-credentials`).
 - No email enumeration: signing up with an existing address looks like a normal sign-up (the owner gets a notice, a decoy pending row answers verify and resend); a social-only account gets the same reply as a wrong password.
 - Sign out ends only this device's session; the app syncs queued learning first and warns if that fails; a forced sign-out is announced once.
@@ -191,7 +191,7 @@ Shows what the computer does per line: code with the current line marked, variab
 ### 4.8 Explain my mistake (AI)
 
 - Always on, no AI: the 3 hints and the per-option explanations.
-- Live AI, only on a wrong `CODE_WRITE` answer, for accounts, behind `AI_EXPLAIN_ENABLED` (`app.aiExplain.enabled`, default off) plus primary and secondary OpenAI-compatible providers (base URL, key, model); the secondary is tried when the primary fails; 8 s timeout. Only the item prompt, reference solution and learner code are sent. The mascot shows `think` while waiting.
+- Live AI, only on a wrong `CODE_WRITE` answer, for accounts, behind `AI_EXPLAIN_ENABLED` (`app.aiExplain.enabled`, default off) plus primary and secondary OpenAI-compatible providers (base URL, key, model); the secondary is tried when the primary fails; 8 s timeout. Only the item prompt, reference solution and learner code are sent. The first use on a device asks for permission to send the code to an outside AI service (App Store guideline 5.1.2(i)); a refusal sends nothing. The mascot shows `think` while waiting.
 - Reply: at most 80 words (`EXPLANATION_MAX_WORDS`), in the UI language; dropped if it contains the reference solution or any reference line of 10 or more characters (whitespace-normalised). Limit 10 per user per day (`EXPLANATIONS_PER_DAY`), answered as `{explanation: null}`.
 - Silent fallback: flag off, no provider, quota, error, timeout or failed check shows nothing extra.
 - The button shows only when `GET /content/map` reports `explainMistakeAvailable`. Mastery, review and jump tests never call a model.
@@ -603,7 +603,7 @@ Home state is chosen by `homeMascotState`: sleep, then hide, then wave on the fi
 | Mobile app | `mobile/` | React Native 0.81, Expo 54, Redux Toolkit, React Navigation 7, Skia, Reanimated |
 | HTTP API | `backend/` | Express 5, Node 22, Prisma 6, Zod, JWT (HS256); typed contract in `packages/api-contract` |
 | Game server | `io/` | Socket.IO 4, namespace `/play` only |
-| Database | `packages/db/` | PostgreSQL 16, multi-file Prisma schema (`prisma/models/*.prisma`), one init migration |
+| Database | `packages/db/` | PostgreSQL 16, multi-file Prisma schema (`prisma/models/*.prisma`), forward-only migrations (init + content translations) |
 | Shared logic | `packages/` | `content-model`, `learning-logic`, `match-engine`, `xp-constants`, `streak-logic`, `api-contract`, `code-sandbox`, `locales`, `auth-jwt`, `user-credentials`, `server-kit`, `push-notifications` |
 | Content | `content/`, `tools/content` | Unit JSON files, generated traces, verification CLI (`content/README.md`) |
 | External | Resend, S3 | Code emails and bounce webhook; avatars (JPEG uploaded through the backend) |

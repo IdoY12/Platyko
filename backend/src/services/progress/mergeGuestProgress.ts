@@ -36,13 +36,19 @@ function mergedStreak(account: StreakState, guest: StreakState, today: string): 
   return { ...winner, best: Math.max(account.best, verifiable.best), freezes: Math.max(account.freezes, verifiable.freezes) };
 }
 
+/** An account whose one guest merge is still open: never used, and signed in within `GUEST_MERGE_WINDOW_MINUTES`. */
+const openGuestMerge = (userId: string): Prisma.UserWhereInput => ({
+  id: userId,
+  guestMergedAt: null,
+  lastSignInAt: { gte: new Date(Date.now() - GUEST_MERGE_WINDOW_MINUTES * 60_000) },
+});
+
 /**
- * Claims the account's one guest merge (SPEC 3.2): only within `GUEST_MERGE_WINDOW_MINUTES` of a
- * sign-in and only once, so a backdated history cannot be uploaded again and again.
+ * Claims the account's one guest merge (SPEC 3.2), so a backdated history cannot be uploaded again
+ * and again. The same test runs before any code is judged: a closed account costs the sandbox nothing.
  */
 async function claimGuestMerge(tx: Prisma.TransactionClient, userId: string): Promise<boolean> {
-  const signedInSince = new Date(Date.now() - GUEST_MERGE_WINDOW_MINUTES * 60_000);
-  const claimed = await tx.user.updateMany({ where: { id: userId, guestMergedAt: null, lastSignInAt: { gte: signedInSince } }, data: { guestMergedAt: new Date() } });
+  const claimed = await tx.user.updateMany({ where: openGuestMerge(userId), data: { guestMergedAt: new Date() } });
   return claimed.count === 1;
 }
 
@@ -55,6 +61,7 @@ async function claimGuestMerge(tx: Prisma.TransactionClient, userId: string): Pr
  * comes along. "closed" when the account's merge was used or its window has passed.
  */
 export async function mergeGuestProgress(userId: string, upload: GuestProgressBody): Promise<SubmitProgressResponse | "closed" | null> {
+  if (!(await prisma.user.count({ where: openGuestMerge(userId) }))) return "closed";
   const lessonIds = await knownLessonIds();
   const { judged, itemsById } = await judgeAttempts(upload.attempts, MAX_GUEST_ATTEMPTS);
   return runSerializableWithRetry(prisma, async (tx) => {
