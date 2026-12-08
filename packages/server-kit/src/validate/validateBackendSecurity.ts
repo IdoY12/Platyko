@@ -3,7 +3,7 @@
  *
  * Responsibility: fail fast on weak/missing secrets or unsafe CORS before listening.
  * Layer: @project/server-kit/validate
- * Depends on: jwtSecretRules.ts, assertPostgresUrl.ts, assertNonWildcardOrigin.ts, config
+ * Depends on: securityGateEnabled.ts, jwtSecretRules.ts, assertPostgresUrl.ts, assertNonWildcardOrigin.ts, config
  * Consumers: backend/src/index.ts
  */
 
@@ -11,6 +11,7 @@ import config from "config";
 import { assertNonWildcardOrigin } from "./assertNonWildcardOrigin.js";
 import { assertPostgresUrl } from "./assertPostgresUrl.js";
 import { assertStrongSecret } from "./jwtSecretRules.js";
+import { securityGateEnabled } from "./securityGateEnabled.js";
 
 function assertPrefixed(key: string, value: string | undefined, prefix: string, envHint: string): void {
   if (!value?.trim()) throw new Error(`Missing required configuration: ${key} (${envHint})`);
@@ -18,7 +19,7 @@ function assertPrefixed(key: string, value: string | undefined, prefix: string, 
 }
 
 export function validateBackendProductionSecuritySettings(): void {
-  if (!config.get<boolean>("app.validateSecurity")) return;
+  if (!securityGateEnabled()) return;
 
   const accessSecret = config.get<string>("app.jwtAccessSecret");
   const refreshSecret = config.get<string>("app.jwtRefreshSecret");

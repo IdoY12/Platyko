@@ -32,6 +32,8 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       - NODE_CONFIG_ENV=compose
+      # The images bake NODE_ENV=production, which turns the production boot gate on.
+      - NODE_ENV=development
       - PORT=4000
       - HOST=0.0.0.0
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env — copy from .env.example}
@@ -64,6 +66,8 @@ services:
       dockerfile: io/Dockerfile
     environment:
       - NODE_CONFIG_ENV=compose
+      # The images bake NODE_ENV=production, which turns the production boot gate on.
+      - NODE_ENV=development
       - PORT=4001
       - HOST=0.0.0.0
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?Set JWT_ACCESS_SECRET in .env — copy from .env.example}
