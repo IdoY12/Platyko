@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Track } from "@project/content-model";
@@ -30,6 +30,9 @@ type Props = {
 type LevelKey = "never" | "basics" | "write" | "expert";
 const STARTING_TRACK: Record<LevelKey, Track> = { never: "BEGINNER", basics: "BEGINNER", write: "INTERMEDIATE", expert: "ADVANCED" };
 const STEPS_AFTER_WELCOME = 4;
+/** Height the welcome step needs besides the mascot: language row, texts, buttons and gaps. */
+const WELCOME_HEIGHT_WITHOUT_MASCOT = 480;
+const MASCOT_HEIGHT_PER_WIDTH = 1.25;
 
 /**
  * First launch (SPEC 2.2): welcome with the waving mascot and the language switch, what the
@@ -38,6 +41,7 @@ const STEPS_AFTER_WELCOME = 4;
  */
 export function OnboardingFlow({ onFinished }: Props) {
   const dispatch = useAppDispatch();
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [step, setStep] = useState(0);
   const [level, setLevel] = useState<LevelKey | null>(null);
   const [goalDays, setGoalDays] = useState<WeeklyGoalDays>(DEFAULT_WEEKLY_GOAL_DAYS);
@@ -64,7 +68,7 @@ export function OnboardingFlow({ onFinished }: Props) {
             <View style={styles.languageRow}>
               <LanguageSwitch />
             </View>
-            <View style={styles.mascot}>
+            <View style={[styles.mascot, { width: Math.min(windowWidth * 0.72, Math.max(120, (windowHeight - WELCOME_HEIGHT_WITHOUT_MASCOT) / MASCOT_HEIGHT_PER_WIDTH)) }]}>
               <Mascot state="wave" />
             </View>
             <SpeechBubble state="wave" />
@@ -146,9 +150,10 @@ export function OnboardingFlow({ onFinished }: Props) {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: space.lg },
+  // The tab bar never shows during onboarding, so the default bottom clearance would push the buttons off small screens.
+  content: { paddingTop: space.lg, paddingBottom: space.lg },
   step: { gap: space.lg },
   languageRow: { alignItems: "flex-end" },
-  mascot: { width: "72%", alignSelf: "center" },
+  mascot: { alignSelf: "center" },
   smallMascot: { width: "50%", alignSelf: "center" },
 });
