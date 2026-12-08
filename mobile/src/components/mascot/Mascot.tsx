@@ -14,7 +14,7 @@ type Props = {
 };
 
 /** The clips' frame: width divided by height. */
-const ASPECT_RATIO = 4 / 5;
+export const MASCOT_ASPECT_RATIO = 4 / 5;
 
 function useAppIsActive(): boolean {
   const [active, setActive] = useState(AppState.currentState === "active");
@@ -41,7 +41,7 @@ export function Mascot({ state }: Props) {
   const reduceMotion = useReducedMotion();
   const playing = useAppIsActive();
   const onLayout = (event: LayoutChangeEvent) => setWidth(event.nativeEvent.layout.width);
-  const height = width / ASPECT_RATIO;
+  const height = width / MASCOT_ASPECT_RATIO;
 
   return (
     <View style={styles.frame} onLayout={onLayout} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
@@ -56,5 +56,5 @@ export function Mascot({ state }: Props) {
 
 const styles = StyleSheet.create({
   // The mascot is artwork, not layout: it is never mirrored in right-to-left languages.
-  frame: { width: "100%", aspectRatio: ASPECT_RATIO, direction: "ltr" },
+  frame: { width: "100%", aspectRatio: MASCOT_ASPECT_RATIO, direction: "ltr" },
 });

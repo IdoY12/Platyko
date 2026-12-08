@@ -6,19 +6,20 @@ import { LipButton } from "@/components/common/LipButton/LipButton";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { Screen } from "@/components/common/Screen/Screen";
 import { Surface } from "@/components/common/Surface/Surface";
-import { Mascot } from "@/components/mascot/Mascot";
+import { Mascot, MASCOT_ASPECT_RATIO } from "@/components/mascot/Mascot";
 import { SpeechBubble } from "@/components/mascot/SpeechBubble";
 import { t } from "@/i18n/translate";
 import { useAppDispatch } from "@/redux/hooks";
 import { queueStatus } from "@/redux/play-slice";
 import { playService } from "@/services/playSocket";
-import { palette, space } from "@/theme/tokens";
+import { palette, space, TAB_BAR_CLEARANCE } from "@/theme/tokens";
 import { playRequest } from "./playRequest";
 
 /** Waiting for a ranked opponent (SPEC 6.3), the mascot diving meanwhile (SPEC 9.2); after a while, a recorded game is offered instead. */
 export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
   const dispatch = useAppDispatch();
   const [noGhost, setNoGhost] = useState(false);
+  const [mascotRoom, setMascotRoom] = useState({ width: 0, height: 0 });
   const stop = () => {
     playService.leaveQueue();
     dispatch(queueStatus(null));
@@ -30,8 +31,10 @@ export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
 
   return (
     <Screen contentStyle={styles.content}>
-      <View style={styles.mascot}>
-        <Mascot state="idle" />
+      <View style={styles.mascotRoom} onLayout={(event) => setMascotRoom(event.nativeEvent.layout)}>
+        <View style={{ width: Math.min(mascotRoom.width * 0.55, mascotRoom.height * MASCOT_ASPECT_RATIO) }}>
+          <Mascot state="idle" />
+        </View>
       </View>
       <SpeechBubble state="idle" />
       <AppText variant="cardTitle" align="center">
@@ -54,7 +57,8 @@ export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
 const styles = StyleSheet.create({
   // Words in the UI font (the code font has no Hebrew); digits of equal width so the count does not jitter.
   countdown: { fontVariant: ["tabular-nums"] },
-  content: { flex: 1, justifyContent: "center", gap: space.xl },
+  // No scrolling: both buttons stay above the floating tab bar, and the mascot takes what height is left.
+  content: { paddingBottom: TAB_BAR_CLEARANCE, gap: space.lg },
   card: { gap: space.md },
-  mascot: { width: "55%", alignSelf: "center" },
+  mascotRoom: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
