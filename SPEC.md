@@ -250,7 +250,7 @@ Rules: nothing from 22:00 to 08:00 on the learner's clock (device time zone; UTC
 - A profile the viewer may not see shows only username and avatar (level, rating, bio, GitHub withheld). "Nobody" additionally hides the user from search, profile lookup and recent opponents; it still shows username and avatar where a friendship or request links the two.
 - One function (`publicUsers.ts`) filters every route that returns another user, by privacy and block. No response about another user contains an email.
 - **Block** (either direction) hides the pair completely: ends friendship and requests in one transaction; no profile view, search, request, invitation, room entry or matchmaking; open invitations across the block are hidden and refused when answered. Blocking mid-game applies from the next game. Settings > Privacy > Blocked users lists blocked users with Unblock (`GET/POST /api/social/blocks`, `DELETE /api/social/blocks/:userId`); unblocking does not restore the friendship.
-- **Report** (`POST /api/social/reports`): target USERNAME, AVATAR, BIO or BEHAVIOUR plus a 3-500 character reason; stored in the `Report` table for manual review; no moderation tool.
+- **Report** (`POST /api/social/reports`): target USERNAME, AVATAR, BIO or BEHAVIOUR plus a 3-500 character reason; stored in the `Report` table and emailed to support for manual review; no moderation tool.
 - Usernames are checked against an English banned-word list and for control, bidi and zero-width characters on register and change (`packages/user-credentials`). No free chat; in-game communication is 6 preset reactions.
 
 ### 5.5 Friends and Friend Streak

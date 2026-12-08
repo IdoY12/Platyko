@@ -1,5 +1,7 @@
 import { SOCIAL_ERRORS, type BlockedUser, type ReportRequest } from "@project/api-contract";
 import { prisma } from "@project/db";
+import { SUPPORT_EMAIL } from "../auth/resendClient.js";
+import { sendBrandedEmail } from "../auth/sendBrandedEmail.js";
 import type { SocialResult } from "./friendRequests.js";
 
 /**
@@ -27,9 +29,20 @@ export async function blockedUsers(userId: string): Promise<BlockedUser[]> {
   return rows.map((row) => row.blocked);
 }
 
-/** Files a report for the manual review queue. A report about oneself or a missing user is refused. */
+/**
+ * Files a report for manual review and emails it to support, so it is seen at once. A report about
+ * oneself or a missing user is refused.
+ */
 export async function reportUser(reporterId: string, report: ReportRequest): Promise<SocialResult> {
-  if (report.userId === reporterId || (await prisma.user.count({ where: { id: report.userId } })) === 0) return { ok: false, error: SOCIAL_ERRORS.userNotFound, status: 404 };
-  await prisma.report.create({ data: { reporterId, targetUserId: report.userId, targetKind: report.target, reason: report.reason } });
+  const reported = report.userId === reporterId ? null : await prisma.user.findUnique({ where: { id: report.userId }, select: { username: true } });
+  if (!reported) return { ok: false, error: SOCIAL_ERRORS.userNotFound, status: 404 };
+  const { id } = await prisma.report.create({ data: { reporterId, targetUserId: report.userId, targetKind: report.target, reason: report.reason } });
+  // Not awaited: the report is saved, and the reporter does not wait for the mail provider.
+  void sendBrandedEmail({
+    toEmail: SUPPORT_EMAIL,
+    subject: `Platyko report: ${report.target} of ${reported.username}`,
+    text: `Report ${id}\nReported user: ${reported.username} (${report.userId})\nAbout: ${report.target}\nReported by user: ${reporterId}\n\nReason:\n${report.reason}`,
+    logTag: "user-report",
+  });
   return { ok: true, value: undefined };
 }

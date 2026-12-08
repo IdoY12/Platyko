@@ -11,6 +11,8 @@ import config from "config";
 import { Resend } from "resend";
 
 export const RESEND_FROM_EMAIL = "Platyko <noreply@platyko.com>";
+/** The public support mailbox; the developer reads it, so reports are announced there. */
+export const SUPPORT_EMAIL = "support@platyko.com";
 
 const resendCfg = config.get<AppConfig["resend"]>("resend");
 

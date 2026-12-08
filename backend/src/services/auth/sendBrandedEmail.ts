@@ -15,7 +15,8 @@ const inlineImages = [
   { contentId: "platyko-mascot", filename: "email-mascot.jpg", content: loadEmailAsset("email-mascot.jpg") },
 ];
 
-export type BrandedEmail = { toEmail: string; subject: string; text: string; html: string; logTag: string };
+/** Without `html` the email is plain text only: for text that quotes what a user typed. */
+export type BrandedEmail = { toEmail: string; subject: string; text: string; html?: string; logTag: string };
 
 /**
  * Sends a branded Platyko email via Resend. Failures are logged, never thrown:
@@ -36,8 +37,7 @@ export async function sendBrandedEmail({ toEmail, subject, text, html, logTag }:
       to: toEmail,
       subject,
       text,
-      html,
-      attachments: inlineImages,
+      ...(html ? { html, attachments: inlineImages } : {}),
     });
     if (error) throw new Error(`Resend ${error.name}: ${error.message}`);
     logInfo("[MAIL]", `${logTag}:sent`, { toEmail });
