@@ -8,11 +8,11 @@ import { issueSessionForUser } from "../../services/auth/issueSessionForUser.js"
 import { storeAppleGrant } from "../../services/auth/appleGrant.js";
 
 export async function authAppleHandler(request: Request, response: Response): Promise<void> {
-  const { identityToken, fullName, authorizationCode, ...guestSnapshot } = request.validatedBody as AppleAuthBody;
+  const { identityToken, nonce, fullName, authorizationCode, ...guestSnapshot } = request.validatedBody as AppleAuthBody;
   let appleSub: string;
   let tokenEmail: string | undefined;
   try {
-    ({ appleSub, email: tokenEmail } = await verifyAppleIdentityToken(identityToken));
+    ({ appleSub, email: tokenEmail } = await verifyAppleIdentityToken(identityToken, nonce));
   } catch {
     response.status(401).json({ error: "Invalid Apple token" });
     return;

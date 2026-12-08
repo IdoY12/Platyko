@@ -90,7 +90,7 @@ Guest state lives in AsyncStorage. After any sign-in or sign-up method the app o
 
 ### 3.3 Accounts
 
-- Sign-up: email and password confirmed by a 6-digit emailed code (no user row until verified), Google, Sign in with Apple, GitHub (flag `GITHUB_SIGN_IN_ENABLED`, needs `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`). Password reset by emailed code; "Set password" for social-only accounts; change password, username and photo.
+- Sign-up: email and password confirmed by a 6-digit emailed code (no user row until verified), Google, Sign in with Apple (the app signs a random nonce into the identity token and sends the raw value; the server checks the token's `nonce` claim equals its SHA-256), GitHub (flag `GITHUB_SIGN_IN_ENABLED`, needs `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`). Password reset by emailed code; "Set password" for social-only accounts; change password, username and photo.
 - Usernames: `USERNAME_MIN_LEN` 2 to `USERNAME_MAX_LEN` 25 characters; control, bidi and zero-width characters refused; English banned-word filter. Passwords over bcrypt's 72 bytes are refused (`packages/user-credentials`).
 - No email enumeration: signing up with an existing address looks like a normal sign-up (the owner gets a notice, a decoy pending row answers verify and resend); a social-only account gets the same reply as a wrong password.
 - Sign out ends only this device's session; the app syncs queued learning first and warns if that fails; a forced sign-out is announced once.

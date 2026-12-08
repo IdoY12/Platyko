@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { Alert, Platform, StyleSheet } from "react-native";
 import * as AppleAuthentication from "expo-apple-authentication";
+import * as Crypto from "expo-crypto";
 import store, { type AppDispatch } from "@/redux/store";
 import { useSingleFlight } from "@/hooks/useSingleFlight";
 import { dispatchSignInSuccess } from "@/utils/dispatchSignInSuccess";
@@ -23,7 +24,10 @@ export function AuthAppleButton({ dispatch }: { dispatch: AppDispatch }) {
     if (busy) return;
     setBusy(true);
     try {
+      // Apple signs the SHA-256 of this nonce into the token; the server checks it against the raw value.
+      const rawNonce = Array.from(Crypto.getRandomBytes(16), (byte) => byte.toString(16).padStart(2, "0")).join("");
       const credential = await AppleAuthentication.signInAsync({
+        nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce),
         requestedScopes: [
           AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
           AppleAuthentication.AppleAuthenticationScope.EMAIL,
@@ -33,6 +37,7 @@ export function AuthAppleButton({ dispatch }: { dispatch: AppDispatch }) {
       const state = store.getState();
       const r = await authService.loginWithApple(
         credential.identityToken,
+        rawNonce,
         // Exchanged on the server for the grant that account deletion revokes.
         credential.authorizationCode,
         // Apple provides fullName only on the FIRST authorization; the server reads the email from the token.
