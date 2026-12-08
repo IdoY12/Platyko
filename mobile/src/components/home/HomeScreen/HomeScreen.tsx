@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { conceptsDueForReview, dailyChallengeId, nextLessonId, summaryLessonId } from "@project/learning-logic";
@@ -26,6 +26,11 @@ import { HomeWeekRow } from "./HomeWeekRow";
 import { homeMascotState } from "./homeMascotState";
 import { LeagueCard } from "@/components/league/LeagueCard";
 
+/** Height Home needs besides the mascot, so the Continue button stays above the tab bar on small phones. */
+const HOME_HEIGHT_WITHOUT_MASCOT = 560;
+const MASCOT_MIN_WIDTH = 100;
+const MASCOT_HEIGHT_PER_WIDTH = 1.25;
+
 /** The day the mascot last waved, so it greets once per day rather than on every visit. */
 let wavedOnDate: string | null = null;
 
@@ -39,6 +44,7 @@ function greetingKey(hour: number) {
  * the streak, the week, then one primary action: "Continue" opens the next lesson directly.
  */
 export function HomeScreen() {
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const navigation = useNavigation<RootNavigation>();
   const dispatch = useAppDispatch();
   const username = useAppSelector((state) => state.profile.username);
@@ -76,7 +82,7 @@ export function HomeScreen() {
   return (
     <Screen ambient scrollable>
       <HomeStatsHeader greeting={isGuest ? greeting : t("home.greetingNamed", { greeting, name: username })} streak={progress.streak.current} xpTotal={progress.xpTotal} />
-      <View style={styles.mascot}>
+      <View style={[styles.mascot, { width: Math.min(windowWidth * 0.5, Math.max(MASCOT_MIN_WIDTH, (windowHeight - HOME_HEIGHT_WITHOUT_MASCOT) / MASCOT_HEIGHT_PER_WIDTH)) }]}>
         <Mascot state={mascotState} />
       </View>
       <SpeechBubble state={mascotState} />
@@ -136,7 +142,7 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   // The clip fades out well above its bottom edge, so that empty strip is pulled under the next row.
-  mascot: { width: "50%", alignSelf: "center", marginTop: -space.md, marginBottom: -space.xxxl },
+  mascot: { alignSelf: "center", marginTop: -space.md, marginBottom: -space.xxxl },
   continueCard: { gap: space.md },
   unitTrack: { height: 8, borderRadius: radii.pill, backgroundColor: palette.bg.surface, overflow: "hidden" },
   unitFill: { height: "100%", borderRadius: radii.pill, backgroundColor: palette.brand.primary },
