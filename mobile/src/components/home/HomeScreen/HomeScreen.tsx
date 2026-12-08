@@ -135,7 +135,8 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  mascot: { width: "62%", alignSelf: "center", marginVertical: -space.md },
+  // The clip fades out well above its bottom edge, so that empty strip is pulled under the next row.
+  mascot: { width: "62%", alignSelf: "center", marginTop: -space.md, marginBottom: -space.xxxl },
   continueCard: { gap: space.md },
   unitTrack: { height: 8, borderRadius: radii.pill, backgroundColor: palette.bg.surface, overflow: "hidden" },
   unitFill: { height: "100%", borderRadius: radii.pill, backgroundColor: palette.brand.primary },
