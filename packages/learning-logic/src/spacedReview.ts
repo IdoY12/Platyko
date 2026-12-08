@@ -18,7 +18,7 @@ const MINIMUM_EASE = 1.3;
 /** A year at most: SM-2's interval grows geometrically, and unbounded it passes the last representable date. */
 export const MAX_REVIEW_INTERVAL_DAYS = 365;
 /** SM-2 treats a quality below 3 as a failed recall: the concept starts over and returns tomorrow. */
-const PASSING_QUALITY = 3;
+export const PASSING_QUALITY = 3;
 
 /** How well the concept was recalled, on SM-2's 0 to 5 scale. */
 export type ReviewQuality = 0 | 1 | 2 | 3 | 4 | 5;

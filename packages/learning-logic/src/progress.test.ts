@@ -46,6 +46,20 @@ describe("applyAttempt", () => {
     expect(apply(review.snapshot, { itemId: "item-c", context: "REVIEW" }, "2026-11-21").xpEarned).toBe(5);
   });
 
+  it("moves a concept's review date once per due visit: several right items of one lesson are one visit", () => {
+    let snapshot = EMPTY_PROGRESS;
+    for (const itemId of ["a", "b", "c", "d", "e", "f"]) snapshot = apply(snapshot, { itemId }, "2026-11-14").snapshot;
+    expect(snapshot.concepts[0]).toMatchObject({ dueDate: "2026-11-15", review: { repetitions: 1, intervalDays: 1 } });
+    const reviewed = apply(snapshot, { itemId: "g", context: "REVIEW" }, "2026-11-15").snapshot;
+    expect(reviewed.concepts[0]).toMatchObject({ dueDate: "2026-11-21", review: { repetitions: 2, intervalDays: 6 } });
+  });
+
+  it("brings a concept back tomorrow after a failed recall even when it is not due", () => {
+    const learned = apply(EMPTY_PROGRESS, {}, "2026-11-14").snapshot;
+    const failed = apply(learned, { itemId: "item-b", correct: false, attemptNo: 2 }, "2026-11-14").snapshot;
+    expect(failed.concepts[0]).toMatchObject({ dueDate: "2026-11-15", review: { repetitions: 0, intervalDays: 1 } });
+  });
+
   it("pays nothing for a review answer of a concept never practised", () => {
     expect(apply(EMPTY_PROGRESS, { context: "REVIEW" }).xpEarned).toBe(0);
   });
