@@ -329,7 +329,7 @@ Accounts only. One engine (`packages/match-engine`, `io/src/socket/play`, namesp
 
 ### 6.4 Ghost practice
 
-After 25 s in the ranked queue the app offers a game against the latest real ranked game on that track by another player who did not leave: same items, that player's recorded answers and times. Labelled "Practice against a recording of {name}". Unrated, not a win or loss (wins exclude GHOST), participation XP only. Refused if no recording exists or any recorded item is gone.
+After 25 s in the ranked queue the app offers a game against the latest real ranked game on that track by another player who did not leave, in which nothing was flagged as cheating (6.9), only when such a game exists and all its items are still there: same items, that player's recorded answers and times. Labelled "Practice against a recording of {name}". Unrated, not a win or loss (wins exclude GHOST), participation XP only. A request that finds no recording any more is refused.
 
 ### 6.5 Friends duel
 

@@ -6,8 +6,8 @@ import { canMatch, GAME_MODES, GHOST_OFFER_AFTER_MS, LEAVE_WINDOW_MS, leaverCool
 import { logInfo } from "../../utils/logger.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
-import type { GhostScript } from "./liveMatch.js";
-import { loadPlayItems, pickPlayItems, poolHasEnough } from "./playItems.js";
+import { findRecording, startGhostGame } from "./ghostPractice.js";
+import { pickPlayItems, poolHasEnough } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
 
 type Waiting = { userId: string; track: Track; rating: number; joinedAt: number };
@@ -71,13 +71,16 @@ async function matchmakingTick(play: Namespace): Promise<void> {
   }
   for (const entry of queue.values()) {
     const waitedMs = now - entry.joinedAt;
-    play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered: waitedMs >= GHOST_OFFER_AFTER_MS });
+    const ghostOffered = waitedMs >= GHOST_OFFER_AFTER_MS && (await findRecording(entry.userId, entry.track)) !== null;
+    // The player may have left while the recording was looked up: a late status would bring the queue back.
+    if (queue.get(entry.userId) !== entry) continue;
+    play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered });
   }
 }
 
 /**
  * Pairs waiting players of the same track inside each other's widening window, never across a
- * block (SPEC 6.3); reports the wait to each player and offers a ghost after 25 seconds.
+ * block (SPEC 6.3); reports the wait to each player and, after 25 seconds, offers a ghost if one exists.
  */
 export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
   let busy = false;
@@ -90,32 +93,11 @@ export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
   }, TICK_MS);
 }
 
-/**
- * A practice game against a recording of another player's real ranked game: the same items, that
- * player's answers and times; clearly labelled, unrated, participation XP only (SPEC 6.3).
- * Returns false when no recording of the track exists yet.
- */
+/** Moves a waiting player into a practice game against a recording (SPEC 6.4). */
 export async function startGhostMatch(play: Namespace, userId: string): Promise<boolean> {
   const waiting = queue.get(userId);
   if (!waiting) return false;
-  const recording = await prisma.matchParticipant.findFirst({
-    where: { userId: { not: userId }, isGhost: false, left: false, match: { mode: "RANKED", track: waiting.track } },
-    orderBy: { match: { endedAt: "desc" } },
-    select: { id: true, userId: true, answers: true, match: { select: { itemIds: true } } },
-  });
-  if (!recording?.userId) return false;
-  const [human] = await seatsFor([userId]);
-  const [recorded] = await seatsFor([recording.userId]);
-  const items = await loadPlayItems(recording.match.itemIds);
-  const ordered = recording.match.itemIds.flatMap((itemId) => items.filter((item) => item.id === itemId));
-  if (!human || !recorded || !queue.has(userId)) return false;
-  const ghost: GhostScript = { participantId: recording.id, answers: recording.answers as GhostScript["answers"] };
-  // Every recorded round must still have its item; otherwise there is no faithful replay.
-  const started = startMatch(play, { mode: "ghost", variant: "classic", track: waiting.track, roomCode: null }, [
-    human,
-    { ...recorded, userId: `ghost:${recording.id}`, isGhost: true, ghost },
-  ], ordered, recording.match.itemIds.length);
-  if (typeof started === "string") return false;
-  queue.delete(userId);
-  return true;
+  const started = await startGhostGame(play, userId, waiting.track, () => queue.has(userId));
+  if (started) queue.delete(userId);
+  return started;
 }
