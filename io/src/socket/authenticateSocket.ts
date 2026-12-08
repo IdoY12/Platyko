@@ -9,11 +9,7 @@ export type AuthenticatedSocket = Socket<DefaultEventsMap, DefaultEventsMap, Def
 /** A few devices are plenty; more connections for one account only serve flooding (SPEC 6.9). */
 const MAX_SOCKETS_PER_USER = 5;
 
-/** Handshakes still waiting for the database count too, or a burst of parallel connects would pass the cap together. */
-const handshakesInFlight = new Map<string, number>();
-
-const socketCountOf = (namespace: Namespace, userId: string) =>
-  [...namespace.sockets.values()].filter((socket) => (socket as AuthenticatedSocket).data.authenticatedUserId === userId).length + (handshakesInFlight.get(userId) ?? 0);
+const socketCountOf = (namespace: Namespace, userId: string) => [...namespace.sockets.values()].filter((socket) => (socket as AuthenticatedSocket).data.authenticatedUserId === userId).length;
 
 /**
  * Accepts a connection only with a valid access token whose `tokenVersion` still matches the
@@ -32,16 +28,8 @@ async function authenticate(namespace: Namespace, socket: AuthenticatedSocket, n
     next(new Error("Authentication required"));
     return;
   }
-  let reservedUserId: string | null = null;
   try {
     const decoded = verifySocketAccessToken(token);
-    if (socketCountOf(namespace, decoded.userId) >= MAX_SOCKETS_PER_USER) {
-      logInfo(logTag, "socket:too-many-connections", { userId: decoded.userId });
-      next(new Error("Too many connections"));
-      return;
-    }
-    reservedUserId = decoded.userId;
-    handshakesInFlight.set(reservedUserId, (handshakesInFlight.get(reservedUserId) ?? 0) + 1);
     const user = await prisma.user.findUnique({ where: { id: decoded.userId }, select: { id: true, tokenVersion: true } });
     if (!user) {
       logInfo(logTag, "socket:user-not-found", { socketId: socket.id });
@@ -53,6 +41,11 @@ async function authenticate(namespace: Namespace, socket: AuthenticatedSocket, n
       next(new Error("Token revoked"));
       return;
     }
+    if (socketCountOf(namespace, user.id) >= MAX_SOCKETS_PER_USER) {
+      logInfo(logTag, "socket:too-many-connections", { userId: user.id });
+      next(new Error("Too many connections"));
+      return;
+    }
     socket.data.authenticatedUserId = decoded.userId;
     socket.data.tokenVersion = user.tokenVersion;
     next();
@@ -61,11 +54,5 @@ async function authenticate(namespace: Namespace, socket: AuthenticatedSocket, n
     const tokenProblem = error instanceof Error && /token|jwt|signature|expired/i.test(error.name + error.message);
     logInfo(logTag, tokenProblem ? "socket:invalid-token" : "socket:auth-unavailable", { socketId: socket.id });
     next(new Error(tokenProblem ? "Invalid token" : "Service unavailable"));
-  } finally {
-    if (reservedUserId) {
-      const remaining = (handshakesInFlight.get(reservedUserId) ?? 1) - 1;
-      if (remaining > 0) handshakesInFlight.set(reservedUserId, remaining);
-      else handshakesInFlight.delete(reservedUserId);
-    }
   }
 }
