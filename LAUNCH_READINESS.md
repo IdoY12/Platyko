@@ -52,6 +52,11 @@ and what is still open. Newest entries at the bottom of each section.
 | 16 | Multiplayer | Server accepted a ghost game before the 25 s offer | Fixed 3c0760d |
 | 17 | Multiplayer | Unrated ranked games escaped the 5/day XP cap (farming) | Fixed a07269f |
 | 18 | UI | Welcome buttons clipped; Home Continue hidden under the tab bar | Fixed f8d1605, 8fee36d, 1f12eea |
+| 19 | Multiplayer UI | Tab bar covered "Play again" on results | Fixed 7a188ed |
+| 20 | Multiplayer UI | Invite banner never showed after a game had opened the Play tab | Fixed 93409cc |
+| 21 | UI | Welcome buttons clipped on notched phones (safe-area insets) | Fixed b772ebe |
+| 22 | UI | Settings weekly-goal selector wrapped to two rows | Fixed 5277eb3 |
+| 23 | Guest merge | After a 409 the prompt kept an accept button that could not succeed | Fixed 8f3d60f |
 
 ## Verified
 
@@ -71,7 +76,26 @@ and what is still open. Newest entries at the bottom of each section.
   flags), the OWASP code-security skills, and `/security-review` of the branch (no HIGH/MEDIUM).
   `sca-audit` could not run (no osv-scanner or trivy); npm audit covers it.
 
+- 4-player private room through the UI on 4 simulators (Launch-1..4, accounts mpa, ln_user3,
+  mpd, mpe), Output Race, 5 rounds: every seat answered through its own UI; standings identical on
+  all devices and in `Match`/`MatchParticipant` (1st 3898, 2nd 3806, shared 3rd); XP per the daily
+  cap. A Classic 4-player room also ran to the end; lobby reopened with nobody ready.
+- Every game mode, 2/3/4 players, disconnects, grace, force-quit, background, io restart, expired
+  token, blocking, anti-cheat and XP caps: see the multiplayer agent's matrix (bots plus UI).
+- Final regression (2026-12-08): build:packages, typecheck:all, lint, knip (0 hints),
+  check:language, test:all, backend test:integration (45), content:verify, content status
+  releasable; iOS Release build succeeds and launches.
+
 ## Open items
+
+- Unreproduced: once, after a Metro restart and a cold start mid-game, the app stayed on
+  "Connecting to the game server…" until a manual connect (3 reproduction attempts failed; likely
+  dev-only). Check on a real device.
+- Not verifiable on a simulator here: the iOS notification permission flow and local reminder
+  scheduling (unit-tested only); real taps and gestures (all UI was driven through React fibers).
+- Files over 80 lines that predate this branch and grew slightly (OnboardingFlow, HomeScreen,
+  mergeGuestProgress, learning-logic progress) were not split.
+- Judging capacity: several accounts can still compete for the 4 sandbox slots (capacity decision).
 
 ## Blocked on the owner
 
