@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { Track } from "@project/content-model";
@@ -30,8 +31,8 @@ type Props = {
 type LevelKey = "never" | "basics" | "write" | "expert";
 const STARTING_TRACK: Record<LevelKey, Track> = { never: "BEGINNER", basics: "BEGINNER", write: "INTERMEDIATE", expert: "ADVANCED" };
 const STEPS_AFTER_WELCOME = 4;
-/** Height the welcome step needs besides the mascot: language row, texts, buttons and gaps. */
-const WELCOME_HEIGHT_WITHOUT_MASCOT = 505;
+/** Height the welcome step needs besides the mascot: language row, texts, buttons and gaps (the status bar and home indicator are subtracted from the window). */
+const WELCOME_HEIGHT_WITHOUT_MASCOT = 485;
 const MASCOT_HEIGHT_PER_WIDTH = 1.25;
 
 /**
@@ -42,6 +43,7 @@ const MASCOT_HEIGHT_PER_WIDTH = 1.25;
 export function OnboardingFlow({ onFinished }: Props) {
   const dispatch = useAppDispatch();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const [level, setLevel] = useState<LevelKey | null>(null);
   const [goalDays, setGoalDays] = useState<WeeklyGoalDays>(DEFAULT_WEEKLY_GOAL_DAYS);
@@ -68,7 +70,7 @@ export function OnboardingFlow({ onFinished }: Props) {
             <View style={styles.languageRow}>
               <LanguageSwitch />
             </View>
-            <View style={[styles.mascot, { width: Math.min(windowWidth * 0.72, Math.max(120, (windowHeight - WELCOME_HEIGHT_WITHOUT_MASCOT) / MASCOT_HEIGHT_PER_WIDTH)) }]}>
+            <View style={[styles.mascot, { width: Math.min(windowWidth * 0.72, Math.max(120, (windowHeight - insets.top - insets.bottom - WELCOME_HEIGHT_WITHOUT_MASCOT) / MASCOT_HEIGHT_PER_WIDTH)) }]}>
               <Mascot state="wave" />
             </View>
             <SpeechBubble state="wave" />
