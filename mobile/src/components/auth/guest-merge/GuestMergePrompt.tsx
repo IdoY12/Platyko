@@ -35,6 +35,7 @@ export function GuestMergePrompt() {
   }, [history.attempts]);
 
   const visible = isAuthenticated && history.attempts.length > 0 && !dismissed;
+  const closed = failure === "closed";
 
   const accept = async () => {
     setBusy(true);
@@ -66,7 +67,8 @@ export function GuestMergePrompt() {
           </AppText>
           <AppText color={palette.text.secondary}>{t("merge.body", { items: summary.items, streak: summary.streak })}</AppText>
           {failure ? <AppText color={palette.state.danger}>{t(failure === "closed" ? "merge.closed" : "merge.failed")}</AppText> : null}
-          <LipButton label={t("merge.accept")} loading={busy} onPress={() => void accept()} />
+          {/* A closed merge cannot succeed on this sign-in: Close keeps the history for the next one. */}
+          <LipButton label={t(closed ? "common.close" : "merge.accept")} loading={busy} onPress={closed ? () => setDismissed(true) : () => void accept()} />
           <OutlineButton label={t("merge.decline")} disabled={busy} onPress={decline} />
         </Surface>
       </View>
