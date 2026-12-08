@@ -3,7 +3,6 @@ import { dirname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FetchFunction } from "../bank/network.js";
 import { allItems, loadBank } from "../bank/loadBank.js";
-import { computeBankHash } from "../bank/bankHash.js";
 import { confirmationInputPath, confirmationOutputPath } from "../agentGates/confirmation.js";
 import { gateOutputPath } from "../agentGates/gateFiles.js";
 import { ProgramRunnerPool } from "../execute/programRunnerPool.js";
@@ -90,62 +89,46 @@ describe("run log", () => {
 
 describe("release status", () => {
   const status = (contentRoot: string) => releaseStatus(contentRoot);
+  const answerFinding: LoggedFinding = { ...finding, severity: "BLOCKING", confirmation: { status: "not-required" } };
+  const missingOutput: LoggedFinding = { ...reviewerClaim, check: "gate-d-output-missing", severity: "BLOCKING", confirmation: { status: "not-required" } };
 
-  it("is releasable only after a third consecutive clean pass of the complete bank over the current content", () => {
+  it("is not releasable before any pass, and releasable after one clean complete pass", () => {
     const contentRoot = copyFixtureContentRoot();
-    const bankHash = computeBankHash(contentRoot);
-    expect(status(contentRoot)).toMatchObject({ releasable: false, runId: null, consecutiveCleanPasses: 0 });
-    syntheticRun(contentRoot, 1, { bankHash });
-    syntheticRun(contentRoot, 2, { bankHash });
-    expect(status(contentRoot)).toMatchObject({ releasable: false, consecutiveCleanPasses: 2 });
-    syntheticRun(contentRoot, 3, { bankHash });
-    expect(status(contentRoot)).toMatchObject({ releasable: true, runId: "run-20260103-000000", consecutiveCleanPasses: 3 });
-    const unitPath = loadBank(contentRoot).units[0].filePath;
-    writeFileSync(unitPath, readFileSync(unitPath, "utf8").replace("Fixture", "Changed"));
-    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the bank has changed since the latest pass" });
-    syntheticRun(contentRoot, 4, { bankHash, findings: [finding] });
-    expect(status(contentRoot)).toMatchObject({ releasable: false, consecutiveCleanPasses: 0 });
+    expect(status(contentRoot)).toMatchObject({ releasable: false, runId: null });
+    syntheticRun(contentRoot, 1, { findings: [minorFinding, unconfirmedFinding] });
+    expect(status(contentRoot)).toMatchObject({ releasable: true, runId: "run-20260101-000000", minorFindingCount: 1 });
   });
 
-  it("allows confirmed MINOR findings and ignores unconfirmed ones, and counts them in the status", () => {
+  it("never passes over a wrong answer or an unreviewed item, even with a recorded fix", () => {
     const contentRoot = copyFixtureContentRoot();
-    const bankHash = computeBankHash(contentRoot);
-    syntheticRun(contentRoot, 1, { bankHash, findings: [minorFinding] });
-    syntheticRun(contentRoot, 2, { bankHash, findings: [unconfirmedFinding] });
-    syntheticRun(contentRoot, 3, { bankHash, findings: [minorFinding, minorFinding, unconfirmedFinding] });
-    expect(status(contentRoot)).toMatchObject({ releasable: true, consecutiveCleanPasses: 3, minorFindingCount: 2 });
+    syntheticRun(contentRoot, 1, { findings: [{ ...answerFinding, resolution: "fixed" }] });
+    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass has 1 answer or unreviewed-item finding(s)" });
+    syntheticRun(contentRoot, 2, { findings: [{ ...missingOutput, resolution: "rerun" }] });
+    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass has 1 answer or unreviewed-item finding(s)" });
   });
 
-  it("restarts the count on a confirmed BLOCKING finding", () => {
+  it("allows a confirmed BLOCKING reviewer finding only once its fix is recorded", () => {
     const contentRoot = copyFixtureContentRoot();
-    const bankHash = computeBankHash(contentRoot);
-    for (const number of [1, 2]) syntheticRun(contentRoot, number, { bankHash });
-    syntheticRun(contentRoot, 3, { bankHash, findings: [blockingFinding, minorFinding, unconfirmedFinding] });
-    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass has 1 confirmed BLOCKING finding(s)", consecutiveCleanPasses: 0 });
-    for (const number of [4, 5]) syntheticRun(contentRoot, number, { bankHash });
-    expect(status(contentRoot)).toMatchObject({ releasable: false, consecutiveCleanPasses: 2 });
-    syntheticRun(contentRoot, 6, { bankHash });
-    expect(status(contentRoot)).toMatchObject({ releasable: true, consecutiveCleanPasses: 3 });
+    const log = syntheticRun(contentRoot, 1, { findings: [blockingFinding, minorFinding] });
+    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass has 1 confirmed BLOCKING finding(s) without a recorded fix" });
+    resolveFindings({ contentRoot, runId: log.runId, resolutions: { "0": "hint 3 rewritten" } });
+    expect(status(contentRoot)).toMatchObject({ releasable: true, minorFindingCount: 1 });
   });
 
-  it("reads a legacy log as it is: its findings are confirmed BLOCKING, and resolving one adds nothing else", () => {
+  it("treats a legacy finding (no severity, no confirmation) as one that stops the release", () => {
     const contentRoot = copyFixtureContentRoot();
-    const bankHash = computeBankHash(contentRoot);
     // The shape of passes 1-29: no severity, no confirmation, no confirmer.
-    const legacy = { runId: "run-20260101-000000", startedAt: "2026-01-01T00:00:00.000Z", endedAt: "2026-01-01T00:10:00.000Z", passNumber: 1, consecutiveCleanPasses: 0, clean: false, completeBank: true, bankHash, itemCount: 1, agents: AGENTS, itemResults: {}, originality: {}, findings: [finding] };
+    const legacy = { runId: "run-20260101-000000", startedAt: "2026-01-01T00:00:00.000Z", endedAt: "2026-01-01T00:10:00.000Z", passNumber: 1, consecutiveCleanPasses: 0, clean: false, completeBank: true, bankHash: "hash-1", itemCount: 1, agents: AGENTS, itemResults: {}, originality: {}, findings: [finding] };
     writeJsonFile(runLogPath(contentRoot, legacy.runId), legacy);
-    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass has 1 confirmed BLOCKING finding(s)", minorFindingCount: 0 });
+    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass has 1 answer or unreviewed-item finding(s)" });
     resolveFindings({ contentRoot, runId: legacy.runId, resolutions: { "0": "fixed" } });
     expect(readJsonFile(runLogPath(contentRoot, legacy.runId))).toEqual({ ...legacy, findings: [{ ...finding, resolution: "fixed" }] });
-    for (const number of [2, 3]) syntheticRun(contentRoot, number, { bankHash });
-    expect(status(contentRoot)).toMatchObject({ releasable: false, consecutiveCleanPasses: 2 });
   });
 
-  it("is not releasable when the latest passes did not require the complete bank", () => {
+  it("is not releasable when the latest pass did not require the complete bank", () => {
     const contentRoot = copyFixtureContentRoot();
-    const bankHash = computeBankHash(contentRoot);
-    for (const number of [1, 2, 3]) syntheticRun(contentRoot, number, { bankHash, completeBank: false });
-    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass ran without the complete-bank requirement", consecutiveCleanPasses: 3 });
+    syntheticRun(contentRoot, 1, { completeBank: false });
+    expect(status(contentRoot)).toMatchObject({ releasable: false, reason: "the latest pass ran without the complete-bank requirement" });
   });
 });
 

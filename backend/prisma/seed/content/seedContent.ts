@@ -1,9 +1,9 @@
 /**
- * Loads the question bank from `content/` into the database (SPEC 8.5, 8.8).
+ * Loads the question bank from `content/` into the database (SPEC 7.3, 7.5).
  *
- * Items become `LIVE` only when the bank is releasable: the latest verification run is the third
- * consecutive clean full pass (no counted BLOCKING finding; counted MINOR findings are allowed) and
- * its hash equals the hash of the files being loaded. Otherwise
+ * Items become `LIVE` only when the bank is releasable (`releaseStatus`): the latest complete
+ * verification run found no wrong answer, reviewed every item, and every confirmed BLOCKING finding
+ * has a recorded fix (counted MINOR findings are allowed). Otherwise
  * every item is loaded as `DRAFT`, which production never serves. An item is never deleted: one
  * that left the files is retired, so answer history always resolves.
  */
@@ -20,7 +20,7 @@ function readJson<Shape>(path: string): Shape | null {
   return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Shape) : null;
 }
 
-/** The Reverse round a `CODE_WRITE` item allows (SPEC 7.9), proven in the same sandbox that judges learners. */
+/** The Reverse round a `CODE_WRITE` item allows (SPEC 6.8), proven in the same sandbox that judges learners. */
 async function reverseChoiceInSandbox(item: AuthoredItem): Promise<ReverseChoice | null> {
   const entry = item.solution.entry;
   if (item.format !== "CODE_WRITE" || !entry) return null;
@@ -63,7 +63,7 @@ export async function seedContent(prisma: Prisma.TransactionClient): Promise<voi
         version: authored.version,
         ...(releaseRun && originality ? { originality, verificationRunId: releaseRun.runId } : {}),
       };
-      // A flagged item returns to service only as a new version released by a new clean run (SPEC 8.11).
+      // A flagged item returns to service only as a new version released by a new clean run (SPEC 7.7).
       const staysFlagged = flagged.get(authored.id) === authored.version;
       const status: ItemStatus = authored.retired ? "RETIRED" : staysFlagged ? "FLAGGED" : releaseRun ? "LIVE" : "DRAFT";
       const itemRow = {
