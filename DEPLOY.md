@@ -228,7 +228,7 @@ An offensive username is replaced with a neutral one built from the fixed friend
 the code survive a username change, SPEC 5.3):
 
 ```sql
-UPDATE "User" SET username = 'player-' || lower("friendCode"), "usernameLower" = 'player-' || lower("friendCode") WHERE id = '<user id>';
+UPDATE "User" SET username = 'player-' || lower("friendCode") WHERE id = '<user id>';
 ```
 
 ## 7. Backups and IAM
