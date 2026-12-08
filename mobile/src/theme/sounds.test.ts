@@ -30,7 +30,7 @@ beforeEach(() => {
   audioMode.mockClear();
 });
 
-describe("UI sounds (SPEC 9.7)", () => {
+describe("UI sounds (SPEC 8.6)", () => {
   it("load the three sounds once, ahead of the first use, and keep the phone's silent switch", async () => {
     const { prepareSounds } = await import("./sounds");
     await prepareSounds();

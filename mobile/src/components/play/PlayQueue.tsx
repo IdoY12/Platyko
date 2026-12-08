@@ -15,7 +15,7 @@ import { playService } from "@/services/playSocket";
 import { palette, space } from "@/theme/tokens";
 import { playRequest } from "./playRequest";
 
-/** Waiting for a ranked opponent (SPEC 7.3), the mascot diving meanwhile (SPEC 10.4); after a while, a recorded game is offered instead. */
+/** Waiting for a ranked opponent (SPEC 6.3), the mascot diving meanwhile (SPEC 9.2); after a while, a recorded game is offered instead. */
 export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
   const dispatch = useAppDispatch();
   const [noGhost, setNoGhost] = useState(false);

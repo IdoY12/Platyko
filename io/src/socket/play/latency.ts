@@ -10,7 +10,7 @@ const ECHO_TIMEOUT_MS = 2000;
 const samplesByUser = new Map<string, number[]>();
 
 /**
- * Latency credit (SPEC 7.2, G8): the server times its own `play:ping` until the app echoes it, so
+ * Latency credit (SPEC 6.2): the server times its own `play:ping` until the app echoes it, so
  * the ping is never a number the client reports. Measured at once on connection, then every 5 s.
  */
 export function startLatencyProbe(socket: Socket, userId: string): () => void {

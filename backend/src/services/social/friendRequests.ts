@@ -14,7 +14,7 @@ const usernameOf = async (userId: string) => (await prisma.user.findUniqueOrThro
 const countFriends = (userId: string) => prisma.friendship.count({ where: { status: "ACCEPTED", OR: [{ requesterId: userId }, { addresseeId: userId }] } });
 
 /**
- * Sends a friend request (SPEC 6.5). A request to someone who already asked the sender accepts
+ * Sends a friend request (SPEC 5.5). A request to someone who already asked the sender accepts
  * theirs; a request inside the cooldown after a decline is answered as sent but not delivered,
  * so the sender never learns of the decline.
  */
@@ -46,7 +46,7 @@ export async function sendFriendRequest(senderId: string, target: SendFriendRequ
     create: { requesterId: senderId, addresseeId: addressee.id, status: "PENDING" },
     update: { status: "PENDING", createdAt: new Date(), respondedAt: null },
   });
-  // Only a request that was really delivered is announced (SPEC 6.2); a silent one never is.
+  // Only a request that was really delivered is announced (SPEC 5.2); a silent one never is.
   notifyUserInBackground(addressee.id, { kind: "friendRequest", fromUserId: senderId, fromUsername: await usernameOf(senderId) });
   return { ok: true, value: "sent" };
 }

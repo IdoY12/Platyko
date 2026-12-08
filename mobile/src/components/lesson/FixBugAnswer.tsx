@@ -18,7 +18,7 @@ type Props = {
   onChange: (line: number | null, optionIndex: number | null) => void;
 };
 
-/** `FIX_BUG`: tap the line with the bug, then choose its replacement (SPEC 5.3). Without options (a Bug Hunt game) only the line is asked for. */
+/** `FIX_BUG`: tap the line with the bug, then choose its replacement (SPEC 4.2). Without options (a Bug Hunt game) only the line is asked for. */
 export function FixBugAnswer({ item, line, optionIndex, disabled, lineVerdict, optionVerdicts, onChange }: Props) {
   const markedTone = lineVerdict === "correct" ? "correct" : lineVerdict === "wrong" ? "wrong" : "selected";
   return (

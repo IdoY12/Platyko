@@ -16,7 +16,7 @@ export function isOnline(play: Namespace, userId: string): boolean {
   return (play.adapter.rooms.get(`user:${userId}`)?.size ?? 0) > 0;
 }
 
-/** "In a game" covers a running game and a lobby (SPEC 6.6). */
+/** "In a game" covers a running game and a lobby (SPEC 5.6). */
 function statusOf(play: Namespace, userId: string): PresenceStatus {
   if (!isOnline(play, userId)) return "offline";
   return activeMatchOf(userId) || roomOf(userId) ? "in-game" : "online";

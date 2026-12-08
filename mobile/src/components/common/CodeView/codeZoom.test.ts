@@ -10,7 +10,7 @@ beforeEach(() => {
   storage.clear();
 });
 
-describe("pinching code to change its size (SPEC 9.5)", () => {
+describe("pinching code to change its size (SPEC 8.5)", () => {
   it("keeps the zoom between the fitted size and twice it", async () => {
     const { clampCodeZoom, MAX_CODE_ZOOM } = await import("./codeZoom");
     expect([clampCodeZoom(0.4), clampCodeZoom(1.5), clampCodeZoom(9)]).toEqual([1, 1.5, MAX_CODE_ZOOM]);

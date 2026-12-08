@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 
 type Database = PrismaClient | Prisma.TransactionClient;
 
-/** Those of `otherIds` with a block between them and the user, in either direction (SPEC 6.4). */
+/** Those of `otherIds` with a block between them and the user, in either direction (SPEC 5.4). */
 export async function blockedAmong(db: Database, userId: string, otherIds: readonly string[]): Promise<Set<string>> {
   if (otherIds.length === 0) return new Set();
   const blocks = await db.block.findMany({

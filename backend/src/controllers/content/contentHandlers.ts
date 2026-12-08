@@ -27,7 +27,7 @@ export async function getItems(request: Request, response: Response): Promise<vo
 }
 
 /**
- * Judges a `CODE_WRITE` answer in the sandbox. Guests may call it (SPEC 4.1: they need it to
+ * Judges a `CODE_WRITE` answer in the sandbox. Guests may call it (SPEC 3.1: they need it to
  * learn), and the verdict pays nothing by itself; the per-address rate limit and the sandbox's
  * process-wide concurrency cap (503 when every slot is busy) bound what anonymous calls can cost.
  */
@@ -45,7 +45,7 @@ export async function postJudgeCode(request: Request, response: Response): Promi
   else response.status(503).json({ error: "The code checker is busy. Try again in a moment." });
 }
 
-/** "Explain my mistake" (SPEC 5.13): an explanation, or null for the pre-written one; never an error. */
+/** "Explain my mistake" (SPEC 4.8): an explanation, or null for the pre-written one; never an error. */
 export async function postExplainMistake(request: AuthenticatedRequest, response: Response): Promise<void> {
   const { itemId } = request.validatedParams as ItemParams;
   const { source } = request.validatedBody as JudgeCodeBody;

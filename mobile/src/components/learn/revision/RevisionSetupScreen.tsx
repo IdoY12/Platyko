@@ -16,7 +16,7 @@ import { t } from "@/i18n/translate";
 import { MIN_TOUCH_TARGET, palette, radii, space, wash } from "@/theme/tokens";
 import type { RootNavigation } from "@/types/rootNavigation.types";
 
-/** Revision setup (SPEC 5.10 (L9), 3.12): the units reached so far, a length, then one mixed session. */
+/** Revision setup (SPEC 4.7, 2.1): the units reached so far, a length, then one mixed session. */
 export function RevisionSetupScreen() {
   const navigation = useNavigation<RootNavigation>();
   const { map, progress, resume } = useAppSelector((state) => state.learning);

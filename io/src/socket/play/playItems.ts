@@ -4,7 +4,7 @@ import type { PoolSizes } from "@project/api-contract";
 import { reverseItemOf, TRACKS, type Item, type Track } from "@project/content-model";
 import { GAME_VARIANTS, type GameVariant } from "@project/match-engine";
 
-/** Items a player saw in this many recent games are not picked again (SPEC 7.8). */
+/** Items a player saw in this many recent games are not picked again (SPEC 6.9). */
 const RECENT_GAMES = 20;
 /** The bank changes only with a new seed; counting it again this often is plenty. */
 const POOL_SIZES_CACHE_MS = 60_000;
@@ -25,7 +25,7 @@ async function recentItemIds(userIds: string[]): Promise<Set<string>> {
 }
 
 /**
- * The items a variant draws (SPEC 7.9): duel-eligible items, only of the variant's format when it
+ * The items a variant draws (SPEC 6.8): duel-eligible items, only of the variant's format when it
  * names one; Reverse draws the `CODE_WRITE` items the seed proved a Reverse round can come from.
  */
 function itemsOfVariant(variant: GameVariant): Prisma.ItemWhereInput {
@@ -58,7 +58,7 @@ export async function poolSizes(): Promise<PoolSizes> {
   return value;
 }
 
-/** Whether a game of `rounds` rounds of this track and variant can be filled with items (SPEC 12.4). */
+/** Whether a game of `rounds` rounds of this track and variant can be filled with items (SPEC 6.1). */
 export async function poolHasEnough(track: Track, variant: GameVariant, rounds: number): Promise<boolean> {
   return (await poolSizes())[track][variant] >= rounds;
 }

@@ -8,7 +8,7 @@ const badgeLimiter = rateLimit({ windowMs: 60_000, max: 60, standardHeaders: tru
 const CACHE_SECONDS = 3600;
 
 /**
- * `GET /api/badge/<username>.svg` (SPEC 6.9): a public image for a GitHub README. It exists only
+ * `GET /api/badge/<username>.svg` (SPEC 5.9): a public image for a GitHub README. It exists only
  * while its owner keeps it on; otherwise the answer is 404, the same as for an unknown name.
  */
 export const badgeRouter = Router();

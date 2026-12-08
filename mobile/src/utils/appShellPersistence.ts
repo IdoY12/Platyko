@@ -61,7 +61,7 @@ export function subscribeStoreToHybridStorage(appStore: typeof store): () => voi
       session: { ...state.session, accessToken: null, refreshToken: null, hasHydrated: false, authChecked: false, bootstrapProblem: null },
       // The email is private and comes back from /auth/me at every launch, so it never rests in plain storage.
       profile: { ...state.profile, email: "" },
-      // The map and opened lessons stay on disk so lessons keep working offline (SPEC 9.12).
+      // The map and opened lessons stay on disk so lessons keep working offline (SPEC 8.9).
       learning: state.learning,
       // A link opened before sign-in survives the restart that adopting the account's language may cause
       // right after it; a guest's waiting link is not kept, so a later launch does not ask to sign in again.

@@ -235,7 +235,7 @@ describe("live play never sends the item's id (H-3)", () => {
   });
 });
 
-describe("Reverse (SPEC 7.9)", () => {
+describe("Reverse (SPEC 6.8)", () => {
   it("shows a call and its result with three functions, judges the reference right, and keeps the task secret", async () => {
     const [host, guest] = [addUser(), addUser()];
     const [hostSocket, guestSocket] = [await connect(host), await connect(guest)];
@@ -260,7 +260,7 @@ describe("Reverse (SPEC 7.9)", () => {
   });
 });
 
-describe("an invitation to a friend away from the app (SPEC 6.2, 6.6)", () => {
+describe("an invitation to a friend away from the app (SPEC 5.2, 5.6)", () => {
   it("reaches them by push, and a friend in the app by the banner only", async () => {
     const [host, away, here] = [addUser(), addUser(), addUser()];
     for (const friend of [away, here]) db.friendships.push({ requesterId: host, addresseeId: friend, status: "ACCEPTED" });

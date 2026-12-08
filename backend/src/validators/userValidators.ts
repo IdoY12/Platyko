@@ -4,7 +4,7 @@ import { otpCodeField, passwordField, usernameField } from "./credentialFields.j
 import { LANGUAGES } from "@project/locales";
 import { isWeeklyGoalDays } from "@project/api-contract";
 
-/** 3, 5 or 7 practice days a week (SPEC 5.7). */
+/** 3, 5 or 7 practice days a week (SPEC 4.5). */
 export const weeklyGoalDaysField = z.number().refine(isWeeklyGoalDays);
 
 export const patchProfileBodySchema = z.object({

@@ -4,7 +4,7 @@ import { palette, wash } from "@/theme/tokens";
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
 
-/** A badge's geometric emblem (SPEC 6.1): the bill orange when earned, a quiet silhouette until then. */
+/** A badge's geometric emblem (SPEC 5.1): the bill orange when earned, a quiet silhouette until then. */
 export function BadgeEmblem({ icon, earned, size = 56 }: { icon: string; earned: boolean; size?: number }) {
   return (
     <View style={[styles.frame, { width: size, height: size, borderRadius: size / 3 }, earned ? styles.earned : styles.locked]}>

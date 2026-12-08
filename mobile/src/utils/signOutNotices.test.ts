@@ -42,7 +42,7 @@ describe("sign-out notices", () => {
     const dispatch = vi.fn();
     await confirmLogout(dispatch, "access", "refresh");
     expect(alert).not.toHaveBeenCalled();
-    // The device's push token goes with the session (SPEC 6.2).
+    // The device's push token goes with the session (SPEC 5.2).
     expect(logout).toHaveBeenCalledWith("refresh", "ExponentPushToken[device]");
     expect(dispatch).toHaveBeenCalled();
   });

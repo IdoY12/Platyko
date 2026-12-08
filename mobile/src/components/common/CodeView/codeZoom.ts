@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 /**
- * The learner's code size (SPEC 9.5): a pinch scales the fitted font size of every snippet, from
+ * The learner's code size (SPEC 8.5): a pinch scales the fitted font size of every snippet, from
  * the fitted size up to twice it (a longer line then scrolls sideways). One value for the whole
  * app, kept on the device.
  */

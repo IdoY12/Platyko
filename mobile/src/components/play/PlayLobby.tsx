@@ -17,7 +17,7 @@ import { roomLink } from "@/config/appLinks";
 import { LobbyInvites } from "./LobbyInvites";
 import { playRequest } from "./playRequest";
 
-/** A private room before the game (SPEC 7.6): the code to share, who is in and ready, and the host's controls. */
+/** A private room before the game (SPEC 6.6): the code to share, who is in and ready, and the host's controls. */
 export function PlayLobby({ lobby }: { lobby: LobbyEvent }) {
   const dispatch = useAppDispatch();
   const selfId = useAppSelector((state) => state.session.userId);
@@ -50,7 +50,7 @@ export function PlayLobby({ lobby }: { lobby: LobbyEvent }) {
         {lobby.players.map((player) => (
           <UserRow
             key={player.userId}
-            // Game seats carry no level: a private profile's level stays private (SPEC 12.5).
+            // Game seats carry no level: a private profile's level stays private (SPEC 10.10).
             user={{ ...player, level: null }}
             actions={
               <View style={styles.actions}>

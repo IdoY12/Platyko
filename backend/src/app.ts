@@ -46,7 +46,7 @@ app.use(
 );
 // Webhooks need the raw body for signature verification, so they mount before the JSON parser.
 app.use("/api/webhooks", webhooksRouter);
-// A guest's whole history arrives in one merge request (SPEC 4.2): it alone may be larger.
+// A guest's whole history arrives in one merge request (SPEC 3.2): it alone may be larger.
 app.use("/api/progress/guest-merge", express.json({ limit: config.get<string>("app.guestMergeJsonLimit") }));
 app.use(express.json({ limit: config.get<string>("app.bodyParserJsonLimit") }));
 app.use(requestLogger);

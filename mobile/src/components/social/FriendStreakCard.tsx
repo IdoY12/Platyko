@@ -14,7 +14,7 @@ import { palette, space } from "@/theme/tokens";
 import { getStreakCalendarDate } from "@/utils/streakCalendar";
 
 /**
- * A Friend Streak with one friend (SPEC 6.5): how long it runs, and the switch to start or stop
+ * A Friend Streak with one friend (SPEC 5.5): how long it runs, and the switch to start or stop
  * it. `days` is undefined while the streak is off.
  */
 export function FriendStreakCard({ friendId }: { friendId: string }) {

@@ -1,7 +1,7 @@
 import config from "config";
 import { normalizeEmail } from "@project/user-credentials";
 
-/** GitHub sign-in (SPEC 6.9), off until an OAuth app's id and secret are configured (H7). */
+/** GitHub sign-in (SPEC 5.9), off until an OAuth app's id and secret are configured. */
 type GitHubConfig = { enabled: boolean; clientId: string; clientSecret: string };
 const TIMEOUT_MS = 8000;
 

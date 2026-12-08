@@ -30,7 +30,7 @@ export async function postAccountDeletionCode(req: AuthenticatedRequest, res: Re
 }
 
 /**
- * Deletes the account (SPEC 4.3) after a fresh proof that the owner asks: the password, or for an
+ * Deletes the account (SPEC 3.3) after a fresh proof that the owner asks: the password, or for an
  * account without one the code emailed by `postAccountDeletionCode`. A stolen access token alone
  * cannot delete an account.
  */

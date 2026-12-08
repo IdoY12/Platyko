@@ -3,7 +3,7 @@ import { earnedAchievements, learningFacts, type ProgressSnapshot } from "@proje
 import { loadContentMap } from "../content/contentCatalog.js";
 
 /**
- * Stores the badges a learner's progress now earns (SPEC 6.1), with the shared rules the app
+ * Stores the badges a learner's progress now earns (SPEC 5.1), with the shared rules the app
  * shows them with. A badge is never taken back: rows are only added.
  */
 export async function recordAchievements(tx: Prisma.TransactionClient, userId: string, snapshot: ProgressSnapshot): Promise<void> {

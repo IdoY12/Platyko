@@ -15,7 +15,7 @@ import { poolSizes } from "./playItems.js";
 import { isOnline, presenceSnapshotFor, startPresenceSweep } from "./presence.js";
 import { startLatencyProbe } from "./latency.js";
 
-/** A lobby keeps a disconnected player this long (SPEC 7.7). */
+/** A lobby keeps a disconnected player this long (SPEC 6.7). */
 const LOBBY_GRACE_MS = 15_000;
 const MIN_EVENT_INTERVAL_MS = 150;
 const REACTION_INTERVAL_MS = 2000;
@@ -31,13 +31,13 @@ function isAnswer(value: unknown): value is ItemAnswer {
   return JSON.stringify(value).length < 4000;
 }
 
-/** What a (re)connected player is told first: what the server still holds for them (SPEC 7.7). */
+/** What a (re)connected player is told first: what the server still holds for them (SPEC 6.7). */
 function syncFor(userId: string): PlaySyncEvent {
   return { inMatch: activeMatchOf(userId) !== undefined, inRoom: roomOf(userId) !== undefined, lastGame: activeMatchOf(userId) ? null : lastGameOf(userId) };
 }
 
 /**
- * The `/play` namespace (SPEC 7.1–7.3, 7.6–7.8): ranked queue with ghost practice, private rooms, and the
+ * The `/play` namespace (SPEC 6.1, 6.2, 6.3, 6.6, 6.7, 6.9): ranked queue with ghost practice, private rooms, and the
  * game itself. Each user joins a room named after them, so a reconnect on a new socket keeps
  * receiving their game. Every payload is checked; anything malformed is ignored. No handler, loop
  * or timer can take the server down: each one runs guarded and a failed request is answered.
@@ -82,7 +82,7 @@ export function attachPlayNamespace(io: Server): Namespace {
           });
       });
     const busy = () => activeMatchOf(userId) !== undefined || roomOf(userId) !== undefined;
-    /** Entering a queue, room or game ends every other way into a game (SPEC 7.8: one at a time). */
+    /** Entering a queue, room or game ends every other way into a game (SPEC 6.9: one at a time). */
     const enteredGame = () => cancelDuelInvites(play, userId);
 
     on("queue:join", async (payload, reply) => {
@@ -155,7 +155,7 @@ export function attachPlayNamespace(io: Server): Namespace {
     });
 
     // Only the user's last connection going away counts: an old socket of a phone that already
-    // reconnected, or a second device, must not forfeit a game the player is still in (SPEC 7.7).
+    // reconnected, or a second device, must not forfeit a game the player is still in (SPEC 6.7).
     socket.on("disconnect", () =>
       void runGuarded("disconnect", () => {
         stopLatencyProbe();

@@ -1,5 +1,5 @@
 /**
- * Review scheduling with SM-2 (SPEC 5.8), kept at concept level so the learner meets a different
+ * Review scheduling with SM-2 (SPEC 4.6), kept at concept level so the learner meets a different
  * item on the same concept and cannot memorise an answer. The published algorithm:
  * https://super-memory.com/english/ol/sm2.htm
  */
@@ -26,7 +26,7 @@ export type ReviewQuality = 0 | 1 | 2 | 3 | 4 | 5;
 /**
  * Maps what happened on an item to SM-2's quality scale. A right answer on the second attempt
  * still began with a wrong one, so it counts as a failed recall: the concept returns the next day
- * (SPEC 5.8 (L7), an item answered wrongly is back in Review within three days).
+ * (SPEC 4.6, an item answered wrongly is back in Review within three days).
  */
 export function reviewQualityOf(result: { correct: boolean; attemptNo: number; usedHint: number }): ReviewQuality {
   if (!result.correct) return 1;

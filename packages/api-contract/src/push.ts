@@ -1,5 +1,5 @@
 /**
- * Server push (SPEC 6.2, 11.8), shared by the backend, io and the app. Paths are relative to
+ * Server push (SPEC 5.2), shared by the backend, io and the app. Paths are relative to
  * `/api/push`. A device registers its Expo push token while signed in, and signing out
  * (`POST /api/auth/logout` with `pushToken`) forgets it; each kind of notification can be turned
  * off on its own.

@@ -44,7 +44,7 @@ function judgeFrom(failures: Record<string, Record<number, CodeWriteFailure>>) {
   };
 }
 
-describe("Reverse rounds derived from CODE_WRITE items (SPEC 7.9)", () => {
+describe("Reverse rounds derived from CODE_WRITE items (SPEC 6.8)", () => {
   it("pick the test that two wrong solutions get wrong, preferring a wrong value over a crash", async () => {
     const judge = judgeFrom({
       "return { copy: songs };": { 1: "wrong-result" },

@@ -83,7 +83,7 @@ describe("checkItemAnswer", () => {
     expect(checkItemAnswer(item, { kind: "bugFix", line: 2, optionIndex: 0 }).correct).toBe(true);
   });
 
-  it("never passes an answer of a kind the item's format does not take (a forged answer, SPEC 5.7)", () => {
+  it("never passes an answer of a kind the item's format does not take (a forged answer, SPEC 4.5)", () => {
     const codeWrite: AuthoredItem = { ...base, format: "CODE_WRITE", solution: { entry: { kind: "expression", variables: [] }, tests: [] } };
     expect(checkItemAnswer(codeWrite, { kind: "text", value: "" }).correct).toBe(false);
     expect(checkItemAnswer(codeWrite, { kind: "outputOrder", lines: [] }).correct).toBe(false);

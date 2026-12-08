@@ -9,9 +9,9 @@ model User {
   createdAt              DateTime          @default(now())
   updatedAt              DateTime          @updatedAt
   lastActiveAt           DateTime?
-  /// The last sign-in by any method; the guest merge is open only shortly after it (SPEC 4.2).
+  /// The last sign-in by any method; the guest merge is open only shortly after it (SPEC 3.2).
   lastSignInAt           DateTime?
-  /// Set by the one guest merge an account may receive (SPEC 4.2).
+  /// Set by the one guest merge an account may receive (SPEC 3.2).
   guestMergedAt          DateTime?
   notificationsEnabled   Boolean           @default(true)
 
@@ -25,7 +25,7 @@ model User {
   bio                    String?
   language               String            @default("en")
 
-  // XP, level and streak live on the user, not on a per-level progress row (SPEC 5.7).
+  // XP, level and streak live on the user, not on a per-level progress row (SPEC 4.5).
   xpTotal                Int               @default(0)
   level                  Int               @default(1)
   streakCurrent          Int               @default(0)
@@ -35,23 +35,23 @@ model User {
   streakLastCheckedDate  String?
   weeklyGoalDays         Int               @default(5)
   dailyGoalLessons       Int               @default(1)
-  /// Tracks opened by a passed jump test (SPEC 5.2).
+  /// Tracks opened by a passed jump test (SPEC 4.1).
   jumpedTracks           Track[]           @default([])
 
-  // Privacy (SPEC 6.4).
+  // Privacy (SPEC 5.4).
   profileVisibility      ProfileVisibility   @default(EVERYONE)
   friendRequestPolicy    FriendRequestPolicy @default(EVERYONE)
   searchable             Boolean             @default(true)
   presenceVisibility     PresenceVisibility  @default(FRIENDS)
   gameInvitePolicy       GameInvitePolicy    @default(FRIENDS)
 
-  // Glicko-2 duel rating (SPEC 7.3).
+  // Glicko-2 duel rating (SPEC 6.3).
   rating                 Float             @default(1500)
   ratingDeviation        Float             @default(350)
   ratingVolatility       Float             @default(0.06)
   ratedGamesPlayed       Int               @default(0)
 
-  // GitHub (SPEC 6.9): public data only, shown with explicit consent.
+  // GitHub (SPEC 5.9): public data only, shown with explicit consent.
   githubLogin            String?
   githubPublicRepos      Int?
   githubFollowers        Int?
@@ -64,10 +64,10 @@ model User {
   notifyFriendRequests   Boolean           @default(true)
   notifyStreakRisk       Boolean           @default(true)
   notifyLeagueResults    Boolean           @default(true)
-  /// Local calendar date of the last retention push; at most one a day (SPEC 6.6).
+  /// Local calendar date of the last retention push; at most one a day (SPEC 5.6).
   lastRetentionPushDate  String?
   /// The IANA time zone of the device that last registered for push: quiet hours and the evening
-  /// reminder follow the learner's own clock (SPEC 6.2).
+  /// reminder follow the learner's own clock (SPEC 5.2).
   timeZone               String?
   pinnedAchievementCodes String[]          @default([])
 

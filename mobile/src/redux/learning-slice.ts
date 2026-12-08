@@ -9,11 +9,11 @@ import { applyAttempt, applyDailyChallenge, applyLessonCompletion, EMPTY_PROGRES
  * server uses, so feedback is instant and works offline; the queue is sent when the network
  * allows, and the server's answer then replaces the local progress (it is the source of truth
  * for a registered learner). A guest keeps the full attempt history, which is uploaded when the
- * guest registers or logs in (SPEC 4.2).
+ * guest registers or logs in (SPEC 3.2).
  */
 export type LearningState = {
   map: ContentMapResponse | null;
-  /** Lessons opened before, kept for offline use (SPEC 9.12). */
+  /** Lessons opened before, kept for offline use (SPEC 8.9). */
   lessons: Record<string, LessonContentResponse>;
   progress: ProgressSnapshot;
   resume: LessonResume | null;
@@ -67,7 +67,7 @@ const initialState: LearningState = {
   syncRejected: false,
 };
 
-/** The attempt takes `today` as its device day (SPEC 12.1: an offline attempt counts on its own day). */
+/** The attempt takes `today` as its device day (SPEC 4.5: an offline attempt counts on its own day). */
 type RecordAttemptPayload = { attempt: Omit<SubmittedAttempt, "localDate">; concept: string; today: string; isGuest: boolean };
 type RecordLessonPayload = { lesson: CompletedLessonReport; today: string; isGuest: boolean };
 
@@ -113,7 +113,7 @@ const learningSlice = createSlice({
       state.startingTrack = action.payload.startingTrack;
       state.goals.weeklyGoalDays = action.payload.weeklyGoalDays;
     },
-    /** A guest's goal lives here; an account's is saved on the server first (SPEC 5.7). */
+    /** A guest's goal lives here; an account's is saved on the server first (SPEC 4.5). */
     setWeeklyGoal: (state, action: PayloadAction<WeeklyGoalDays>) => {
       state.goals.weeklyGoalDays = action.payload;
     },

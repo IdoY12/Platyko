@@ -157,7 +157,7 @@ export function useLessonPlayer(lessonId: string) {
       const planned = (resume?.slots ?? plan).flatMap((planned) => (planned.kind === "item" ? [planned.itemId] : []));
       known = await loadItemsById(planned, known);
       if (cancelled) return;
-      // An item that is gone (flagged or retired) or unreachable offline is skipped; earlier attempts stay (SPEC 12.1).
+      // An item that is gone (flagged or retired) or unreachable offline is skipped; earlier attempts stay (SPEC 4.1).
       const playable = (resume ?? startLessonSession(lessonId, plan)).slots.filter((planned) => planned.kind === "conceptCard" || known[planned.itemId]);
       const start = resume ? { ...resume, slots: playable, position: Math.min(resume.position, playable.length) } : startLessonSession(lessonId, playable, { test: isTest });
       setItems(known);
@@ -220,7 +220,7 @@ export function useLessonPlayer(lessonId: string) {
       setJudging(false);
     }
     const answered = answerCurrentItem(session, correct);
-    // The server judges this answer again; `correct` is only the device's own feedback (SPEC 5.7).
+    // The server judges this answer again; `correct` is only the device's own feedback (SPEC 4.5).
     const submitted: SubmittedAnswer = answer ?? { kind: "code", source: draft.kind === "code" ? draft.source : "" };
     const today = getStreakCalendarDate();
     dispatch(

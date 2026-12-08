@@ -6,7 +6,7 @@ import { app } from "../app.js";
 import { createSocialUser } from "../services/auth/createSocialUser.js";
 import { signAccessToken } from "../utils/sessionJwtTokens.js";
 
-/** SPEC 5.7 (G1): the weekly goal chosen as a guest reaches the account and can be changed later. */
+/** SPEC 4.5: the weekly goal chosen as a guest reaches the account and can be changed later. */
 const RUN = process.env.INTEGRATION_DATABASE === "1";
 const PREFIX = `wg${Date.now().toString(36)}`;
 
@@ -48,7 +48,7 @@ describe.skipIf(!RUN)("weekly goal", () => {
   });
 
   it("bringing a guest's history into an existing account brings the goal too", async () => {
-    // Just signed in: the guest merge is open (SPEC 4.2).
+    // Just signed in: the guest merge is open (SPEC 3.2).
     const user = await prisma.user.create({ data: { username: `${PREFIX}b`, email: `${PREFIX}b@example.test`, lastSignInAt: new Date() } });
     const token = await tokenFor(user.id);
     expect(await goalsOf(token)).toBe(5);

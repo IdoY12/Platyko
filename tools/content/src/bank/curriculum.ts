@@ -2,7 +2,7 @@ import type { Track } from "@project/content-model";
 
 export type CurriculumUnit = { track: Track; unit: string; title: string };
 
-/** The skill map (SPEC 5.2) in teaching order: the single source of truth for which units exist and where. */
+/** The skill map (SPEC 4.1) in teaching order: the single source of truth for which units exist and where. */
 export const CURRICULUM: CurriculumUnit[] = [
   { track: "BEGINNER", unit: "values-and-types", title: "Values and types" },
   { track: "BEGINNER", unit: "variables", title: "Variables" },

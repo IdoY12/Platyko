@@ -20,7 +20,7 @@ function groupKey(attempt: SubmittedAttempt): string {
 const codeAnswers = (attempts: readonly SubmittedAttempt[]) => attempts.filter((attempt) => attempt.answer.kind === "code").length;
 
 /**
- * Splits the queue into requests within the server's caps (SPEC 12.1: a long offline queue still
+ * Splits the queue into requests within the server's caps (SPEC 4.5: a long offline queue still
  * syncs). A lesson's attempts stay in one request with its completion, a challenge with its day's
  * attempts; a completion or challenge whose attempts were sent before goes in the first request.
  */

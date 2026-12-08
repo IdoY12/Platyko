@@ -37,7 +37,7 @@ const LINE_HEIGHT_RATIO = typography.code.lineHeight / typography.code.fontSize;
  * sized so the longest line needs no wrapping or horizontal scrolling. A pinch enlarges it up to
  * twice that size for every snippet (then a long line scrolls sideways): the code follows the
  * fingers on the UI thread and is laid out at the new size when they lift. Code is always laid
- * out left to right, whatever the interface language (SPEC 9.5, 9.10).
+ * out left to right, whatever the interface language (SPEC 8.5, 8.8).
  */
 export function CodeView({ lines, markedLines = {}, onPressLine, lineNumbersShown = true }: Props) {
   const [width, setWidth] = useState(0);

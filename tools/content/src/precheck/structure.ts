@@ -84,7 +84,7 @@ function checkWholeBank(units: LoadedUnit[], options: StructureOptions, curricul
 }
 
 /**
- * Schema and structural pre-check (SPEC 8.6) over units in bank order, as `loadBank` returns them.
+ * Schema and structural pre-check (SPEC 7.4) over units in bank order, as `loadBank` returns them.
  * One finding per violation; an empty array is a pass.
  */
 export function checkStructure(units: LoadedUnit[], options: StructureOptions = {}): Finding[] {

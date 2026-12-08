@@ -2,7 +2,7 @@ import type { ItemAnswer } from "./answer.js";
 import type { AuthoredItem } from "./item.js";
 
 /**
- * What a multiplayer client may see of an item (SPEC 7.8): no right answer, feedback, hints or
+ * What a multiplayer client may see of an item (SPEC 6.9): no right answer, feedback, hints or
  * solution reaches it before the round ends. Options are in an order of the server's choosing,
  * per player, so an option's position says nothing; an `ORDER_OUTPUT` item sends its printed
  * lines shuffled, since the client cannot derive them from a hidden solution. The item's id is

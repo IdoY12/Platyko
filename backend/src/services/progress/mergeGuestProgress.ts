@@ -24,7 +24,7 @@ function isLive(streak: StreakState, today: string): boolean {
 }
 
 /**
- * The higher of the two live streaks, and the higher best (SPEC 4.2). The server cannot check a
+ * The higher of the two live streaks, and the higher best (SPEC 3.2). The server cannot check a
  * guest's past days, so a guest streak counts for at most the offline window
  * (`OFFLINE_ATTEMPT_DAYS`), the same bound an account's offline attempts have.
  */
@@ -37,7 +37,7 @@ function mergedStreak(account: StreakState, guest: StreakState, today: string): 
 }
 
 /**
- * Claims the account's one guest merge (SPEC 4.2): only within `GUEST_MERGE_WINDOW_MINUTES` of a
+ * Claims the account's one guest merge (SPEC 3.2): only within `GUEST_MERGE_WINDOW_MINUTES` of a
  * sign-in and only once, so a backdated history cannot be uploaded again and again.
  */
 async function claimGuestMerge(tx: Prisma.TransactionClient, userId: string): Promise<boolean> {
@@ -47,7 +47,7 @@ async function claimGuestMerge(tx: Prisma.TransactionClient, userId: string): Pr
 }
 
 /**
- * Brings a guest's device history into the account they signed in to, by any method (SPEC 4.2,
+ * Brings a guest's device history into the account they signed in to, by any method (SPEC 3.2,
  * 20.4). Only attempts arrive, never an XP number: the server judges every answer again and
  * recomputes XP with the shared rules, so an item already done on the account pays nothing again.
  * Finished lessons and daily challenges count only with their own attempts. Completed items are
@@ -96,11 +96,11 @@ export async function mergeGuestProgress(userId: string, upload: GuestProgressBo
 
     await saveProgress(tx, userId, stored.snapshot, account, recorded);
     await recordAchievements(tx, userId, account);
-    // The goal chosen on the device is the learner's latest choice (SPEC 5.7).
+    // The goal chosen on the device is the learner's latest choice (SPEC 4.5).
     const { weeklyGoalDays } = upload;
     if (weeklyGoalDays !== undefined) await tx.user.update({ where: { id: userId }, data: { weeklyGoalDays } });
     const goals = weeklyGoalDays === undefined ? stored.goals : { ...stored.goals, weeklyGoalDays };
-    // Merged XP never counts toward the weekly league (SPEC 4.2).
+    // Merged XP never counts toward the weekly league (SPEC 3.2).
     return { progress: account, level: levelOf(account), resume: stored.resume, goals, xpEarned: account.xpTotal - stored.snapshot.xpTotal };
   });
 }

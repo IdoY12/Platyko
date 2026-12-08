@@ -15,7 +15,7 @@ const TEXT = [
 /**
  * Sent instead of a verification code when someone registers with an address that already has
  * an account. The sign-up screen answers the same either way, so it never tells anyone whether
- * an address is registered (SPEC 11.9); only the address's owner learns it, from this email.
+ * an address is registered (SPEC 10.10); only the address's owner learns it, from this email.
  */
 export function sendAccountExistsEmail(toEmail: string): Promise<boolean> {
   return sendBrandedEmail({

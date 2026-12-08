@@ -1,4 +1,4 @@
-/** What a README badge shows (SPEC 6.9): who, which track, the ranked tier once placed, and the streak. */
+/** What a README badge shows (SPEC 5.9): who, which track, the ranked tier once placed, and the streak. */
 export type BadgeFacts = { username: string; track: string; tier: string | null; streak: number };
 
 const WIDTH = 360;

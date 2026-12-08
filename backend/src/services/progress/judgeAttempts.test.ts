@@ -29,7 +29,7 @@ const attempt = (itemId: string, answer: SubmittedAttempt["answer"], correct: bo
   answer,
 });
 
-describe("the server's verdict on an attempt (SPEC 5.7)", () => {
+describe("the server's verdict on an attempt (SPEC 4.5)", () => {
   it("replaces a forged \"correct\" claim with the checker's verdict", async () => {
     const judged = await judgeAttempt(predict, attempt(predict.id, { kind: "option", optionIndex: 1 }, true));
     expect(judged).toMatchObject({ correct: false, optionIndex: 1 });

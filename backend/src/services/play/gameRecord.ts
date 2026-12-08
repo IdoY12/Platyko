@@ -7,8 +7,8 @@ const MODE: Record<MatchMode, PlayMode> = { RANKED: "ranked", FRIEND: "friend", 
 const VARIANT: Record<MatchVariant, GameVariant> = { CLASSIC: "classic", BUG_HUNT: "bug-hunt", OUTPUT_RACE: "output-race", REVERSE: "reverse" };
 
 /**
- * A learner's games for their profile (SPEC 6.3): the rating once placed, wins, losses and draws
- * (a shared first place is a draw; practice against a recording counts for nothing, SPEC 7.3),
+ * A learner's games for their profile (SPEC 5.3): the rating once placed, wins, losses and draws
+ * (a shared first place is a draw; practice against a recording counts for nothing, SPEC 6.3),
  * and the last games with their opponents.
  */
 export async function gameRecordOf(userId: string): Promise<GameRecordResponse> {

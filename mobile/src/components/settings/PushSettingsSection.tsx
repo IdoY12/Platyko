@@ -16,7 +16,7 @@ type IconName = React.ComponentProps<typeof SettingsRow>["icon"];
 const ICONS: Record<keyof PushSettings, IconName> = { gameInvites: "sword-cross", friendRequests: "account-plus-outline", streakRisk: "fire", leagueResults: "trophy-outline" };
 
 /**
- * Server push per kind (SPEC 6.2), accounts only. Turning a kind on is the moment the OS permission
+ * Server push per kind (SPEC 5.2), accounts only. Turning a kind on is the moment the OS permission
  * may be asked, never before; when the phone has notifications off for the app, the section says so
  * and opens the phone's settings.
  */

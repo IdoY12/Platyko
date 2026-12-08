@@ -23,7 +23,7 @@ export default class ContentService extends AuthAware {
     return data;
   }
 
-  /** "Explain my mistake" (SPEC 5.13): null means no live explanation; any failure counts as null too. */
+  /** "Explain my mistake" (SPEC 4.8): null means no live explanation; any failure counts as null too. */
   async explainMistake(itemId: string, source: string): Promise<string | null> {
     const { data } = await this.axiosInstance.post<ExplainMistakeResponse>(`/content/items/${encodeURIComponent(itemId)}/explain`, { source });
     return data.explanation;

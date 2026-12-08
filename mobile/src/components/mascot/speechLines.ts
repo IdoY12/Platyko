@@ -1,7 +1,7 @@
 import type { MessageKey } from "@project/locales";
 import type { MascotState } from "./mascotStates";
 
-/** A bubble stays this long, enough to read its at most eight words (SPEC 10.5), then fades. */
+/** A bubble stays this long, enough to read its at most eight words (SPEC 9.3), then fades. */
 export const SPEECH_SHOWN_MS = 4000;
 /** It appears once the mascot has finished entering its state. */
 export const SPEECH_DELAY_MS = 400;

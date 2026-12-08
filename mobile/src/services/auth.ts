@@ -54,7 +54,7 @@ class AuthService {
     }
   }
 
-  /** The GitHub OAuth client id, or null while GitHub sign-in is off on the server (H7). */
+  /** The GitHub OAuth client id, or null while GitHub sign-in is off on the server. */
   async githubClientId(): Promise<string | null> {
     try {
       return (await publicApi.get<{ clientId: string | null }>("/auth/github/config")).data.clientId;

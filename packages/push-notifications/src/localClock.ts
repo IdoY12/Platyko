@@ -1,4 +1,4 @@
-/** Push is never sent from 22:00 until 08:00 on the learner's clock (SPEC 6.2). */
+/** Push is never sent from 22:00 until 08:00 on the learner's clock (SPEC 5.2). */
 const QUIET_FROM_HOUR = 22;
 const QUIET_UNTIL_HOUR = 8;
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

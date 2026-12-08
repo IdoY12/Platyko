@@ -6,7 +6,7 @@ import { app } from "../app.js";
 import { signAccessToken } from "../utils/sessionJwtTokens.js";
 
 /**
- * SPEC 15.2 phase 4 success condition: a blocked or private user is not exposed on any route. Runs
+ * SPEC 5.4: a blocked or private user is not exposed on any route. Runs
  * against a real database (CI's migrations job, or a local one) when INTEGRATION_DATABASE=1.
  */
 const RUN = process.env.INTEGRATION_DATABASE === "1";
@@ -95,7 +95,7 @@ describe.skipIf(!RUN)("social routes never expose a blocked or private user", ()
     expect((await call(users.viewer, "GET", `/users/${users.unsearchable.username}`)).status).toBe(200);
   });
 
-  it("a friends-only profile shows a non-friend only its username and avatar (SPEC 13.5)", async () => {
+  it("a friends-only profile shows a non-friend only its username and avatar (SPEC 5.4)", async () => {
     const result = await call(users.viewer, "GET", `/users/${users.friendsonly.username}`);
     expect(result.status).toBe(200);
     expect(result.json).toMatchObject({ username: users.friendsonly.username, level: null, rating: null, bio: null, githubLogin: null, relationship: "none" });

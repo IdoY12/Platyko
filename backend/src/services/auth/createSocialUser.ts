@@ -16,7 +16,7 @@ function deriveUsername(email: string, displayName?: string): string {
   const local = (email.split("@")[0] || "user").slice(0, USERNAME_MAX_LEN);
   let u = named && named.length >= USERNAME_MIN_LEN ? named : local;
   if (u.length < USERNAME_MIN_LEN) u = `${local}_gq`.slice(0, USERNAME_MAX_LEN).padEnd(USERNAME_MIN_LEN, "_");
-  // A name or address with a banned word never becomes a public username (SPEC 6.4).
+  // A name or address with a banned word never becomes a public username (SPEC 5.4).
   return containsBannedWord(u) ? randomUsername() : u.slice(0, USERNAME_MAX_LEN);
 }
 

@@ -34,7 +34,7 @@ function greetingKey(hour: number) {
 }
 
 /**
- * Home (SPEC 9.11): who you are on the river today — streak, XP and level, the mascot reacting to
+ * Home (SPEC 8): who you are on the river today — streak, XP and level, the mascot reacting to
  * the streak, the week, then one primary action: "Continue" opens the next lesson directly.
  */
 export function HomeScreen() {

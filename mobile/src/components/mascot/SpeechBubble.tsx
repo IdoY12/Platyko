@@ -10,11 +10,11 @@ import { SPEECH_DELAY_MS, SPEECH_SHOWN_MS, speechKeyOf } from "./speechLines";
 const TAIL_SIZE = 12;
 
 /**
- * The mascot's speech bubble (SPEC 10.5): one short line for its state, shown under the mascot a
+ * The mascot's speech bubble (SPEC 9.3): one short line for its state, shown under the mascot a
  * moment after it changes state, read out to a screen reader once, and faded after a few seconds
  * (a tap fades it at once). It keeps its place in the layout, so it never covers or moves the
  * content; it only fades, which Reduce Motion keeps. A separate component, so the mascot's own
- * interface stays the state and two inputs (SPEC 10.2).
+ * interface stays the state and two inputs (SPEC 9.1).
  */
 export function SpeechBubble({ state }: { state: MascotState }) {
   const line = t(speechKeyOf(state));

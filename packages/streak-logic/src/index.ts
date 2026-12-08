@@ -32,7 +32,7 @@ export function isWithinDateDrift(clientDate: string, now = new Date()): boolean
   return isWithinOneDay(now.toISOString().slice(0, 10), clientDate);
 }
 
-/** How old an offline attempt may be and still count on its own day (SPEC 12.1). */
+/** How old an offline attempt may be and still count on its own day (SPEC 4.5). */
 export const OFFLINE_ATTEMPT_DAYS = 7;
 
 /**
@@ -57,7 +57,7 @@ export function noLaterThanTomorrow(date: string, now = new Date()): string {
 }
 
 /**
- * Streak with freezes (SPEC 5.7): one qualifying action a day extends the streak; a freeze is
+ * Streak with freezes (SPEC 4.5): one qualifying action a day extends the streak; a freeze is
  * earned at every seventh consecutive day, at most two are held, and a held freeze covers a
  * missed day automatically. The best streak is never rewritten by a freeze or a reset.
  */

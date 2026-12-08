@@ -17,7 +17,7 @@ function cellColour(items: number): string {
   return palette.brand.primary;
 }
 
-/** The last twelve weeks, a column per week and a cell per day, in the style developers know from GitHub (SPEC 6.3). */
+/** The last twelve weeks, a column per week and a cell per day, in the style developers know from GitHub (SPEC 5.3). */
 export function ActivityMap({ days, today }: { days: readonly PracticeDay[]; today: string }) {
   const itemsByDate = new Map(days.map((day) => [day.date, day.itemsAnswered]));
   const end = new Date(`${today}T12:00:00Z`);

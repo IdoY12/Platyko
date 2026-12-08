@@ -92,7 +92,7 @@ function OptionCard({ text, index, selected, verdict, optionsAreCode, disabled, 
   );
 }
 
-/** Three answer cards (SPEC 9.6): default, selected, correct with a tick, wrong with a shake. Colour never carries meaning alone. */
+/** Three answer cards (SPEC 8.4): default, selected, correct with a tick, wrong with a shake. Colour never carries meaning alone. */
 export function OptionList({ options, selectedIndex, verdicts, optionsAreCode, disabled, onSelect }: Props) {
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={t("answer.pickOne")} style={styles.list}>

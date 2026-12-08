@@ -7,7 +7,7 @@ import { app } from "../app.js";
 import { signAccessToken } from "../utils/sessionJwtTokens.js";
 
 /**
- * What a batch may claim (SPEC 4.2, 5.9, 12.1): a daily challenge only for the current date and
+ * What a batch may claim (SPEC 3.2, 4.7, 4.5): a daily challenge only for the current date and
  * with its own attempts, an offline attempt on its own day within the drift bounds, the item
  * version answered, and one guest merge per account shortly after signing in. Runs against a
  * real, seeded database when INTEGRATION_DATABASE=1.

@@ -1,5 +1,5 @@
 /**
- * The social API (SPEC 6.5, 6.4, 11.9), shared by the backend and the app. Paths are relative to
+ * The social API (SPEC 5.5, 5.4, 10.10), shared by the backend and the app. Paths are relative to
  * `/api/social`. Every user other than the caller reaches the app only as a `PublicUser`, built
  * by one server function that applies blocks and privacy; an email is never part of it.
  */
@@ -22,17 +22,17 @@ export type PublicUser = {
   /** Shown once the user has played enough ranked games to be placed; null before or when hidden. */
   rating: number | null;
   bio: string | null;
-  /** The linked GitHub username, shown with the profile (SPEC 6.3, 6.9). */
+  /** The linked GitHub username, shown with the profile (SPEC 5.3, 5.9). */
   githubLogin: string | null;
   relationship: Relationship;
 };
 
 /**
  * A list of users: `GET /search?q=` (up to 20 whose username starts with `q`, 3 characters at least)
- * and `GET /recent` (opponents from the viewer's last 10 games, SPEC 6.5).
+ * and `GET /recent` (opponents from the viewer's last 10 games, SPEC 5.5).
  */
 export type UsersResponse = { users: PublicUser[] };
-/** `GET /blocks` — the users the caller blocked, newest first: only what the caller already knew (SPEC 6.4). */
+/** `GET /blocks` — the users the caller blocked, newest first: only what the caller already knew (SPEC 5.4). */
 export type BlockedUser = { id: string; username: string };
 export type BlockedUsersResponse = { users: BlockedUser[] };
 export const RECENT_GAMES_FOR_OPPONENTS = 10;
@@ -41,13 +41,13 @@ export const SEARCH_MAX_RESULTS = 20;
 
 /** `GET /friends` — friends, and the requests waiting on either side. */
 export type FriendRequest = { id: string; user: PublicUser; createdAt: string };
-/** `streaks`: friend id to the current Friend Streak in days, for each friend the streak is on with (SPEC 6.5). */
+/** `streaks`: friend id to the current Friend Streak in days, for each friend the streak is on with (SPEC 5.5). */
 export type FriendsResponse = { friends: PublicUser[]; incoming: FriendRequest[]; outgoing: FriendRequest[]; friendCode: string; streaks: Record<string, number> };
 /** `PATCH /friends/:userId/streak` — start or stop a Friend Streak with a friend. */
 export type FriendStreakRequest = { enabled: boolean };
 export const MAX_OUTGOING_REQUESTS = 20;
 export const MAX_FRIENDS = 200;
-/** After a decline the sender waits this long before asking the same user again (SPEC 6.5). */
+/** After a decline the sender waits this long before asking the same user again (SPEC 5.5). */
 export const DECLINE_COOLDOWN_DAYS = 30;
 
 /** `POST /friends/requests` — by username, or by friend code (needed when the user takes requests only by code). */
@@ -60,16 +60,16 @@ export type PrivacySettings = {
   searchable: boolean;
   presenceVisibility: (typeof PRESENCE_VISIBILITIES)[number];
   gameInvitePolicy: (typeof GAME_INVITE_POLICIES)[number];
-  /** A public README badge at `/api/badge/<username>.svg` (SPEC 6.9); off by default. */
+  /** A public README badge at `/api/badge/<username>.svg` (SPEC 5.9); off by default. */
   readmeBadgeEnabled: boolean;
 };
 
-/** `POST /reports` — goes to the manual review queue (SPEC 6.4). */
+/** `POST /reports` — goes to the manual review queue (SPEC 5.4). */
 export type ReportRequest = { userId: string; target: (typeof REPORT_TARGETS)[number]; reason: string };
 
 /**
  * Error replies of the social API. A block and a missing user read the same, so a reply never
- * reveals that someone blocked the caller; a decline is never reported to its sender (SPEC 6.5).
+ * reveals that someone blocked the caller; a decline is never reported to its sender (SPEC 5.5).
  */
 export const SOCIAL_ERRORS = {
   userNotFound: "No such user",

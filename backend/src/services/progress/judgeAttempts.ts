@@ -10,7 +10,7 @@ type ReceivedAttempt = Omit<SubmittedAttempt, "correct" | "optionIndex">;
 /** The server's verdict, with the device's day of the answer (checked later against the drift rules). */
 export type JudgedAttempt = AttemptRecord & { localDate: string };
 
-/** The server's verdict on one attempt (SPEC 5.7): the shared checker, or the sandbox for `CODE_WRITE`. */
+/** The server's verdict on one attempt (SPEC 4.5): the shared checker, or the sandbox for `CODE_WRITE`. */
 export async function judgeAttempt(item: Item, attempt: ReceivedAttempt): Promise<JudgedAttempt> {
   const { answer, ...record } = attempt;
   if (answer.kind !== "code") {

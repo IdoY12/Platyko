@@ -9,13 +9,13 @@ import { playService } from "@/services/playSocket";
 import { palette, space } from "@/theme/tokens";
 import { usePlayClock } from "./usePlayClock";
 
-/** A duel invitation is open for a minute (SPEC 6.6). */
+/** A duel invitation is open for a minute (SPEC 5.6). */
 const LONGEST_DUEL_INVITE_MS = 60_000;
 
 /**
  * Waiting for a friend to answer a duel invitation; the game opens the moment they accept. Once the
  * minute is over the invitation is shown as expired, even when the server's notice was missed in a
- * drop. Decline and expiry read the same for the inviter (SPEC 7.5).
+ * drop. Decline and expiry read the same for the inviter (SPEC 6.5).
  */
 export function PlayInviteWaiting({ invite }: { invite: OutgoingInvite }) {
   const dispatch = useAppDispatch();

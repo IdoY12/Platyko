@@ -23,7 +23,7 @@ npm --prefix backend run prisma:migrate:deploy   # apply the init migration
 npm --prefix backend run prisma:seed     # load the question bank from content/
 ```
 
-The seed loads items as `LIVE` only when the bank has passed verification (see SPEC.md §8.7–8.8);
+The seed loads items as `LIVE` only when the bank has passed verification (see SPEC.md §7.5);
 otherwise it loads them as `DRAFT`. Development configs serve drafts, production does not.
 
 ## Run

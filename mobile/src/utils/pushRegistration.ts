@@ -23,7 +23,7 @@ async function storedRegistration(): Promise<Registration | null> {
 let syncQueue: Promise<void> = Promise.resolve();
 
 /**
- * Registers this device for server push (SPEC 6.2) while an account is signed in, and again when
+ * Registers this device for server push (SPEC 5.2) while an account is signed in, and again when
  * the token, the account or the time zone changes. It never asks for the OS permission: that is
  * asked with the first reminder or when a notification kind is turned on in Settings.
  */

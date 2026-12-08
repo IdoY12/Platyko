@@ -11,7 +11,7 @@ export function learnerProgressOf(progress: ProgressSnapshot, resume: LessonResu
   };
 }
 
-/** The badges the learner has earned, with the rules the server records them with (SPEC 6.1). */
+/** The badges the learner has earned, with the rules the server records them with (SPEC 5.1). */
 export function earnedAchievementCodes(progress: ProgressSnapshot, map: ContentMapResponse | null): Set<string> {
   return new Set(earnedAchievements(learningFacts(progress, map?.units ?? [])));
 }

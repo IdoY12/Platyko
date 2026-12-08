@@ -4,7 +4,7 @@ import hebrew from "@project/locales/he.json";
 import { MASCOT_STATES } from "./mascotStates";
 import { SPEECH_SHOWN_MS, speechKeyOf, speechWordCount } from "./speechLines";
 
-describe("the mascot's speech bubbles (SPEC 10.5)", () => {
+describe("the mascot's speech bubbles (SPEC 9.3)", () => {
   it("have a line for every state, in both languages, of at most eight words", () => {
     for (const state of MASCOT_STATES) {
       for (const dictionary of [english, hebrew] as Record<string, string>[]) {

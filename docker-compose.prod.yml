@@ -148,7 +148,7 @@ services:
       postgres: { condition: service_healthy }
 
   # Explicit-step tool: `docker compose --env-file .env.production -f docker-compose.prod.yml run --rm seed`
-  # Loads the question bank from content/ (SPEC 8.8). Its own image (tools/content/seed.Dockerfile):
+  # Loads the question bank from content/ (SPEC 7.5). Its own image (tools/content/seed.Dockerfile):
   # content and the content tooling never enter the backend or io images. Run after `migrate`.
   seed:
     profiles: ["tools"]

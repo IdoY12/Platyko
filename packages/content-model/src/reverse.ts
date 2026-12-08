@@ -1,7 +1,7 @@
 import { CODE_MAX_LINES, type AuthoredItem, type CodeWriteEntry, type CodeWriteTest } from "./item.js";
 
 /**
- * Reverse (SPEC 7.9, A33): only a call and its result are shown, and the player picks which of
+ * Reverse (SPEC 6.8): only a call and its result are shown, and the player picks which of
  * three functions produces them. A Reverse round is derived from a verified `CODE_WRITE` item,
  * never authored: its reference is the right choice, and two of its wrong solutions are the
  * others. An item qualifies only when one of its own tests is passed by the reference and failed

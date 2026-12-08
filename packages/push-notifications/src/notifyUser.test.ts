@@ -68,7 +68,7 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers());
 
-describe("a push to one learner (SPEC 6.2)", () => {
+describe("a push to one learner (SPEC 5.2)", () => {
   it("does nothing while push is not configured", async () => {
     addUser("ada");
     configurePushNotifications({ enabled: false, accessToken: "" });

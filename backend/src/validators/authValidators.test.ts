@@ -3,7 +3,7 @@ import { registerBodySchema } from "./authValidators.js";
 import { patchPreferencesBodySchema } from "./userValidators.js";
 
 describe("sign-up body", () => {
-  it("keeps the guest's preferences and drops any progress number the client sends (SPEC 13.4)", () => {
+  it("keeps the guest's preferences and drops any progress number the client sends (SPEC 3.1)", () => {
     const body = registerBodySchema.parse({
       email: "learner@example.test",
       username: "learner",
@@ -19,7 +19,7 @@ describe("sign-up body", () => {
   });
 });
 
-describe("weekly goal (SPEC 5.7)", () => {
+describe("weekly goal (SPEC 4.5)", () => {
   const signUp = (weeklyGoalDays: unknown) => registerBodySchema.safeParse({ email: "learner@example.test", username: "learner", password: "Correct-horse-9", weeklyGoalDays });
 
   it("accepts only 3, 5 or 7 practice days, at sign-up and in the settings", () => {

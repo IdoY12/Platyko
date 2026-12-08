@@ -6,7 +6,7 @@ import UserService from "@/services/auth-aware/UserService";
 import { logError } from "@/utils/logger";
 
 /**
- * Every badge the learner holds (SPEC 6.1): those their learning earns, computed here, and for an
+ * Every badge the learner holds (SPEC 5.1): those their learning earns, computed here, and for an
  * account those the server recorded from games and Friend Streaks, read each time the view opens.
  */
 export function useEarnedAchievements(): Set<string> {

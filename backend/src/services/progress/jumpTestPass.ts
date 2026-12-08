@@ -7,7 +7,7 @@ import { loadContentMap } from "../content/contentCatalog.js";
 const SITTING_WINDOW_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Opens every track whose jump test the learner has passed (SPEC 5.2). The pass is decided here
+ * Opens every track whose jump test the learner has passed (SPEC 4.1). The pass is decided here
  * from the `JUMP_TEST` attempts of the last day (stored ones and the batch being saved), with the
  * shared selection and pass rule, so the app can only report answers, never a pass.
  */

@@ -6,11 +6,11 @@ import { authMiddleware } from "../middlewares/auth.js";
 import { validateBody, validateParams, validateQuery } from "../middlewares/validateBody.js";
 import { blockBodySchema, friendsQuerySchema, friendStreakBodySchema, privacyBodySchema, reportBodySchema, requestIdParamsSchema, searchQuerySchema, sendFriendRequestSchema, userIdParamsSchema, usernameParamsSchema } from "../validators/socialValidators.js";
 
-/** Social routes count per user, not per address (SPEC 11.9): a shared network must not throttle its users together. */
+/** Social routes count per user, not per address (SPEC 10.10): a shared network must not throttle its users together. */
 const perUser = (windowMinutes: number, max: number) =>
   rateLimit({ windowMs: windowMinutes * 60_000, max, standardHeaders: true, legacyHeaders: false, keyGenerator: (request) => (request as AuthenticatedRequest).user?.userId ?? "anonymous" });
 
-/** Friends, search, privacy, block and report (SPEC 6.5, 6.4). Registered users only. */
+/** Friends, search, privacy, block and report (SPEC 5.5, 5.4). Registered users only. */
 export const socialRouter = Router();
 socialRouter.use(authMiddleware);
 socialRouter.use(perUser(1, 120));

@@ -9,7 +9,7 @@ import type { RootNavigation } from "@/types/rootNavigation.types";
 import { playRequest } from "./playRequest";
 
 /**
- * Invites a friend to a friends duel (SPEC 7.1): the inviter picks the track, then waits on the
+ * Invites a friend to a friends duel (SPEC 6.1): the inviter picks the track, then waits on the
  * Play tab until the friend answers or the minute runs out.
  */
 export function useInviteToDuel(): (friend: { id: string; username: string }) => void {

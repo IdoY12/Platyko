@@ -10,7 +10,7 @@ import { palette, space } from "@/theme/tokens";
 import type { RootNavigation } from "@/types/rootNavigation.types";
 import { useLeague } from "./useLeague";
 
-/** Home's league line (SPEC 6.7): this week's place, or how to join. Hidden for guests and for anyone who left the league. */
+/** Home's league line (SPEC 5.7): this week's place, or how to join. Hidden for guests and for anyone who left the league. */
 export function LeagueCard() {
   const navigation = useNavigation<RootNavigation>();
   const { league } = useLeague();

@@ -71,7 +71,7 @@ type StartPassRequest = {
 };
 
 /**
- * Starts a full pass (SPEC 8.7): runs the pre-check and Gate A over the whole bank, stores the
+ * Starts a full pass (SPEC 7.5): runs the pre-check and Gate A over the whole bank, stores the
  * traces, and writes the working folder with `pass.json` and the input files of gates B, C and D.
  */
 export async function startPass(request: StartPassRequest): Promise<PassState> {

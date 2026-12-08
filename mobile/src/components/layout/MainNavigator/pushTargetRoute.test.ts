@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pushTargetRoute } from "./pushTargetRoute";
 
-describe("where a notification tap leads (SPEC 6.2)", () => {
+describe("where a notification tap leads (SPEC 5.2)", () => {
   it("opens the screen each kind of push is about", () => {
     expect(pushTargetRoute({ screen: "play" })).toEqual(["MainTabs", { screen: "PlayTab" }]);
     expect(pushTargetRoute({ screen: "home" })).toEqual(["MainTabs", { screen: "Home" }]);

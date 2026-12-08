@@ -22,7 +22,7 @@ type Props = {
 
 /**
  * `PARSONS` and `ORDER_OUTPUT`: tap a line to move it into the answer, tap a placed line to send it
- * back. Tapping works with a screen reader and needs no dragging (SPEC 9.9).
+ * back. Tapping works with a screen reader and needs no dragging (SPEC 8.7).
  */
 export function LineOrderBoard({ lines, placed, linesAreCode, disabled, verdict, onChange }: Props) {
   const remaining = lines.map((_line, index) => index).filter((index) => !placed.includes(index));

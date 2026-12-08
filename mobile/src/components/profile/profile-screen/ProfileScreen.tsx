@@ -25,7 +25,7 @@ import { ProfileLearning } from "./ProfileLearning";
 import { ProfileMeasures } from "./ProfileMeasures";
 
 /**
- * Profile (SPEC 6.3): who the learner is — three separate measures, the activity of the last
+ * Profile (SPEC 5.3): who the learner is — three separate measures, the activity of the last
  * twelve weeks, track progress and the concepts to be proud of or to review, and their games. Account actions
  * live in Settings, behind the gear.
  */

@@ -15,7 +15,7 @@ const queue = new Map<string, Waiting>();
 const TICK_MS = 1000;
 const ROUNDS = GAME_MODES.ranked.rounds[0];
 
-/** Whether recent leaves of ranked games still keep this player out of the queue (SPEC 7.7). */
+/** Whether recent leaves of ranked games still keep this player out of the queue (SPEC 6.7). */
 async function inLeaverCooldown(userId: string): Promise<boolean> {
   const leaves = await prisma.matchParticipant.findMany({
     where: { userId, left: true, match: { mode: "RANKED", endedAt: { gte: new Date(Date.now() - LEAVE_WINDOW_MS) } } },
@@ -38,7 +38,7 @@ export function leaveRankedQueue(userId: string): void {
 }
 
 /**
- * Starts a ranked game for two waiting players whose sessions are still valid (SPEC 7.8). Both
+ * Starts a ranked game for two waiting players whose sessions are still valid (SPEC 6.9). Both
  * leave the queue only when the game started; a revoked player's connection is closed instead.
  */
 async function startRankedPair(play: Namespace, first: Waiting, second: Waiting): Promise<boolean> {
@@ -77,7 +77,7 @@ async function matchmakingTick(play: Namespace): Promise<void> {
 
 /**
  * Pairs waiting players of the same track inside each other's widening window, never across a
- * block (SPEC 7.3); reports the wait to each player and offers a ghost after 25 seconds.
+ * block (SPEC 6.3); reports the wait to each player and offers a ghost after 25 seconds.
  */
 export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
   let busy = false;
@@ -92,7 +92,7 @@ export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
 
 /**
  * A practice game against a recording of another player's real ranked game: the same items, that
- * player's answers and times; clearly labelled, unrated, participation XP only (SPEC 7.3).
+ * player's answers and times; clearly labelled, unrated, participation XP only (SPEC 6.3).
  * Returns false when no recording of the track exists yet.
  */
 export async function startGhostMatch(play: Namespace, userId: string): Promise<boolean> {

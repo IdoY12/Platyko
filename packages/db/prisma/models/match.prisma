@@ -1,4 +1,4 @@
-// A finished multiplayer game of 2 to 4 players (SPEC 7.1).
+// A finished multiplayer game of 2 to 4 players (SPEC 6.1).
 model Match {
   id        String       @id @default(cuid())
   mode      MatchMode
@@ -27,7 +27,7 @@ model MatchParticipant {
   placement                Int
   score                    Int
   correctCount             Int
-  /// Cumulative time on correct answers; the third tie-breaker (SPEC 7.2).
+  /// Cumulative time on correct answers; the third tie-breaker (SPEC 6.2).
   correctTimeMs            Int
   /// Per round: answer, time and points.
   answers                  Json
@@ -66,7 +66,7 @@ model GameInvite {
   @@index([fromUserId])
 }
 
-// A suspicious event queued for manual review, e.g. a correct answer in under 400 ms (SPEC 7.8).
+// A suspicious event queued for manual review, e.g. a correct answer in under 400 ms (SPEC 6.9).
 model AntiCheatFlag {
   id        String   @id @default(cuid())
   userId    String

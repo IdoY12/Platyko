@@ -6,7 +6,7 @@ const NIGHT_ENDS_AT_HOUR = 5;
 const EVENING_STARTS_AT_HOUR = 18;
 
 /**
- * The mascot on Home reflects the streak (SPEC 10.4, 10.5): asleep late at night, peeking from its
+ * The mascot on Home reflects the streak (SPEC 9.2, 9.3): asleep late at night, peeking from its
  * burrow in the evening when the streak would end tonight, waving on the first visit of the day,
  * otherwise idle. It never guilt-trips: hiding is curiosity, not sadness.
  */

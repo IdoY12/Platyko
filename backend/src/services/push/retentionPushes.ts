@@ -6,7 +6,7 @@ import { friendStreaksFor } from "../social/friendStreaks.js";
 import { logError, logInfo } from "../../utils/logger.js";
 
 /**
- * Retention push (SPEC 6.2): at 21:00 on the learner's clock, a streak (or else the longest Friend
+ * Retention push (SPEC 5.2): at 21:00 on the learner's clock, a streak (or else the longest Friend
  * Streak) that ends at midnight; on Monday at 10:00, last week's league place. `notifyUser` keeps
  * the budget of one retention push a day, the learner's settings and quiet hours.
  */

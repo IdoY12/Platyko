@@ -6,7 +6,7 @@ import { app } from "../app.js";
 import { issueSessionForUser } from "../services/auth/issueSessionForUser.js";
 import { revokeAllSessionsForUser } from "../utils/revokeAllSessionsForUser.js";
 
-/** Push registration (SPEC 6.2) against a real database; runs only with INTEGRATION_DATABASE=1. */
+/** Push registration (SPEC 5.2) against a real database; runs only with INTEGRATION_DATABASE=1. */
 const RUN = process.env.INTEGRATION_DATABASE === "1";
 const PREFIX = `ip${Date.now().toString(36)}`;
 const PHONE = "ExponentPushToken[phone-0123456789]";

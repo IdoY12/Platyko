@@ -10,7 +10,7 @@ import type { RootNavigation } from "@/types/rootNavigation.types";
 let launchLinkRead = false;
 
 /**
- * Room and friend links (SPEC 6.5, 7.6, SPEC 13.4). A guest is sent to sign in first and the
+ * Room and friend links (SPEC 5.5, 6.6, 3.1). A guest is sent to sign in first and the
  * link waits; once signed in, a room link opens the Play tab, which previews the room and joins
  * only when the player taps Join, and a friend link opens Friends with the code filled in.
  * Nobody types the code again, and no link acts by itself.

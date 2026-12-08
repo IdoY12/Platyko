@@ -4,7 +4,7 @@ import type { Finding, ReviewClaim } from "../bank/finding.js";
 import { sha256 } from "../bank/sha256.js";
 import { describeIssues, gateCheck, readGateOutput } from "./gateFiles.js";
 
-/** What a clarity reviewer may report about an item or a concept card (SPEC 8.6, Gate C). */
+/** What a clarity reviewer may report about an item or a concept card (SPEC 7.4, Gate C). */
 const CLARITY_CATEGORIES = [
   "ambiguous-prompt",
   "multiple-defensible-answers",
@@ -16,7 +16,7 @@ const CLARITY_CATEGORIES = [
   "other",
 ] as const;
 
-/** What a difficulty and fit reviewer may report about an item (SPEC 8.6, Gate D). */
+/** What a difficulty and fit reviewer may report about an item (SPEC 7.4, Gate D). */
 const FIT_CATEGORIES = ["wrong-unit", "difficulty-mismatch", "undeclared-prerequisite", "recipe-mismatch", "other"] as const;
 
 /** Categories that are about correctness by definition, so a reviewer may only call them BLOCKING (content/README.md). */

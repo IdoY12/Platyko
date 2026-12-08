@@ -10,8 +10,8 @@ type Props = {
 
 /**
  * Text written in the question bank: prompts, explanations, feedback and hints. It is English in
- * both interface languages (SPEC 8.1), so it always reads left to right, and every `code` span is
- * set in the code face so it stands out and keeps its punctuation in place (SPEC 9.10).
+ * both interface languages (SPEC 7), so it always reads left to right, and every `code` span is
+ * set in the code face so it stands out and keeps its punctuation in place (SPEC 8.8).
  */
 export function ContentText({ children, variant = "body", color = palette.text.primary }: Props) {
   const parts = children.split(/(`[^`]+`)/g).filter((part) => part !== "");

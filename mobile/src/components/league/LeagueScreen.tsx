@@ -9,7 +9,7 @@ import { useAppSelector } from "@/redux/hooks";
 import { palette, space } from "@/theme/tokens";
 import { useLeague } from "./useLeague";
 
-/** The learner's league group this week (SPEC 6.7), ranked by the XP each member earned. */
+/** The learner's league group this week (SPEC 5.7), ranked by the XP each member earned. */
 export function LeagueScreen() {
   const { league, status, reload } = useLeague();
   const userId = useAppSelector((state) => state.session.userId);

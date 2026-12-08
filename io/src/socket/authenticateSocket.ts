@@ -6,14 +6,14 @@ import { logInfo } from "../utils/logger.js";
 /** A socket that passed authentication carries its user's id and the token version it presented. */
 export type AuthenticatedSocket = Socket<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, { authenticatedUserId?: string; tokenVersion?: number }>;
 
-/** A few devices are plenty; more connections for one account only serve flooding (SPEC 7.8). */
+/** A few devices are plenty; more connections for one account only serve flooding (SPEC 6.9). */
 const MAX_SOCKETS_PER_USER = 5;
 
 const socketCountOf = (namespace: Namespace, userId: string) => [...namespace.sockets.values()].filter((socket) => (socket as AuthenticatedSocket).data.authenticatedUserId === userId).length;
 
 /**
  * Accepts a connection only with a valid access token whose `tokenVersion` still matches the
- * user (SPEC 7.8: a revoked session cannot keep playing), and at most a few per user. Used by
+ * user (SPEC 6.9: a revoked session cannot keep playing), and at most a few per user. Used by
  * every namespace; `revalidateSessions` checks the version again while the connection lasts.
  */
 export function attachSocketAuthentication(namespace: Namespace, logTag: string): void {

@@ -1,6 +1,6 @@
 import type { MatchMode, Prisma, PrismaClient } from "@prisma/client";
 
-/** A first place in a finished game; a shared first place is a draw, not a win (SPEC 7.2). */
+/** A first place in a finished game; a shared first place is a draw, not a win (SPEC 6.2). */
 export type FirstPlace = { mode: MatchMode; players: number; shared: boolean };
 
 /** Every game in which the user finished first, ghost seats and cancelled games left out. */

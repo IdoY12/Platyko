@@ -1,7 +1,7 @@
 import * as Haptics from "expo-haptics";
 
 /**
- * The app's haptic vocabulary (SPEC 9.7): light on a selection, success on a correct answer,
+ * The app's haptic vocabulary (SPEC 8.6): light on a selection, success on a correct answer,
  * error on a wrong one. A haptic always accompanies a visible change and is never the only
  * feedback; failures (haptics off, unsupported hardware) are ignored.
  */
