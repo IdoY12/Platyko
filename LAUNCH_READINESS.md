@@ -43,6 +43,15 @@ and what is still open. Newest entries at the bottom of each section.
 | 7 | Deploy | Backup cron PATH missed `/snap/bin` (AWS CLI): nightly backups would fail | Fixed, rehearsed with an aws shim |
 | 8 | Permissions | Unused Face ID string (iOS); microphone, overlay, storage (Android) | Removed |
 | 9 | Docs | DEPLOY/SPEC: stale release rule, migration count, "bank not releasable" | Fixed |
+| 10 | Security (M) | One account could hold all 4 sandbox slots via parallel progress batches; guest merge judged before eligibility | Fixed 5cf7a8a (`onePerUser`, 10 s judging budget) |
+| 11 | Security (L) | 8 MB guest-merge body parsed before auth | Fixed 5cf7a8a |
+| 12 | Security (L) | AES-GCM tag length not pinned (Apple tokens) | Fixed 5cf7a8a |
+| 13 | Security (M) | Apple identity token accepted without a nonce (replay) | Fixed bf96c6f |
+| 14 | Security (L) | Boot gates fail open without `NODE_CONFIG_ENV=production` (insecure-defaults: 5 LOW) | Fixed 48bf02f |
+| 15 | Infra | Caddy body caps and HSTS; `cap_drop: ALL`; dev Postgres/LocalStack on loopback | Fixed eca56ab, 535bc00 |
+| 16 | Multiplayer | Server accepted a ghost game before the 25 s offer | Fixed 3c0760d |
+| 17 | Multiplayer | Unrated ranked games escaped the 5/day XP cap (farming) | Fixed a07269f |
+| 18 | UI | Welcome buttons clipped; Home Continue hidden under the tab bar | Fixed f8d1605, 8fee36d, 1f12eea |
 
 ## Verified
 
@@ -54,6 +63,13 @@ and what is still open. Newest entries at the bottom of each section.
 - Backend in the production image: `/api/content/map` p50 11 ms at 25 concurrent (about 770 rps
   before the per-address limit of 120/min answers 429); `/health` about 645 rps at 50 concurrent.
 - Content: `status` releasable (run `run-20261207-223720`), `content:verify` clean.
+
+- Security tools run: Semgrep (CLI, about 10 rulesets, plus the static-analysis scan workflow:
+  78 notes/warnings triaged, `p/expressjs` clean), Gitleaks (tree + 472-commit history: fixtures
+  only), npm audit (no shipped runtime vulnerability), MobSF on the iOS Release build (no
+  exploitable finding), insecure-defaults audit (5 LOW, fixed), supply-chain-risk-auditor (no
+  flags), the OWASP code-security skills, and `/security-review` of the branch (no HIGH/MEDIUM).
+  `sca-audit` could not run (no osv-scanner or trivy); npm audit covers it.
 
 ## Open items
 
