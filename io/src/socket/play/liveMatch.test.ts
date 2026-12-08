@@ -1,13 +1,16 @@
 import type { Namespace } from "socket.io";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Item } from "@project/content-model";
 import { LiveMatch } from "./liveMatch.js";
+import type { PlayableItem } from "./playItems.js";
 
-const emitted: { room: string; event: string }[] = [];
-const play = { to: (room: string) => ({ emit: (event: string) => emitted.push({ room, event }) }) } as unknown as Namespace;
+const emitted: { room: string; event: string; payload: unknown }[] = [];
+const play = { to: (room: string) => ({ emit: (event: string, payload: unknown) => emitted.push({ room, event, payload }) }) } as unknown as Namespace;
 const handlers = { persist: async () => new Map(), ended: () => undefined };
-const seats = ["ana", "ben"].map((userId) => ({ userId, username: userId, avatarUrl: null, isGhost: false, pingMs: 0 }));
-const item = { id: "item", format: "CONCEPT_MCQ", options: [{ text: "a", correct: true, feedback: "" }], solution: {}, timeLimitSec: 20 } as unknown as Item;
+const seats = [["ana", "en"], ["ben", "he"]].map(([userId, language]) => ({ userId, username: userId, language, avatarUrl: null, isGhost: false, pingMs: 0 }));
+const hebrew = { version: 1, prompt: "Translated question", explanation: "", hints: ["", "", ""] as [string, string, string], options: [{ text: "translated a", feedback: "" }] };
+const item = {
+  id: "item", version: 1, format: "CONCEPT_MCQ", prompt: "Question", options: [{ text: "a", correct: true, feedback: "" }], solution: {}, timeLimitSec: 20, translations: { he: hebrew },
+} as unknown as PlayableItem;
 const game = { mode: "room" as const, variant: "classic" as const, track: "BEGINNER" as const, roomCode: null };
 
 beforeEach(() => {
@@ -34,5 +37,17 @@ describe("a live match's timers", () => {
     vi.advanceTimersByTime(25_000);
     expect(match.hasLeft("ana")).toBe(false);
     expect(emitted.some((sent) => sent.event === "match:player-left")).toBe(false);
+  });
+});
+
+describe("a live match's questions", () => {
+  it("ask each player in their own language, and keep the language from the other players", () => {
+    new LiveMatch("m3", game, seats, [item], play, handlers).start();
+    vi.advanceTimersByTime(3100);
+    const roundFor = (room: string) => emitted.find((sent) => sent.room === room && sent.event === "round:start")?.payload as { item: { prompt: string; options: { text: string }[] } };
+    expect(roundFor("user:ana").item).toMatchObject({ prompt: "Question", options: [{ text: "a" }] });
+    expect(roundFor("user:ben").item).toMatchObject({ prompt: "Translated question", options: [{ text: "translated a" }] });
+    const start = emitted.find((sent) => sent.event === "match:start")?.payload as { seats: object[] };
+    expect(start.seats.every((seat) => !("language" in seat))).toBe(true);
   });
 });

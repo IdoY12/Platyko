@@ -1,9 +1,9 @@
 import { prisma } from "@project/db";
 import type { ContentMapResponse } from "@project/api-contract";
-import { TRACKS, translateLesson, type StoredUnitTranslation, type UnitConcept } from "@project/content-model";
+import { TRACKS, translateLesson, type StoredTranslations, type StoredUnitTranslation, type UnitConcept } from "@project/content-model";
 import { summaryLessonId, type MapUnit } from "@project/learning-logic";
 import { DEFAULT_LANGUAGE, type Language } from "@project/locales";
-import { servedStatuses, type StoredLesson, type StoredTranslations } from "./contentCatalog.js";
+import { servedStatuses, type StoredLesson } from "./contentCatalog.js";
 import { isExplainMistakeAvailable } from "./explainMistake.js";
 
 const MAP_CACHE_MS = 30_000;
