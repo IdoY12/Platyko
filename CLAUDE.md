@@ -92,7 +92,7 @@ Product spec: SPEC.md (single source of truth)
 | Mobile app | `mobile/` | React Native 0.81, Expo 54, Redux Toolkit, React Navigation 7 |
 | HTTP API | `backend/` | Express 5, Prisma 6, Zod, JWT (HS256), Node 22 |
 | Game server | `io/` | Socket.IO 4 — `/play` namespace only |
-| Database | `packages/db/` | PostgreSQL 16, multi-file Prisma schema, one init migration |
+| Database | `packages/db/` | PostgreSQL 16, multi-file Prisma schema, forward-only migrations |
 | Shared logic | `packages/` | `content-model`, `learning-logic`, `match-engine`, `xp-constants`, `streak-logic`, `api-contract`, `code-sandbox`, `locales`, `auth-jwt`, `user-credentials`, `server-kit`, `push-notifications` |
 | Question bank | `content/`, `tools/content` | Unit JSON files, generated traces, verification CLI (`content/README.md`) |
 | Production | `docker-compose.prod.yml`, `infra/` | Caddy → backend + io, Postgres, S3 backups. Runbook: `DEPLOY.md` |

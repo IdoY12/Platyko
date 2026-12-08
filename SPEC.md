@@ -603,7 +603,7 @@ Home state is chosen by `homeMascotState`: sleep, then hide, then wave on the fi
 | Mobile app | `mobile/` | React Native 0.81, Expo 54, Redux Toolkit, React Navigation 7, Skia, Reanimated |
 | HTTP API | `backend/` | Express 5, Node 22, Prisma 6, Zod, JWT (HS256); typed contract in `packages/api-contract` |
 | Game server | `io/` | Socket.IO 4, namespace `/play` only |
-| Database | `packages/db/` | PostgreSQL 16, multi-file Prisma schema (`prisma/models/*.prisma`), one init migration |
+| Database | `packages/db/` | PostgreSQL 16, multi-file Prisma schema (`prisma/models/*.prisma`), forward-only migrations (init + content translations) |
 | Shared logic | `packages/` | `content-model`, `learning-logic`, `match-engine`, `xp-constants`, `streak-logic`, `api-contract`, `code-sandbox`, `locales`, `auth-jwt`, `user-credentials`, `server-kit`, `push-notifications` |
 | Content | `content/`, `tools/content` | Unit JSON files, generated traces, verification CLI (`content/README.md`) |
 | External | Resend, S3 | Code emails and bounce webhook; avatars (JPEG uploaded through the backend) |

@@ -135,8 +135,8 @@ docker compose --env-file .env.production -f docker-compose.prod.yml ps   # all 
 curl -fsS https://api.platyko.com/health && curl -fsS https://io.platyko.com/health
 ```
 
-The migration history is a single init migration that creates the whole schema with no data
-conversion: it is meant for an empty database. A database created by the earlier migration history
+The migration history starts with an init migration that creates the whole schema (plus a later
+content-translations migration); `migrate deploy` applies both to an empty database. A database created by the earlier migration history
 cannot be migrated forward in place.
 
 The seed loads `content/` and marks items `LIVE` only when the bank is releasable (`SPEC.md` §7.5:
