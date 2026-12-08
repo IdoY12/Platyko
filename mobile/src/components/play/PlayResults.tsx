@@ -79,17 +79,17 @@ export function PlayResults({ match, end }: { match: MatchStartEvent; end: Match
           {end.xpEarned > 0 ? <AppText variant="bodyStrong" color={palette.state.success}>{t("play.xp", { xp: end.xpEarned })}</AppText> : null}
         </View>
       </Surface>
-      {match.seats.length > 2 ? <PlayPodium standings={end.standings} seats={match.seats} /> : null}
-      <AppText variant="label" color={palette.text.secondary}>
-        {t("play.results")}
-      </AppText>
-      <PlayStandings standings={end.standings} seats={match.seats} selfId={selfId} />
       {match.mode === "room" ? (
         lobby ? <LipButton label={t("play.backToLobby")} onPress={() => dispatch(leavePlay())} /> : null
       ) : (
         <LipButton label={t("play.again")} onPress={() => void playAgain()} />
       )}
       <OutlineButton label={t("play.backToPlay")} onPress={backToPlay} />
+      {match.seats.length > 2 ? <PlayPodium standings={end.standings} seats={match.seats} /> : null}
+      <AppText variant="label" color={palette.text.secondary}>
+        {t("play.results")}
+      </AppText>
+      <PlayStandings standings={end.standings} seats={match.seats} selfId={selfId} />
       {own ? <TextButton label={t("summary.share")} onPress={() => void shareCard({ title: headline, subtitle: `${t(`play.mode.${match.mode}`)} · ${t("play.score", { points: own.points })}` }, t("play.shareResult", { mode: t(`play.mode.${match.mode}`), place: own.place, players: end.standings.length, points: own.points }))} /> : null}
     </Screen>
   );
