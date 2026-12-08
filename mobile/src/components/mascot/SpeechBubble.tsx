@@ -4,8 +4,7 @@ import Animated, { useAnimatedStyle, withTiming } from "react-native-reanimated"
 import { AppText } from "@/components/common/AppText/AppText";
 import { t } from "@/i18n/translate";
 import { duration, palette, radii, space } from "@/theme/tokens";
-import type { MascotState } from "./mascotStates";
-import { SPEECH_DELAY_MS, SPEECH_SHOWN_MS, speechKeyOf } from "./speechLines";
+import { SPEECH_DELAY_MS, SPEECH_SHOWN_MS, speechKeyOf, type SpeechOccasion } from "./speechLines";
 
 const TAIL_SIZE = 12;
 
@@ -16,7 +15,7 @@ const TAIL_SIZE = 12;
  * content; it only fades, which Reduce Motion keeps. A separate component, so the mascot's own
  * interface stays the state and two inputs (SPEC 9.1).
  */
-export function SpeechBubble({ state }: { state: MascotState }) {
+export function SpeechBubble({ state }: { state: SpeechOccasion }) {
   const line = t(speechKeyOf(state));
   const [shown, setShown] = useState(false);
 

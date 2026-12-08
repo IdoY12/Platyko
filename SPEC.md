@@ -55,7 +55,7 @@ No account is asked for at any step.
 
 ### 2.3 Home and Learn tab
 
-- Home (top to bottom): greeting, streak and XP; mascot (sleeps 23:00-05:00, hides when the streak is at risk in the evening, waves on the first visit of the day); week row with practice days against the goal; stored streak freezes; Continue card; Review card (only when concepts are due); league card (accounts, unless left); daily challenge card. When every open lesson is done, Home suggests a jump test.
+- Home (top to bottom): greeting, streak and XP; mascot (sleeps 23:00-05:00, comforts when the streak is at risk in the evening); week row with practice days against the goal; stored streak freezes; Continue card; Review card (only when concepts are due); league card (accounts, unless left); daily challenge card. When every open lesson is done, Home suggests a jump test.
 - Learn tab: tracks, units and lesson nodes (locked, ready, in progress, completed, mastered); a jump-test card per track after Beginner; Revision setup (units reached so far, `REVISION_LENGTHS`).
 
 ### 2.4 Auth flow
@@ -191,7 +191,7 @@ Shows what the computer does per line: code with the current line marked, variab
 ### 4.8 Explain my mistake (AI)
 
 - Always on, no AI: the 3 hints and the per-option explanations.
-- Live AI, only on a wrong `CODE_WRITE` answer, for accounts, behind `AI_EXPLAIN_ENABLED` (`app.aiExplain.enabled`, default off) plus primary and secondary OpenAI-compatible providers (base URL, key, model); the secondary is tried when the primary fails; 8 s timeout. Only the item prompt, reference solution and learner code are sent. The mascot shows `think` while waiting.
+- Live AI, only on a wrong `CODE_WRITE` answer, for accounts, behind `AI_EXPLAIN_ENABLED` (`app.aiExplain.enabled`, default off) plus primary and secondary OpenAI-compatible providers (base URL, key, model); the secondary is tried when the primary fails; 8 s timeout. Only the item prompt, reference solution and learner code are sent.
 - Reply: at most 80 words (`EXPLANATION_MAX_WORDS`), in the UI language; dropped if it contains the reference solution or any reference line of 10 or more characters (whitespace-normalised). Limit 10 per user per day (`EXPLANATIONS_PER_DAY`), answered as `{explanation: null}`.
 - Silent fallback: flag off, no provider, quota, error, timeout or failed check shows nothing extra.
 - The button shows only when `GET /content/map` reports `explainMistakeAvailable`. Mastery, review and jump tests never call a model.
@@ -563,36 +563,30 @@ English and Hebrew; Hebrew is right-to-left. Code is always left-to-right.
 
 ### 9.1 Rendering
 The mascot is the logo platypus (`mobile/assets/splash-icon.png`) itself, animated: one clip per state, generated from the logo image. It fills the width of its parent at the clips' 4:5 proportions, is never mirrored, and is hidden from the accessibility tree.
-- Clips (`mobile/assets/mascot/clips`, animated WebP, 24 fps): one per state, plus `fall-asleep` and `wake-up` around `sleep`. Every clip starts and ends on the same frame (the logo pose, or asleep for `sleep`), so a clip changes only at its last frame and the learner never sees a cut.
-- Playback (`MascotPlayer.tsx`, `useMascotClipImages.ts`): frames are decoded on the CPU with Skia `AnimatedImage` on the UI thread (Skia video crashed on iOS); only the playing clip and the next one stay open. `mascotClips.ts` holds the sequencing: `sleep` enters through `fall-asleep` and leaves through `wake-up`.
+- Clips (`mobile/assets/mascot/clips`, animated WebP, 20 fps): one endless loop per state. A loop plays forward then backward; jumps in the generated footage are bridged and both turning points slowed, so the learner never sees a cut. All loops but `sleep` start on the logo's pose. The mascot never shows teeth.
+- Playback (`MascotPlayer.tsx`, `useMascotClipImages.ts`): frames are decoded on the CPU with Skia `AnimatedImage` on the UI thread (Skia video crashed on iOS); only the playing clip and the next one stay open. A new state starts when the current loop ends; `sleep`, whose pose differs, starts at once.
 - Drawing (`MascotCanvas.tsx`): a shader keys out the clips' background (`bg.base`) and fades the frame edges; a cyan halo is drawn behind for `glow`.
 - Playback stops while the app is inactive; under Reduce Motion the mascot holds a still frame (the logo, or `mobile/assets/mascot/asleep.png` for `sleep`).
 - Interface: `<Mascot state />` and nothing else.
 
 ### 9.2 States
-`mascotStates.ts` holds the 12 states; a new state starts when the current clip ends.
+`mascotStates.ts` holds the 6 states.
 | State | Used for |
 |---|---|
-| `idle` | Home default; feedback sheet after a wrong answer (retry) |
-| `wave` | Onboarding welcome; first Home visit of the day |
-| `think` | Feedback sheet while "Explain my mistake" loads |
-| `sense` | Feedback sheet after a wrong `FIX_BUG` answer (bill trembles with sparks) |
+| `idle` | Home default; onboarding welcome; opponent search (`PlayQueue`); feedback sheet after a wrong answer (retry) |
 | `cheer` | Right answer; lesson summary; shared first place |
-| `comfort` | Solution reveal; failed jump test |
-| `dive` | Opponent search (`PlayQueue`) |
-| `glow` | Flawless lesson summary |
-| `hide` | Home in the evening (18:00 on) when the streak is at risk; onboarding reminder step |
+| `comfort` | Solution reveal; failed jump test; Home in the evening (18:00 on) when the streak is at risk; onboarding reminder step |
+| `glow` | A unit finished; jump test passed; game won (alone in first place) |
 | `sleep` | Home from 23:00 to 05:00 |
-| `victory` | Game won (alone in first place); jump test passed |
 | `defeat` | Game lost |
 
-Home state is chosen by `homeMascotState`: sleep, then hide, then wave on the first visit of the day, else idle.
+Home state is chosen by `homeMascotState`: sleep, then comfort, else idle.
 
 ### 9.3 Where it appears
 - Shown: onboarding, Home (top), feedback sheet (small, corner), lesson summary, opponent search, game results.
 - Never shown: while an item is being solved (apart from the feedback sheet above it), in the execution player, during a game round, in settings, forms and sign-in.
 - Tone: never blames or guilt-trips; warm and a little dry.
-- Speech bubbles (`SpeechBubble`): 12 lines, one per state (`mascot.say.<state>` in the locale files), at most 8 words each (a test counts them in both languages); shown 400 ms after entering the state for 4 s, then fade; tap dismisses; announced once to a screen reader. Used on Home, lesson summary and game results.
+- Speech bubbles (`SpeechBubble`): 7 lines, one per state and one for a streak at risk (`mascot.say.*` in the locale files), at most 8 words each (a test counts them in both languages); shown 400 ms after entering the state for 4 s, then fade; tap dismisses; announced once to a screen reader. Used on Home, lesson summary and game results.
 
 ## 10. Technical architecture
 

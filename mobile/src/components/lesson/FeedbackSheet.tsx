@@ -70,9 +70,7 @@ export function FeedbackSheet(props: Props) {
   const { outcome, message, correctAnswer, answerIsCode, canShowRun, canGiveFeedback } = props;
   const [reporting, setReporting] = useState(false);
   const [feedbackGiven, setFeedbackGiven] = useState(false);
-  const [thinking, setThinking] = useState(false);
-  // SPEC 9.2: `think` while an explanation is on its way, `sense` at a bug-fix item's hint.
-  const mascotState = thinking ? "think" : outcome === "retry" && props.bugHunt ? "sense" : MASCOT_STATE[outcome];
+  const mascotState = MASCOT_STATE[outcome];
 
   return (
     <Animated.View entering={SlideInDown.springify().duration(springs.sheet.duration).dampingRatio(springs.sheet.dampingRatio)} style={[styles.sheet, { borderTopColor: TONE[outcome] }]} accessibilityViewIsModal>
@@ -88,7 +86,7 @@ export function FeedbackSheet(props: Props) {
       </View>
       {outcome === "reveal" && correctAnswer !== null ? <FlipCard answer={correctAnswer} isCode={answerIsCode} /> : null}
       {message ? <ContentText>{message}</ContentText> : null}
-      {props.explainMistake && outcome !== "correct" ? <ExplainMistake explain={props.explainMistake} onThinkingChange={setThinking} /> : null}
+      {props.explainMistake && outcome !== "correct" ? <ExplainMistake explain={props.explainMistake} /> : null}
 
       {canGiveFeedback && outcome !== "retry" && !feedbackGiven ? (
         <View style={styles.feedbackRow}>

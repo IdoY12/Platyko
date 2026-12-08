@@ -6,8 +6,11 @@ export const SPEECH_SHOWN_MS = 4000;
 /** It appears once the mascot has finished entering its state. */
 export const SPEECH_DELAY_MS = 400;
 
-/** One short line per state, in the learner's language: warm, a little dry, never blaming. */
-export const speechKeyOf = (state: MascotState): MessageKey => `mascot.say.${state}`;
+/** What a bubble speaks about: the mascot's state, or an evening on which the streak would end. */
+export type SpeechOccasion = MascotState | "streakAtRisk";
+
+/** One short line per occasion, in the learner's language: warm, a little dry, never blaming. */
+export const speechKeyOf = (state: SpeechOccasion): MessageKey => `mascot.say.${state}`;
 
 /** Words as a reader counts them: runs of letters or digits in any script, joined by an apostrophe, a hyphen or a maqaf. */
 export function speechWordCount(line: string): number {

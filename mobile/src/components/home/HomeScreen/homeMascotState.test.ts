@@ -7,18 +7,14 @@ const atRisk = { ...EMPTY_STREAK, current: 4, lastActivityDate: "2026-11-13" };
 
 describe("home mascot", () => {
   it("sleeps late at night whatever else is true", () => {
-    expect(homeMascotState(at(23), atRisk, "2026-11-14", true)).toBe("sleep");
-    expect(homeMascotState(at(3), EMPTY_STREAK, "2026-11-14", false)).toBe("sleep");
+    expect(homeMascotState(at(23), atRisk, "2026-11-14")).toBe("sleep");
+    expect(homeMascotState(at(3), EMPTY_STREAK, "2026-11-14")).toBe("sleep");
   });
 
-  it("peeks from the burrow in the evening only when the streak is at risk", () => {
-    expect(homeMascotState(at(19), atRisk, "2026-11-14", false)).toBe("hide");
-    expect(homeMascotState(at(10), atRisk, "2026-11-14", false)).toBe("idle");
-    expect(homeMascotState(at(19), { ...atRisk, lastActivityDate: "2026-11-14" }, "2026-11-14", false)).toBe("idle");
-  });
-
-  it("waves on the first visit of the day", () => {
-    expect(homeMascotState(at(9), EMPTY_STREAK, "2026-11-14", true)).toBe("wave");
+  it("comforts in the evening only when the streak is at risk", () => {
+    expect(homeMascotState(at(19), atRisk, "2026-11-14")).toBe("comfort");
+    expect(homeMascotState(at(10), atRisk, "2026-11-14")).toBe("idle");
+    expect(homeMascotState(at(19), { ...atRisk, lastActivityDate: "2026-11-14" }, "2026-11-14")).toBe("idle");
   });
 
   it("lists the week Monday to Sunday", () => {

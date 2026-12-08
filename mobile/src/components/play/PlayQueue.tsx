@@ -31,9 +31,9 @@ export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
   return (
     <Screen contentStyle={styles.content}>
       <View style={styles.mascot}>
-        <Mascot state="dive" />
+        <Mascot state="idle" />
       </View>
-      <SpeechBubble state="dive" />
+      <SpeechBubble state="idle" />
       <AppText variant="cardTitle" align="center">
         {t("play.searching")}
       </AppText>

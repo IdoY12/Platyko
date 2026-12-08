@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { dailyChallengeDate, JUMP_TEST_LENGTH, jumpTestPassMark, jumpTestTrack, nextLessonId, revisionChoice } from "@project/learning-logic";
+import { dailyChallengeDate, JUMP_TEST_LENGTH, jumpTestPassMark, jumpTestTrack, nextLessonId, revisionChoice, summaryLessonId } from "@project/learning-logic";
 import { AppText } from "@/components/common/AppText/AppText";
 import { contentAlign } from "@/components/common/AppText/ContentText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
@@ -45,7 +45,9 @@ export function LessonSummaryScreen({ route, navigation }: Props) {
   const resume = useAppSelector((state) => state.learning.resume);
   const next = map ? nextLessonId(map.units, learnerProgressOf(progress, resume)) : null;
   useEffect(() => sound.finish(), []);
-  const mascotState = jumpTrack ? (jumpPassed ? "victory" : "comfort") : flawless ? "glow" : "cheer";
+  // SPEC 9.2: `glow` marks a way forward on the map: a unit finished or a jump test passed.
+  const unitFinished = map?.units.some((unit) => lessonId === summaryLessonId(unit.unit)) ?? false;
+  const mascotState = jumpTrack ? (jumpPassed ? "glow" : "comfort") : unitFinished ? "glow" : "cheer";
   const conceptTitles = concepts.map((concept) => map?.units.flatMap((unit) => unit.lessons).find((lesson) => lesson.concept === concept)?.title ?? concept);
 
   return (

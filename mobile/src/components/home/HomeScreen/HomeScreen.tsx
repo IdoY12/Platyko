@@ -26,9 +26,6 @@ import { HomeWeekRow } from "./HomeWeekRow";
 import { homeMascotState } from "./homeMascotState";
 import { LeagueCard } from "@/components/league/LeagueCard";
 
-/** The day the mascot last waved, so it greets once per day rather than on every visit. */
-let wavedOnDate: string | null = null;
-
 function greetingKey(hour: number) {
   if (hour < 12) return "home.greetingMorning" as const;
   return hour < 18 ? ("home.greetingAfternoon" as const) : ("home.greetingEvening" as const);
@@ -45,15 +42,11 @@ export function HomeScreen() {
   const isGuest = useAppSelector((state) => state.session.isGuest);
   const { map, progress, resume, goals, syncRejected } = useAppSelector((state) => state.learning);
   const today = getStreakCalendarDate();
-  const firstVisitToday = wavedOnDate !== today;
 
   useFocusEffect(
     useCallback(() => {
       void refreshContentMap(dispatch);
       void syncLearningProgress(dispatch, () => store.getState());
-      return () => {
-        wavedOnDate = getStreakCalendarDate();
-      };
     }, [dispatch]),
   );
 
@@ -71,7 +64,7 @@ export function HomeScreen() {
   const dueCount = conceptsDueForReview(progress, today).length;
   const practisedDates = useMemo(() => new Set(progress.practiceDays.filter((day) => day.itemsAnswered > 0).map((day) => day.date)), [progress.practiceDays]);
   const greeting = t(greetingKey(new Date().getHours()));
-  const mascotState = homeMascotState(new Date(), progress.streak, today, firstVisitToday);
+  const mascotState = homeMascotState(new Date(), progress.streak, today);
 
   return (
     <Screen ambient scrollable>
@@ -79,7 +72,7 @@ export function HomeScreen() {
       <View style={styles.mascot}>
         <Mascot state={mascotState} />
       </View>
-      <SpeechBubble state={mascotState} />
+      <SpeechBubble state={mascotState === "comfort" ? "streakAtRisk" : mascotState} />
       {progress.streak.freezes > 0 ? (
         <AppText variant="label" color={palette.brand.glow} align="center">
           {t("home.freezes", { count: progress.streak.freezes })}

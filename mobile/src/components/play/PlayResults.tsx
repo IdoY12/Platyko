@@ -39,8 +39,8 @@ export function PlayResults({ match, end }: { match: MatchStartEvent; end: Match
   const own = end.standings.find((standing) => standing.userId === selfId);
   const sharedFirst = end.standings.filter((standing) => standing.place === 1).length > 1;
   const headline = own?.place === 1 ? t(sharedFirst ? "play.draw" : "play.youWon") : t("play.place", { place: own?.place ?? end.standings.length });
-  // SPEC 9.2: a win dances, a loss shrugs; a shared first place is neither, and cheers.
-  const mascotState = own?.place === 1 ? (sharedFirst ? "cheer" : "victory") : "defeat";
+  // SPEC 9.2: a win glows, a loss shrugs; a shared first place is neither, and cheers.
+  const mascotState = own?.place === 1 ? (sharedFirst ? "cheer" : "glow") : "defeat";
   const signedChange = end.ratingChange === null ? null : `${end.ratingChange > 0 ? "+" : ""}${end.ratingChange}`;
   const lobby = useAppSelector((state) => state.play.lobby);
   const opponent = match.seats.find((seat) => seat.userId !== selfId && !seat.isGhost);

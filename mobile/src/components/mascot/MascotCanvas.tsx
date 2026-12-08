@@ -17,9 +17,11 @@ uniform float2 size;
 half4 main(float2 position) {
   half4 colour = image.eval(position);
   float3 distance = abs(colour.rgb - background);
-  float key = clamp((max(max(distance.r, distance.g), distance.b) - 0.1) / 0.22, 0.0, 1.0);
   float2 place = position / size;
   float reach = length((place - float2(0.5, 0.46)) / float2(0.5, 0.54));
+  // The face is never keyed: its dark eyes and brows would let whatever is behind show through.
+  float face = 1.0 - smoothstep(0.45, 0.65, reach);
+  float key = max(face, clamp((max(max(distance.r, distance.g), distance.b) - 0.1) / 0.22, 0.0, 1.0));
   float edges = (1.0 - smoothstep(0.55, 1.0, reach)) * smoothstep(0.0, 0.16, 1.0 - place.y);
   return half4(colour.rgb - background * (1.0 - key), key) * edges;
 }`)!;

@@ -9,7 +9,7 @@ import type { MascotState } from "./mascotStates";
 import { MascotPlayer } from "./MascotPlayer";
 
 type Props = {
-  /** One of the twelve states of SPEC 9.2. */
+  /** One of the six states of SPEC 9.2. */
   state: MascotState;
 };
 
@@ -48,7 +48,7 @@ export function Mascot({ state }: Props) {
       {width === 0 ? null : reduceMotion ? (
         <MascotStill state={state} width={width} height={height} />
       ) : (
-        <MascotPlayer state={state} width={width} height={height} playing={playing} />
+        <MascotPlayer key={state === "sleep" ? "asleep" : "awake"} state={state} width={width} height={height} playing={playing} />
       )}
     </View>
   );

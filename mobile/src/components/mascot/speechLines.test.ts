@@ -5,8 +5,8 @@ import { MASCOT_STATES } from "./mascotStates";
 import { SPEECH_SHOWN_MS, speechKeyOf, speechWordCount } from "./speechLines";
 
 describe("the mascot's speech bubbles (SPEC 9.3)", () => {
-  it("have a line for every state, in both languages, of at most eight words", () => {
-    for (const state of MASCOT_STATES) {
+  it("have a line for every state and for a streak at risk, in both languages, of at most eight words", () => {
+    for (const state of [...MASCOT_STATES, "streakAtRisk" as const]) {
       for (const dictionary of [english, hebrew] as Record<string, string>[]) {
         const line = dictionary[speechKeyOf(state)];
         expect(line, `${state}`).toBeTruthy();
