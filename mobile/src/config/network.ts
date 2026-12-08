@@ -1,8 +1,9 @@
 import Constants from "expo-constants";
 import { NativeModules } from "react-native";
 
-const DEV_BACKEND_PORT = "4000";
-const DEV_IO_PORT = "4001";
+/** Overridable so a second local stack (another checkout) can run beside the default one. */
+const DEV_BACKEND_PORT = (process.env.EXPO_PUBLIC_DEV_BACKEND_PORT as string | undefined) ?? "4000";
+const DEV_IO_PORT = (process.env.EXPO_PUBLIC_DEV_IO_PORT as string | undefined) ?? "4001";
 const PROD_API_BASE_URL = "https://api.platyko.com/api";
 const PROD_PLAY_SOCKET_URL = "https://io.platyko.com/play";
 

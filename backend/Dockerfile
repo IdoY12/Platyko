@@ -21,7 +21,6 @@ COPY packages/ packages/
 # prebuilt binaries bundled in their packages.
 RUN npm ci --workspace backend --ignore-scripts \
   && npm rebuild bcrypt isolated-vm \
-  && npx prisma generate --schema packages/db/prisma \
   && npm run build:packages
 
 COPY backend/ backend/
