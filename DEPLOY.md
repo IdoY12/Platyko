@@ -303,8 +303,6 @@ The script exits non-zero if `pg_restore` fails or a core table is missing.
 
 ## 8. Still open (not covered by this file)
 
-- The question bank is not releasable yet (see section 3), so a seed today loads only `DRAFT` items.
-
 - Session Manager preferences (Systems Manager -> Session Manager -> Preferences) still use defaults:
   consider enabling session logging to CloudWatch Logs and a shorter idle timeout.
 - No uptime or error alerting yet (add Sentry in the apps and an external uptime check on `/health`).
