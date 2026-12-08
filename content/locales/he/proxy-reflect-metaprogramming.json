@@ -1,0 +1,375 @@
+{
+  "unit": "proxy-reflect-metaprogramming",
+  "title": "`Proxy`, ‏`Reflect` ומטא-תכנות",
+  "summary": "יירוט פעולות על אובייקטים עם traps של Proxy, העברתן עם Reflect, עיצוב מאפיינים עם descriptors, והתחברות לשפה עם well-known symbols.",
+  "lessons": {
+    "proxy-reflect-metaprogramming.lesson-1": {
+      "title": "Proxy וה-traps שלו",
+      "conceptCard": {
+        "title": "proxy מיירט פעולות",
+        "body": "Proxy עוטף אובייקט target. ל-handler שלו יש traps כמו get ו-set, שרצים כשקוד קורא או כותב מאפיין של ה-proxy. trap מקבל את ה-target ואת המפתח. ל-trap מסוג get יש גם את ה-proxy, ל-trap מסוג set את הערך החדש, והוא מחזיר true. בלי trap, ה-target מטפל בפעולה."
+      }
+    },
+    "proxy-reflect-metaprogramming.lesson-2": {
+      "title": "Reflect כברירת המחדל",
+      "conceptCard": {
+        "title": "Reflect עושה את עבודת ברירת המחדל",
+        "body": "ל-Reflect יש פונקציה אחת לכל trap. כל אחת עושה את עבודת ברירת המחדל של פעולה ומחזירה תוצאה פשוטה: Reflect.set נותן true או false, ו-Reflect.has נותן ערך בוליאני. בתוך trap, קריאה מתאימה ל-Reflect מעבירה את הפעולה ל-target."
+      }
+    },
+    "proxy-reflect-metaprogramming.lesson-3": {
+      "title": "Property descriptors",
+      "conceptCard": {
+        "title": "דגלים מאחורי כל מאפיין",
+        "body": "לכל מאפיין יש דגלים: writable, enumerable ו-configurable; Object.getOwnPropertyDescriptor מציג אותם. השמה רגילה הופכת את שלושתם ל-true. Object.defineProperty קובע כל דגל שהשארת בחוץ ל-false במאפיין חדש: הוא לקריאה בלבד, מוסתר מ-Object.keys ואי אפשר להגדיר אותו מחדש. השמה למאפיין לקריאה בלבד מתעלמים ממנה בקוד לא strict; קוד strict זורק שגיאה."
+      }
+    },
+    "proxy-reflect-metaprogramming.lesson-4": {
+      "title": "Well-known symbols",
+      "conceptCard": {
+        "title": "symbols שהשפה מחפשת",
+        "body": "Well-known symbols הם מפתחות מובנים שהשפה מחפשת באובייקטים שלך. Symbol.iterator מזין spread ו-for-of. Symbol.toStringTag קובע את התגית בטקסט ברירת המחדל. instanceof קורא ל-Symbol.hasInstance באופרנד הימני שלו, ולכן מחלקה מגדירה אותו כ-static. Symbol.isConcatSpreadable שנקבע ל-true גורם ל-concat להוסיף את הפריטים של אובייקט דמוי מערך."
+      }
+    }
+  },
+  "items": {
+    "exp.proxy-reflect-metaprogramming.proxy-traps.predict-01": {
+      "version": 6,
+      "prompt": "מדף מזווה עוטף את המלאי שלו ב-proxy. מה הקוד הזה מדפיס?",
+      "explanation": "כל קריאה של מאפיין ב-proxy קוראת ל-trap מסוג get. ה-trap מחזיר את הערך השמור כשהמפתח ב-target ו-0 כשלא, ולכן fig נותן 4 ו-pear נותן 0.",
+      "hints": [
+        "הסתכל על מה שה-trap מחזיר בשורה 3.",
+        "הנושא הוא מתי trap מסוג get רץ.",
+        "שורה 1 נותנת ל-stock מאפיין fig, ושורה 3 בודקת k in t."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. ה-trap מסוג get רץ בשתי הקריאות: fig קיים ומוחזר, ו-pear חסר ולכן ה-trap מחזיר 0."
+        },
+        {
+          "feedback": "חשבת ש-trap מסוג get רץ רק עבור מפתחות שקיימים, ולכן מפתח חסר נשאר undefined. trap מסוג get רץ בכל קריאה דרך ה-proxy, בין אם המפתח קיים ובין אם לא."
+        },
+        {
+          "feedback": "חשבת שה-trap נותן 0 לכל מפתח. ה-trap בודק קודם k in t, ולכן מה שהוא מחזיר תלוי אם המפתח קיים ב-target."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.proxy-traps.concept-01": {
+      "version": 6,
+      "prompt": "קופת כרטיסים משתמשת ב-proxy עם handler ריק. איזו טענה הקוד הזה ממחיש?",
+      "explanation": "כשאין trap לפעולה, ה-proxy מבצע אותה על ה-target, ולכן raw.sold הופך ל-5. ה-proxy וה-target עדיין שני אובייקטים נפרדים, ולכן === הוא false.",
+      "hints": [
+        "השווה בין שני הערכים שמודפסים בשורה 4.",
+        "הנושא הוא איך proxy בלי traps קשור ל-target שלו.",
+        "שורה 4 מדפיסה את raw.sold: השווה אותו ל-1 שממנו הוא התחיל."
+      ],
+      "options": [
+        {
+          "text": "handler ריק מעביר כתיבות ל-target, ובכל זאת ה-proxy הוא אובייקט אחר",
+          "feedback": "נכון. בלי traps כל פעולה עוברת ל-target, אבל ה-proxy עצמו הוא אובייקט נפרד."
+        },
+        {
+          "text": "proxy מעתיק את ה-target, ולכן כתיבה ל-proxy משאירה את ה-target בלי שינוי",
+          "feedback": "חשבת שכתיבה ל-proxy משנה עותק של ה-target. בדוק מה raw.sold מדפיס: האם הוא עדיין ה-1 שממנו הוא התחיל?"
+        },
+        {
+          "text": "proxy עם handler ריק הוא אותו אובייקט כמו ה-target שלו",
+          "feedback": "חשבת ש-proxy עם handler ריק הוא אותו אובייקט כמו ה-target שלו. שאל מה new Proxy מחזיר: את ה-target עצמו, או אובייקט חדש?"
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.proxy-traps.fix-01": {
+      "version": 6,
+      "prompt": "תפריט בית הקפה אמור להדפיס 3 ו-0 בשתי שורות, אבל התוכנית קורסת. הקש על השורה עם הבאג ובחר את התיקון.",
+      "explanation": "קריאת מפתח מה-proxy בתוך ה-trap מסוג get שלו קוראת ל-trap שוב, לנצח. קרא מהפרמטר target עם המפתח בסוגריים מרובעים; הוא מחזיק את הנתונים האמיתיים ומדלג על ה-proxy.",
+      "hints": [
+        "בדוק מאיזה אובייקט שורה 3 קוראת.",
+        "הנושא הוא איך trap מסוג get מגיע לערכים השמורים.",
+        "השווה בין הפרמטרים בשורה 3: איזה מהם הוא ה-proxy עצמו, ואיזה הוא האובייקט שהוא עוטף?"
+      ],
+      "options": [
+        {
+          "feedback": "נכון. ה-trap קורא ישירות מה-target, ולכן הקריאה לא קוראת ל-trap שוב."
+        },
+        {
+          "feedback": "חשבת שהקריסה באה מ-??. היא באה מהקריאה p[k]: p הוא ה-proxy, ולכן הקריאה מריצה את ה-trap הזה שוב, וה-trap ממשיך לקרוא לעצמו עד שה-stack עולה על גדותיו."
+        },
+        {
+          "feedback": "t.k קורא מאפיין ששמו בדיוק k, שאין ל-target. שתי הקריאות מדפיסות 0."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.proxy-traps.write-01": {
+      "version": 4,
+      "prompt": "כתוב את גוף logWrites(target, pairs). עשה proxy ל-target כדי לרשום כל מפתח שנכתב, כולל חזרות, ושמור את הערך. הקצה כל זוג דרכו. החזר [keys, target].",
+      "explanation": "ה-trap מסוג set רץ בכל כתיבה דרך ה-proxy, ולכן הוא יכול לרשום את המפתח. הוא חייב גם לשמור את הערך ב-target ולהחזיר true, אחרת הנתונים יאבדו.",
+      "hints": [
+        "הסתכל על הבדיקה השלישית: 'rye' נכתב פעמיים ומופיע פעמיים ב-keys.",
+        "רק כתיבות שנעשות דרך ה-proxy מגיעות ל-trap מסוג set שלו.",
+        "ה-trap רץ בכל כתיבה: החלט מה הוא צריך לעשות עם k ו-v, ומה הוא צריך להחזיר."
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.reflect-api.predict-01": {
+      "version": 8,
+      "prompt": "מונה פח מקבל שדה חדש דרך Reflect. מה הקוד הזה מדפיס?",
+      "explanation": "Reflect.set מבצע את הכתיבה הרגילה, ולכן ל-bin יש את המפתח m. אחר כך Reflect.has מדווח true, ו-Reflect.ownKeys מחזיר את המפתחות n ו-m לפי סדר היצירה.",
+      "hints": [
+        "הסתכל על שורה 2: היא קוראת ל-Reflect.set על bin.",
+        "הנושא הוא מה Reflect.set, ‏Reflect.has ו-Reflect.ownKeys מחזירים כל אחד.",
+        "שורה 3 שואלת אם m קיים; שורה 4 מציגה מפתחות, לא ערכים."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. Reflect.set כתב את המאפיין החדש, ולכן has מוצא אותו ו-ownKeys מציג את שני המפתחות לפי סדר היצירה."
+        },
+        {
+          "feedback": "חשבת ש-Reflect.set רק בודק ולא משנה כלום. הוא מבצע את הכתיבה, ולכן המאפיין m קיים אחריה."
+        },
+        {
+          "feedback": "חשבת ש-ownKeys מציג את הערכים. הוא מציג את המפתחות של האובייקט."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.reflect-api.concept-01": {
+      "version": 3,
+      "prompt": "תיאטרון מעדכן את מספר המושבים בשורה עם Reflect.set. איזו טענה הקוד הזה ממחיש?",
+      "explanation": "Reflect.set מבצע את ההשמה הרגילה ומחזיר ערך בוליאני: true כשהכתיבה הצליחה. זה הופך אותו לערך מוחזר מתאים ל-trap מסוג set.",
+      "hints": [
+        "הסתכל על שני הערכים שמודפסים בשורה 3.",
+        "הנושא הוא מה Reflect.set עושה ומה הוא מחזיר.",
+        "השווה בין הערך הראשון שמודפס לבין 9 ששורה 2 מעבירה."
+      ],
+      "options": [
+        {
+          "text": "Reflect.set מבצע את ההשמה ומחזיר true או false בהתאם להצלחה",
+          "feedback": "נכון. הוא עושה את הכתיבה ומדווח אם היא הצליחה."
+        },
+        {
+          "text": "Reflect.set מחזיר את הערך שהוא הקצה",
+          "feedback": "הערך 9 נשמר ב-row, אבל השווה בין הערך הראשון שמודפס בשורה 3 לבין ה-9 שהוקצה."
+        },
+        {
+          "text": "Reflect.set רק בודק אם כתיבה הייתה מותרת, ולא משנה כלום",
+          "feedback": "הוא באמת כותב: row.n הוא 9 אחר כך."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.reflect-api.fix-01": {
+      "version": 7,
+      "prompt": "פח המחזור אמור להדפיס ['glass'] 3, אבל מדפיס ['glass'] undefined. הקש על השורה עם הבאג ובחר את התיקון.",
+      "explanation": "החזרת true רק אומרת שהכתיבה הצליחה; שום דבר לא נשמר ב-target. קריאה ל-Reflect.set עם ה-target, המפתח והערך מבצעת את הכתיבה הרגילה ומחזירה את התוצאה שלה.",
+      "hints": [
+        "בדוק מה שורה 5 עושה עם הערך v.",
+        "הנושא הוא פונקציות Reflect וה-trap שעבודת ברירת המחדל שלו נעשית על ידי כל אחת מהן.",
+        "שאל איזו פונקציית Reflect עושה את עבודת ברירת המחדל של trap מסוג set."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. ה-trap עכשיו מעביר את הכתיבה ל-target ומחזיר את התוצאה שלה."
+        },
+        {
+          "feedback": "לא מועבר כאן ערך ל-Reflect.set, ולכן glass נשמר כ-undefined."
+        },
+        {
+          "feedback": "Reflect.get קורא ערך ולא כותב כלום. הוא מחזיר כאן undefined, והמפתח glass אף פעם לא נשמר."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.reflect-api.fill-01": {
+      "version": 7,
+      "prompt": "יומן זרעים בגינה מעביר שתי פעולות להתנהגות ברירת המחדל. השלם את שני החסרים כך שהתוכנית תדפיס true, false ו-0 בשורות נפרדות.",
+      "explanation": "כל trap צריך להעביר את הפעולה לפונקציית Reflect עם אותו שם כמו הפעולה שלו: has עבור האופרטור in ו-get לקריאת מאפיין. התוצאות אז זהות ל-target הרגיל.",
+      "hints": [
+        "הסתכל על שתי הפעולות ששורות 6 עד 8 מריצות על ה-proxy.",
+        "ל-Reflect יש פונקציה אחת לכל trap, שעושה את עבודת ברירת המחדל של אותה פעולה.",
+        "שורות 6 עד 8 מדפיסות ערכים בודדים, אף פעם לא רשימה."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. Reflect.has נותן את תוצאת ברירת המחדל של האופרטור in."
+        },
+        {
+          "feedback": "נכון. Reflect.get נותן את תוצאת ברירת המחדל של קריאת מאפיין."
+        },
+        {
+          "feedback": "Reflect.set כותב ל-target ומחזיר true, ולכן in היה true לכל מפתח וקריאה הייתה מדפיסה true."
+        },
+        {
+          "feedback": "Reflect.deleteProperty מסיר את המפתח ומחזיר true, ולכן in היה true לכל מפתח וקריאה הייתה מדפיסה true."
+        },
+        {
+          "feedback": "Reflect.ownKeys מחזיר מערך, שנחשב true עבור in ומדפיס רשימה במקום ערך."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.property-descriptors.predict-01": {
+      "version": 8,
+      "prompt": "לכוס יש מאפיין מ-defineProperty ואחר כך השמה בקוד לא strict. מה הקוד הזה מדפיס?",
+      "explanation": "Object.defineProperty קובע כל דגל שהשארת בחוץ ל-false. מאפיין שאינו writable שומר על הערך שלו כשמשימים לו ערך (קוד strict היה זורק TypeError), ו-Object.keys מדלג על מאפיין שאינו enumerable.",
+      "hints": [
+        "הסתכל על שורות 2 עד 4, ואז על מה ששורה 5 מנסה לעשות.",
+        "שלושת הדגלים שבכרטיס קובעים מה ההשמה ו-Object.keys יכולים לעשות עם המאפיין הזה.",
+        "שורה 2 משתמשת ב-defineProperty, לא בהשמה רגילה."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. defineProperty משאיר את writable ואת enumerable false כברירת מחדל, ולכן מתעלמים מההשמה בקוד לא strict והמפתח מוסתר."
+        },
+        {
+          "feedback": "חשבת שדגלים שהושמטו מה-descriptor הם true, ולכן ml הוא writable ומופיע ברשימה. defineProperty מתייחס לדגל חסר אחרת ממאפיין שנוצר בהשמה."
+        },
+        {
+          "feedback": "חשבת שהשמה תמיד מחליפה את הערך, גם כשהמפתח נשאר מוסתר. אפשר להגדיר מאפיין כך שלהשמות אליו אין השפעה."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.property-descriptors.concept-01": {
+      "version": 6,
+      "prompt": "חנות צמחים קוראת את הדגלים של מאפיין רגיל. איזו טענה הקוד הזה ממחיש?",
+      "explanation": "מאפיין רגיל שנוצר בהשמה או ב-object literal הוא writable, ‏enumerable ו-configurable. Object.defineProperty הוא המקרה שבו ברירות המחדל של דגלים שהושמטו הן false.",
+      "hints": [
+        "קרא את שלושת הערכים שמודפסים בשורות 6 עד 8.",
+        "הנושא הוא הדגלים של מאפיין ואיך מאפיין מקבל אותם.",
+        "בדוק אם שורה 6, 7 או 8 יכולה להדפיס undefined."
+      ],
+      "options": [
+        {
+          "text": "למאפיין שנוצר בהשמה רגילה יש את שלושת הדגלים true",
+          "feedback": "נכון. רק defineProperty קובע את הדגלים ל-false כברירת מחדל."
+        },
+        {
+          "text": "למאפיין שנוצר בהשמה רגילה יש את שלושת הדגלים false",
+          "feedback": "חשבת שהשמה יוצרת מאפיין נעול. חשוב על מה שאתה כבר עושה עם מאפיינים כאלה: משים להם מחדש, מציג אותם ומוחק אותם."
+        },
+        {
+          "text": "רק למאפיינים שנוצרו עם defineProperty יש דגלים, ולכן אלה undefined",
+          "feedback": "התוכנית מדפיסה ערך לכל דגל, ולכן אף אחד מהם אינו undefined."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.property-descriptors.fix-01": {
+      "version": 4,
+      "prompt": "הטיפ לטיול אמור להופיע ב-Object.keys, ולכן התוכנית אמורה להדפיס 2, אבל היא מדפיסה 1. הקש על השורה עם הבאג ובחר את התיקון.",
+      "explanation": "Object.keys מדלג על מאפיינים שדגל enumerable שלהם הוא false. קביעת enumerable ל-true גורמת ל-tip להופיע ברשימה. שני הדגלים האחרים שולטים בשינוי ובמחיקה, לא בהצגה ברשימה.",
+      "hints": [
+        "הסתכל על שורה 4 ועל מה ש-Object.keys מדלג עליו.",
+        "דגל אחד קובע אם מפתח מוצג על ידי Object.keys.",
+        "שום דבר בתוכנית הזו לא משים מחדש את trip.tip, ולכן דגל שקשור להשמה מחדש לא יכול להשפיע."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. Object.keys מציג רק מפתחות מחרוזת עצמיים שהם enumerable."
+        },
+        {
+          "feedback": "writable קובע אם אפשר להשים מחדש את הערך. הוא לא משנה אם Object.keys מציג את המפתח."
+        },
+        {
+          "feedback": "configurable קובע אם אפשר להגדיר את המאפיין מחדש או למחוק אותו. אין לו השפעה על Object.keys."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.property-descriptors.write-01": {
+      "version": 4,
+      "prompt": "כתוב את גוף readOnlyField(key, value). צור אובייקט obj עם מאפיין לקריאה בלבד key שמחזיק value ש-Object.keys מציג. החזר [Object.keys(obj), Reflect.set(obj, key, 0), obj[key]].",
+      "explanation": "defineProperty קובע ברירת מחדל writable ל-false, ולכן השמטתו הופכת את המאפיין לקריאה בלבד ו-Reflect.set מדווח false. את enumerable חייבים לקבוע במפורש ל-true, אחרת Object.keys היה מדלג על המפתח.",
+      "hints": [
+        "הסתכל על שלוש התוצאות שהבקשה מבקשת: המפתח חייב להופיע ב-Object.keys, ובכל זאת קביעה שלו חייבת להיכשל.",
+        "לכל מאפיין יש דגלים, והשמה רגילה מדליקה את כולם; מאפיין לקריאה בלבד צריך לפחות אחד כבוי.",
+        "צעד אחד: המאפיין צריך value ודגל אחד דלוק; כל שאר הדגלים נשארים כבויים."
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.well-known-symbols.predict-01": {
+      "version": 5,
+      "prompt": "ארגז משלוח נושא Symbol.toStringTag. מה הקוד הזה מדפיס?",
+      "explanation": "String(crate) משתמש בטקסט ברירת המחדל של אובייקט, ששם את הערך של Symbol.toStringTag אחרי המילה object. typeof מדווח על הטיפוס של הערך ומתעלם מהתגית הזו.",
+      "hints": [
+        "השווה מה שורה 4 ושורה 5 מבקשות כל אחת.",
+        "הנושא הוא למה משמש Symbol.toStringTag.",
+        "שורה 5 נותנת ל-typeof את האובייקט עצמו, לא את הטקסט משורה 2."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. toStringTag משנה את התגית בתוך טקסט ברירת המחדל, ואילו typeof נקבע לפי הערך עצמו."
+        },
+        {
+          "feedback": "חשבת ש-String(crate) מתעלם ממאפיין Symbol.toStringTag בשורה 2. טקסט ברירת המחדל של אובייקט קורא את המאפיין הזה כדי לבנות את התגית שלו."
+        },
+        {
+          "feedback": "חשבת ש-typeof מדווח את טקסט התגית. typeof מסתכל על סוג הערך, ומאפיין באובייקט לא משנה את הסוג שלו."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.well-known-symbols.concept-01": {
+      "version": 9,
+      "prompt": "אובייקט של שביל טיול מחזיר iterator מהמתודה Symbol.iterator שלו. איזו טענה הקוד הזה ממחיש?",
+      "explanation": "Spread מחפש את המתודה Symbol.iterator של האופרנד שלו וקורא לה בכל פעם שהוא צריך ערכים. המתודה הזו מחזירה iterator חדש של מערך בכל קריאה, ולכן שני ה-spreads מדפיסים את הרשימה המלאה.",
+      "hints": [
+        "הסתכל על המתודה בשורה 3 ועל שני ה-spreads.",
+        "הנושא הוא איך spread מקבל את הערכים של אובייקט.",
+        "הסתכל על מה ששורה 8 מדפיסה אחרי ששורה 7 רצה."
+      ],
+      "options": [
+        {
+          "text": "כל spread קורא שוב למתודה Symbol.iterator ומקבל iterator חדש",
+          "feedback": "נכון. המתודה היא hook שהשפה קוראת לו בכל פעם שהיא צריכה את הערכים, ולכן כל שימוש מתחיל בשם הראשון."
+        },
+        {
+          "text": "ה-spread הראשון מנצל את האובייקט, ולכן ה-spread השני מדפיס מערך ריק",
+          "feedback": "חשבת ש-spread אחד מנצל את האובייקט. האובייקט לא שומר מיקום משלו, ולכן שום דבר בו לא יכול להיות מנוצל."
+        },
+        {
+          "text": "המתודה Symbol.iterator רצה פעם אחת כש-trail נוצר, ו-spread קורא את התוצאה השמורה שלה",
+          "feedback": "חשבת שהמתודה רצה פעם אחת כש-trail נוצר ו-spread קורא תוצאה שמורה. מתודה רצה רק כשמשהו קורא לה, ויצירת האובייקט לא קוראת לכלום כאן."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.well-known-symbols.fix-01": {
+      "version": 8,
+      "prompt": "הבדיקה אמורה להדפיס true, אבל מדפיסה false. הקש על השורה עם הבאג ובחר את התיקון.",
+      "explanation": "instanceof קורא למתודה Symbol.hasInstance של המחלקה שמימין לו. מתודה בשם hasInstance היא שם רגיל ולא מחפשים אותה אף פעם, ולכן בדיקת ברירת המחדל רצה ונכשלת.",
+      "hints": [
+        "הסתכל איך שורה 2 נותנת שם למתודה.",
+        "אפשר להתאים אישית את instanceof עם מתודה שיש לה סוג מיוחד של שם.",
+        "instanceof שואל את המחלקה עצמה, לא את האובייקטים שהיא יוצרת."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. instanceof מחפש מתודה static תחת ה-symbol המוכר הזה."
+        },
+        {
+          "feedback": "חשבת שכל symbol מוכר עובד כ-hook. Symbol.iterator הוא המפתח של איטרציה, ו-instanceof מחפש symbol אחר, ולכן בדיקת ברירת המחדל רצה ומדפיסה false."
+        },
+        {
+          "feedback": "חשבת שמפתח ה-symbol לבדו מספיק. בלי static, המתודה שייכת למופעים, ו-instanceof שואל את Even עצמה."
+        }
+      ]
+    },
+    "exp.proxy-reflect-metaprogramming.well-known-symbols.fill-01": {
+      "version": 6,
+      "prompt": "רשימת תגיות היא דמוית מערך. השלם את שני החסרים כך ש-concat יוסיף את הפריטים שלה והתוכנית תדפיס ['x', 'a', 'b'].",
+      "explanation": "Array.prototype.concat בודק את Symbol.isConcatSpreadable בכל ארגומנט. כשהוא true באובייקט דמוי מערך, הוא גורם ל-concat להוסיף את הפריטים המאונדקסים שלו במקום את האובייקט עצמו.",
+      "hints": [
+        "הסתכל על שורה 3, שבה מפתח symbol נקבע על tags, ועל הקריאה ל-concat בשורה 4.",
+        "concat מחליט לכל ארגומנט אם להוסיף את הפריטים שלו או את האובייקט עצמו.",
+        "ה-symbol שקובע את תגית הטקסט של אובייקט אינו זה ש-concat קורא."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. concat קורא את ה-symbol הזה כדי להחליט אם לפרוס אובייקט."
+        },
+        {
+          "feedback": "נכון. ערך true אומר ל-concat לפרוס את האובייקט דמוי המערך."
+        },
+        {
+          "feedback": "Symbol.iterator מיועד ל-spread ול-for-of. concat לא מסתכל עליו, ולכן tags היה נשאר אובייקט אחד."
+        },
+        {
+          "feedback": "Symbol.toStringTag רק משנה את תגית הטקסט. concat לא קורא אותו, ולכן tags היה נשאר אובייקט אחד."
+        },
+        {
+          "feedback": "ערך false אומר ל-concat לא לפרוס, ולכן tags היה מתווסף כאובייקט אחד."
+        }
+      ]
+    }
+  }
+}

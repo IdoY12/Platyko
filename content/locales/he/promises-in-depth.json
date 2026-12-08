@@ -1,0 +1,310 @@
+{
+  "unit": "promises-in-depth",
+  "title": "Promises לעומק",
+  "summary": "שרשור Promises, שילובם עם all,‏ allSettled,‏ race ו-any, מעקב אחרי דחיות לאורך שרשרת ובניית Promises עם new Promise.",
+  "lessons": {
+    "promises-in-depth.lesson-1": {
+      "title": "שרשור וערכים מוחזרים",
+      "conceptCard": {
+        "title": "הערך ש-callback מחזיר מזין את החוליה הבאה",
+        "body": "כל then מחזיר Promise חדש. כל מה שה-callback שלו מחזיר הופך לערך של החוליה הבאה. אם ה-callback מחזיר Promise, השרשרת מחכה לו ומעבירה הלאה את התוצאה שלו. callback בלי return מעביר הלאה undefined."
+      }
+    },
+    "promises-in-depth.lesson-2": {
+      "title": "מנגנוני שילוב",
+      "conceptCard": {
+        "title": "המתנה לכמה Promises בבת אחת",
+        "body": "Promise.all מתממש עם כל הערכים לפי הסדר, או נדחה עם הדחייה הראשונה. allSettled אף פעם לא נדחה ומדווח על סטטוס לכל קלט. race מעתיק את ה-Promise הראשון שמסתיים. any מעתיק את הראשון שמתממש, ונדחה רק אם כולם נדחים."
+      }
+    },
+    "promises-in-depth.lesson-3": {
+      "title": "זרימת דחייה",
+      "conceptCard": {
+        "title": "דחייה מדלגת קדימה עד catch",
+        "body": "דחייה מדלגת על כל then עד ש-catch מטפל בה. throw בתוך callback דוחה את ה-Promise ש-then החזיר. אחרי catch, השרשרת מתממשת שוב, עם הערך שה-callback של catch החזיר. פונקציה שנייה שמועברת ל-then מטפלת בדחייה של ה-Promise שלפניו."
+      }
+    },
+    "promises-in-depth.lesson-4": {
+      "title": "יצירת Promises",
+      "conceptCard": {
+        "title": "בניית Promise בעצמך",
+        "body": "new Promise מריץ את ה-executor שלו מיד ונותן לו resolve ו-reject. Promise מסתיים רק פעם אחת, וקריאות מאוחרות יותר מתעלמים מהן. כדי לעטוף callback, קרא ל-resolve או ל-reject מתוך ה-callback."
+      }
+    }
+  },
+  "items": {
+    "adv.promises-in-depth.promise-chaining.predict-01": {
+      "version": 3,
+      "prompt": "שרשרת של מאפייה מכפילה את המגשים, ואז מדווחת פעמיים. מה הקוד הזה מדפיס?",
+      "explanation": "callbacks רצים אחרי הקוד הרגיל, ולכן oven on מודפס קודם. ה-callback הראשון מחזיר 10, שהשני מדפיס. השני מחזיר 11, שהשלישי מקבל ומדפיס.",
+      "hints": [
+        "הסתכל על שורות 4 ו-7: הן מדפיסות.",
+        "הנושא הוא מה callback של then מעביר ל-then הבא.",
+        "שורה 5 מחזירה loaves + 1, ושורה 7 מדפיסה את n."
+      ],
+      "options": [
+        { "feedback": "נכון. oven on מודפס קודם, ואז כל callback מעביר הלאה את הערך שהוא החזיר." },
+        { "feedback": "חשבת ש-callback רץ ברגע שה-Promise שלו מתממש. callback מחכה עד שהקוד הנוכחי מסתיים." },
+        { "feedback": "חשבת שה-callback האחרון מקבל את אותו ערך כמו זה שלפניו. הוא מקבל את מה שה-callback האמצעי מחזיר." }
+      ]
+    },
+    "adv.promises-in-depth.promise-chaining.concept-01": {
+      "version": 8,
+      "prompt": "איזה משפט מתאר מה ה-callback האחרון מקבל כאן?",
+      "explanation": "כש-callback של then מחזיר Promise, ה-Promise ש-then יצר עוקב אחריו. ה-callback הבא רץ אחרי שהוא מתממש ומקבל את הערך שלו, order-7.",
+      "hints": [
+        "הסתכל מה ה-callback הראשון מחזיר.",
+        "הנושא הוא מה callback מעביר הלאה כשהוא מחזיר Promise.",
+        "שורה 3 מחזירה Promise שמחזיק את הערך id."
+      ],
+      "options": [
+        { "text": "הוא מקבל את הטקסט שה-Promise המוחזר התממש איתו.", "feedback": "נכון. השרשרת מחכה ל-Promise המוחזר ומעבירה הלאה את הערך שלו." },
+        { "text": "הוא מקבל את אובייקט ה-Promise המוחזר, ולכן הוא מדפיס Promise.", "feedback": "חשבת שה-callback הבא מקבל את אובייקט ה-Promise עצמו. השרשרת מחכה ל-Promise ש-callback מחזיר לפני שהיא ממשיכה." },
+        { "text": "הוא מקבל undefined, כי הערך של ה-Promise הפנימי נזרק.", "feedback": "חשבת שהערך שבתוך ה-Promise המוחזר אובד. בדוק מה Promise.resolve(id) מחזיק ואיזו חוליה מחכה לו." }
+      ]
+    },
+    "adv.promises-in-depth.promise-chaining.fill-01": {
+      "version": 3,
+      "prompt": "מלא את החסר כך שה-callback האחרון ידפיס dough baked.",
+      "explanation": "החסר הוא גוף של פונקציית חץ בלי סוגריים מסולסלים, ולכן הערך שלו מוחזר וה-callback הבא מקבל אותו. סוגריים מסולסלים בלי return, או הדפסה, מעבירים הלאה undefined.",
+      "hints": [
+        "הסתכל מה פונקציית החץ מחזירה בשורה 2.",
+        "ה-callback הבא מקבל בדיוק את מה שה-callback הזה מחזיר.",
+        "אפשרות שרק מדפיסה משהו לא נותנת ל-callback הבא שום דבר לקבל."
+      ],
+      "options": [
+        { "feedback": "נכון. פונקציית החץ מחזירה את הטקסט החדש, וה-callback הבא מקבל אותו." },
+        { "feedback": "הוספת טקסט ל-Promise הופכת את ה-Promise לטקסט, ולכן ה-callback האחרון מדפיס [object Promise] baked." },
+        { "feedback": "סוגריים מסולסלים יוצרים גוף, ובלי return הוא מחזיר undefined. ה-callback הבא מדפיס undefined." },
+        { "feedback": "זה מדפיס dough כאן, וה-callback מחזיר undefined, ולכן השורה האחרונה מדפיסה גם היא undefined." },
+        { "feedback": "זה מעביר את dough הלאה בלי שינוי, ולכן ה-callback האחרון מדפיס dough." }
+      ]
+    },
+    "adv.promises-in-depth.promise-chaining.fix-01": {
+      "version": 5,
+      "prompt": "ה-callback האחרון צריך להדפיס flour!, אבל הוא מדפיס undefined. לחץ על השורה הבעייתית ובחר את התיקון.",
+      "explanation": "ה-Promise הפנימי נוצר אבל אף פעם לא מוחזר, ולכן ה-callback מחזיר undefined והשרשרת לא מחכה לו. return מעביר את ה-Promise לשרשרת, שמעבירה הלאה את הערך שלו.",
+      "hints": [
+        "השווה מה שורה 3 יוצרת למה שה-callback מחזיר.",
+        "הנושא הוא מה callback של then מעביר לבא אחריו בשרשרת.",
+        "כתיבת הערך לקונסולה בתוך ה-callback הזה לא תעביר אותו הלאה."
+      ],
+      "options": [
+        { "feedback": "נכון. החזרת ה-Promise הפנימי גורמת לשרשרת לעקוב אחריו." },
+        { "feedback": "השרשרת הפנימית עדיין לא מוחזרת, ולכן ה-callback החיצוני מחזיר undefined." },
+        { "feedback": "זה מדפיס flour!, אבל ה-callback עדיין מחזיר undefined, ולכן השורה האחרונה מדפיסה undefined." }
+      ]
+    },
+    "adv.promises-in-depth.promise-chaining.write-01": {
+      "version": 4,
+      "prompt": "כתוב את גוף הפונקציה delayTrip(trip), callback של then. trip הוא {stop, minutes}. החזר אובייקט חדש עם אותו stop ו-minutes ועוד 10, אף פעם לא מעל 60.",
+      "explanation": "callback של then מעביר לחוליה הבאה רק את מה שהוא מחזיר, ולכן הטיול המאוחר חייב להיות מוחזר. הוסף 10 קודם, ואז הגבל את התוצאה ל-60 עם Math.min.",
+      "hints": [
+        "השווה את הקלט של הבדיקה הראשונה לפלט הצפוי שלה: אילו חלקים השתנו ואילו נשארו?",
+        "החוליה הבאה מקבלת רק מה שמחזירים, ולכן התוצאה חייבת להיות אובייקט חדש, לא ה-trip שקיבלת.",
+        "שלב אחד: ערך ה-minutes החדש חייב לעצור ב-60 גם כשהוספת 10 עוברת אותו; הבדיקה השנייה מראה את זה."
+      ]
+    },
+    "adv.promises-in-depth.promise-combinators.predict-01": {
+      "version": 5,
+      "prompt": "מטייל מכין ציוד עם שלושה Promises, ואחד נדחה. מה הקוד הזה מדפיס?",
+      "explanation": "Promise.all מתממש רק כשכל הקלטים מתממשים. כאן הקלט שנדחה עם Error גורם ל-Promise המשולב להידחות עם הסיבה הזו, ה-callback של then מדולג, ו-catch מדפיס lost.",
+      "hints": [
+        "מצא במערך את ה-Promise שנדחה.",
+        "הנושא הוא איך Promise.all משלב את הקלטים שלו.",
+        "הקלט בשורה 3 אף פעם לא מתממש, ולכן אין לו ערך, אפילו לא undefined, שימלא את המקום שלו במערך."
+      ],
+      "options": [
+        { "feedback": "נכון. דחייה אחת דוחה את ה-Promise המשולב, ולכן רק catch רץ." },
+        { "feedback": "חשבת ש-all משאיר בחוץ קלט שנכשל ומחזיר את השאר. בדוק מה הקלט שנדחה עושה ל-Promise המשולב." },
+        { "feedback": "חשבת ש-all שם undefined במקום קלט שנדחה. קלט שנדחה אף פעם לא הופך לערך." }
+      ]
+    },
+    "adv.promises-in-depth.promise-combinators.concept-01": {
+      "version": 8,
+      "prompt": "איזה משפט נכון על הקוד הזה?",
+      "explanation": "Promise.any מתממש עם הערך של הקלט הראשון שמתממש ומדלג על קלטים שנדחו. הוא נדחה רק כשכל הקלטים נדחים. כאן הקלט הראשון שהתממש הוא bus 12.",
+      "hints": [
+        "הסתכל על המערך שמועבר ל-Promise.any בשורות 1 עד 5.",
+        "הנושא הוא מה Promise.any עושה עם תערובת של קלטים שנדחו ושהתממשו.",
+        "Promise.any מסתיים עם התוצאה של קלט אחד, ולכן f בשורה 5 אף פעם לא רשימה של כמה ערכים."
+      ],
+      "options": [
+        { "text": "any מתעלם מהדחייה ומתממש עם הערך הראשון שהתממש.", "feedback": "נכון. any נדחה רק כשכל קלט נדחה." },
+        { "text": "any נדחה ברגע שקלט אחד נדחה, ולכן שום דבר לא מודפס.", "feedback": "חשבת ש-any נכשל בדחייה הראשונה, כמו all. בדוק איזה מבין שלושת הקלטים מתממש." },
+        { "text": "any מתממש עם מערך של כל הערכים שהתממשו.", "feedback": "חשבת ש-any אוסף כל ערך שהתממש. בדוק כמה ערכים ה-callback בשורה 5 מקבל." }
+      ]
+    },
+    "adv.promises-in-depth.promise-combinators.parsons-01": {
+      "version": 5,
+      "prompt": "סדר את שלוש השורות שתוכנית ה-race הזו מדפיסה, מהראשונה לאחרונה.",
+      "explanation": "שני ה-Promises כבר התממשו, ולכן הcallbacks בשורות 3 ו-4 נכנסים לתור קודם: pie ואז roll. race מצרף את הcallbacks שלו אחר כך, מאחורי שני אלה. ה-Promise שלו מסתיים רק כשאחד מהם רץ, ורק אז callback won נכנס לתור, ולכן won מודפס אחרון. race לא מבטל את b.",
+      "hints": [
+        "הסתכל על שורות 3 ו-4: שתיהן מצרפות callback ל-Promise שכבר התממש.",
+        "הנושא הוא הסדר שבו callbacks של then שבתור רצים.",
+        "ה-callback בשורה 3 רץ לפני ה-callback בשורה 4."
+      ]
+    },
+    "adv.promises-in-depth.promise-combinators.fix-01": {
+      "version": 4,
+      "prompt": "הדוח צריך להדפיס את הסטטוס של כל משימה, אבל המשימה שנכשלה עוצרת אותו. לחץ על השורה הבעייתית ובחר את התיקון.",
+      "explanation": "Promise.all נדחה בכשל הראשון ואף פעם לא נותן את מערך התוצאות. Promise.allSettled תמיד מתממש עם אובייקט {status, value או reason} אחד לכל קלט, לפי הסדר.",
+      "hints": [
+        "מה קורה ל-Promise.all כשקלט אחד נדחה?",
+        "הנושא הוא איך כל מנגנון שילוב של Promises מתייחס למשימה שנכשלת.",
+        "קריאה שמדלגת על משימות שנדחו לעולם לא יכולה לדווח על זו שנכשלה."
+      ],
+      "options": [
+        { "feedback": "נכון. allSettled מחכה לכל משימה ומדווח על אובייקט עם סטטוס לכל אחת." },
+        { "feedback": "ציפית ש-any ימסור רשימת ערכים, אחד לכל משימה. any מעתיק Promise יחיד, ולכן הוא נותן ערך אחד, לא רשימה." },
+        { "feedback": "ציפית ש-race ימסור רשימה שמכסה כל משימה. race מעתיק את ה-Promise הראשון שמסתיים, ולכן הוא נותן ערך אחד, לא רשימה." }
+      ]
+    },
+    "adv.promises-in-depth.promise-combinators.write-01": {
+      "version": 4,
+      "prompt": "כתוב את גוף הפונקציה fulfilledValues(results). results הוא מה ש-allSettled נתן: אובייקטים עם status ועם value או reason. החזר את הערכים של אלה שהתממשו.",
+      "explanation": "השאר רק את הרשומות שה-status שלהן הוא fulfilled, ואז קרא את ה-value של כל אחת. סינון לפי ה-value עצמו היה מוריד ערך שהתממש כמו 0, ולכן בדוק את ה-status.",
+      "hints": [
+        "הסתכל על הבדיקה הראשונה: השווה את הרשומות שניתנו לערכים שמוחזרים.",
+        "allSettled נותן רשומה אחת לכל קלט, וכל אחת מתארת איך ה-Promise שלה הסתיים.",
+        "שלב אחד: החלט עבור רשומה בודדת אם היא נספרת, על ידי השוואת ה-status שלה לטקסט."
+      ]
+    },
+    "adv.promises-in-depth.promise-rejection-flow.predict-01": {
+      "version": 5,
+      "prompt": "שרשרת של חנות גינון זורקת בתוך callback. מה הקוד הזה מדפיס?",
+      "explanation": "ה-throw גורם ל-Promise מה-then הראשון להידחות. הדחייה מדלגת על ה-then הבא, כי callback של then רץ רק עבור Promise שהתממש, ומגיעה ל-catch, שמדפיס את השם.",
+      "hints": [
+        "מצא את השורה שזורקת.",
+        "הנושא הוא מה throw בתוך callback עושה לשרשרת.",
+        "השרשרת מסתיימת ב-catch בשורה 6."
+      ],
+      "options": [
+        { "feedback": "נכון. ה-throw דוחה את השרשרת, ה-then הבא מדולג, ו-catch מטפל בה." },
+        { "feedback": "חשבת שכל callback בשרשרת רץ אחרי ה-throw. callback של then רץ רק עבור Promise שהתממש." },
+        { "feedback": "חשבת ש-throw בתוך callback של then לא אפשר לתפוס מאוחר יותר. הוא דוחה את ה-Promise ש-then החזיר, וחוליות מאוחרות יותר יכולות לטפל בכך." }
+      ]
+    },
+    "adv.promises-in-depth.promise-rejection-flow.concept-01": {
+      "version": 8,
+      "prompt": "איזה משפט מסביר מה הקוד הזה מדפיס?",
+      "explanation": "ה-Promise שלפני ה-then נדחה, ולכן then מדלג על הפונקציה הראשונה שלו ומריץ את השנייה, שמדפיסה handled.",
+      "hints": [
+        "הסתכל על שורה 1 ועל שתי הפונקציות שניתנות ל-then בשורה 2.",
+        "הנושא הוא איך then מתייחס ל-Promise שנדחה.",
+        "שורות 3 ו-4 מעבירות כל אחת פונקציה לאותו then."
+      ],
+      "options": [
+        { "text": "ה-Promise שלפני ה-then נדחה, ולכן רק הפונקציה השנייה רצה ו-handled מודפס.", "feedback": "נכון. then עם שתי פונקציות בוחר אחת לפי מצב ה-Promise שלפניו." },
+        { "text": "then תמיד מריץ את הפונקציה הראשונה שלו, ולכן stamped מודפס.", "feedback": "חשבת ש-then תמיד מריץ את הפונקציה הראשונה שלו. באיזה מצב נמצא ה-Promise שלפני ה-then הזה?" },
+        { "text": "רק catch יכול לטפל בדחייה, ולכן שום דבר לא מודפס.", "feedback": "חשבת שרק catch יכול לטפל בדחייה, ולכן הפונקציה השנייה אף פעם לא רצה. הסתכל מה ניתן ל-then בשורה 2." }
+      ]
+    },
+    "adv.promises-in-depth.promise-rejection-flow.fill-01": {
+      "version": 9,
+      "prompt": "מלא את החסר כך שהתוכנית תדפיס Error.",
+      "explanation": "הדחייה מדלגת על ה-then בשורה 2, כי ל-then הזה יש רק פונקציה עבור Promises שהתממשו. מבין האפשרויות, רק catch לוקח את הדחייה ומקבל את השגיאה, ולכן הוא מדפיס את השם. finally לא מקבל ערך.",
+      "hints": [
+        "הסתכל מה קורה לדחייה בשורה 2.",
+        "הנושא הוא איך דחייה עוברת בשרשרת עד ש-callback כלשהו לוקח אותה.",
+        "ה-callback בשורה 3 מקבל את השגיאה כארגומנט; מתודה שמריצה את הפונקציה שלה בלי ארגומנט היא לא הנכונה."
+      ],
+      "options": [
+        { "feedback": "נכון. catch מטפל בדחייה ומקבל את השגיאה." },
+        { "feedback": "חשבת ש-callback של then רץ גם עבור דחייה. then שמקבל פונקציה אחת מריץ אותה רק כש-Promise שלו מתממש, וזה נדחה." },
+        { "feedback": "חשבת ש-finally יכול לשמש במקום callback. הוא לא מקבל ערך, ולכן ל-e לא יהיה מה לקרוא." },
+        { "feedback": "all הוא לא מתודה של Promise, ולכן הקריאה נכשלת עם TypeError." }
+      ]
+    },
+    "adv.promises-in-depth.promise-rejection-flow.fix-01": {
+      "version": 4,
+      "prompt": "check(0) נדחה ושום דבר לא מטפל בו, ולכן התוכנית צריכה להדפיס no אבל מסתיימת בדחייה שלא טופלה. לחץ על השורה הבעייתית ובחר את התיקון.",
+      "explanation": "then שמקבל פונקציה אחת רץ רק עבור Promise שהתממש, ולכן הדחייה עוברת מעל שורה 7 ושום דבר לא מטפל בה. catch עם פונקציה מטפל בדחייה ומדפיס no.",
+      "hints": [
+        "הסתכל איזה callback נמצא בשורה 7.",
+        "then שמקבל פונקציה אחת אף פעם לא רץ עבור Promise שנדחה; מתודה אחרת מטפלת בדחיות.",
+        "רק המתודה בשורה 7 משתנה; פונקציית ההדפסה נשארת."
+      ],
+      "options": [
+        { "feedback": "נכון. catch מטפל בדחייה, ולכן no מודפס ושום דבר לא נשאר בלי טיפול." },
+        { "feedback": "finally מדפיס no, אבל הוא לא מטפל בדחייה, שעדיין נשארת בלי טיפול." },
+        { "feedback": "זה מדפיס no מיד ומעביר undefined ל-catch, ולכן הדחייה עדיין לא מטופלת." }
+      ]
+    },
+    "adv.promises-in-depth.promise-rejection-flow.write-01": {
+      "version": 5,
+      "prompt": "כתוב את גוף הפונקציה recover(failure), callback של catch: failure הוא {item, code}. אם code הוא 'busy', החזר את ה-item ועוד ': retry' ('bread: retry'); אחרת את ה-item ועוד ': skip'.",
+      "explanation": "מה ש-callback של catch מחזיר הופך לערך של השרשרת שהתממשה, ולכן החזר בשני המקרים. השווה את ה-code בקפדנות ל-busy, ולכן גם Busy וגם code ריק מדלגים.",
+      "hints": [
+        "הסתכל על הבדיקה השלישית: איזו משתי התוצאות ה-code 'Busy' מקבל?",
+        "ערך ההחזרה של callback catch הוא מה שהשרשרת ממשיכה איתו, ולכן כל מסלול חייב להסתיים ב-return.",
+        "שתי התוצאות בונות טקסט מ-failure.item; רק הסיום שונה."
+      ]
+    },
+    "adv.promises-in-depth.promise-construction.predict-01": {
+      "version": 5,
+      "prompt": "שליח בונה Promise וקורא אותו מאוחר יותר. מה הקוד הזה מדפיס?",
+      "explanation": "ה-executor שמועבר ל-new Promise רץ סינכרונית, ולכן packing מודפס קודם. ה-callback של then נכנס לתור ורץ אחרי שהקוד הראשי מסתיים, ולכן shipping מודפס לפני parcel.",
+      "hints": [
+        "הסתכל על שורות 2, 5 ו-6: בהן שלוש ההדפסות.",
+        "הנושא הוא מתי הפונקציה שניתנת ל-new Promise רצה.",
+        "שורה 6 מצרפת את ה-callback אחרי ששורה 5 כבר רצה."
+      ],
+      "options": [
+        { "feedback": "נכון. ה-executor רץ מיד, וה-callback מחכה לקוד הרגיל." },
+        { "feedback": "חשבת שה-executor רץ מאוחר יותר, אחרי השורות שבאות אחריו. הפונקציה שמועברת ל-new Promise נקראת בזמן שה-Promise נוצר." },
+        { "feedback": "חשבת שהערך נמסר ברגע ש-ok נקראת בשורה 3. callback קיים רק אחרי שקוראים ל-then בשורה 6, והוא נכנס לתור ולא רץ מיד." }
+      ]
+    },
+    "adv.promises-in-depth.promise-construction.concept-01": {
+      "version": 3,
+      "prompt": "איזה משפט מסביר מה הקוד הזה מדפיס?",
+      "explanation": "הקריאה הראשונה ל-resolve או ל-reject מסיימת את ה-Promise, ומתעלמים מכל קריאה מאוחרת יותר. ה-Promise מתממש עם first, ולכן ה-callback מדפיס אותו פעם אחת.",
+      "hints": [
+        "הסתכל על הסדר של שלוש הקריאות בתוך ה-executor.",
+        "הנושא הוא מה קורה כש-executor קורא ל-resolve או ל-reject יותר מפעם אחת.",
+        "ה-callback בשורה 6 רץ פעם אחת, ולכן הוא מדפיס ערך אחד לכל היותר."
+      ],
+      "options": [
+        { "text": "Promise מסתיים פעם אחת, ולכן מתעלמים מהקריאות המאוחרות.", "feedback": "נכון. הקריאה הראשונה קובעת את התוצאה." },
+        { "text": "הקריאה האחרונה מנצחת, ולכן second מודפס.", "feedback": "חשבת שהקריאה האחרונה מנצחת. בדוק מה קורה ל-Promise שכבר הסתיים." },
+        { "text": "כל קריאה ל-resolve מוסרת את הערך שלה, ולכן first ו-second מודפסים שניהם.", "feedback": "חשבת שכל קריאה ל-resolve שולחת את הערך שלה ל-callback. ה-callback בשורה 6 מצורף פעם אחת, ל-Promise אחד." }
+      ]
+    },
+    "adv.promises-in-depth.promise-construction.parsons-01": {
+      "version": 6,
+      "prompt": "באיזה סדר השורות של תוכנית הקפה הזו מדפיסות? סדר אותן.",
+      "explanation": "ההדפסות הרגילות רצות קודם: order placed, ואז waiting. שני ה-Promises מסתיימים כשהטיימרים שלהם מופעלים. זה של 100 ms מדפיס beans, ואז זה של 200 ms מדפיס tea.",
+      "hints": [
+        "הסתכל על שורות 7 ו-12, שתי ההדפסות מחוץ לכל callback.",
+        "הנושא הוא מתי Promise שנבנה סביב טיימר מסתיים.",
+        "לטיימר בשורה 2 יש השהיה קטנה יותר מהטיימר בשורה 5."
+      ]
+    },
+    "adv.promises-in-depth.promise-construction.fix-01": {
+      "version": 6,
+      "prompt": "loadAsync(4) צריכה להדפיס 4 אחרי ההשהיה, אבל היא מדפיסה undefined ואז קורסת. לחץ על השורה הבעייתית ובחר את התיקון.",
+      "explanation": "resolve() נקראת עכשיו בלי ערך, והתוצאה שלה undefined מועברת כ-callback, ולכן הטיימר קורס מאוחר יותר. העבר את resolve עצמה ו-load קוראת לה עם הערך.",
+      "hints": [
+        "הסתכל מה שורה 6 מעבירה כארגומנט השני.",
+        "הנושא הוא מסירת resolve לקוד מבוסס callback בתוך new Promise.",
+        "השווה את שורה 6 לאופן שבו שורה 2 משתמשת ב-done: מה done חייב להיות?"
+      ],
+      "options": [
+        { "feedback": "נכון. load קוראת ל-resolve מאוחר יותר עם הערך, וזה מסיים את ה-Promise." },
+        { "feedback": "קראת ל-resolve(id) במקום. זה מסיים את ה-Promise מיד ומעביר את התוצאה שלו, undefined, ל-load כ-callback, ולכן הטיימר קורס מאוחר יותר." },
+        { "feedback": "עטפת את resolve בפונקציית חץ, אבל פונקציית החץ רק מחזירה את resolve ואף פעם לא קוראת לה, ולכן ה-Promise אף פעם לא מסתיים." }
+      ]
+    },
+    "adv.promises-in-depth.promise-construction.write-01": {
+      "version": 6,
+      "prompt": "עטיפה נדחית כשיש שגיאה שאינה null, ואחרת מתממשת. כתוב את outcomes(pairs) עבור זוגות [error, data]: {ok: false, error} עבור דחייה, {ok: true, data} עבור התממשות.",
+      "explanation": "עטיפה נדחית כשה-callback מדווח על שגיאה, ומתממשת עם הנתונים אחרת. בכל זוג, בדוק את ה-error מול null, לא את ה-data: ערך data כמו 0 עדיין הצלחה.",
+      "hints": [
+        "הסתכל על הזוג [null, 0] בבדיקה הראשונה ועל האובייקט הצפוי עבורו.",
+        "זוג בסגנון callback מחזיק מקום לשגיאה ומקום לנתונים; אם התוצאה הצלחה או כישלון נובע מאחד מהם.",
+        "בודקים רק את ה-error; את ה-data אף פעם לא בודקים."
+      ]
+    }
+  }
+}

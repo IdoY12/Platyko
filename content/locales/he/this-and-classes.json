@@ -1,0 +1,493 @@
+{
+  "unit": "this-and-classes",
+  "title": "`this` ומחלקות",
+  "summary": "איך this נקבע לפי הקריאה, איך bind, call ופונקציות arrow שולטות בו, ואיך מחלקות, extends, super ו-static בונות אובייקטים.",
+  "lessons": {
+    "this-and-classes.lesson-1": {
+      "title": "this בקריאה למתודה",
+      "conceptCard": {
+        "title": "this הוא האובייקט שלפני הנקודה",
+        "body": "מתודה היא פונקציה ששמורה על אובייקט. כשקוראים לה כ-obj.method(), this בתוכה הוא obj. אותה פונקציה שנקראת על אובייקט אחר רואה את האובייקט הזה במקום."
+      }
+    },
+    "this-and-classes.lesson-2": {
+      "title": "איבוד this: פונקציות arrow, bind ו-call",
+      "conceptCard": {
+        "title": "איבוד this ותיקון",
+        "body": "מתודה שהועתקה למשתנה מאבדת את האובייקט שלה. call מריצה פונקציה פעם אחת עם this שנבחר. bind מחזירה פונקציה חדשה עם this קבוע. לפונקציית arrow אין this משלה והיא משתמשת ב-this שסביבה."
+      }
+    },
+    "this-and-classes.lesson-3": {
+      "title": "מחלקות, constructors ומתודות",
+      "conceptCard": {
+        "title": "מחלקות בונות אובייקטים",
+        "body": "מחלקה מתארת אובייקטים. new מריץ את ה-constructor שלה על אובייקט חדש, ו-this בתוך ה-constructor הוא האובייקט הזה. מתודות במחלקה רואות כ-this את המופע שעליו קוראים להן."
+      }
+    },
+    "this-and-classes.lesson-4": {
+      "title": "extends, super ו-static",
+      "conceptCard": {
+        "title": "extends, super ו-static",
+        "body": "extends יוצר תת-מחלקה שיורשת את המתודות של ההורה. constructor של תת-מחלקה חייב לקרוא ל-super() לפני שהוא משתמש ב-this. super.method() מגיע לגרסה של ההורה. מתודות static חיות על המחלקה, לא על מופעים."
+      }
+    }
+  },
+  "items": {
+    "int.this-and-classes.this-in-methods.predict-01": {
+      "version": 5,
+      "prompt": "מה הקוד הזה מדפיס?",
+      "explanation": "בקריאה למתודה, this הוא האובייקט שלפני הנקודה. כאן זה shop, ולכן this.title קורא את המאפיין של shop עצמו.",
+      "hints": [
+        "הסתכל על שורה 7, שקוראת ל-info, ועל שורה 4, שקוראת את this.title.",
+        "הנושא הוא מה this בתוך מתודה.",
+        "שורה 2 נותנת ל-shop מאפיין title, ושורה 4 קוראת את this.title."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. בקריאה shop.info() יש shop לפני הנקודה, ולכן this בתוך המתודה הוא shop."
+        },
+        {
+          "feedback": "זה מתייחס ל-this כאל אובייקט חיצוני או גלובלי שאין לו title. בקריאה למתודה, this הוא האובייקט שלפני הנקודה."
+        },
+        {
+          "feedback": "this הוא לא undefined כאן. כשקוראים shop.info(), המתודה מקבלת את shop כ-this, ולכן קריאת המאפיינים שלו עובדת."
+        }
+      ]
+    },
+    "int.this-and-classes.this-in-methods.concept-01": {
+      "version": 3,
+      "prompt": "איזה משפט נכון לגבי הקוד הזה?",
+      "explanation": "פונקציה רגילה מקבלת את this שלה כשקוראים לה. kai.hi() משתמשת ב-kai, ו-mia.hi() משתמשת ב-mia, למרות ששתי הקריאות מריצות את אותה פונקציה.",
+      "hints": [
+        "השווה בין שתי הקריאות בשורה 7.",
+        "הנושא הוא איך מתודה מקבלת את this שלה.",
+        "שורה 6 מעתיקה את hi ל-mia; בדוק מה הקריאה mia.hi() בשורה 7 קוראת."
+      ],
+      "options": [
+        {
+          "text": "this נקבע לפי הקריאה, ולכן כל קריאה קוראת את ה-name של האובייקט שלפני הנקודה.",
+          "feedback": "נכון. אותה פונקציה רצה פעמיים עם this שונה בכל פעם."
+        },
+        {
+          "text": "hi נכתבה בתוך kai, ולכן שתי הקריאות קוראות את השם Kai.",
+          "feedback": "המקום שבו הפונקציה נכתבה לא קובע את this. הקריאה mia.hi() משתמשת ב-mia כ-this."
+        },
+        {
+          "text": "this הוא פונקציית hi עצמה, ולכן השמות באים מהפונקציה.",
+          "feedback": "this הוא לא המתודה. הוא האובייקט שעליו קראו למתודה, זה שמחזיק את המאפיין name."
+        }
+      ]
+    },
+    "int.this-and-classes.this-in-methods.trace-01": {
+      "version": 5,
+      "prompt": "מה הערך של now מיד אחרי ששורה 5 רצה?",
+      "explanation": "הקריאה היא till.add(4), ולכן this הוא till ו-this.total מתחיל ב-3. שורה 4 שומרת בו 3 + 4, ושורה 5 מעתיקה את הסכום הזה ל-now, ולכן now הוא 7.",
+      "hints": [
+        "שורה 5 רצה פעם אחת, עבור הקריאה בשורה 9.",
+        "הנושא הוא למה this מתייחס בתוך מתודה שנקראת עם נקודה.",
+        "שורה 4 כבר רצה כששורה 5 קוראת את this.total."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. שורה 4 מוסיפה 4 ל-3 ששמור ב-till, ושורה 5 קוראת את הסכום החדש."
+        },
+        {
+          "feedback": "קראת את הסכום כפי שהיה לפני ששורה 4 שמרה את הסכום. שורה 5 באה אחרי שורה 4."
+        },
+        {
+          "feedback": "חשבת ש-this הוא לא till כאן, ולכן ל-this.total אין ערך והסכום אינו מספר. ב-till.add(4), this הוא האובייקט שלפני הנקודה."
+        }
+      ]
+    },
+    "int.this-and-classes.this-in-methods.fill-01": {
+      "version": 5,
+      "prompt": "השלם את החסר כדי שהתוכנית תדפיס oat loaf.",
+      "explanation": "this הוא האובייקט שלפני הנקודה בקריאה. כדי לקרוא את ה-label 'oat', הקריאה חייבת להיות oat.info().",
+      "hints": [
+        "הסתכל על מה שעומד לפני הנקודה בשורה 6.",
+        "האובייקט שלפני הנקודה הופך ל-this בתוך info.",
+        "שורות 1 עד 5 לא מצהירות על משתנה בשם label; הוא רק מאפיין, ולכן label לבדו בשורה 6 היה זורק שגיאה."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. oat נמצא לפני הנקודה, ולכן this.label הוא 'oat'."
+        },
+        {
+          "feedback": "כש-rye לפני הנקודה, this הוא rye והתוכנית מדפיסה rye loaf."
+        },
+        {
+          "feedback": "חשבת ש-this בשורה 6 פירושו oat. מחוץ לקריאה למתודה this הוא לא oat, ולכן this.info() לא קורא את ה-label של oat."
+        },
+        {
+          "feedback": "label הוא לא משתנה. הוא שם של מאפיין, ולכן שימוש בו לבדו זורק שגיאה."
+        }
+      ]
+    },
+    "int.this-and-classes.this-in-methods.fix-01": {
+      "version": 6,
+      "prompt": "התוכנית אמורה להדפיס 7. הקש על השורה הבאגית, ואז בחר את התיקון שלה.",
+      "explanation": "free ו-taken הם מאפיינים, לא משתנים. בתוך מתודה מגיעים אליהם דרך this, ולכן this.free - this.taken קורא אותם מ-seats.",
+      "hints": [
+        "שורה 5 משתמשת בשני שמות. האם הם משתנים?",
+        "הנושא הוא איך מתודה מגיעה למאפיינים של האובייקט שלה.",
+        "בדוק בכל אפשרות אם יש שם שנכתב בלי שום דבר לפניו."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. שני המאפיינים נקראים דרך this, שהוא seats בקריאה הזו."
+        },
+        {
+          "feedback": "רק שם אחד תוקן. taken עדיין שם חשוף שאף משתנה לא מחזיק, ולכן זה זורק שגיאה."
+        },
+        {
+          "feedback": "שני המאפיינים נקראים, אבל החיסור הפוך, ולכן התוצאה היא -7."
+        }
+      ]
+    },
+    "int.this-and-classes.this-in-methods.write-01": {
+      "version": 5,
+      "prompt": "כתוב את גוף הפונקציה totalCost(price, qty). בנה אובייקט עם מתודה total() שמשתמשת ב-this כדי להכפיל את price ב-qty, קרא לה והחזר את התוצאה.",
+      "explanation": "המתודה קוראת את price ו-qty דרך this, והקריאה line.total() הופכת את line ל-this. החזרת התוצאה נותנת את העלות.",
+      "hints": [
+        "איזה אובייקט יחזיק את price, את qty ואת המתודה?",
+        "בתוך המתודה, מאפיינים נקראים עם this.",
+        "קרא ל-total() על האובייקט שבנית, כך ש-this יהיה האובייקט הזה."
+      ]
+    },
+    "int.this-and-classes.this-lost-and-bound.predict-01": {
+      "version": 5,
+      "prompt": "מה הקוד הזה מדפיס?",
+      "explanation": "bind מחזירה פונקציה חדשה ש-this שלה קבוע ל-lamp. קריאה אליה כ-other.show() לא משנה את זה, ולכן היא מחזירה את lamp.bulb.",
+      "hints": [
+        "הסתכל על שורה 7: איזה אובייקט מועבר ל-bind?",
+        "הנושא הוא פונקציה שנוצרה על ידי bind.",
+        "שורה 7 שומרת ב-show את מה ש-bind מחזירה, ושורה 9 קוראת ל-show."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. bind קבעה את this ל-lamp, ולכן show קוראת את lamp.bulb לא משנה מי קורא לה."
+        },
+        {
+          "feedback": "פונקציה שנוצרה עם bind מתעלמת מהאובייקט שקוראים לה עליו. ה-this שלה נקבע כש-bind רצה."
+        },
+        {
+          "feedback": "חשבת ש-bind קוראת לפונקציה מיד, מה שהיה הופך את show למחרוזת. bind רק מחזירה פונקציה חדשה; היא לא קוראת לה."
+        }
+      ]
+    },
+    "int.this-and-classes.this-lost-and-bound.concept-01": {
+      "version": 8,
+      "prompt": "איזה משפט נכון לגבי הקוד הזה?",
+      "explanation": "פונקציית arrow לוקחת את this מהקוד שסביבה. בתוך list, this הוא club, ולכן ה-arrow קוראת את club.name.",
+      "hints": [
+        "הסתכל על this.name בשורה 4, בתוך ה-arrow.",
+        "פונקציית arrow ופונקציה רגילה מקבלות את this שלהן בדרכים שונות.",
+        "שורה 8 מדפיסה ערך, ולכן התוכנית רצה מעבר לשורה 4."
+      ],
+      "options": [
+        {
+          "text": "לפונקציית ה-arrow אין this משלה, ולכן היא משתמשת ב-this של list.",
+          "feedback": "נכון. this.name בתוך ה-arrow הוא אותו this כמו ב-list, כלומר club."
+        },
+        {
+          "text": "פונקציית ה-arrow מקבלת this משלה, ולכן this.name הוא undefined.",
+          "feedback": "חשבת שהקריאה ל-hi() בשורה 5 נותנת לפונקציית ה-arrow this משלה. רק פונקציות שנכתבו עם המילה function או כמתודות מקבלות this כשקוראים להן."
+        },
+        {
+          "text": "פונקציית arrow לא יכולה להשתמש ב-this, ולכן שורה 4 זורקת שגיאה.",
+          "feedback": "חשבת שאסור להשתמש ב-this בתוך פונקציית arrow. פונקציית arrow יכולה לקרוא this; השאלה היא מאיפה ה-this הזה בא."
+        }
+      ]
+    },
+    "int.this-and-classes.this-lost-and-bound.trace-01": {
+      "version": 7,
+      "prompt": "מה הערך של first מיד אחרי ששורה 9 רצה?",
+      "explanation": "bind קובעת את this ל-jar, ולכן הקריאה משנה את jar.coins: 3 ועוד 2 הוא 5, ו-5 מוחזר ל-first.",
+      "hints": [
+        "הסתכל על שורה 9: היא קוראת לפונקציה שנוצרה עם bind.",
+        "הנושא הוא מה פונקציה שנוצרה עם bind עושה כשקוראים לה.",
+        "השווה בין שורות 4 ו-5: איזו מהן רצה קודם?"
+      ],
+      "options": [
+        {
+          "feedback": "נכון. הפונקציה שנוצרה עם bind תמיד משתמשת ב-jar, ולכן הקריאה מוסיפה 2 ל-3 ששמור ב-jar.coins."
+        },
+        {
+          "feedback": "נתת את ה-coins מלפני הקריאה. שורה 4 שומרת את הסכום החדש לפני ששורה 5 מחזירה אותו."
+        },
+        {
+          "feedback": "חשבת ש-this הוא לא jar בתוך הפונקציה שנוצרה עם bind, ולכן ל-this.coins אין מספר. bind קבעה את this לאובייקט שהועבר אליה."
+        }
+      ]
+    },
+    "int.this-and-classes.this-lost-and-bound.parsons-01": {
+      "version": 4,
+      "prompt": "סדר את השורות כך שהתוכנית תדפיס 20.",
+      "explanation": "count חייבת להתקיים, וגם bus, לפני ש-bind מחברת ביניהם. check נבנית מ-count.bind(bus), ורק אז אפשר לקרוא לה.",
+      "hints": [
+        "הסתכל על השורה עם bind: היא משתמשת ב-count וב-bus.",
+        "bind מחזירה פונקציה חדשה עם this קבוע.",
+        "השורה עם return this.seats נמצאת מיד אחרי השורה שפותחת את count."
+      ]
+    },
+    "int.this-and-classes.this-lost-and-bound.fix-01": {
+      "version": 8,
+      "prompt": "התוכנית אמורה להדפיס 300 ml. הקש על השורה הבאגית, ואז בחר את התיקון שלה.",
+      "explanation": "העתקת mug.fill ל-pour מנתקת את המתודה מ-mug. serve קוראת לה כ-action(), בלי שום דבר לפני הנקודה, ולכן this הוא לא mug. bind(mug) קובעת את this באופן קבוע.",
+      "hints": [
+        "שורה 8 קוראת ל-action בלי שום דבר לפני הנקודה.",
+        "מתודה שהועתקה למשתנה מאבדת את האובייקט שממנו באה.",
+        "אחרי שורה 7, pour חייבת עדיין להחזיק פונקציה ש-serve יכולה לקרוא לה בשורה 8."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. bind קובעת את this ל-mug, ולכן pour קוראת את mug.size גם בלי נקודה."
+        },
+        {
+          "feedback": "זה קורא ל-fill עכשיו ושומר את הטקסט. pour הופכת אז למחרוזת, ולכן קריאה אליה זורקת שגיאה."
+        },
+        {
+          "feedback": "חשבת ש-bind בלי ארגומנט עדיין קושרת את fill ל-mug. רק האובייקט שמועבר ל-bind הופך ל-this, ולכן שום דבר כאן לא מחבר את הקריאה ל-mug."
+        }
+      ]
+    },
+    "int.this-and-classes.this-lost-and-bound.write-01": {
+      "version": 6,
+      "prompt": "כתוב את גוף הפונקציה totalKg(boxKg, packingKg). הגדר פונקציה בשם weigh שמחזירה את this.kg ועוד this.packing, הרץ אותה עם call על אובייקט שמחזיק את שני הערכים, והחזר את התוצאה.",
+      "explanation": "call מריצה את weigh פעם אחת כש-parcel הוא this, ולכן this.kg ו-this.packing קוראים את המאפיינים של parcel. בלי call, this לא היה parcel.",
+      "hints": [
+        "הסתכל על השאלה: מה weigh קוראת מ-this?",
+        "call מקבלת כארגומנט ראשון את האובייקט שישמש כ-this.",
+        "לאובייקט שאתה מעביר ל-call צריכים להיות מאפיינים בדיוק בשמות האלה, שמחזיקים את ערכי הפרמטרים."
+      ]
+    },
+    "int.this-and-classes.class-basics.predict-01": {
+      "version": 3,
+      "prompt": "מה הקוד הזה מדפיס?",
+      "explanation": "new מריץ את ה-constructor על אובייקט חדש בכל פעם, ולכן ל-a ול-b יש שמות נפרדים. ב-bark, this הוא a בקריאה הראשונה ו-b בשנייה.",
+      "hints": [
+        "הסתכל על שורות 9 ו-10: נוצרים שני מופעים.",
+        "הנושא הוא מה new עושה עם מחלקה.",
+        "שורה 9 שומרת את האובייקט Pip ב-a, ושורה 11 קוראת קודם ל-bark על a."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. כל מופע שומר את השם שלו, ו-bark קוראת את השם של המופע שקוראים לה עליו."
+        },
+        {
+          "feedback": "ה-new Puppy השני לא החליף את השם של הראשון. לכל מופע יש עותק משלו של name."
+        },
+        {
+          "feedback": "bark לא קשורה למופע הראשון. this הוא המופע שעומד לפני הנקודה בקריאה."
+        }
+      ]
+    },
+    "int.this-and-classes.class-basics.concept-01": {
+      "version": 4,
+      "prompt": "איזה משפט נכון לגבי הקוד הזה?",
+      "explanation": "new יוצר אובייקט ריק שמשתמש במחלקה, מריץ את ה-constructor כש-this הוא האובייקט הזה, ומחזיר אותו. האובייקט שמודפס מראה את השדה שה-constructor קבע.",
+      "hints": [
+        "הסתכל על מה ששורה 8 מדפיסה.",
+        "הנושא הוא איך אובייקט נוצר ממחלקה.",
+        "הסתכל על הסוגריים המסולסלים ששורה 8 מדפיסה ועל המפתח שבתוכם."
+      ],
+      "options": [
+        {
+          "text": "new יוצר אובייקט חדש מ-Plant ומריץ עליו את ה-constructor.",
+          "feedback": "נכון. האובייקט שהודפס בשורה 8 נוצר על ידי new ומולא על ידי ה-constructor."
+        },
+        {
+          "text": "ה-species נשמר על Plant עצמה, ולכן כל הצמחים חולקים אותו.",
+          "feedback": "ה-constructor קובע את this.species על האובייקט החדש, לא על המחלקה. new Plant נוסף היה מקבל species משלו."
+        },
+        {
+          "text": "Plant('fern') בלי new היה בונה את אותו אובייקט.",
+          "feedback": "אי אפשר לקרוא למחלקה בלי new. הקריאה הזו זורקת שגיאה במקום ליצור מופע."
+        }
+      ]
+    },
+    "int.this-and-classes.class-basics.trace-01": {
+      "version": 6,
+      "prompt": "אחרי ששורה 4 רצה בפעם הראשונה, איזה ערך next מחזיק?",
+      "explanation": "ה-constructor רץ פעם אחת, ב-new Meter(), ושומר 10 ב-sum. ה-tick הראשון מחשב את next מה-sum הזה: 10 ועוד 5 נותן 15.",
+      "hints": [
+        "שורה 4 רצה פעם אחת לכל קריאה ל-tick.",
+        "הנושא הוא מה מתודה יכולה לקרוא מ-this.",
+        "שורה 4 מוסיפה את step ל-this.sum, ולכן next שונה מ-this.sum."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. ה-constructor קבע את sum ל-10, וה-tick מוסיף לו 5."
+        },
+        {
+          "feedback": "חשבת ש-tick מתעלמת מהערך שה-constructor שמר, ולכן next הוא רק ה-step. ה-constructor רץ ב-new Meter() לפני כל tick."
+        },
+        {
+          "feedback": "נתת את this.sum מלפני ה-tick. שורה 4 מוסיפה לו את ה-step לפני ש-next נשמר."
+        }
+      ]
+    },
+    "int.this-and-classes.class-basics.fill-01": {
+      "version": 4,
+      "prompt": "השלם את החסר כדי שהתוכנית תדפיס 2.",
+      "explanation": "את השדה צריך לקרוא מהמופע דרך this. כל press שומרת את this.clicks הישן ועוד 1, ולכן שני press נותנים 2.",
+      "hints": [
+        "הסתכל על הצד הימני של שורה 6.",
+        "בתוך מתודה, שדה נקרא מהאובייקט שקראו למתודה עליו.",
+        "המתודה רצה על האובייקט ששורה 9 יוצרת; בדוק איזו אפשרות קוראת את המחלקה במקום האובייקט הזה."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. קריאת ערך השדה הנוכחי והוספת 1 גורמות לכל press לספור."
+        },
+        {
+          "feedback": "זה תמיד שומר 1, ולכן שני press עדיין משאירים את clicks על 1."
+        },
+        {
+          "feedback": "clicks הוא מאפיין, לא משתנה. שימוש בו לבדו זורק שגיאה."
+        },
+        {
+          "feedback": "למחלקה אין שדה clicks. הספירה חיה על המופע, ולכן זה נותן NaN."
+        }
+      ]
+    },
+    "int.this-and-classes.class-basics.fix-01": {
+      "version": 6,
+      "prompt": "התוכנית אמורה להדפיס 14. הקש על השורה הבאגית, ואז בחר את התיקון שלה.",
+      "explanation": "אי אפשר לקרוא למחלקה כמו לפונקציה רגילה. האופרטור new יוצר את המופע ומעביר 14 ל-constructor.",
+      "hints": [
+        "שורה 6 יוצרת את הכרטיס.",
+        "קריאה למחלקה כמו לפונקציה רגילה לא בונה מופע.",
+        "בדוק אילו אפשרויות מעבירות 14 למחלקה בשורה 6."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. new בונה את האובייקט ומריץ עליו את ה-constructor."
+        },
+        {
+          "feedback": "למחלקה אין מתודה בשם new, ולכן Ticket.new אינה פונקציה והקריאה זורקת שגיאה."
+        },
+        {
+          "feedback": "זה אכן יוצר מופע, אבל לא מועבר seat, ולכן t.seat הוא undefined."
+        }
+      ]
+    },
+    "int.this-and-classes.class-basics.write-01": {
+      "version": 6,
+      "prompt": "כתוב את גוף הפונקציה waterLevel(start, pours). השתמש במחלקה עם מתודה pour, הוסף כל כמות ב-pours, והחזר את הרמה הסופית.",
+      "explanation": "ה-constructor שומר את הרמה ההתחלתית על המופע. כל pour מוסיפה ל-this.level, ולכן לולאה על pours צוברת כל כמות לפני שהרמה מוחזרת.",
+      "hints": [
+        "הסתכל על המקום שבו הרמה ההתחלתית נכנסת: ה-constructor של המחלקה חייב לקבל את start.",
+        "אובייקט שומר את ערכי השדות שלו בין קריאות למתודות.",
+        "כל pour משנה את הרמה שהאובייקט כבר מחזיק, ולא מתחילה שוב מ-start."
+      ]
+    },
+    "int.this-and-classes.class-inheritance.predict-01": {
+      "version": 4,
+      "prompt": "מה הקוד הזה מדפיס?",
+      "explanation": "מתודה בתת-מחלקה מחליפה את המתודה של ההורה עבור המופעים שלה. super.speed() מגיעה לגרסה של ההורה, ולכן ה-speed של Ferry הוא 10 ועוד 5.",
+      "hints": [
+        "הסתכל על שורה 8: היא קוראת ל-super.speed().",
+        "הנושא הוא מתודה בתת-מחלקה שקוראת לגרסה של ההורה.",
+        "עקוב אחרי הקריאה משורה 11 לשורה 8: האם שורה 3 רצה בדרך?"
+      ],
+      "options": [
+        {
+          "feedback": "נכון. super.speed() מריצה את הגרסה של Boat, שמחזירה 10, ו-Ferry מוסיפה 5."
+        },
+        {
+          "feedback": "ל-Ferry יש speed משלה, ולכן הגרסה הזו רצה. היא משתמשת בתוצאה של Boat אבל לא נעצרת שם."
+        },
+        {
+          "feedback": "השמטת את הקריאה ל-super. הביטוי כולל אותה, ולכן מתודת ההורה רצה והתוצאה שלה בשימוש."
+        }
+      ]
+    },
+    "int.this-and-classes.class-inheritance.concept-01": {
+      "version": 6,
+      "prompt": "איזה משפט נכון לגבי הקוד הזה?",
+      "explanation": "מתודות static נקראות על המחלקה, כמו ב-Pair.twin(3). מופעים לא יורשים אותן, ולכן typeof p.twin הוא undefined.",
+      "hints": [
+        "השווה בין שורה 7, שקוראת ל-twin על Pair, לבין שורה 9.",
+        "הנושא הוא מתודות static.",
+        "בדוק מה typeof מדווח על המתודה ב-p."
+      ],
+      "options": [
+        {
+          "text": "מתודת static שייכת למחלקה ולא זמינה על מופעים.",
+          "feedback": "נכון. Pair.twin עובדת, אבל למופע p אין twin, ולכן typeof נותן undefined."
+        },
+        {
+          "text": "twin מועתקת לכל מופע, ולכן p.twin היא פונקציה.",
+          "feedback": "חשבת שכל מופע מקבל עותק משלו של twin. שורה 9 מדפיסה מה ש-typeof מוצא על p, והפלט הזה מכריע."
+        },
+        {
+          "text": "מתודת static לא יכולה ליצור מופעים של המחלקה שלה.",
+          "feedback": "twin עושה בדיוק את זה: Pair.twin(3) מחזירה Pair חדש שה-a שלו הוא 3."
+        }
+      ]
+    },
+    "int.this-and-classes.class-inheritance.trace-01": {
+      "version": 3,
+      "prompt": "מה הערך של seen מיד אחרי ששורה 7 רצה?",
+      "explanation": "super() מריצה את ה-constructor של Base על האובייקט החדש, וקובעת את log ל-'b'. שורה 7 מעתיקה את הערך הזה; רק שורה 8 מוסיפה 'k'.",
+      "hints": [
+        "הסתכל על שורה 7: היא קוראת את this.log.",
+        "הנושא הוא מה super() עושה ב-constructor של תת-מחלקה.",
+        "שורה 8 באה אחרי שורה 7."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. super() הריצה את ה-constructor של Base, שקבע את log ל-'b', לפני ששורה 7 קראה אותו."
+        },
+        {
+          "feedback": "זה הערך הסופי של log. שורה 8 עדיין לא רצה כש-seen נקרא."
+        },
+        {
+          "feedback": "super() מריצה את ה-constructor של ההורה, ולכן log כבר קבוע. תת-מחלקה לא מתחילה עם שדות ריקים."
+        }
+      ]
+    },
+    "int.this-and-classes.class-inheritance.parsons-01": {
+      "version": 5,
+      "prompt": "סדר את השורות כך שהתוכנית תדפיס 8.",
+      "explanation": "Pet מוצהרת קודם, ואז Dog יורשת ממנה. ה-id של Dog מוסיף 1 ל-super.id(), שהוא 7. המופע נוצר מ-Dog ומודפס, ונותן 8.",
+      "hints": [
+        "הסתכל על השורות שמזכירות את Pet ואת Dog.",
+        "extends גורם ל-Dog לרשת מ-Pet, ו-super.id() קוראת לגרסה של id של Pet.",
+        "מצא אילו שורות פותחות וסוגרות את Dog, ומה שייך ביניהן."
+      ]
+    },
+    "int.this-and-classes.class-inheritance.fix-01": {
+      "version": 4,
+      "prompt": "ל-Bike אמורים להיות 2 גלגלים, אבל התוכנית הזו נכשלת. הקש על השורה הבאגית, ואז בחר את התיקון שלה.",
+      "explanation": "constructor של תת-מחלקה חייב לקרוא ל-super() לפני שהוא משתמש ב-this. שורה 8 נוגעת ב-this קודם וזורקת שגיאה. super(2) מריצה את ה-constructor של ההורה, שקובע את wheels.",
+      "hints": [
+        "שורה 8 משתמשת ב-this בתוך ה-constructor של Bike.",
+        "ל-constructor של תת-מחלקה יש שלב שחייבים להשלים לפני ש-this זמין.",
+        "בדוק בכל אפשרות אם מחלקה נקראת כפונקציה רגילה."
+      ],
+      "options": [
+        {
+          "feedback": "נכון. super(2) מריצה את ה-constructor של Vehicle, שקובע את this.wheels. רק אז this זמין."
+        },
+        {
+          "feedback": "אי אפשר להשתמש ב-super.wheels לפני שקראו ל-super(). זה עדיין זורק שגיאה."
+        },
+        {
+          "feedback": "אי אפשר לקרוא למחלקה בלי new, ולכן זה זורק שגיאה ו-Bike לא מאותחל אף פעם."
+        }
+      ]
+    },
+    "int.this-and-classes.class-inheritance.write-01": {
+      "version": 3,
+      "prompt": "כתוב את bedArea(side). המחלקה Square שומרת n; area() מחזירה n * n. תת-המחלקה DoubleBed דורסת את area() כך שתחזיר פי שניים ממה שההורה מחזיר, באמצעות super. החזר new DoubleBed(side).area().",
+      "explanation": "DoubleBed יורשת את ה-constructor מ-Square. ה-area שלה קוראת ל-super.area() בשביל הריבוע ומכפילה אותו, ולכן new DoubleBed(side).area() נותן פי שניים מהריבוע.",
+      "hints": [
+        "איזו מחלקה צריך ליצור עם new בסוף?",
+        "super.area() נותנת את התוצאה של ההורה בתוך מתודת תת-המחלקה.",
+        "מתודת תת-המחלקה צריכה את התוצאה של ההורה לפני שהיא יכולה לשנות אותה."
+      ]
+    }
+  }
+}
