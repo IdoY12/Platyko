@@ -37,7 +37,7 @@ export function WeeklyGoalSetting() {
 
   return (
     <SegmentedChoice
-      options={WEEKLY_GOAL_DAYS_CHOICES.map((days) => ({ value: String(days), label: t("onboarding.goalDays", { count: days }) }))}
+      options={WEEKLY_GOAL_DAYS_CHOICES.map((days) => ({ value: String(days), label: t("settings.weeklyGoalDays", { count: days }) }))}
       selected={String(weeklyGoalDays)}
       onSelect={(choice) => void choose(choice)}
     />
