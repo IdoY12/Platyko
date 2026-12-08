@@ -40,6 +40,15 @@ describe("locale files", () => {
     }
   });
 
+  it("start every Hebrew message built only from text values with a right-to-left mark", () => {
+    // Values are isolated, so "{unit} \u00B7 {lesson}" has no strong letter of its own and would be laid
+    // out left to right, putting the second value first (SPEC 8.8).
+    for (const [key, message] of Object.entries(hebrew)) {
+      const hasTwoValues = (message.match(/\{[^}]*\}/g) ?? []).length >= 2;
+      if (hasTwoValues && !/[A-Za-z\u0590-\u05FF]/.test(message.replace(/\{[^}]*\}/g, ""))) expect(message.startsWith("\u200F"), key).toBe(true);
+    }
+  });
+
   it("keep keys sorted by section so diffs stay readable", () => {
     const sections = Object.keys(english).map((key) => key.split(".")[0]);
     const firstSeen = [...new Set(sections)];
