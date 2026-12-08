@@ -191,7 +191,7 @@ Shows what the computer does per line: code with the current line marked, variab
 ### 4.8 Explain my mistake (AI)
 
 - Always on, no AI: the 3 hints and the per-option explanations.
-- Live AI, only on a wrong `CODE_WRITE` answer, for accounts, behind `AI_EXPLAIN_ENABLED` (`app.aiExplain.enabled`, default off) plus primary and secondary OpenAI-compatible providers (base URL, key, model); the secondary is tried when the primary fails; 8 s timeout. Only the item prompt, reference solution and learner code are sent. The mascot shows `think` while waiting.
+- Live AI, only on a wrong `CODE_WRITE` answer, for accounts, behind `AI_EXPLAIN_ENABLED` (`app.aiExplain.enabled`, default off) plus primary and secondary OpenAI-compatible providers (base URL, key, model); the secondary is tried when the primary fails; 8 s timeout. Only the item prompt, reference solution and learner code are sent. The first use on a device asks for permission to send the code to an outside AI service (App Store guideline 5.1.2(i)); a refusal sends nothing. The mascot shows `think` while waiting.
 - Reply: at most 80 words (`EXPLANATION_MAX_WORDS`), in the UI language; dropped if it contains the reference solution or any reference line of 10 or more characters (whitespace-normalised). Limit 10 per user per day (`EXPLANATIONS_PER_DAY`), answered as `{explanation: null}`.
 - Silent fallback: flag off, no provider, quota, error, timeout or failed check shows nothing extra.
 - The button shows only when `GET /content/map` reports `explainMistakeAvailable`. Mastery, review and jump tests never call a model.
