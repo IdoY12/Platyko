@@ -31,7 +31,7 @@ type LevelKey = "never" | "basics" | "write" | "expert";
 const STARTING_TRACK: Record<LevelKey, Track> = { never: "BEGINNER", basics: "BEGINNER", write: "INTERMEDIATE", expert: "ADVANCED" };
 const STEPS_AFTER_WELCOME = 4;
 /** Height the welcome step needs besides the mascot: language row, texts, buttons and gaps. */
-const WELCOME_HEIGHT_WITHOUT_MASCOT = 480;
+const WELCOME_HEIGHT_WITHOUT_MASCOT = 505;
 const MASCOT_HEIGHT_PER_WIDTH = 1.25;
 
 /**
