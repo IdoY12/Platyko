@@ -76,7 +76,7 @@ export function HomeScreen() {
     <Screen ambient scrollable>
       <HomeStatsHeader greeting={isGuest ? greeting : t("home.greetingNamed", { greeting, name: username })} streak={progress.streak.current} xpTotal={progress.xpTotal} />
       <View style={styles.mascot}>
-        <Mascot state={mascotState} streakLength={progress.streak.current} mood={0} />
+        <Mascot state={mascotState} />
       </View>
       <SpeechBubble state={mascotState} />
       {progress.streak.freezes > 0 ? (

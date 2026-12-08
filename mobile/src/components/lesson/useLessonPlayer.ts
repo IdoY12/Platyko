@@ -53,8 +53,6 @@ export type CheckedAnswer = {
 
 type LoadState = { status: "loading" } | { status: "failed" } | { status: "ready" };
 
-const MOOD_WINDOW = 5;
-
 const logResumeSyncFailure = (error: unknown) => logError("[LEARN]", error, { phase: "sync-resume" });
 
 function itemHintsUsed(hints: Record<string, number>, itemId: string): number {
@@ -81,7 +79,6 @@ export function useLessonPlayer(lessonId: string) {
   const [checked, setChecked] = useState<CheckedAnswer | null>(null);
   const [judging, setJudging] = useState(false);
   const [hints, setHints] = useState<Record<string, number>>({});
-  const [recentResults, setRecentResults] = useState<boolean[]>([]);
   const xpAtStart = useRef(store.getState().learning.progress.xpTotal);
   const concepts = useMemo(() => conceptByItemId(map), [map]);
   /** The track a jump test opens; null for a lesson or a review. */
@@ -194,8 +191,6 @@ export function useLessonPlayer(lessonId: string) {
     [dispatch, isLesson, lessonId],
   );
 
-  const mood = recentResults.length === 0 ? 0 : recentResults.reduce((sum, correct) => sum + (correct ? 1 : -1), 0) / recentResults.length;
-
   const check = useCallback(async () => {
     if (!session || !item || !draft || !isDraftReady(item, draft) || checked) return;
     let correct: boolean;
@@ -244,7 +239,6 @@ export function useLessonPlayer(lessonId: string) {
       }),
     );
     feedbackForAnswer(correct);
-    setRecentResults((previous) => [...previous.slice(-(MOOD_WINDOW - 1)), correct]);
     setSession(answered.session);
     setChecked({ outcome: answered.outcome, correct, optionIndex, wrongLine, codeVerdict });
   }, [challengeDate, checked, concepts, dispatch, draft, hints, isGuest, isLesson, item, jumpTrack, lessonId, revision, session, slot]);
@@ -330,7 +324,6 @@ export function useLessonPlayer(lessonId: string) {
     skipItem,
     leave,
     isOnline,
-    mood,
     progress: session ? lessonProgress(session) : { completed: 0, total: 0 },
     outputLines: item?.variant === "ORDER_OUTPUT" ? shuffledOutputLines(item) : [],
   };

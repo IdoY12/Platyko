@@ -539,7 +539,7 @@ States: primary button (default, pressed with the lip sinking and scale `PRESS_S
 - Sound (`theme/sounds.ts`): three bundled WAV files (`correct`, `wrong`, `finish`) in `mobile/assets/sounds`, preloaded at startup with `expo-audio`, respect the silent switch, mix with other audio. A Settings switch (`SoundSetting`) turns them off, on by default, stored on the device. `feedbackForAnswer` plays haptic and sound together.
 
 ### 8.7 Accessibility and reduce motion
-- Reduce Motion (`useReducedMotion`): press transitions dropped (`usePressTransition`), skill-map parallax off, node pulse and option shake skipped, execution-player value fade skipped; colour and icon changes remain; mascot loops never start and each state keeps a static pose.
+- Reduce Motion (`useReducedMotion`): press transitions dropped (`usePressTransition`), skill-map parallax off, node pulse and option shake skipped, execution-player value fade skipped; colour and icon changes remain; the mascot holds a still frame.
 - Screen reader: role and translated label on interactive controls (code lines, blanks, chips, token-bar keys, option selected state, hint, check); the mascot is hidden from the accessibility tree; speech bubbles are announced once.
 - Tap-based alternative to every drag (8.5). Touch targets at least 48 x 48.
 - Animation runs on the UI thread (Reanimated); mascot loops pause when the app is not active.
@@ -562,15 +562,15 @@ English and Hebrew; Hebrew is right-to-left. Code is always left-to-right.
 ## 9. Mascot
 
 ### 9.1 Rendering
-The mascot is the logo platypus (`mobile/assets/splash-icon.png`) cut into layers and animated, drawn in one Skia canvas (`@shopify/react-native-skia`) and driven by Reanimated on the UI thread. It fills the width of its parent at the artwork's aspect ratio, is never mirrored, and is hidden from the accessibility tree.
-- Layers (`mobile/assets/mascot/layers`, with `manifest.json`): body, head, tuft, brows, irises, eyelids, upper and lower bill. Produced by `tools/mascot-art/cut_layers.py` (`rembg`, OpenCV).
-- Each layer has its own depth; a volume shader (`mascotVolumeShader.ts`) shifts pixels so a head tilt reads as a turning volume; light moves across the fur and the head casts a shadow on the chest; a halo sits behind (cyan for `glow`).
-- Idle life: independent loops of different periods (breath, head drift, tuft sway, blink every 2.4-5.6 s). Loops stop while the app is inactive and never start under Reduce Motion (static pose per state).
-- Files in `mobile/src/components/mascot`: `Mascot.tsx` (interface), `useMascotRig.ts` (poses, loops, entrance), `MascotCanvas.tsx`, `MascotScene.tsx`, `mascotPoses.ts`, `mascotStates.ts`, `mascotArt.ts`, `SpeechBubble.tsx`, `speechLines.ts`.
-- Interface: `<Mascot state streakLength mood />` and nothing else. `streakLength` warms the halo and lifts the tuft (`streakWarmth`: 0 for no streak, 1 from 30 days, square-root curve); `mood` is clamped to -1 (struggling), 0, 1 (breezing).
+The mascot is the logo platypus (`mobile/assets/splash-icon.png`) itself, animated: one clip per state, generated from the logo image. It fills the width of its parent at the clips' 4:5 proportions, is never mirrored, and is hidden from the accessibility tree.
+- Clips (`mobile/assets/mascot/clips`, animated WebP, 24 fps): one per state, plus `fall-asleep` and `wake-up` around `sleep`. Every clip starts and ends on the same frame (the logo pose, or asleep for `sleep`), so a clip changes only at its last frame and the learner never sees a cut.
+- Playback (`MascotPlayer.tsx`, `useMascotClipImages.ts`): frames are decoded on the CPU with Skia `AnimatedImage` on the UI thread (Skia video crashed on iOS); only the playing clip and the next one stay open. `mascotClips.ts` holds the sequencing: `sleep` enters through `fall-asleep` and leaves through `wake-up`.
+- Drawing (`MascotCanvas.tsx`): a shader keys out the clips' background (`bg.base`) and fades the frame edges; a cyan halo is drawn behind for `glow`.
+- Playback stops while the app is inactive; under Reduce Motion the mascot holds a still frame (the logo, or `mobile/assets/mascot/asleep.png` for `sleep`).
+- Interface: `<Mascot state />` and nothing else.
 
 ### 9.2 States
-`mascotStates.ts` holds the 12 states and allowed direct transitions; any other request passes through `idle`.
+`mascotStates.ts` holds the 12 states; a new state starts when the current clip ends.
 | State | Used for |
 |---|---|
 | `idle` | Home default; feedback sheet after a wrong answer (retry) |

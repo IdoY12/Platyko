@@ -67,18 +67,9 @@ export const scene = {
   tabBarGlass: "rgba(27,30,85,0.94)",
   cyanPool: "rgba(33,230,245,0.11)",
   cyanFade: "rgba(33,230,245,0)",
-  orangeFade: "rgba(255,138,61,0)",
   indigoPool: "rgba(96,104,255,0.16)",
   indigoFade: "rgba(96,104,255,0)",
   mote: "rgba(182,184,222,0.32)",
-  waterTop: "rgba(33,230,245,0.3)",
-  waterMiddle: "rgba(27,60,120,0.5)",
-  waterBottom: "rgba(8,9,48,0.9)",
-  bubble: "rgba(159,216,255,0.75)",
-  burrowTop: "#2E327F",
-  moundRim: "rgba(182,184,222,0.4)",
-  eyelid: "#3B1C0B",
-  mouth: "#4A1A10",
 } as const;
 
 /** Syntax colours for the code view; each one is checked against `bg.code` for contrast. */

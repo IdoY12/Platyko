@@ -115,7 +115,6 @@ export function LessonPlayerScreen({ route, navigation }: Props) {
           correctAnswer={checked.outcome === "reveal" ? correctAnswerText(item) : null}
           answerIsCode={answerIsCode(item)}
           bugHunt={item.format === "FIX_BUG"}
-          mood={player.mood}
           canShowRun={Boolean(item.trace) && checked.outcome !== "retry"}
           canGiveFeedback={!isGuest}
           onPrimary={() => goToSummary(player.proceed())}

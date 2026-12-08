@@ -64,7 +64,7 @@ export function PlayResults({ match, end }: { match: MatchStartEvent; end: Match
   return (
     <Screen scrollable contentStyle={styles.content}>
       <View style={styles.mascot}>
-        <Mascot state={mascotState} streakLength={0} mood={own?.place === 1 ? 1 : 0} />
+        <Mascot state={mascotState} />
       </View>
       <SpeechBubble state={mascotState} />
       <AppText variant="display" align="center" color={own?.place === 1 && !sharedFirst ? palette.brand.js : palette.text.primary}>

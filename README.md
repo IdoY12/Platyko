@@ -67,7 +67,6 @@ packages/
   xp-constants/    XP values, level curve, league bands
 content/           question bank (units, concept catalog, traces, run logs); see content/README.md
 tools/content/     bank verification CLI (npm run content:verify)
-tools/mascot-art/  script that cuts the mascot layers
 infra/             Caddyfile, LocalStack init, backup script
 docker-compose.yml       local: postgres, localstack, backend, io
 docker-compose.prod.yml  production: caddy, backend, io, postgres, migrate

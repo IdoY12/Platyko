@@ -11,10 +11,6 @@ import { MascotPlayer } from "./MascotPlayer";
 type Props = {
   /** One of the twelve states of SPEC 9.2. */
   state: MascotState;
-  /** Days in the current streak. */
-  streakLength: number;
-  /** The learner's recent run of answers: -1 struggling, 0 neutral, 1 breezing through. */
-  mood: number;
 };
 
 /** The clips' frame: width divided by height. */
@@ -38,7 +34,7 @@ function MascotStill({ state, width, height }: { state: MascotState; width: numb
 /**
  * The Platyko mascot: the logo platypus, alive. It fills the width of its parent at the clips'
  * proportions, is never mirrored, and is hidden from the accessibility tree. The interface is the
- * state and the two inputs and nothing else, so the artwork can change without touching any screen.
+ * state and nothing else, so the artwork can change without touching any screen.
  */
 export function Mascot({ state }: Props) {
   const [width, setWidth] = useState(0);

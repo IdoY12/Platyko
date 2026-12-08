@@ -22,8 +22,6 @@ type Props = {
   /** Reveal only: the right answer, shown on the back of the flipping card. */
   correctAnswer: string | null;
   answerIsCode: boolean;
-  /** The learner's recent run of answers, -1 to 1, for the mascot's reaction. */
-  mood: number;
   canShowRun: boolean;
   /** Registered learners can vote and report. */
   canGiveFeedback: boolean;
@@ -69,7 +67,7 @@ function FlipCard({ answer, isCode }: { answer: string; isCode: boolean }) {
 
 /** The sheet that rises after "Check" (SPEC 4.3). The mascot sits small in the corner; the screen above stays visible. */
 export function FeedbackSheet(props: Props) {
-  const { outcome, message, correctAnswer, answerIsCode, mood, canShowRun, canGiveFeedback } = props;
+  const { outcome, message, correctAnswer, answerIsCode, canShowRun, canGiveFeedback } = props;
   const [reporting, setReporting] = useState(false);
   const [feedbackGiven, setFeedbackGiven] = useState(false);
   const [thinking, setThinking] = useState(false);
@@ -80,7 +78,7 @@ export function FeedbackSheet(props: Props) {
     <Animated.View entering={SlideInDown.springify().duration(springs.sheet.duration).dampingRatio(springs.sheet.dampingRatio)} style={[styles.sheet, { borderTopColor: TONE[outcome] }]} accessibilityViewIsModal>
       <View style={styles.header}>
         <View style={styles.mascot}>
-          <Mascot state={mascotState} streakLength={0} mood={mood} />
+          <Mascot state={mascotState} />
         </View>
         <View style={styles.headerText}>
           <AppText variant="cardTitle" color={TONE[outcome]} accessibilityRole="header" accessibilityLiveRegion="assertive">

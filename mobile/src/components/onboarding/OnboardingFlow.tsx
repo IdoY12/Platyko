@@ -65,7 +65,7 @@ export function OnboardingFlow({ onFinished }: Props) {
               <LanguageSwitch />
             </View>
             <View style={styles.mascot}>
-              <Mascot state="wave" streakLength={0} mood={0} />
+              <Mascot state="wave" />
             </View>
             <SpeechBubble state="wave" />
             <AppText variant="screenTitle" align="center" accessibilityRole="header">
@@ -128,7 +128,7 @@ export function OnboardingFlow({ onFinished }: Props) {
         {step === 4 ? (
           <>
             <View style={styles.smallMascot}>
-              <Mascot state="hide" streakLength={0} mood={0} />
+              <Mascot state="hide" />
             </View>
             <AppText variant="screenTitle" align="center" accessibilityRole="header">
               {t("onboarding.notificationsTitle")}

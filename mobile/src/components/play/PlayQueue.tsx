@@ -31,7 +31,7 @@ export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
   return (
     <Screen contentStyle={styles.content}>
       <View style={styles.mascot}>
-        <Mascot state="dive" streakLength={0} mood={0} />
+        <Mascot state="dive" />
       </View>
       <SpeechBubble state="dive" />
       <AppText variant="cardTitle" align="center">

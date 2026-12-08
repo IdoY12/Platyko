@@ -50,7 +50,7 @@ export function LessonSummaryScreen({ route, navigation }: Props) {
   return (
     <Screen ambient scrollable contentStyle={styles.content}>
       <View style={styles.mascot}>
-        <Mascot state={mascotState} streakLength={progress.streak.current} mood={accuracy >= 80 ? 1 : 0} />
+        <Mascot state={mascotState} />
       </View>
       <SpeechBubble state={mascotState} />
       <Animated.View entering={FadeInUp.delay(duration.emphasis).duration(duration.transition)} style={styles.body}>
