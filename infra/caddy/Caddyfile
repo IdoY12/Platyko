@@ -8,12 +8,21 @@
 
 api.platyko.com {
 	encode zstd gzip
+	# The largest legitimate body is the 8 MB guest merge (app.guestMergeJsonLimit); refuse more at the edge.
+	request_body {
+		max_size 9MB
+	}
 	reverse_proxy backend:4000
 	header -Server
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 }
 
 io.platyko.com {
 	# Socket.IO uses long-lived WebSocket upgrades; reverse_proxy handles them natively.
+	request_body {
+		max_size 64KB
+	}
 	reverse_proxy io:4001
 	header -Server
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
 }
