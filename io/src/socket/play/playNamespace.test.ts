@@ -63,7 +63,7 @@ vi.mock("@project/db", () => {
     item: {
       findMany: async ({ where }: { where: Row }) => {
         const rows = db.items.filter((row) => matches(row, { ...where, status: undefined }));
-        return where.id ? rows.map((row) => ({ payload: row.payload, reverseTestIndex: row.reverseTestIndex, reverseWrongSolutions: row.reverseWrongSolutions })) : rows.map((row) => ({ id: row.id }));
+        return where.id ? rows.map((row) => ({ payload: row.payload, translations: {}, reverseTestIndex: row.reverseTestIndex, reverseWrongSolutions: row.reverseWrongSolutions })) : rows.map((row) => ({ id: row.id }));
       },
       groupBy: async ({ by, where }: { by: string[]; where: Row }) => {
         const groups = new Map<string, Row>();
@@ -144,7 +144,7 @@ let userCounter = 0;
 function addUser(): string {
   userCounter += 1;
   const id = `user-${userCounter}`;
-  db.users.set(id, { id, username: id, avatarUrl: null, tokenVersion: 0, rating: 1500, ratingDeviation: 350, ratingVolatility: 0.06, xpTotal: 0, presenceVisibility: "FRIENDS" });
+  db.users.set(id, { id, username: id, avatarUrl: null, language: "en", tokenVersion: 0, rating: 1500, ratingDeviation: 350, ratingVolatility: 0.06, xpTotal: 0, presenceVisibility: "FRIENDS" });
   return id;
 }
 

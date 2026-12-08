@@ -1,15 +1,17 @@
 import { randomUUID } from "node:crypto";
 import type { Namespace } from "socket.io";
 import type { AnswerResultEvent, MatchEndEvent, MatchStartEvent, Reaction, ReactionEvent, PlayMode, PlaySeat, Standing } from "@project/api-contract";
-import { answerFromPlay, checkItemAnswer, playItemOf, type Item, type ItemAnswer, type OptionOrder, type Track } from "@project/content-model";
+import { answerFromPlay, checkItemAnswer, playItemOf, translateItem, type Item, type ItemAnswer, type OptionOrder, type Track } from "@project/content-model";
 import { createMatch, GAME_VARIANTS, isLastRound, isRoundOver, markLeft, outcomeOf, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound, type GameVariant, type MatchState } from "@project/match-engine";
 import { logError } from "../../utils/logger.js";
 import { runGuarded } from "../../utils/runGuarded.js";
+import type { PlayableItem } from "./playItems.js";
 import { revealFor, shuffledOptionOrder, shuffledOutputLines } from "./revealAnswer.js";
 
 /** A recorded player's answers, replayed by a ghost seat (SPEC 6.3). */
 export type GhostScript = { participantId: string; answers: ({ correct: boolean; responseMs: number } | null)[] };
-export type LiveSeat = PlaySeat & { pingMs: number; ghost?: GhostScript };
+/** `language` is the one the player's questions are asked in; it is never sent to other players. */
+export type LiveSeat = PlaySeat & { language: string; pingMs: number; ghost?: GhostScript };
 /** What kind of game it is: the mode, the variant (SPEC 6.8), the track and the room it came from. */
 export type GameSetup = { mode: PlayMode; variant: GameVariant; track: Track; roomCode: string | null };
 export type MatchResult = GameSetup & { matchId: string; items: Item[]; state: MatchState; seats: LiveSeat[]; startedAt: Date };
@@ -41,7 +43,7 @@ export class LiveMatch {
     readonly id: string,
     readonly game: GameSetup,
     readonly seats: LiveSeat[],
-    private readonly items: Item[],
+    private readonly items: PlayableItem[],
     private readonly play: Namespace,
     private readonly handlers: MatchEndHandlers,
   ) {
@@ -73,7 +75,7 @@ export class LiveMatch {
   }
 
   private startEvent(startsAt: number): MatchStartEvent {
-    const seats = this.seats.map(({ pingMs: _ping, ghost: _ghost, ...shown }) => shown);
+    const seats = this.seats.map(({ pingMs: _ping, ghost: _ghost, language: _language, ...shown }) => shown);
     const { mode, variant, track } = this.game;
     return { matchId: this.id, mode, variant, track, seats, rounds: this.items.length, startsAt, ghostOf: this.seats.find((seat) => seat.isGhost)?.username };
   }
@@ -88,7 +90,7 @@ export class LiveMatch {
   private sendRound(seatIndex: number): void {
     const seat = this.seats[seatIndex];
     const item = this.items[this.state.round];
-    const shown = playItemOf(item, this.roundTokens[this.state.round], this.optionOrders[seatIndex][this.state.round], shuffledOutputLines(item));
+    const shown = playItemOf(translateItem(item, item.translations[seat.language]), this.roundTokens[this.state.round], this.optionOrders[seatIndex][this.state.round], shuffledOutputLines(item));
     // Bug Hunt asks only for the line, so the replacement lines are not sent.
     const view = { ...shown, timeLimitSec: this.timeLimitSecOf(item), options: this.game.variant === "bug-hunt" ? undefined : shown.options };
     this.toUser(seat.userId, "round:start", { matchId: this.id, round: this.state.round, item: view, endsAt: roundEndsAt(this.state) });

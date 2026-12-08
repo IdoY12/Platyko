@@ -1,7 +1,7 @@
 import config from "config";
 import { prisma, type ItemStatus, type Prisma } from "@project/db";
 import type { PoolSizes } from "@project/api-contract";
-import { reverseItemOf, TRACKS, type Item, type Track } from "@project/content-model";
+import { reverseItemOf, TRACKS, type Item, type ItemTranslation, type StoredTranslations, type Track } from "@project/content-model";
 import { GAME_VARIANTS, type GameVariant } from "@project/match-engine";
 
 /** Items a player saw in this many recent games are not picked again (SPEC 6.9). */
@@ -9,6 +9,9 @@ const RECENT_GAMES = 20;
 /** The bank changes only with a new seed; counting it again this often is plenty. */
 const POOL_SIZES_CACHE_MS = 60_000;
 let cachedPoolSizes: { value: PoolSizes; expiresAt: number } | null = null;
+
+/** An item with its stored translations, so each player is asked it in their own language (SPEC 8.8). */
+export type PlayableItem = Item & { translations: StoredTranslations<ItemTranslation> };
 
 function servedStatuses(): ItemStatus[] {
   return config.get<boolean>("content.serveDrafts") ? ["LIVE", "DRAFT"] : ["LIVE"];
@@ -35,7 +38,7 @@ function itemsOfVariant(variant: GameVariant): Prisma.ItemWhereInput {
 }
 
 /** `count` items of the track for the variant in a random order, avoiding what the players saw lately. */
-export async function pickPlayItems(track: Track, count: number, userIds: string[], variant: GameVariant = "classic"): Promise<Item[]> {
+export async function pickPlayItems(track: Track, count: number, userIds: string[], variant: GameVariant = "classic"): Promise<PlayableItem[]> {
   const [rows, seen] = await Promise.all([
     prisma.item.findMany({ where: { track, status: { in: servedStatuses() }, ...itemsOfVariant(variant) }, select: { id: true } }),
     recentItemIds(userIds),
@@ -63,13 +66,16 @@ export async function poolHasEnough(track: Track, variant: GameVariant, rounds: 
   return (await poolSizes())[track][variant] >= rounds;
 }
 
-/** Items by id, in no particular order; for Reverse, the rounds derived from them. */
-export async function loadPlayItems(itemIds: string[], variant: GameVariant = "classic"): Promise<Item[]> {
-  const rows = await prisma.item.findMany({ where: { id: { in: itemIds } }, select: { payload: true, reverseTestIndex: true, reverseWrongSolutions: true } });
+/**
+ * Items by id, in no particular order; for Reverse, the rounds derived from them. A Reverse round
+ * asks its one question in the app's language, so it carries no translation.
+ */
+export async function loadPlayItems(itemIds: string[], variant: GameVariant = "classic"): Promise<PlayableItem[]> {
+  const rows = await prisma.item.findMany({ where: { id: { in: itemIds } }, select: { payload: true, translations: true, reverseTestIndex: true, reverseWrongSolutions: true } });
   return rows.map((row) => {
     const item = row.payload as unknown as Item;
-    if (variant !== "reverse" || row.reverseTestIndex === null) return item;
+    if (variant !== "reverse" || row.reverseTestIndex === null) return { ...item, translations: row.translations as StoredTranslations<ItemTranslation> };
     const [first, second] = row.reverseWrongSolutions;
-    return { ...item, ...reverseItemOf(item, { testIndex: row.reverseTestIndex, wrongSolutionIndexes: [first, second] }) };
+    return { ...item, ...reverseItemOf(item, { testIndex: row.reverseTestIndex, wrongSolutionIndexes: [first, second] }), translations: {} };
   });
 }

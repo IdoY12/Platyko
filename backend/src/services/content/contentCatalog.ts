@@ -1,15 +1,12 @@
 import config from "config";
 import { prisma, type ItemStatus } from "@project/db";
 import type { LessonContentResponse } from "@project/api-contract";
-import { translateItem, translateLesson, type ConceptCard, type Item, type ItemTranslation, type ItemTrace, type StoredUnitTranslation } from "@project/content-model";
+import { translateItem, translateLesson, type ConceptCard, type Item, type ItemTranslation, type ItemTrace, type StoredTranslations, type StoredUnitTranslation } from "@project/content-model";
 import { summaryLessonId } from "@project/learning-logic";
 import { DEFAULT_LANGUAGE, type Language } from "@project/locales";
 
 /** A lesson as the seed stores it on `ContentUnit.lessons`. */
 export type StoredLesson = { id: string; title: string; conceptCard: ConceptCard; itemIds: string[] };
-
-/** Translations as the seed stores them on a row's `translations`, by language code (SPEC 8.8). */
-export type StoredTranslations<Translation> = Partial<Record<Language, Translation>>;
 
 /**
  * Items a learner may see. Only `LIVE` items are released by a clean verification run (SPEC 7.5);

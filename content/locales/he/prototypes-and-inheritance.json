@@ -1,13 +1,13 @@
 {
   "unit": "prototypes-and-inheritance",
-  "title": "Prototypes וירושה",
+  "title": "ירושה ו-prototypes",
   "summary": "עקוב אחרי חיפוש מאפיין לאורך שרשרת ה-prototype, בנה אובייקטים עם new ו-Object.create, וראה מחלקות כתחביר מעל prototypes.",
   "lessons": {
     "prototypes-and-inheritance.lesson-1": {
       "title": "שרשרת ה-prototype וחיפוש מאפיינים",
       "conceptCard": {
-        "title": "קריאה מטפסת בשרשרת, כתיבה נשארת במקום",
-        "body": "לאובייקט יכול להיות prototype, אובייקט אחר שהוא נשען עליו. מחלקה שומרת את המתודות שלה ב-prototype של המופעים שלה, שנכתב Class.prototype. מאפיין חסר מחופש ב-prototype, אחר כך ב-prototype שלו, וכן הלאה. השמה רגילה כותבת על האובייקט עצמו. hasOwnProperty בודק רק את האובייקט הזה."
+        "title": "קריאות מטפסות בשרשרת, כתיבות נשארות במקום",
+        "body": "לאובייקט יכול להיות prototype, אובייקט אחר שמשמש לו כגיבוי. מחלקה שומרת את המתודות שלה ב-prototype של המופעים שלה, המסומן Class.prototype. מאפיין חסר מחפשים ב-prototype, אחר כך ב-prototype שלו, וכן הלאה. השמה רגילה כותבת על האובייקט עצמו. המתודה hasOwnProperty בודקת רק את האובייקט הזה."
       }
     },
     "prototypes-and-inheritance.lesson-2": {
@@ -18,17 +18,17 @@
       }
     },
     "prototypes-and-inheritance.lesson-3": {
-      "title": "Object.create והאצלה",
+      "title": "האצלה עם Object.create",
       "conceptCard": {
         "title": "אובייקטים שמאצילים במקום להעתיק",
-        "body": "Object.create(proto) יוצר אובייקט ריק שה-prototype שלו הוא proto. שום דבר לא מועתק. קריאות נופלות אל proto, ומתודה שנמצאת שם רצה עם this שמצביע על האובייקט שקראת לו. כתיבות נוחתות על האובייקט הזה."
+        "body": "הקריאה Object.create(proto) יוצרת אובייקט ריק שה-prototype שלו הוא proto. שום דבר לא מועתק. קריאות נופלות אל proto, ומתודה שנמצאת שם רצה כש-this מצביע על האובייקט שעליו קראת לה. כתיבות נרשמות על האובייקט הזה."
       }
     },
     "prototypes-and-inheritance.lesson-4": {
       "title": "מחלקות כתחביר מעל prototypes",
       "conceptCard": {
         "title": "מחלקה היא פונקציית בנאי בתחפושת",
-        "body": "מחלקה היא פונקציית בנאי עם תחביר נקי יותר. המתודות שלה חיות במאפיין prototype של המחלקה, ו-extends מקשר את ה-prototype של תת-המחלקה לזה של האב. בניגוד לפונקציית בנאי רגילה, אי אפשר לקרוא למחלקה בלי new. x instanceof C הוא true כש-C.prototype נמצא בשרשרת של x."
+        "body": "מחלקה היא פונקציית בנאי עם תחביר נקי יותר. המתודות שלה חיות במאפיין prototype של המחלקה, ו-extends מקשר את ה-prototype של תת-המחלקה לזה של מחלקת האב. בניגוד לפונקציית בנאי רגילה, אי אפשר לקרוא למחלקה בלי new. הביטוי x instanceof C הוא true כש-C.prototype נמצא בשרשרת של x."
       }
     }
   },
@@ -36,41 +36,41 @@
     "adv.prototypes-and-inheritance.prototype-chain.predict-01": {
       "version": 9,
       "prompt": "אובייקט מדף קורא ערך ברירת מחדל מה-prototype של המחלקה שלו. מה הקוד הזה מדפיס?",
-      "explanation": "hasOwnProperty בודק רק את האובייקט שקוראים לו, ולכן הוא false עבור id, ש-s יורש. קריאה רגילה עוקבת אחרי השרשרת מ-s אל Shelf.prototype ומוצאת A4.",
+      "explanation": "המתודה hasOwnProperty בודקת רק את האובייקט שעליו קוראים לה, ולכן היא מחזירה false עבור id, ש-s יורש. קריאה רגילה עוקבת אחרי השרשרת מ-s אל Shelf.prototype ומוצאת A4.",
       "hints": [
         "שורה 4 כותבת מאפיין אחד על s; שורה 2 כותבת מאפיין אחר על Shelf.prototype.",
-        "הנושא הוא על מה hasOwnProperty שואל ואיפה קריאה רגילה מחפשת.",
-        "שורה 3 בונה את s מ-Shelf, ולכן Shelf.prototype הוא המקום שבו קריאה של id על s מחפשת אחר כך."
+        "הנושא הוא מה hasOwnProperty בודקת ואיפה קריאה רגילה מחפשת.",
+        "שורה 3 בונה את s מ-Shelf, ולכן Shelf.prototype הוא המקום שבו מחפשים אחר כך כשקוראים את id מ-s."
       ],
       "options": [
-        { "feedback": "נכון. ad שייך ל-s עצמו. id נמצא ב-prototype, ולכן hasOwnProperty אומר false אבל הקריאה הרגילה עדיין עובדת." },
-        { "feedback": "חשבת ש-hasOwnProperty סופר גם מאפיינים שנמצאים ב-prototype. שאל על איזה אובייקט כל קריאה שואלת." },
+        { "feedback": "נכון. ad שייך ל-s עצמו. id נמצא ב-prototype, ולכן hasOwnProperty מחזירה false אבל הקריאה הרגילה עדיין עובדת." },
+        { "feedback": "חשבת ש-hasOwnProperty בודקת גם מאפיינים שנמצאים ב-prototype. שאל על איזה אובייקט כל קריאה שואלת." },
         { "feedback": "חשבת שקריאה מסתכלת רק על s עצמו. שאל מה קורה כשאין ל-s מאפיין בשם הזה." }
       ]
     },
     "adv.prototypes-and-inheritance.prototype-chain.concept-01": {
       "version": 7,
       "prompt": "שורה 4 מבצעת השמה ל-hours דרך stall. איזה משפט על ההשמה הזו נכון?",
-      "explanation": "השמה רגילה כותבת על האובייקט שלפני הנקודה. stall מקבל hours משלו, שמסתיר את זה שנורש כשקוראים את stall. ב-Shop.prototype עדיין יש nine.",
+      "explanation": "השמה רגילה כותבת על האובייקט שלפני הנקודה. stall מקבל hours משלו, שמסתיר את זה שנורש כשקוראים מ-stall. ב-Shop.prototype עדיין יש nine.",
       "hints": [
-        "השווה בין שני הערכים המודפסים ובין מה ששורות 4 עד 6 נוגעות בו.",
+        "השווה בין שני הערכים המודפסים לבין האובייקטים ששורות 4 עד 6 נוגעות בהם.",
         "הנושא הוא השמה למאפיין שיש כבר ב-prototype.",
         "שורה 5 קוראת את hours מ-Shop.prototype, ושורה 4 לא מזכירה אותו."
       ],
       "options": [
         { "text": "היא יוצרת hours על stall עצמו ומשאירה את Shop.prototype ללא שינוי.", "feedback": "נכון. השמה כותבת על האובייקט שלפני הנקודה. הערך שנורש מוסתר, לא משתנה." },
-        { "text": "היא משנה את hours ב-Shop.prototype, ולכן שני האובייקטים אומרים עכשיו ten.", "feedback": "חשבת שהשמה כותבת איפה שהקריאה מוצאת את הערך. שאל איזה אובייקט עומד לפני הנקודה." },
+        { "text": "היא משנה את hours ב-Shop.prototype, ולכן שני האובייקטים אומרים עכשיו ten.", "feedback": "חשבת שהשמה כותבת במקום שבו הקריאה מוצאת את הערך. שאל איזה אובייקט עומד לפני הנקודה." },
         { "text": "היא נכשלת, כי אי אפשר לדרוס מאפיין שנורש.", "feedback": "חשבת שמאפיין שנמצא ב-prototype הוא לקריאה בלבד דרך stall. שום דבר לא מסמן אותו כך; ההשמה היא השמה רגילה." }
       ]
     },
     "adv.prototypes-and-inheritance.prototype-chain.fill-01": {
       "version": 5,
-      "prompt": "השלם את החסר כדי שהתוכנית תדפיס 2saw.",
-      "explanation": "crate.qty הוא ה-2 שלו עצמו, שמסתיר את ה-1 ב-Kit.prototype. הקריאה השנייה צריכה את שם המאפיין kind. ל-crate אין kind משלו, ולכן החיפוש מוצא את saw ב-Kit.prototype.",
+      "prompt": "השלם את החסר כך שהתוכנית תדפיס 2saw.",
+      "explanation": "crate.qty הוא ה-2 של crate עצמו, שמסתיר את ה-1 ב-Kit.prototype. הקריאה השנייה צריכה את שם המאפיין kind. ל-crate אין kind משלו, ולכן החיפוש מוצא את saw ב-Kit.prototype.",
       "hints": [
-        "הסתכל איזה אובייקט מחזיק כל מאפיין.",
+        "הסתכל באיזה אובייקט נמצא כל מאפיין.",
         "קריאה מתחילה באובייקט ומטפסת בשרשרת עד שהיא מוצאת את השם.",
-        "qty שני היה מוסיף מספר, ולכן התוצאה לא יכלה להסתיים ב-saw."
+        "qty נוסף היה מוסיף מספר, ולכן התוצאה לא יכלה להסתיים ב-saw."
       ],
       "options": [
         { "feedback": "נכון. ל-crate אין kind משלו, ולכן החיפוש מטפס אל Kit.prototype ומוצא אותו." },
@@ -81,12 +81,12 @@
     },
     "adv.prototypes-and-inheritance.prototype-chain.fix-01": {
       "version": 5,
-      "prompt": "התוכנית אמורה להדפיס can open, אבל היא לא מדפיסה כלום. לחץ על השורה הבעייתית ובחר את התיקון.",
-      "explanation": "מתודות של מחלקה חיות ב-prototype, לא על כל מופע, ולכן hasOwnProperty אומר false. האופרטור in בודק את האובייקט ואת כל השרשרת שלו, ולכן הוא מוצא את open.",
+      "prompt": "התוכנית אמורה להדפיס can open, אבל היא לא מדפיסה כלום. הקש על השורה הבעייתית ובחר את התיקון.",
+      "explanation": "מתודות של מחלקה נשמרות ב-prototype, לא על כל מופע, ולכן hasOwnProperty מחזירה false. האופרטור in בודק את האובייקט ואת כל השרשרת שלו, ולכן הוא מוצא את open.",
       "hints": [
-        "הסתכל על שורה 5 ועל המקום ששורה 2 שמה בו את open.",
+        "הסתכל על שורה 5 ועל המקום ששורה 2 מגדירה בו את open.",
         "הנושא הוא שרשרת ה-prototype: מתודות שמוצהרות במחלקה נשמרות ב-prototype, לא על כל מופע.",
-        "Object.keys מציג רק את המאפיינים של bakery עצמו, ושורה 4 לא נותנת ל-bakery אף אחד."
+        "המתודה Object.keys מציגה רק את המאפיינים של bakery עצמו, ושורה 4 לא נותנת ל-bakery אף מאפיין."
       ],
       "options": [
         { "feedback": "נכון. in מחפש גם בשרשרת ה-prototype, שם המחלקה שומרת את open." },
@@ -96,11 +96,11 @@
     },
     "adv.prototypes-and-inheritance.prototype-chain.write-01": {
       "version": 5,
-      "prompt": "כתוב את גוף הפונקציה lookupOrigin(overrides, key). הצהר על מחלקה Item עם color ב-prototype בערך 'grey', העתק את overrides על Item, והחזר את המקור של key: 'own', 'inherited' (גם מתודות מובנות כמו toString נחשבות) או 'missing'.",
-      "explanation": "בנה את item ממחלקה שה-prototype שלה מחזיק את ברירת המחדל, ואז העתק את overrides על item. hasOwnProperty מוצא שמות שלו עצמו. האופרטור in רואה גם שמות שנורשו, כמו color או toString המובנה.",
+      "prompt": "כתוב את גוף הפונקציה lookupOrigin(overrides, key). הצהר על מחלקה Item שיש לה ב-prototype את color עם הערך 'grey', העתק את overrides על מופע של Item, והחזר את המקור של key: 'own', 'inherited' (גם מתודות מובנות כמו toString נחשבות) או 'missing'.",
+      "explanation": "בנה את item ממחלקה שה-prototype שלה מחזיק את ברירת המחדל, ואז העתק את overrides על item. המתודה hasOwnProperty מוצאת שמות שנמצאים על האובייקט עצמו. האופרטור in רואה גם שמות שנורשו, כמו color או toString המובנה.",
       "hints": [
         "הסתכל על הבדיקה השנייה והשלישית: color לא נמצא ב-overrides, ובכל זאת התשובה היא לא 'missing'.",
-        "שלוש התשובות נבדלות לפי המקום שבו מאפיין חי: על האובייקט עצמו או גבוה יותר בשרשרת ה-prototype שלו.",
+        "שלוש התשובות נבדלות לפי המקום שבו מאפיין נמצא: על האובייקט עצמו או גבוה יותר בשרשרת ה-prototype שלו.",
         "צעד אחד בונה את האובייקט: צור מופע של המחלקה ושים עליו את ה-overrides."
       ]
     },
@@ -122,46 +122,46 @@
     "adv.prototypes-and-inheritance.constructor-functions.concept-01": {
       "version": 9,
       "prompt": "איזה משפט הפלט של התוכנית הזו מדגים?",
-      "explanation": "new יוצר אובייקט ומקשר אותו למאפיין prototype של פונקציית הבנאי. המאפיין הזה הוא אובייקט נפרד מהפונקציה, ולכן ההשוואה הראשונה היא true והשנייה false.",
+      "explanation": "הביטוי new יוצר אובייקט ומקשר אותו למאפיין prototype של פונקציית הבנאי. המאפיין הזה הוא אובייקט נפרד מהפונקציה, ולכן ההשוואה הראשונה היא true והשנייה false.",
       "hints": [
-        "השווה עם מה שורה 4 ושורה 5 משוות כל אחת את הקישור של s.",
+        "השווה למה ששורה 4 ושורה 5 משוות כל אחת את הקישור של s.",
         "הנושא הוא הקישור בין אובייקט שנוצר עם new ובין פונקציית הבנאי שלו.",
         "אף שורה לא מוסיפה מתודה ל-Seed.prototype, ובכל זאת שורה 3 מוצאת prototype ל-s."
       ],
       "options": [
-        { "text": "new מקשר את האובייקט ל-Seed.prototype, אובייקט שבבעלות פונקציית הבנאי.", "feedback": "נכון. הקישור מצביע על המאפיין prototype, לא על הפונקציה." },
+        { "text": "הביטוי new מקשר את האובייקט ל-Seed.prototype, אובייקט שבבעלות פונקציית הבנאי.", "feedback": "נכון. הקישור מצביע על המאפיין prototype, לא על הפונקציה." },
         { "text": "ה-prototype של s הוא הפונקציה Seed עצמה.", "feedback": "חשבת ש-new מקשר את האובייקט לפונקציית הבנאי עצמה. הסתכל על תוצאת ההשוואה בשורה 5." },
-        { "text": "ל-s אין prototype עד שמוסיפים מתודה ל-Seed.prototype.", "feedback": "חשבת שלאובייקט אין prototype עד שמשהו נשמר עליו. הסתכל מה הקוד מוסיף ל-Seed.prototype: כלום." }
+        { "text": "ל-s אין prototype עד שמוסיפים מתודה ל-Seed.prototype.", "feedback": "חשבת שלאובייקט אין prototype עד שמשהו נשמר עליו. הסתכל על מה שהקוד מוסיף ל-Seed.prototype: כלום." }
       ]
     },
     "adv.prototypes-and-inheritance.constructor-functions.fill-01": {
       "version": 4,
-      "prompt": "השלם את החסר כדי שכל צמח ישמור tag משלו והתוכנית תדפיס mint basil.",
-      "explanation": "עם new, this הוא האובייקט החדש, ולכן this.tag נותן לכל צמח מאפיין משלו. כתיבה על Plant.prototype הייתה משתפת ערך אחד. כתיבה על Plant עצמה בלתי נראית למופעים.",
+      "prompt": "השלם את החסר כך שכל צמח ישמור tag משלו והתוכנית תדפיס mint basil.",
+      "explanation": "עם new, this הוא האובייקט החדש, ולכן this.tag נותן לכל צמח מאפיין משלו. כתיבה על Plant.prototype הייתה משתפת ערך אחד. כתיבה על Plant עצמה אינה גלויה למופעים.",
       "hints": [
-        "הסתכל על איזה אובייקט הבנאי צריך לכתוב.",
-        "כל קריאה עם new מקבלת אובייקט חדש למלא.",
-        "tag הוא המאפיין שמוגדר, לא האובייקט שהוא מוגדר עליו."
+        "הסתכל על האובייקט שהבנאי צריך לכתוב עליו.",
+        "כל קריאה עם new מקבלת אובייקט חדש שאותו ממלאים.",
+        "tag הוא המאפיין שמגדירים, לא האובייקט שמגדירים אותו עליו."
       ],
       "options": [
         { "feedback": "נכון. בתוך בנאי שנקרא עם new, this הוא האובייקט החדש." },
         { "feedback": "זה כותב tag אחד על ה-prototype המשותף. הקריאה השנייה דורסת אותו, ושני הצמחים קוראים basil." },
         { "feedback": "זה שומר את ה-tag על הפונקציה. הצמחים יורשים מ-Plant.prototype, לא מהפונקציה, ולכן הם קוראים undefined." },
-        { "feedback": "כתבת על הפרמטר, שמחזיק מחרוזת. מחרוזת לא יכולה להחזיק מאפיינים, ולכן שום מאפיין לא מתחבר לאובייקט ש-new בונה." }
+        { "feedback": "כתבת על הפרמטר, שמחזיק מחרוזת. מחרוזת לא יכולה להחזיק מאפיינים, ולכן לא מתווסף שום מאפיין לאובייקט ש-new בונה." }
       ]
     },
     "adv.prototypes-and-inheritance.constructor-functions.fix-01": {
       "version": 6,
-      "prompt": "התוכנית אמורה להדפיס Seat 12, אבל שורה 8 זורקת שגיאה. לחץ על השורה הבעייתית ובחר את התיקון.",
+      "prompt": "התוכנית אמורה להדפיס Seat 12, אבל שורה 8 זורקת שגיאה. הקש על השורה הבעייתית ובחר את התיקון.",
       "explanation": "מאפיין על פונקציית הבנאי עצמה אינו חלק משרשרת המופעים שלה. מופעים יורשים מ-Pass.prototype, ולכן show שייך לשם.",
       "hints": [
-        "הסתכל על שורה 8 ושאל איפה JavaScript מחפשת את t.show.",
-        "מתודה שמופעים יכולים לקרוא לה חייבת לחיות על האובייקט ש-new מקשר אליו כל מופע.",
-        "Function היא הבנאי של פונקציות; t הוא אובייקט ש-Pass יצרה, לא פונקציה."
+        "הסתכל על שורה 8 ושאל איפה JavaScript מחפש את t.show.",
+        "מתודה שמופעים יכולים לקרוא לה חייבת להימצא על האובייקט ש-new מקשר אליו כל מופע.",
+        "הבנאי של פונקציות הוא Function; t הוא אובייקט ש-Pass יצרה, לא פונקציה."
       ],
       "options": [
         { "feedback": "נכון. מופעים יורשים מהמאפיין prototype, ולכן show חייב להישמר שם." },
-        { "feedback": "זה שם את show על Function המובנית. t לא יורש ממנה." },
+        { "feedback": "זה שם את show על הבנאי המובנה Function. t לא יורש ממנו." },
         { "feedback": "זה שם את show על הפונקציה Object. t לא יורש ממנה." }
       ]
     },
@@ -178,15 +178,15 @@
     "adv.prototypes-and-inheritance.object-create-and-delegation.predict-01": {
       "version": 6,
       "prompt": "שני קיוסקים מאצילים לאובייקט מונה משותף אחד. מה הקוד הזה מדפיס?",
-      "explanation": "a.add() מוצא את add ב-visits אבל מריץ אותה עם this שווה ל-a. היא קוראת את ה-0 שנורש, מוסיפה 1 ושומרת 1 כמאפיין של a עצמו. ב-b וב-visits נשאר 0.",
+      "explanation": "a.add() מוצא את add ב-visits אבל מריץ אותה כש-this שווה ל-a. היא קוראת את ה-0 שנורש, מוסיפה 1 ושומרת 1 כמאפיין של a עצמו. ב-b וב-visits נשאר 0.",
       "hints": [
         "הסתכל על שורה 7, שבה add נקראת, ועל שורה 3, שבה היא כותבת.",
-        "הנושא הוא על איזה אובייקט מתודה שנמצאת ב-prototype כותבת.",
+        "הנושא הוא לאיזה אובייקט כותבת מתודה שנמצאת ב-prototype.",
         "שורה 7 קוראת ל-add פעם אחת, ושורה 3 מוסיפה 1 ל-this.n."
       ],
       "options": [
         { "feedback": "נכון. add רצה עם this שמצביע על a, ולכן ה-n החדש נכתב על a. שאר האובייקטים עדיין קוראים 0." },
-        { "feedback": "חשבת ש-this בתוך add הוא האובייקט המשותף visits, ולכן הכתיבה נוחתת שם. שאל איזה אובייקט עומד לפני הנקודה ב-a.add()." },
+        { "feedback": "חשבת ש-this בתוך add הוא האובייקט המשותף visits, ולכן הכתיבה נרשמת שם. שאל איזה אובייקט עומד לפני הנקודה ב-a.add()." },
         { "feedback": "חשבת שההשמה בתוך add לא עושה כלום כי n נורש. ההשמה עדיין רצה ושומרת ערך באיזשהו מקום." }
       ]
     },
@@ -195,7 +195,7 @@
       "prompt": "איזה משפט על Object.create התוכנית הזו מדגימה?",
       "explanation": "Object.create(menu) מקשר את day אל menu בלי להעתיק שום דבר. כל קריאה של soup הולכת אל menu, ולכן השינוי ל-pea נראה. ל-day אין מפתחות משלו, ולכן המספר הוא 0.",
       "hints": [
-        "השווה את soup המודפס עם הערך בשורה 1.",
+        "השווה את soup המודפס לערך בשורה 1.",
         "הנושא הוא היחס בין אובייקט שנוצר עם Object.create לאובייקט שממנו נוצר.",
         "שורה 5 נותנת ל-Object.keys את האובייקט day, לא את menu."
       ],
@@ -208,7 +208,7 @@
     "adv.prototypes-and-inheritance.object-create-and-delegation.parsons-01": {
       "version": 4,
       "prompt": "סדר את השורות בסדר שמדפיס 8 ואחריו 4.",
-      "explanation": "recipe חייב להיות קיים לפני ש-cake יכול להאציל אליו. הכפלה קוראת את ה-4 שנורש ושומרת 8 על cake. cake מדפיס 8, ו-recipe עדיין מדפיס 4.",
+      "explanation": "recipe חייב להיות קיים לפני ש-cake יכול להאציל אליו. ההכפלה קוראת את ה-4 שנורש ושומרת 8 על cake. cake מדפיס 8, ו-recipe עדיין מדפיס 4.",
       "hints": [
         "הסתכל על שורה 5: היא יוצרת את cake משם אחר.",
         "Object.create(proto) יוצר אובייקט שקורא מאפיינים חסרים מ-proto.",
@@ -217,7 +217,7 @@
     },
     "adv.prototypes-and-inheritance.object-create-and-delegation.fix-01": {
       "version": 4,
-      "prompt": "התוכנית אמורה להדפיס 4 2, אבל היא מדפיסה 2 2. לחץ על השורה הבעייתית ובחר את התיקון.",
+      "prompt": "התוכנית אמורה להדפיס 4 2, אבל היא מדפיסה 2 2. הקש על השורה הבעייתית ובחר את התיקון.",
       "explanation": "const cart = rack נותן לאובייקט אחד שני שמות, ולכן הכתיבה משנה את שניהם. Object.create(rack) יוצר אובייקט נפרד שרק קורא דרך rack, ולכן הכתיבה נשארת על cart.",
       "hints": [
         "האם שורה 2 יוצרת אובייקט שני?",
@@ -226,13 +226,13 @@
       ],
       "options": [
         { "feedback": "נכון. cart הופך לאובייקט חדש שמאציל ל-rack, ולכן כתיבת books על cart משאירה את rack ללא שינוי." },
-        { "feedback": "assign מחזירה את הארגומנט הראשון שלה, שהוא rack עצמו. cart עדיין אותו אובייקט." },
+        { "feedback": "המתודה assign מחזירה את הארגומנט הראשון שלה, שהוא rack עצמו. cart עדיין אותו אובייקט." },
         { "feedback": "rack הוא אובייקט רגיל, לא פונקציה, ולכן new לא יכול להשתמש בו." }
       ]
     },
     "adv.prototypes-and-inheritance.object-create-and-delegation.write-01": {
       "version": 4,
-      "prompt": "כתוב את גוף הפונקציה describeCritter(species), כאשר species הוא {name, legs}. האצל ל-animal משותף עם move() שמחזירה this.name + this.legs, ואז החזר את move() שנקראת על האובייקט שלך.",
+      "prompt": "כתוב את גוף הפונקציה describeCritter(species), כאשר species הוא {name, legs}. האצל לאובייקט animal משותף שבו move() מחזירה this.name + this.legs, ואז החזר את התוצאה של move() כשהיא נקראת על האובייקט שלך.",
       "explanation": "pet מאציל ל-animal ומחזיק name ו-legs משלו. קריאה ל-pet.move() מריצה את המתודה המשותפת עם this שמצביע על pet, ולכן היא קוראת את שני השדות האלה.",
       "hints": [
         "הסתכל על השאלה: על איזה אובייקט צריך לקרוא ל-move()?",
@@ -250,7 +250,7 @@
         "Object.keys מציג רק את מה ש-c עצמו שומר: האם c שומר את fill?"
       ],
       "options": [
-        { "feedback": "נכון. מחלקה היא פונקציה, והמתודות שלה חיות ב-prototype שהמופעים יורשים ממנו." },
+        { "feedback": "נכון. מחלקה היא פונקציה, והמתודות שלה נשמרות ב-prototype שהמופעים יורשים ממנו." },
         { "feedback": "חשבת ש-typeof מדווח על מחלקה כאובייקט רגיל. שאל ממה מחלקה בנויה מתחת לתחביר." },
         { "feedback": "חשבת שכל מופע מקבל עותק משלו של fill, מה שהיה הופך אותו גם למפתח משלו. שאל איפה גוף המחלקה שומר את המתודות שלו." }
       ]
@@ -258,21 +258,21 @@
     "adv.prototypes-and-inheritance.class-as-prototype-sugar.concept-01": {
       "version": 6,
       "prompt": "איזה משפט הפלט של התוכנית הזו מדגים?",
-      "explanation": "extends גורם ל-Canoe.prototype להאציל ל-Boat.prototype. זה קישור בשרשרת, לא העתק, ו-instanceof עובר על כל שרשרת הקישורים כדי למצוא את Boat.prototype.",
+      "explanation": "המילה extends גורמת ל-Canoe.prototype להאציל ל-Boat.prototype. זה קישור בשרשרת, לא העתק, ו-instanceof עובר על כל שרשרת הקישורים כדי למצוא את Boat.prototype.",
       "hints": [
         "הסתכל על מה ששורה 6 משווה.",
         "הנושא הוא מה שהמילה extends מגדירה בין שתי מחלקות.",
         "לא Boat ולא Canoe מצהירות על מתודה בקוד הזה."
       ],
       "options": [
-        { "text": "extends מקשר את Canoe.prototype ל-Boat.prototype, ולכן החיפושים ממשיכים במעלה השרשרת.", "feedback": "נכון. instanceof עוקב אחרי אותם קישורים, ולכן c נחשב Boat." },
-        { "text": "extends מעתיק את המתודות של Boat אל Canoe.prototype כשהמחלקה מוצהרת.", "feedback": "חשבת ש-extends מעתיק מתודות אל תת-המחלקה בזמן ההצהרה. שאל מה שינוי מאוחר באב היה עושה לעותק." },
-        { "text": "c instanceof Boat הוא true רק בגלל ש-Boat היא האב הישיר.", "feedback": "חשבת ש-instanceof דורש אב ישיר. שאל מה instanceof עושה עם סבא." }
+        { "text": "המילה extends מקשרת את Canoe.prototype ל-Boat.prototype, ולכן החיפושים ממשיכים במעלה השרשרת.", "feedback": "נכון. instanceof עוקב אחרי אותם קישורים, ולכן c נחשב Boat." },
+        { "text": "המילה extends מעתיקה את המתודות של Boat אל Canoe.prototype כשהמחלקה מוצהרת.", "feedback": "חשבת ש-extends מעתיק מתודות אל תת-המחלקה בזמן ההצהרה. שאל מה שינוי מאוחר באב היה עושה לעותק." },
+        { "text": "הביטוי c instanceof Boat הוא true רק בגלל ש-Boat היא האב הישיר.", "feedback": "חשבת ש-instanceof דורש אב ישיר. שאל מה instanceof עושה עם אב קדמון רחוק יותר." }
       ]
     },
     "adv.prototypes-and-inheritance.class-as-prototype-sugar.fill-01": {
       "version": 6,
-      "prompt": "מחלקה היא תחביר מעל prototypes. השלם את החסר כדי שהתוכנית תדפיס true.",
+      "prompt": "מחלקה היא תחביר מעל prototypes. השלם את החסר כך שהתוכנית תדפיס true.",
       "explanation": "מחלקה היא תחביר מעל prototypes: המתודה go נשמרת ב-Bike.prototype. ל-b אין go משלו, ולכן החיפוש שלו מוצא שם את אותה פונקציה, ושתי הקריאות נותנות את אותה פונקציה.",
       "hints": [
         "שורה 7 משווה את המתודה שנמצאת דרך b עם זו שעל פונקציית המחלקה.",
@@ -288,23 +288,23 @@
     },
     "adv.prototypes-and-inheritance.class-as-prototype-sugar.fix-01": {
       "version": 7,
-      "prompt": "התוכנית אמורה להדפיס sage, אבל היא זורקת שגיאה בשורה 6. לחץ על השורה הבעייתית ובחר את התיקון.",
+      "prompt": "התוכנית אמורה להדפיס sage, אבל היא זורקת שגיאה בשורה 6. הקש על השורה הבעייתית ובחר את התיקון.",
       "explanation": "בניגוד לפונקציית בנאי בסגנון ישן, אי אפשר לקרוא למחלקה בלי new. הקריאה בשורה 6 זורקת TypeError, ו-new הוא מה שבונה את האובייקט ומריץ את הבנאי.",
       "hints": [
         "הסתכל איך שורה 6 קוראת ל-Pot.",
         "מחלקה היא פונקציה, אבל מחמירה יותר.",
-        "Pot.call היא קריאה רגילה ל-Pot עם this שנבחר, ולכן היא נדחית כמו שורה 6."
+        "הקריאה Pot.call היא קריאה רגילה ל-Pot עם this שנבחר, ולכן היא נדחית כמו שורה 6."
       ],
       "options": [
         { "feedback": "נכון. בנאי של מחלקה רץ רק דרך new." },
-        { "feedback": "בנאי של מחלקה דוחה כל קריאה רגילה, כולל call(). הוא זורק לפני שכל קוד רץ." },
+        { "feedback": "בנאי של מחלקה דוחה כל קריאה רגילה, כולל call(). הוא זורק לפני שאיזשהו קוד רץ." },
         { "feedback": "חשבת ש-Object.create(Pot) בונה מופע על ידי הרצת Pot. הוא רק יוצר אובייקט ריק שמקושר ל-Pot, ולכן herb אף פעם לא מוגדר." }
       ]
     },
     "adv.prototypes-and-inheritance.class-as-prototype-sugar.write-01": {
       "version": 6,
-      "prompt": "בתוך lateGreetings(names), הצהר על מחלקה Pet ששומרת this.name, צור Pet לכל שם, ואז הוסף hello() ל-Pet.prototype שמחזירה 'hi ' ועוד השם. החזר את כל התוצאות של hello().",
-      "explanation": "מתודות של מחלקה חיות ב-prototype, ומופע מחפש שם מתודה כשקוראים לה. לכן hello, שנוספה ל-Pet.prototype אחרי שהחיות כבר קיימות, עדיין נמצאת על ידי כל חיה, עם this שמצביע על אותה חיה.",
+      "prompt": "בגוף הפונקציה lateGreetings(names), הצהר על מחלקה Pet ששומרת this.name, צור Pet לכל שם, ואז הוסף hello() ל-Pet.prototype שמחזירה 'hi ' ועוד השם. החזר את כל התוצאות של hello().",
+      "explanation": "מתודות של מחלקה נשמרות ב-prototype, ומופע מחפש שם מתודה כשקוראים לה. לכן hello, שנוספה ל-Pet.prototype אחרי שהחיות כבר קיימות, עדיין נמצאת בחיפוש של כל חיה, עם this שמצביע על אותה חיה.",
       "hints": [
         "החיות נוצרות לפני ש-hello קיימת.",
         "מופע מחפש מתודה ב-prototype שלו בזמן הקריאה, ולכן מתודה שנוספה מאוחר יותר ל-prototype של המחלקה עדיין נמצאת.",

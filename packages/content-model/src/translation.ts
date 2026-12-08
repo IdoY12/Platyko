@@ -26,6 +26,9 @@ export type UnitTranslation = {
   items: Record<string, ItemTranslation>;
 };
 
+/** Translations as the seed stores them on a row's `translations`, by language code. */
+export type StoredTranslations<Translation> = Partial<Record<string, Translation>>;
+
 /** The unit's own text, as the seed stores it per language. */
 export type StoredUnitTranslation = Omit<UnitTranslation, "unit" | "items">;
 

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { Namespace } from "socket.io";
 import type { LastGame, PlayError, PlaySeat } from "@project/api-contract";
-import type { Item } from "@project/content-model";
 import { prisma } from "@project/db";
 import { LiveMatch, type GameSetup, type LiveSeat, type MatchResult } from "./liveMatch.js";
 import { pingOf } from "./latency.js";
 import { persistMatch } from "./persistMatch.js";
+import type { PlayableItem } from "./playItems.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 
 /** The one game each user is in (SPEC 6.9: one active game per user). In memory on the io process. */
@@ -33,12 +33,15 @@ function rememberFinished(userId: string, game: LastGame): void {
   finishedGameByUser.set(userId, { game, at: Date.now() });
 }
 
-/** What other players see of a user: name and picture, nothing a private profile hides (SPEC 10.10). */
-export async function seatsFor(userIds: string[]): Promise<PlaySeat[]> {
-  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, username: true, avatarUrl: true } });
+/**
+ * What other players see of a user: name and picture, nothing a private profile hides (SPEC 10.10);
+ * and, for the server only, the language the user's questions are asked in.
+ */
+export async function seatsFor(userIds: string[]): Promise<(PlaySeat & { language: string })[]> {
+  const users = await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, username: true, avatarUrl: true, language: true } });
   return userIds.flatMap((userId) => {
     const user = users.find((candidate) => candidate.id === userId);
-    return user ? [{ userId, username: user.username, avatarUrl: user.avatarUrl, isGhost: false }] : [];
+    return user ? [{ userId, username: user.username, avatarUrl: user.avatarUrl, isGhost: false, language: user.language }] : [];
   });
 }
 
@@ -48,7 +51,7 @@ export async function seatsFor(userIds: string[]): Promise<PlaySeat[]> {
  * the registry is never overwritten. Each seat's latency credit uses the ping the server measured
  * at this moment (SPEC 6.2).
  */
-export function startMatch(play: Namespace, game: GameSetup, seats: Omit<LiveSeat, "pingMs">[], items: Item[], rounds: number, afterEnd?: (result: MatchResult) => Promise<void>): LiveMatch | PlayError {
+export function startMatch(play: Namespace, game: GameSetup, seats: Omit<LiveSeat, "pingMs">[], items: PlayableItem[], rounds: number, afterEnd?: (result: MatchResult) => Promise<void>): LiveMatch | PlayError {
   if (rounds < 1 || items.length < rounds) return "pool-too-small";
   if (seats.some((seat) => !seat.isGhost && activeMatchOf(seat.userId))) return "in-another-game";
   const measured = seats.map((seat) => ({ ...seat, pingMs: pingOf(seat.userId) }));
