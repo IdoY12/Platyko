@@ -23,4 +23,9 @@ describe.skipIf(!RUN)("social sign-in through AuthIdentity", () => {
     await expect(findOrCreateSocialUser("google", `${PREFIX}-2`, `${PREFIX}a@example.test`)).rejects.toThrow("This email is linked to a GitHub account. Sign in with GitHub.");
     await expect(findOrCreateSocialUser("github", `${PREFIX}-3`, `${PREFIX}a@example.test`)).rejects.toThrow("This email is linked to a different GitHub account.");
   });
+
+  it("gives a hidden Apple email without a name a readable username, never the relay address", async () => {
+    const { user } = await findOrCreateSocialUser("apple", `${PREFIX}-4`, `${PREFIX}r@privaterelay.appleid.com`);
+    expect(user.username).toMatch(/^Platypus_\d{4}/);
+  });
 });
