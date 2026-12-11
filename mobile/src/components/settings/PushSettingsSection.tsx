@@ -13,7 +13,7 @@ import { syncPushRegistration } from "@/utils/pushRegistration";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
 
 type IconName = React.ComponentProps<typeof SettingsRow>["icon"];
-const ICONS: Record<keyof PushSettings, IconName> = { gameInvites: "sword-cross", friendRequests: "account-plus-outline", streakRisk: "fire", leagueResults: "trophy-outline" };
+const ICONS: Record<keyof PushSettings, IconName> = { gameInvites: "sword-cross", friendRequests: "account-plus-outline", streakRisk: "bell-outline", leagueResults: "trophy-outline" };
 
 /**
  * Server push per kind (SPEC 5.2), accounts only. Turning a kind on is the moment the OS permission
