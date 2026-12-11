@@ -62,6 +62,12 @@ describe("syncDailyPracticeReminder", () => {
     expect(request.trigger).toMatchObject({ type: "date" });
   });
 
+  it("signed-in learner: schedules nothing, the server pushes the streak reminder", async () => {
+    getStateMock.mockReturnValue({ ...stateWith(true), session: { hasHydrated: true, isGuest: false, isAuthenticated: true } });
+    await syncDailyPracticeReminder();
+    expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+  });
+
   it("goal met today: no reminder today", async () => {
     getStateMock.mockReturnValue(stateWith(true, 1));
     await syncDailyPracticeReminder();

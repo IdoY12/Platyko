@@ -45,7 +45,9 @@ export function SettingsScreen() {
         </View>
       </SettingsSection>
       <SettingsSection>
-        <SettingsRow icon="bell-outline" label={t("settings.notifications")} detail={t("settings.notificationsHint")} trailing={<Switch value={account.draftNotifications} onValueChange={account.onNotificationsEnabledChange} accessibilityLabel={t("settings.notifications")} trackColor={{ true: palette.brand.primary }} />} />
+        {isGuest ? (
+          <SettingsRow icon="bell-outline" label={t("settings.notifications")} detail={t("settings.notificationsHint")} trailing={<Switch value={account.draftNotifications} onValueChange={account.onNotificationsEnabledChange} accessibilityLabel={t("settings.notifications")} trackColor={{ true: palette.brand.primary }} />} />
+        ) : null}
         <SoundSetting />
         <LeagueSetting />
       </SettingsSection>

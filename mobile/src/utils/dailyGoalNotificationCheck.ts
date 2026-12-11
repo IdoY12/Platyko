@@ -15,7 +15,7 @@ const REMINDER_DAYS = 7;
 /**
  * The smart daily reminder (SPEC 5.2): one evening reminder per day for the next week, and none
  * today once the day's lesson goal is met. On a device this is a local notification, so it works
- * for guests and without a push service; the server push for accounts uses the same rule.
+ * without a push service. Only guests get it: for accounts the server pushes the streak reminder.
  */
 export function reminderTimes(now: Date, goalMetToday: boolean): Date[] {
   return Array.from({ length: REMINDER_DAYS + 1 }, (_unused, offset) => {
@@ -61,7 +61,8 @@ async function runReminderSync(): Promise<void> {
   // The wizard writes this key as its very last step and then calls this sync, so the OS permission
   // prompt can never appear on top of the first-launch wizard.
   const onboardingDone = (await AsyncStorage.getItem(ONBOARDING_SEEN_STORAGE_KEY)) === "1";
-  const allow = (session.isGuest || session.isAuthenticated) && profile.notificationsEnabled && onboardingDone;
+  // Signed-in learners get the streak reminder from the server instead, so only guests schedule one here.
+  const allow = session.isGuest && profile.notificationsEnabled && onboardingDone;
   const fingerprint = `${allow}|${today}|${goalMet}|${learning.goals.dailyGoalLessons}|${getActiveLanguage()}`;
 
   const storedFingerprint = await AsyncStorage.getItem(fingerprintKey);

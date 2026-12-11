@@ -216,7 +216,7 @@ Each badge can be shared as a card (5.8).
 
 ### 5.2 Reminders and push
 
-- **Local reminder** (guests too): 19:00 for each of the next 7 days, rescheduled when the app opens or a lesson ends; none today once the daily goal is met. On/off in Settings. The OS permission is asked when the first reminder is scheduled, after onboarding, never at cold launch.
+- **Local reminder** (guests only; signed-in learners get the server's streak push instead): 19:00 for each of the next 7 days, rescheduled when the app opens or a lesson ends; none today once the daily goal is met. On/off in Settings. The OS permission is asked when the first reminder is scheduled, after onboarding, never at cold launch.
 - **Server push** is off unless `PUSH_ENABLED` is set (backend and `io/`). The app registers its Expo push token, platform and time zone (`POST /api/push/tokens`) once signed in with OS permission granted. `GET/PATCH /api/push/settings` toggles four kinds in Settings: game invitations, friend requests, streak at risk, league results (all default on). Tokens are deleted on sign-out (that device) and when all sessions are revoked.
 - `@project/push-notifications` sends through Expo in batches of 100, reads receipts after 15 minutes and forgets devices Expo reports as unregistered.
 
