@@ -2,16 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { Namespace } from "socket.io";
 import type { AnswerResultEvent, MatchEndEvent, MatchStartEvent, Reaction, ReactionEvent, PlayMode, PlaySeat, Standing } from "@project/api-contract";
 import { answerFromPlay, checkItemAnswer, playItemOf, translateItem, type Item, type ItemAnswer, type OptionOrder, type Track } from "@project/content-model";
-import { createMatch, GAME_VARIANTS, isLastRound, isRoundOver, markLeft, outcomeOf, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound, type GameVariant, type MatchState } from "@project/match-engine";
+import { botAnswer, createMatch, GAME_VARIANTS, isLastRound, isRoundOver, markLeft, outcomeOf, playersRemaining, recordAnswer, roundEndsAt, standings, startNextRound, type GameVariant, type MatchState } from "@project/match-engine";
 import { logError } from "../../utils/logger.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 import type { PlayableItem } from "./playItems.js";
 import { revealFor, shuffledOptionOrder, shuffledOutputLines } from "./revealAnswer.js";
 
-/** A recorded player's answers, replayed by a ghost seat (SPEC 6.3). */
-export type GhostScript = { participantId: string; answers: ({ correct: boolean; responseMs: number } | null)[] };
 /** `language` is the one the player's questions are asked in; it is never sent to other players. */
-export type LiveSeat = PlaySeat & { language: string; pingMs: number; ghost?: GhostScript };
+export type LiveSeat = PlaySeat & { language: string; pingMs: number };
 /** What kind of game it is: the mode, the variant (SPEC 6.8), the track and the room it came from. */
 export type GameSetup = { mode: PlayMode; variant: GameVariant; track: Track; roomCode: string | null };
 export type MatchResult = GameSetup & { matchId: string; items: Item[]; state: MatchState; seats: LiveSeat[]; startedAt: Date };
@@ -75,7 +73,7 @@ export class LiveMatch {
   }
 
   private startEvent(startsAt: number): MatchStartEvent {
-    const seats = this.seats.map(({ pingMs: _ping, ghost: _ghost, language: _language, ...shown }) => shown);
+    const seats = this.seats.map(({ pingMs: _ping, language: _language, ...shown }) => shown);
     const { mode, variant, track } = this.game;
     return { matchId: this.id, mode, variant, track, seats, rounds: this.items.length, startsAt, ghostOf: this.seats.find((seat) => seat.isGhost)?.username };
   }
@@ -100,13 +98,14 @@ export class LiveMatch {
     if (this.finished) return;
     this.state = startNextRound(this.state, Date.now());
     const round = this.state.round;
-    this.seats.forEach((seat, index) => (seat.isGhost ? this.scheduleGhost(seat, round) : this.sendRound(index)));
+    this.seats.forEach((seat, index) => (seat.isGhost ? this.scheduleBot(seat, round) : this.sendRound(index)));
     this.later(this.state.timersMs[round] + 50, () => this.endRound(round));
   }
 
-  private scheduleGhost(seat: LiveSeat, round: number): void {
-    const recorded = seat.ghost?.answers[round];
-    if (recorded) this.later(recorded.responseMs, () => this.applyAnswer(seat.userId, round, recorded.correct));
+  /** A ghost seat is the practice bot: it answers the round once, on its own schedule (SPEC 6.4). */
+  private scheduleBot(seat: LiveSeat, round: number): void {
+    const answer = botAnswer(this.state.timersMs[round], Math.random);
+    this.later(answer.responseMs, () => this.applyAnswer(seat.userId, round, answer.correct));
   }
 
   private applyAnswer(userId: string, round: number, correct: boolean): AnswerResultEvent {

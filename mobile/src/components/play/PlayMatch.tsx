@@ -75,7 +75,7 @@ function Countdown({ match }: { match: MatchStartEvent }) {
     <View style={styles.countdown}>
       {match.ghostOf ? (
         <AppText color={palette.brand.glow} align="center">
-          {t("play.ghostLabel", { name: match.ghostOf })}
+          {t("play.botLabel")}
         </AppText>
       ) : null}
       <View style={styles.seats}>

@@ -1,6 +1,6 @@
 /**
  * Ranked play (SPEC 6.3): river-themed tiers for the shown rating, the widening search window,
- * and when a ghost opponent is offered.
+ * and when a bot opponent is offered.
  */
 
 export const PLACEMENT_GAMES = 5;
@@ -16,8 +16,8 @@ export function tierOf(rating: number): Tier {
 const START_WINDOW = 100;
 const WIDEN_BY = 50;
 const WIDEN_EVERY_MS = 5000;
-/** A ghost opponent is offered after this long without a match. */
-export const GHOST_OFFER_AFTER_MS = 25_000;
+/** A bot opponent is offered after this long without a match. */
+export const BOT_OFFER_AFTER_MS = 25_000;
 
 /** How far, in rating points either way, a player who has waited `waitedMs` may be matched. */
 export function searchWindow(waitedMs: number): number {

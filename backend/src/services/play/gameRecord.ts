@@ -1,6 +1,6 @@
 import type { GameRecordResponse, PlayMode, RecentGame } from "@project/api-contract";
 import { firstPlacesOf, prisma, type MatchMode, type MatchVariant } from "@project/db";
-import { PLACEMENT_GAMES, type GameVariant } from "@project/match-engine";
+import { BOT_NAME, PLACEMENT_GAMES, type GameVariant } from "@project/match-engine";
 
 const RECENT_GAMES = 10;
 const MODE: Record<MatchMode, PlayMode> = { RANKED: "ranked", FRIEND: "friend", ROOM: "room", GHOST: "ghost" };
@@ -8,7 +8,7 @@ const VARIANT: Record<MatchVariant, GameVariant> = { CLASSIC: "classic", BUG_HUN
 
 /**
  * A learner's games for their profile (SPEC 5.3): the rating once placed, wins, losses and draws
- * (a shared first place is a draw; practice against a recording counts for nothing, SPEC 6.3),
+ * (a shared first place is a draw; practice against the bot counts for nothing, SPEC 6.3),
  * and the last games with their opponents.
  */
 export async function gameRecordOf(userId: string): Promise<GameRecordResponse> {
@@ -23,7 +23,7 @@ export async function gameRecordOf(userId: string): Promise<GameRecordResponse> 
       select: {
         placement: true,
         score: true,
-        match: { select: { id: true, mode: true, variant: true, endedAt: true, participants: { select: { userId: true, isGhost: true, user: { select: { username: true } }, ghostSource: { select: { user: { select: { username: true } } } } } } } },
+        match: { select: { id: true, mode: true, variant: true, endedAt: true, participants: { select: { userId: true, isGhost: true, user: { select: { username: true } } } } } },
       },
     }),
   ]);
@@ -45,8 +45,7 @@ export async function gameRecordOf(userId: string): Promise<GameRecordResponse> 
       place: game.placement,
       players: game.match.participants.length,
       points: game.score,
-      // A recording is shown under the name of the player it replays.
-      opponents: game.match.participants.filter((seat) => seat.userId !== userId).map((seat) => (seat.isGhost ? seat.ghostSource?.user?.username : seat.user?.username) ?? null),
+      opponents: game.match.participants.filter((seat) => seat.userId !== userId).map((seat) => (seat.isGhost ? BOT_NAME : seat.user?.username) ?? null),
     })),
   };
 }

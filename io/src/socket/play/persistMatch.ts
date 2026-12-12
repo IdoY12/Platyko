@@ -75,7 +75,7 @@ export async function persistMatch(result: MatchResult): Promise<Map<string, Rew
       await tx.matchParticipant.create({
         data: {
           matchId: match.id, userId, seat: seatIndex, placement: own.place, score: own.points, correctCount: own.correct, correctTimeMs: own.correctTimeMs,
-          answers, left: own.left, isGhost: seat.isGhost, ghostSourceParticipantId: seat.ghost?.participantId ?? null,
+          answers, left: own.left, isGhost: seat.isGhost,
           ratingBefore: rating ? before!.rating : null, ratingAfter: rating?.rating ?? null, xpAwarded: rewards.get(seat.userId)?.xpEarned ?? 0,
         },
       });

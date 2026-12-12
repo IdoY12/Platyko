@@ -70,7 +70,7 @@ export async function poolHasEnough(track: Track, variant: GameVariant, rounds: 
  * Items by id, in no particular order; for Reverse, the rounds derived from them. A Reverse round
  * asks its one question in the app's language, so it carries no translation.
  */
-export async function loadPlayItems(itemIds: string[], variant: GameVariant = "classic"): Promise<PlayableItem[]> {
+async function loadPlayItems(itemIds: string[], variant: GameVariant = "classic"): Promise<PlayableItem[]> {
   const rows = await prisma.item.findMany({ where: { id: { in: itemIds } }, select: { payload: true, translations: true, reverseTestIndex: true, reverseWrongSolutions: true } });
   return rows.map((row) => {
     const item = row.payload as unknown as Item;

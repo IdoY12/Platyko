@@ -51,3 +51,14 @@ describe("a live match's questions", () => {
     expect(start.seats.every((seat) => !("language" in seat))).toBe(true);
   });
 });
+
+describe("a live match against the bot", () => {
+  it("has the bot answer each round on its own, inside the timer", () => {
+    const bot = { userId: "bot:1", username: "Bot", language: "en", avatarUrl: null, isGhost: true, pingMs: 0 };
+    new LiveMatch("m4", { ...game, mode: "ghost" }, [seats[0], bot], [item], play, handlers).start();
+    vi.advanceTimersByTime(3100 + 20_000);
+    const botResults = emitted.filter((sent) => sent.room === "user:bot:1" && sent.event === "answer:result");
+    expect(botResults).toHaveLength(1);
+    expect(emitted.some((sent) => sent.room === "user:bot:1" && sent.event === "round:start")).toBe(false);
+  });
+});

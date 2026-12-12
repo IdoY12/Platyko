@@ -206,7 +206,7 @@ export const playService = {
     queuedTrack = null;
     playSocket().emit("queue:leave");
   },
-  playGhost: () => request("queue:ghost"),
+  playBot: () => request("queue:ghost"),
   createRoom: (settings: CreateRoomRequest) => request("room:create", settings),
   peekRoom: (code: string) => request("room:peek", { code }),
   joinRoom: (code: string) => request("room:join", { code }),

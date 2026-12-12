@@ -9,7 +9,7 @@ import { attachSocketAuthentication, type AuthenticatedSocket } from "../authent
 import { hasValidSession, startSessionRevalidation } from "../sessionRevalidation.js";
 import { activeMatchOf, lastGameOf } from "./playRegistry.js";
 import { broadcastLobby, createRoom, joinRoom, kickFromRoom, leaveRoom, peekRoom, roomOf, setReady, startRoom, startRoomJanitor } from "./privateRooms.js";
-import { joinRankedQueue, leaveRankedQueue, startGhostMatch, startRankedMatchmaking } from "./rankedQueue.js";
+import { joinRankedQueue, leaveRankedQueue, startBotMatch, startRankedMatchmaking } from "./rankedQueue.js";
 import { answerInvite, cancelDuelInvites, inviteToDuel, inviteToRoom, openInvitesFor } from "./gameInvites.js";
 import { poolSizes } from "./playItems.js";
 import { isOnline, presenceSnapshotFor, startPresenceSweep } from "./presence.js";
@@ -37,7 +37,7 @@ function syncFor(userId: string): PlaySyncEvent {
 }
 
 /**
- * The `/play` namespace (SPEC 6.1, 6.2, 6.3, 6.6, 6.7, 6.9): ranked queue with ghost practice, private rooms, and the
+ * The `/play` namespace (SPEC 6.1, 6.2, 6.3, 6.6, 6.7, 6.9): ranked queue with bot practice, private rooms, and the
  * game itself. Each user joins a room named after them, so a reconnect on a new socket keeps
  * receiving their game. Every payload is checked; anything malformed is ignored. No handler, loop
  * or timer can take the server down: each one runs guarded and a failed request is answered.
@@ -94,7 +94,7 @@ export function attachPlayNamespace(io: Server): Namespace {
       reply(refused ? { error: refused } : { ok: true });
     });
     on("queue:leave", () => leaveRankedQueue(userId));
-    on("queue:ghost", async (_payload, reply) => reply({ ok: await startGhostMatch(play, userId) }));
+    on("queue:ghost", async (_payload, reply) => reply({ ok: await startBotMatch(play, userId) }));
 
     on("room:create", async (payload, reply) => {
       const rounds = Number(isRecord(payload) ? payload.rounds : NaN);

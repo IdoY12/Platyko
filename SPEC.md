@@ -74,7 +74,7 @@ Entry points: Profile "Save your progress" card, Play tab sign-in screen, onboar
 | XP, level, streak, mastery | On the device | On the server |
 | `CODE_WRITE` judging | Yes (needs network) | Yes |
 | Language, reminder, weekly goal, sound | Yes | Yes |
-| Play tab (ranked, ghost, rooms, duels) | No: sign-in screen | Yes |
+| Play tab (ranked, bot practice, rooms, duels) | No: sign-in screen | Yes |
 | Friends, search, other profiles, privacy, block, report | No | Yes |
 | League, server achievements, game history | No | Yes |
 | Vote on or report an item | No | Yes |
@@ -286,17 +286,17 @@ Accounts only. One engine (`packages/match-engine`, `io/src/socket/play`, namesp
 
 ### 6.1 Modes
 
-| | Ranked duel | Friends duel | Private room | Ghost practice |
+| | Ranked duel | Friends duel | Private room | Bot practice |
 |---|---|---|---|---|
-| Players | 2 | 2 | 2-4 | 1 + a recording |
+| Players | 2 | 2 | 2-4 | 1 + the bot |
 | Entry | Matchmaking queue | Invitation to an accepted friend | Code, link or invitation | Offer after 25 s in the ranked queue |
-| Rounds | 5 | 5 | 5, 7 or 10 (host) | As recorded |
+| Rounds | 5 | 5 | 5, 7 or 10 (host) | 5 |
 | Track | Chosen on the Play tab | Inviter's | Host's | The queue's |
 | Variant | Classic | Classic | Host's (6.8) | Classic |
 | Rated | Glicko-2 | No | No | No |
 | XP | Yes | Yes, daily cap | Yes, daily cap | Participation only, daily cap |
 
-- A game whose track holds too few items for its rounds is refused (`pool-too-small`) at room create and start, queue join, duel invite and ghost. `play:pools` gives the app the pool size per track and variant; the app offers only variants and round counts the track can fill.
+- A game whose track holds too few items for its rounds is refused (`pool-too-small`) at room create and start, queue join, duel invite and bot practice. `play:pools` gives the app the pool size per track and variant; the app offers only variants and round counts the track can fill.
 - Items: `duelEligible` items of the track (LIVE, plus DRAFT when `content.serveDrafts` is set), random order, items seen in each player's last 20 games last (used only when the pool runs short).
 - One active game per user: entering a room or game leaves the ranked queue and withdraws the user's own duel invitations; a second game is refused ("You are already in a game or a room").
 
@@ -323,13 +323,13 @@ Accounts only. One engine (`packages/match-engine`, `io/src/socket/play`, namesp
 - Glicko-2 for two-player ranked games only: start 1500, deviation 350, volatility 0.06, tau 0.5. Score 1 win, 0.5 draw, 0 loss by place; a draw (equal place, e.g. nobody scored) is a valid result.
 - Placement: the rating is hidden until 5 rated games (`PLACEMENT_GAMES`); the same window applies to placement players.
 - Tiers by rating: Stream < 1300, Creek 1300, River 1450, Rapids 1600, Delta 1750, Ocean 1900.
-- Matching (checked every 1 s): same track, no block either way, rating gap within a window of 100 that widens by 50 every 5 s waited; the gap must fit both players' windows. Each waiting player gets `queue:status` (wait time, ghost offered).
+- Matching (checked every 1 s): same track, no block either way, rating gap within a window of 100 that widens by 50 every 5 s waited; the gap must fit both players' windows. Each waiting player gets `queue:status` (wait time, bot offered).
 - Limits: the same two players are rated at most 3 times per 24 h (further games are saved unrated). A game with a deleted account is unrated.
 - Leaving a rated game ranks the leaver last (a loss). From the 3rd ranked game left within 24 h the queue answers `cooldown` for 5 min after the latest leave, doubling with each further leave.
 
-### 6.4 Ghost practice
+### 6.4 Bot practice
 
-After 25 s in the ranked queue the app offers a game against the latest real ranked game on that track by another player who did not leave, in which nothing was flagged as cheating (6.9), only when such a game exists and all its items are still there: same items, that player's recorded answers and times. Labelled "Practice against a recording of {name}". Unrated, not a win or loss (wins exclude GHOST), participation XP only. A request that finds no recording any more is refused.
+After 25 s in the ranked queue, on every track, the app shows "no one is free" with a button to play against a bot; the search keeps running meanwhile and "stop searching" stays a separate button. The bot is a server-run seat named "Bot" (`BOT_NAME`) in a classic game of 5 rounds with the track's items: each round it answers once, right 70 % of the time, after 30–75 % of the round's timer. Labelled "Practice game against a bot". Unrated, not a win or loss (wins exclude GHOST), participation XP only. The wire names `ghost` (mode, `queue:ghost`, `ghostOffered`, `ghostOf`, `isGhost`) are kept from the earlier recording-based version.
 
 ### 6.5 Friends duel
 

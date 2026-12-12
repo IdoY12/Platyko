@@ -2,11 +2,11 @@ import type { Namespace } from "socket.io";
 import type { Track } from "@project/content-model";
 import { blockedWithAnyone, prisma } from "@project/db";
 import type { PlayError } from "@project/api-contract";
-import { canMatch, GAME_MODES, GHOST_OFFER_AFTER_MS, LEAVE_WINDOW_MS, leaverCooldownMs } from "@project/match-engine";
+import { canMatch, GAME_MODES, BOT_OFFER_AFTER_MS, LEAVE_WINDOW_MS, leaverCooldownMs } from "@project/match-engine";
 import { logInfo } from "../../utils/logger.js";
 import { runGuarded } from "../../utils/runGuarded.js";
 import { revalidateSessions } from "../sessionRevalidation.js";
-import { findRecording, startGhostGame } from "./ghostPractice.js";
+import { startBotGame } from "./botPractice.js";
 import { pickPlayItems, poolHasEnough } from "./playItems.js";
 import { seatsFor, startMatch } from "./playRegistry.js";
 
@@ -71,16 +71,13 @@ async function matchmakingTick(play: Namespace): Promise<void> {
   }
   for (const entry of queue.values()) {
     const waitedMs = now - entry.joinedAt;
-    const ghostOffered = waitedMs >= GHOST_OFFER_AFTER_MS && (await findRecording(entry.userId, entry.track)) !== null;
-    // The player may have left while the recording was looked up: a late status would bring the queue back.
-    if (queue.get(entry.userId) !== entry) continue;
-    play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered });
+    play.to(`user:${entry.userId}`).emit("queue:status", { searching: true, waitedMs, ghostOffered: waitedMs >= BOT_OFFER_AFTER_MS });
   }
 }
 
 /**
  * Pairs waiting players of the same track inside each other's widening window, never across a
- * block (SPEC 6.3); reports the wait to each player and, after 25 seconds, offers a ghost if one exists.
+ * block (SPEC 6.3); reports the wait to each player and, after 25 seconds, offers a game against the bot.
  */
 export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
   let busy = false;
@@ -93,11 +90,11 @@ export function startRankedMatchmaking(play: Namespace): NodeJS.Timeout {
   }, TICK_MS);
 }
 
-/** Moves a waiting player into a practice game against a recording (SPEC 6.4). */
-export async function startGhostMatch(play: Namespace, userId: string): Promise<boolean> {
+/** Moves a waiting player into a practice game against the bot (SPEC 6.4). */
+export async function startBotMatch(play: Namespace, userId: string): Promise<boolean> {
   const waiting = queue.get(userId);
   if (!waiting) return false;
-  const started = await startGhostGame(play, userId, waiting.track, () => queue.has(userId));
+  const started = await startBotGame(play, userId, waiting.track, () => queue.has(userId));
   if (started) queue.delete(userId);
   return started;
 }

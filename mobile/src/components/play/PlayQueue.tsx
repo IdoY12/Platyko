@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { StyleSheet } from "react-native";
 import type { QueueStatusEvent } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
@@ -15,18 +14,14 @@ import { playService } from "@/services/playSocket";
 import { palette, space, TAB_BAR_CLEARANCE } from "@/theme/tokens";
 import { playRequest } from "./playRequest";
 
-/** Waiting for a ranked opponent (SPEC 6.3), the mascot diving meanwhile (SPEC 9.2); after a while, a recorded game is offered instead. */
+/** Waiting for a ranked opponent (SPEC 6.3), the mascot diving meanwhile (SPEC 9.2); after a while, a game against a bot is offered as well. */
 export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
   const dispatch = useAppDispatch();
-  const [noGhost, setNoGhost] = useState(false);
   const stop = () => {
     playService.leaveQueue();
     dispatch(queueStatus(null));
   };
-  const playGhost = async () => {
-    const reply = await playRequest(() => playService.playGhost());
-    if (reply && !reply.ok) setNoGhost(true);
-  };
+  const playBot = () => void playRequest(() => playService.playBot());
 
   return (
     <Screen contentStyle={styles.content}>
@@ -40,8 +35,8 @@ export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
       </AppText>
       {queue.ghostOffered ? (
         <Surface style={styles.card}>
-          <AppText color={palette.text.secondary}>{noGhost ? t("play.noGhost") : t("play.ghostOffer")}</AppText>
-          {!noGhost ? <LipButton label={t("play.playGhost")} onPress={() => void playGhost()} /> : null}
+          <AppText color={palette.text.secondary}>{t("play.botOffer")}</AppText>
+          <LipButton label={t("play.playBot")} onPress={playBot} />
         </Surface>
       ) : null}
       <OutlineButton label={t("play.cancel")} onPress={stop} />

@@ -45,7 +45,7 @@ export function PlayResults({ match, end }: { match: MatchStartEvent; end: Match
   const lobby = useAppSelector((state) => state.play.lobby);
   const opponent = match.seats.find((seat) => seat.userId !== selfId && !seat.isGhost);
   const inviteToDuel = useInviteToDuel();
-  /** Again in the same way: the queue for ranked and ghost games, the same friend for a friends duel. */
+  /** Again in the same way: the queue for ranked and bot games, the same friend for a friends duel. */
   const playAgain = async () => {
     dispatch(leavePlay());
     if (match.mode === "friend" && opponent) {
