@@ -31,6 +31,16 @@ export const AppNavigator = React.memo(function AppNavigator() {
   const routeNameRef = React.useRef<string | undefined>(undefined);
   /** "I have an account" on the welcome screen: open sign-in once the navigator is ready. */
   const openSignInWhenReady = React.useRef(false);
+  /** Set while sign-in was opened from the welcome screen without finishing the wizard. */
+  const cameFromWelcome = React.useRef(false);
+  const userIdRef = React.useRef(userId);
+  userIdRef.current = userId;
+
+  React.useEffect(() => {
+    if (!userId || !cameFromWelcome.current) return;
+    cameFromWelcome.current = false;
+    void AsyncStorage.setItem(ONBOARDING_SEEN_STORAGE_KEY, "1");
+  }, [userId]);
 
   React.useEffect(() => {
     void AsyncStorage.getItem(ONBOARDING_SEEN_STORAGE_KEY)
@@ -53,6 +63,7 @@ export const AppNavigator = React.memo(function AppNavigator() {
       <OnboardingFlow
         onFinished={({ openSignIn }) => {
           openSignInWhenReady.current = openSignIn;
+          cameFromWelcome.current = openSignIn;
           setOnboardingSeenOnDevice(true);
         }}
       />
@@ -84,6 +95,10 @@ export const AppNavigator = React.memo(function AppNavigator() {
 
         if (current && previous !== current) {
           logNav("screen:enter", { screen: current });
+        }
+        if (cameFromWelcome.current && previous === "Auth" && current !== "Auth" && !userIdRef.current) {
+          cameFromWelcome.current = false;
+          setOnboardingSeenOnDevice(false);
         }
         routeNameRef.current = current;
       }}

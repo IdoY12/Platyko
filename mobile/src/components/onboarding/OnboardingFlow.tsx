@@ -22,7 +22,7 @@ import { FirstItemStep } from "./FirstItemStep";
 import { WelcomeStep } from "./WelcomeStep";
 
 type Props = {
-  /** Called once the choices are stored; `openSignIn` when the learner chose "I have an account". */
+  /** Called once the choices are stored, or with `openSignIn` when the learner chose "I have an account" (nothing stored). */
   onFinished: (options: { openSignIn: boolean }) => void;
 };
 
@@ -42,13 +42,13 @@ export function OnboardingFlow({ onFinished }: Props) {
   const [goalDays, setGoalDays] = useState<WeeklyGoalDays>(DEFAULT_WEEKLY_GOAL_DAYS);
 
   const finish = useCallback(
-    async (notifications: boolean, openSignIn = false) => {
+    async (notifications: boolean) => {
       dispatch(setOnboardingChoices({ startingTrack: STARTING_TRACK[level ?? "never"], weeklyGoalDays: goalDays }));
       dispatch(setNotificationsEnabled(notifications));
       await AsyncStorage.setItem(ONBOARDING_SEEN_STORAGE_KEY, "1");
       // Asks for the notification permission only now, when a reminder is about to be scheduled.
       void syncDailyPracticeReminder();
-      onFinished({ openSignIn });
+      onFinished({ openSignIn: false });
     },
     [dispatch, goalDays, level, onFinished],
   );
@@ -58,7 +58,7 @@ export function OnboardingFlow({ onFinished }: Props) {
     <Screen ambient={step !== 2} scrollable={step !== 0} edges={["top", "bottom", "left", "right"]} contentStyle={styles.content}>
       {step > 0 ? <ProgressSegments total={STEPS_AFTER_WELCOME} completed={step} accessibilityLabel={t("onboarding.step", { current: step, total: STEPS_AFTER_WELCOME })} /> : null}
       <Animated.View key={step} entering={FadeIn.duration(duration.transition)} exiting={FadeOut.duration(duration.micro)} style={[styles.step, step === 0 && styles.welcomeStep]}>
-        {step === 0 ? <WelcomeStep onStart={() => setStep(1)} onHaveAccount={() => void finish(false, true)} /> : null}
+        {step === 0 ? <WelcomeStep onStart={() => setStep(1)} onHaveAccount={() => onFinished({ openSignIn: true })} /> : null}
         {step === 1 ? (
           <>
             <AppText variant="screenTitle" accessibilityRole="header">
