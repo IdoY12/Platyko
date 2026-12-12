@@ -10,8 +10,6 @@ import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { ProgressSegments } from "@/components/common/ProgressSegments/ProgressSegments";
 import { Screen } from "@/components/common/Screen/Screen";
 import { Mascot } from "@/components/mascot/Mascot";
-import { SpeechBubble } from "@/components/mascot/SpeechBubble";
-import { LanguageSwitch } from "@/components/settings/LanguageSwitch";
 import { ONBOARDING_SEEN_STORAGE_KEY } from "@/constants/onboardingStorageConstants";
 import { useAppDispatch } from "@/redux/hooks";
 import { setOnboardingChoices } from "@/redux/learning-slice";
@@ -21,6 +19,7 @@ import { duration, palette, space } from "@/theme/tokens";
 import { syncDailyPracticeReminder } from "@/utils/dailyGoalNotificationCheck";
 import { ChoiceList } from "./ChoiceList";
 import { FirstItemStep } from "./FirstItemStep";
+import { WelcomeStep } from "./WelcomeStep";
 
 type Props = {
   /** Called once the choices are stored; `openSignIn` when the learner chose "I have an account". */
@@ -56,28 +55,10 @@ export function OnboardingFlow({ onFinished }: Props) {
   const afterFirstItem = useCallback(() => setStep(3), []);
 
   return (
-    <Screen ambient={step !== 2} scrollable edges={["top", "bottom", "left", "right"]} contentStyle={styles.content}>
+    <Screen ambient={step !== 2} scrollable={step !== 0} edges={["top", "bottom", "left", "right"]} contentStyle={styles.content}>
       {step > 0 ? <ProgressSegments total={STEPS_AFTER_WELCOME} completed={step} accessibilityLabel={t("onboarding.step", { current: step, total: STEPS_AFTER_WELCOME })} /> : null}
-      <Animated.View key={step} entering={FadeIn.duration(duration.transition)} exiting={FadeOut.duration(duration.micro)} style={styles.step}>
-        {step === 0 ? (
-          <>
-            <View style={styles.languageRow}>
-              <LanguageSwitch />
-            </View>
-            <View style={styles.mascot}>
-              <Mascot state="idle" />
-            </View>
-            <SpeechBubble state="idle" />
-            <AppText variant="screenTitle" align="center" accessibilityRole="header">
-              {t("onboarding.welcomeTitle")}
-            </AppText>
-            <AppText align="center" color={palette.text.secondary}>
-              {t("onboarding.welcomeBody")}
-            </AppText>
-            <LipButton label={t("onboarding.start")} onPress={() => setStep(1)} />
-            <OutlineButton label={t("onboarding.haveAccount")} onPress={() => void finish(false, true)} />
-          </>
-        ) : null}
+      <Animated.View key={step} entering={FadeIn.duration(duration.transition)} exiting={FadeOut.duration(duration.micro)} style={[styles.step, step === 0 && styles.welcomeStep]}>
+        {step === 0 ? <WelcomeStep onStart={() => setStep(1)} onHaveAccount={() => void finish(false, true)} /> : null}
         {step === 1 ? (
           <>
             <AppText variant="screenTitle" accessibilityRole="header">
@@ -148,7 +129,6 @@ export function OnboardingFlow({ onFinished }: Props) {
 const styles = StyleSheet.create({
   content: { paddingTop: space.lg },
   step: { gap: space.lg },
-  languageRow: { alignItems: "flex-end" },
-  mascot: { width: "72%", alignSelf: "center" },
+  welcomeStep: { flex: 1, paddingBottom: space.lg },
   smallMascot: { width: "50%", alignSelf: "center" },
 });

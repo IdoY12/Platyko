@@ -5,16 +5,22 @@ import { AppText } from "@/components/common/AppText/AppText";
 import { t } from "@/i18n/translate";
 import { palette, radii, space } from "@/theme/tokens";
 
-type Props = { greeting: string; streak: number; xpTotal: number };
+type Props = {
+  greeting: string;
+  /** The learner's username; a guest has none and sees the greeting alone, large. */
+  name?: string;
+  streak: number;
+  xpTotal: number;
+};
 
-/** Greeting, streak and XP with the level bar: the three numbers a learner checks first (SPEC 8). */
-export function HomeStatsHeader({ greeting, streak, xpTotal }: Props) {
+/** Greeting, name, streak and XP with the level bar (SPEC 8). The name has its own full-width line and shrinks to fit, so it is never cut off. */
+export function HomeStatsHeader({ greeting, name, streak, xpTotal }: Props) {
   const level = levelProgress(xpTotal);
   const share = level.xpForNextLevel === 0 ? 0 : level.xpIntoLevel / level.xpForNextLevel;
   return (
     <View style={styles.header}>
       <View style={styles.topRow}>
-        <AppText variant="screenTitle" style={styles.greeting} accessibilityRole="header" numberOfLines={2}>
+        <AppText variant={name ? "bodyStrong" : "screenTitle"} color={name ? palette.text.secondary : palette.text.primary} style={styles.greeting} accessibilityRole={name ? undefined : "header"} numberOfLines={2}>
           {greeting}
         </AppText>
         <View style={styles.pill} accessible accessibilityLabel={`${streak} ${t("home.streakLabel")}`}>
@@ -30,6 +36,11 @@ export function HomeStatsHeader({ greeting, streak, xpTotal }: Props) {
           </AppText>
         </View>
       </View>
+      {name ? (
+        <AppText variant="screenTitle" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>
+          {name}
+        </AppText>
+      ) : null}
       <View style={styles.levelRow} accessible accessibilityLabel={t("home.levelProgress", { current: level.xpIntoLevel, total: level.xpForNextLevel, next: level.level + 1 })}>
         <AppText variant="label" color={palette.text.secondary}>
           {t("home.levelLabel", { level: level.level })}

@@ -23,13 +23,9 @@ import { getStreakCalendarDate } from "@/utils/streakCalendar";
 import { HomeDailyChallenge } from "./HomeDailyChallenge";
 import { HomeStatsHeader } from "./HomeStatsHeader";
 import { HomeWeekRow } from "./HomeWeekRow";
+import { greetingKey } from "./greetingKey";
 import { homeMascotState } from "./homeMascotState";
 import { LeagueCard } from "@/components/league/LeagueCard";
-
-function greetingKey(hour: number) {
-  if (hour < 12) return "home.greetingMorning" as const;
-  return hour < 18 ? ("home.greetingAfternoon" as const) : ("home.greetingEvening" as const);
-}
 
 /**
  * Home (SPEC 8): who you are on the river today — streak, XP and level, the mascot reacting to
@@ -68,7 +64,7 @@ export function HomeScreen() {
 
   return (
     <Screen ambient scrollable>
-      <HomeStatsHeader greeting={isGuest ? greeting : t("home.greetingNamed", { greeting, name: username })} streak={progress.streak.current} xpTotal={progress.xpTotal} />
+      <HomeStatsHeader greeting={greeting} name={isGuest ? undefined : username} streak={progress.streak.current} xpTotal={progress.xpTotal} />
       <View style={styles.mascot}>
         <Mascot state={mascotState} />
       </View>

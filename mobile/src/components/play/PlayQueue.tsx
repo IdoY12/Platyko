@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 import type { QueueStatusEvent } from "@project/api-contract";
 import { AppText } from "@/components/common/AppText/AppText";
 import { LipButton } from "@/components/common/LipButton/LipButton";
 import { OutlineButton } from "@/components/common/LipButton/OutlineButton";
 import { Screen } from "@/components/common/Screen/Screen";
 import { Surface } from "@/components/common/Surface/Surface";
-import { Mascot, MASCOT_ASPECT_RATIO } from "@/components/mascot/Mascot";
+import { MascotRoom } from "@/components/mascot/MascotRoom";
 import { SpeechBubble } from "@/components/mascot/SpeechBubble";
 import { t } from "@/i18n/translate";
 import { useAppDispatch } from "@/redux/hooks";
@@ -19,7 +19,6 @@ import { playRequest } from "./playRequest";
 export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
   const dispatch = useAppDispatch();
   const [noGhost, setNoGhost] = useState(false);
-  const [mascotRoom, setMascotRoom] = useState({ width: 0, height: 0 });
   const stop = () => {
     playService.leaveQueue();
     dispatch(queueStatus(null));
@@ -31,11 +30,7 @@ export function PlayQueue({ queue }: { queue: QueueStatusEvent }) {
 
   return (
     <Screen contentStyle={styles.content}>
-      <View style={styles.mascotRoom} onLayout={(event) => setMascotRoom(event.nativeEvent.layout)}>
-        <View style={{ width: Math.min(mascotRoom.width * 0.55, mascotRoom.height * MASCOT_ASPECT_RATIO) }}>
-          <Mascot state="idle" />
-        </View>
-      </View>
+      <MascotRoom state="idle" widthShare={0.55} />
       <SpeechBubble state="idle" />
       <AppText variant="cardTitle" align="center">
         {t("play.searching")}
@@ -60,5 +55,4 @@ const styles = StyleSheet.create({
   // No scrolling: both buttons stay above the floating tab bar, and the mascot takes what height is left.
   content: { paddingBottom: TAB_BAR_CLEARANCE, gap: space.lg },
   card: { gap: space.md },
-  mascotRoom: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
