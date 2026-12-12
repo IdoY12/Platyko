@@ -15,9 +15,9 @@ vi.mock("@react-native-async-storage/async-storage", () => ({
 }));
 vi.mock("expo-constants", () => ({ default: { expoConfig: { extra: { eas: { projectId: "project-1" } } } } }));
 vi.mock("expo-notifications", () => ({
-  PermissionStatus: { GRANTED: "granted" },
+  PermissionStatus: { GRANTED: "granted", UNDETERMINED: "undetermined" },
   getPermissionsAsync: vi.fn(async () => ({ status: permission.status })),
-  requestPermissionsAsync: vi.fn(),
+  requestPermissionsAsync: vi.fn(async () => ({ status: permission.status === "undetermined" ? "granted" : permission.status })),
   getExpoPushTokenAsync: vi.fn(async () => ({ data: "ExponentPushToken[device-1]" })),
 }));
 vi.mock("@/redux/store", () => ({ default: { getState: () => ({ session }) } }));
@@ -46,8 +46,16 @@ describe("push registration (SPEC 5.2)", () => {
     expect(registerToken).toHaveBeenCalledTimes(2);
   });
 
-  it("never asks for the permission, and does nothing for a guest or without it", async () => {
+  it("asks a signed-in device that was never asked, once, and registers when it is allowed", async () => {
     permission.status = "undetermined";
+    await syncPushRegistration();
+    expect(Notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(registerToken).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not ask again after a denial, and does nothing for a guest", async () => {
+    vi.mocked(Notifications.requestPermissionsAsync).mockClear();
+    permission.status = "denied";
     await syncPushRegistration();
     permission.status = "granted";
     session.isAuthenticated = false;

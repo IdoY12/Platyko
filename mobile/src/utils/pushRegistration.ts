@@ -24,12 +24,20 @@ let syncQueue: Promise<void> = Promise.resolve();
 
 /**
  * Registers this device for server push (SPEC 5.2) while an account is signed in, and again when
- * the token, the account or the time zone changes. It never asks for the OS permission: that is
- * asked with the first reminder or when a notification kind is turned on in Settings.
+ * the token, the account or the time zone changes. A signed-in device that was never asked for the
+ * OS permission (it skipped the reminder step, or signed in from the first screen) is asked once
+ * here, because every kind is on by default and nothing could arrive otherwise.
  */
 export function syncPushRegistration(): Promise<void> {
   syncQueue = syncQueue.then(runPushRegistration, runPushRegistration);
   return syncQueue;
+}
+
+/** The OS only ever shows its dialog while undecided; a denial is final until the learner changes it in the phone's settings. */
+async function permissionAfterAsking(): Promise<Notifications.PermissionStatus> {
+  const current = await Notifications.getPermissionsAsync();
+  if (current.status !== Notifications.PermissionStatus.UNDETERMINED) return current.status;
+  return (await Notifications.requestPermissionsAsync()).status;
 }
 
 async function runPushRegistration(): Promise<void> {
@@ -37,7 +45,7 @@ async function runPushRegistration(): Promise<void> {
   const project = projectId();
   if (!session.isAuthenticated || !session.userId || !project) return;
   try {
-    if ((await Notifications.getPermissionsAsync()).status !== Notifications.PermissionStatus.GRANTED) return;
+    if ((await permissionAfterAsking()) !== Notifications.PermissionStatus.GRANTED) return;
     const token = (await Notifications.getExpoPushTokenAsync({ projectId: project })).data;
     const registration: Registration = { userId: session.userId, token, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
     const stored = await storedRegistration();
